@@ -74,8 +74,8 @@ public final class Beams {
             Aim a = VRClient.renderHand(side);
             if (a != null) return a.pos();
             if (mc.options.getCameraType().isFirstPerson()) {
-                Vec3 f = Vec3.directionFromRotation(camera.getXRot(), camera.getYRot());
-                Vec3 r = f.cross(new Vec3(0, 1, 0)).normalize(), u = r.cross(f).normalize();
+                // the camera's own directions, which are still right upside down
+                Vec3 f = new Vec3(camera.getLookVector()), u = new Vec3(camera.getUpVector()), r = f.cross(u);
                 // from the wrist of the arm you see, which goes up in the first ticks (client/anim, WEB_SWING)
                 double up = Mth.clamp((Swing.LINES[side.ordinal()].age + partial - 2) / 5.0, 0, 1);
                 return camera.getPosition().add(f.scale(0.62)).add(r.scale(side == Side.RIGHT ? 0.32 : -0.32)).add(u.scale(-0.2 + 0.36 * up));
