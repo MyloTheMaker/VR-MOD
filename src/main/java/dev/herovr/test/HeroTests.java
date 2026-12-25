@@ -19,6 +19,11 @@ import dev.herovr.gear.ModContent;
 import dev.herovr.gear.Side;
 import dev.herovr.magic.Spell;
 import dev.herovr.magic.Spells;
+import dev.herovr.suit.SuitData;
+import dev.herovr.suit.SuitItem;
+import dev.herovr.suit.SuitMenu;
+import dev.herovr.suit.SuitSkins;
+import dev.herovr.suit.Suits;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -270,6 +275,75 @@ public final class HeroTests {
         h.assertTrue(z.getDeltaMovement().y > 0.2, "should follow the hand up");
         PowerServer.use(p, Abilities.TELEKINESIS.id, Side.RIGHT, false, p.getEyePosition(), up);
         h.assertTrue(z.getDeltaMovement().length() > 0.3, "and be thrown");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void suitMergesGear(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.LEFT_WRIST, ModContent.WEB_SHOOTER.toStack());
+        wear(p, GearSlot.BACK, ModContent.CLOAK.toStack());
+        SuitMenu m = new SuitMenu(1, p.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.NULL);
+        ItemStack suit = ModContent.SUIT.toStack();
+        m.getSlot(0).set(suit);
+        h.assertTrue(m.mergeWorn(p) && Loadout.of(p).isBare(), "worn gear should move into the suit");
+        ItemStack out = m.getSlot(0).remove(1);
+        for (int i = 1; i <= SuitMenu.PIECES; i++) h.assertTrue(m.getSlot(i).getItem().isEmpty(), "the pieces go along with the suit, not twice");
+        h.assertTrue(SuitItem.data(out).stack(GearSlot.LEFT_WRIST).is(ModContent.WEB_SHOOTER.get()), "and are in it");
+
+        wear(p, GearSlot.SUIT, out);
+        Loadout l = Loadout.of(p);
+        h.assertTrue(l.suited() && l.selected(Side.LEFT) == Abilities.WEB_SWING && l.wears(ModContent.CLOAK.get()), "suited up, its gear counts as worn");
+        h.assertTrue(PowerServer.line(p, Side.LEFT, true), "and works");
+        PowerServer.toggle(p, Abilities.LEVITATE);
+        PowerServer.toggle(p, Abilities.SUIT_UP);
+        l = Loadout.of(p);
+        h.assertTrue(!l.suited() && l.selected(Side.LEFT) == null && !l.isOn(Abilities.LEVITATE), "suited down, its powers are gone");
+        h.assertTrue(l.own(GearSlot.SUIT).is(ModContent.SUIT.get()) && SuitItem.data(l.own(GearSlot.SUIT)).stack(GearSlot.BACK).is(ModContent.CLOAK.get()), "but nothing is lost");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void suitPiecesComeBackOut(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        SuitMenu m = new SuitMenu(1, p.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.NULL);
+        int head = 1 + SuitData.SLOTS.indexOf(GearSlot.HEAD);
+        h.assertFalse(m.getSlot(head).mayPlace(ModContent.MASK.toStack()), "nothing to merge into without a suit");
+        m.getSlot(0).set(ModContent.SUIT.toStack());
+        h.assertTrue(m.getSlot(head).mayPlace(ModContent.MASK.toStack()) && !m.getSlot(head).mayPlace(ModContent.CLOAK.toStack()), "only head gear goes on the head");
+        m.getSlot(head).set(ModContent.MASK.toStack());
+        h.assertFalse(SuitItem.data(m.suit()).stack(GearSlot.HEAD).isEmpty(), "merged");
+        h.assertTrue(m.getSlot(head).remove(1).is(ModContent.MASK.get()) && SuitItem.data(m.suit()).stack(GearSlot.HEAD).isEmpty(), "and taken out again, not copied");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void heroNameOnlyWhileSuited(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        ItemStack suit = ModContent.SUIT.toStack();
+        suit.set(ModContent.SUIT_DATA.get(), SuitData.EMPTY.withName("Captain Test").withSkin("herovr:dusk"));
+        wear(p, GearSlot.SUIT, suit);
+        h.assertTrue(p.getDisplayName().getString().equals("Captain Test"), "should show the hero name, shows " + p.getDisplayName().getString());
+        PowerServer.toggle(p, Abilities.SUIT_UP);
+        h.assertTrue(p.getDisplayName().getString().equals("hero"), "and the real one after, shows " + p.getDisplayName().getString());
+        h.assertTrue("Bold Name".equals(Suits.cleanName(p, "  \u00a7Bold Name ")), "no color codes in names");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void skinsAreCheckedAndKept(GameTestHelper h) throws java.io.IOException {
+        var server = h.getLevel().getServer();
+        byte[] real;
+        try (var in = HeroTests.class.getResourceAsStream("/assets/herovr/textures/suit/dusk.png")) { real = in.readAllBytes(); }
+        String skin = SuitSkins.store(server, real, false);
+        h.assertTrue(skin != null && SuitSkins.valid(server, skin), "a 64x64 PNG is fine");
+        h.assertTrue(java.util.Arrays.equals(real, SuitSkins.load(server, skin.substring(5, 45))), "and comes back the same");
+        h.assertTrue(SuitSkins.store(server, new byte[2000], false) == null, "not a picture");
+        byte[] wide = real.clone();
+        wide[18] = 16;
+        h.assertTrue(SuitSkins.store(server, wide, false) == null, "wrong size");
+        for (String bad : new String[]{"file:../../secret", "herovr:nope", "player:a b", "file:" + "0".repeat(40) + ":wide"}) h.assertFalse(SuitSkins.valid(server, bad), bad);
+        for (String s : SuitSkins.BUILT_IN) h.assertTrue(HeroTests.class.getResource("/assets/herovr/textures/suit/" + s + ".png") != null, s + " has no picture");
         h.succeed();
     }
 }

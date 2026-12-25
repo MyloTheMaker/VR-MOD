@@ -33,6 +33,8 @@ public final class Abilities {
     public static final Ability READ_TOME = register(new Ability(HeroVR.id("read_tome"), Ability.Kind.TOGGLE, 0) {
         @Override public boolean canToggle(net.minecraft.server.level.ServerPlayer p, boolean on) { return false; }
     });
+    // super suit
+    public static final Ability SUIT_UP = register(new SuitUp());
     // back
     public static final Ability LEVITATE = register(new BodyAbilities.Levitate());
     // head

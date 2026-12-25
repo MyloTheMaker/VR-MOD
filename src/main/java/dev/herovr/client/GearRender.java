@@ -64,6 +64,7 @@ public final class GearRender {
     /** pose: at the shoulder with +Y down the arm, as in the player model. */
     static void onArm(Loadout l, Side side, PoseStack pose, MultiBufferSource buffers, int light, float center, boolean onTop) {
         ItemStack stack = l.gear(GearSlot.wrist(side));
+        if (!l.showsGear()) return;
         boolean shield = stack.is(ModContent.SHIELD.get());
         if (shield && l.isOn(Abilities.SHIELD_THROW)) return; // it's flying around somewhere
         if (stack.getItem() instanceof GearItem) {

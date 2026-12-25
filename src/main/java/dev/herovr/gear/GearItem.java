@@ -51,7 +51,7 @@ public class GearItem extends Item {
         if (!(player instanceof ServerPlayer sp)) return InteractionResultHolder.sidedSuccess(held, level.isClientSide);
         Loadout l = Loadout.of(sp);
         GearSlot slot = pickSlot(sp, l, hand);
-        ItemStack old = l.gear(slot).copy();
+        ItemStack old = l.own(slot).copy();
         ItemStack one = held.copyWithCount(1);
         Loadout.set(sp, l.withGear(slot, one));
         level.playSound(null, sp.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.8f, 1.3f);
@@ -62,8 +62,8 @@ public class GearItem extends Item {
         if (type == GearSlot.Type.WRIST) {
             Side side = dev.herovr.vr.VR.sideOf(p, hand);
             GearSlot mine = GearSlot.wrist(side), other = GearSlot.wrist(side.opposite());
-            if (onlyOne() && l.gear(other).is(this)) return other;
-            return !l.gear(mine).isEmpty() && l.gear(other).isEmpty() ? other : mine;
+            if (onlyOne() && l.own(other).is(this)) return other;
+            return !l.own(mine).isEmpty() && l.own(other).isEmpty() ? other : mine;
         }
         for (GearSlot s : GearSlot.values()) if (s.type == type) return s;
         throw new IllegalStateException("No slot for " + type);

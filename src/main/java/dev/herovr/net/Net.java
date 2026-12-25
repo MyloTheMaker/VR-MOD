@@ -123,6 +123,36 @@ public final class Net {
         @Override public Type<Acted> type() { return TYPE; }
     }
 
+    /** The Suits page: the suit's name, skin and whether its gear shows. */
+    public record EditSuit(String name, String skin, boolean showGear) implements CustomPacketPayload {
+        public static final Type<EditSuit> TYPE = Net.type("edit_suit");
+        public static final StreamCodec<RegistryFriendlyByteBuf, EditSuit> CODEC = StreamCodec.composite(
+            ByteBufCodecs.stringUtf8(64), EditSuit::name, ByteBufCodecs.stringUtf8(64), EditSuit::skin, ByteBufCodecs.BOOL, EditSuit::showGear, EditSuit::new);
+        @Override public Type<EditSuit> type() { return TYPE; }
+    }
+
+    /** A skin picture for the suit on the Suits page. */
+    public record UploadSkin(byte[] png, boolean slim) implements CustomPacketPayload {
+        public static final Type<UploadSkin> TYPE = Net.type("upload_skin");
+        public static final StreamCodec<RegistryFriendlyByteBuf, UploadSkin> CODEC = StreamCodec.composite(
+            ByteBufCodecs.byteArray(dev.herovr.suit.SuitSkins.MAX_BYTES), UploadSkin::png, ByteBufCodecs.BOOL, UploadSkin::slim, UploadSkin::new);
+        @Override public Type<UploadSkin> type() { return TYPE; }
+    }
+
+    /** "Show me that skin", and the picture. */
+    public record AskSkin(String hash) implements CustomPacketPayload {
+        public static final Type<AskSkin> TYPE = Net.type("ask_skin");
+        public static final StreamCodec<RegistryFriendlyByteBuf, AskSkin> CODEC = StreamCodec.composite(ByteBufCodecs.stringUtf8(40), AskSkin::hash, AskSkin::new);
+        @Override public Type<AskSkin> type() { return TYPE; }
+    }
+
+    public record SkinData(String hash, byte[] png) implements CustomPacketPayload {
+        public static final Type<SkinData> TYPE = Net.type("skin_data");
+        public static final StreamCodec<RegistryFriendlyByteBuf, SkinData> CODEC = StreamCodec.composite(
+            ByteBufCodecs.stringUtf8(40), SkinData::hash, ByteBufCodecs.byteArray(dev.herovr.suit.SuitSkins.MAX_BYTES), SkinData::png, SkinData::new);
+        @Override public Type<SkinData> type() { return TYPE; }
+    }
+
     /** Rumble a hand (0 left, 1 right, 2 both). */
     public record Buzz(int hands, float seconds, float strength) implements CustomPacketPayload {
         public static final Type<Buzz> TYPE = Net.type("buzz");
@@ -135,7 +165,7 @@ public final class Net {
     public static Consumer<CustomPacketPayload> toClient = p -> {};
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("3");
+        var r = e.registrar("4");
         r.playToServer(Use.TYPE, Use.CODEC, Net::onUse);
         r.playToServer(Select.TYPE, Select.CODEC, Net::onSelect);
         r.playToServer(Action.TYPE, Action.CODEC, Net::onAction);
@@ -148,6 +178,10 @@ public final class Net {
         r.playToServer(Gesture.TYPE, Gesture.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) StrengthAbilities.gesture(sp, p.kind, p.side, p.pos, p.dir, p.strength); });
         r.playToClient(Holding.TYPE, Holding.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Acted.TYPE, Acted.CODEC, (p, c) -> toClient.accept(p));
+        r.playToServer(EditSuit.TYPE, EditSuit.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) dev.herovr.suit.Suits.edit(sp, p.name, p.skin, p.showGear); });
+        r.playToServer(UploadSkin.TYPE, UploadSkin.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) dev.herovr.suit.Suits.upload(sp, p.png, p.slim); });
+        r.playToServer(AskSkin.TYPE, AskSkin.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) dev.herovr.suit.Suits.wantsSkin(sp, p.hash); });
+        r.playToClient(SkinData.TYPE, SkinData.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Buzz.TYPE, Buzz.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Danger.TYPE, Danger.CODEC, (p, c) -> toClient.accept(p));
     }

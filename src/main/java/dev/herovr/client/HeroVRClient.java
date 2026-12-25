@@ -5,6 +5,8 @@ import dev.herovr.ability.Abilities;
 import dev.herovr.client.anim.Anims;
 import dev.herovr.client.magic.Drawing;
 import dev.herovr.client.magic.TomeScreen;
+import dev.herovr.client.suit.SuitLooks;
+import dev.herovr.client.suit.SuitScreen;
 import dev.herovr.client.swing.Swing;
 import dev.herovr.client.wheel.VrWheel;
 import dev.herovr.client.wheel.WheelScreen;
@@ -55,6 +57,7 @@ public final class HeroVRClient {
                 case Net.Buzz b -> { for (Side s : Side.values()) if (b.hands() == 2 || b.hands() == s.ordinal()) VRClient.rumble(s, b.seconds(), b.strength()); }
                 case Net.Holding h -> { if (someone(h.entityId()) instanceof Player o) Anims.hold(o, h.side(), h.ability().map(Abilities::get).orElse(null)); }
                 case Net.Acted a -> { if (someone(a.entityId()) instanceof Player o && Abilities.get(a.ability()) != null) Anims.act(o, a.side(), Abilities.get(a.ability())); }
+                case Net.SkinData s -> SuitLooks.receive(s.hash(), s.png());
                 case Net.Danger d -> Hud.danger(d.at());
                 default -> {}
             }
@@ -65,6 +68,7 @@ public final class HeroVRClient {
         bus.addListener((RegisterMenuScreensEvent e) -> {
             e.register(ModContent.GEAR_MENU.get(), GearScreen::new);
             e.register(ModContent.BENCH_MENU.get(), BenchScreen::new);
+            e.register(ModContent.SUIT_MENU.get(), SuitScreen::new);
         });
         bus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(HeroVR.id("hud"), Hud::render));
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
@@ -105,6 +109,7 @@ public final class HeroVRClient {
         Beams.clear();
         Drawing.clear();
         Anims.clear();
+        SuitLooks.clear();
         Hud.clear();
         VrWheel.close(false);
     }
@@ -123,6 +128,7 @@ public final class HeroVRClient {
         Gestures.tick(mc.player);
         HandButtons.feel(mc.player);
         Anims.tick(mc);
+        SuitLooks.tick(mc);
         FirstPersonArms.tick(mc.player);
         WindSound.tick(mc.player);
         Beams.tick();
@@ -135,6 +141,10 @@ public final class HeroVRClient {
         if (reading != wasReading) PacketDistributor.sendToServer(new Net.Action(reading ? 3 : 4));
         wasReading = reading;
         while (Keys.GEAR.consumeClick()) PacketDistributor.sendToServer(new Net.Action(0));
+        while (Keys.SUIT.consumeClick()) {
+            if (Loadout.of(mc.player).item(GearSlot.SUIT) != null) new dev.herovr.client.wheel.WheelEntry(Abilities.SUIT_UP).choose(mc.player);
+            else mc.player.displayClientMessage(Component.translatable("message.herovr.no_suit"), true);
+        }
         while (Keys.TOME.consumeClick()) {
             if (Loadout.of(mc.player).item(GearSlot.TOME) != null || mc.player.isHolding(ModContent.TOME.get())) mc.setScreen(new TomeScreen());
             else mc.player.displayClientMessage(Component.translatable("message.herovr.no_tome"), true);

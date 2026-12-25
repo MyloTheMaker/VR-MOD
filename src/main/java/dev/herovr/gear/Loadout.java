@@ -5,6 +5,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.herovr.ability.Abilities;
 import dev.herovr.ability.Ability;
 import dev.herovr.ability.PowerServer;
+import dev.herovr.suit.SuitItem;
+import dev.herovr.suit.Suits;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -49,11 +51,13 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
     /** Server only: tidy up, save, sync, and tell abilities that got switched off by the change. */
     public static void set(ServerPlayer p, Loadout next) {
         Loadout before = of(p);
+        String was = Suits.heroName(p);
         Loadout after = next.tidy();
         p.setData(ModContent.LOADOUT, after);
         for (ResourceLocation id : before.on) if (!after.on.contains(id)) toggled(p, id, false);
         for (ResourceLocation id : after.on) if (!before.on.contains(id)) toggled(p, id, true);
         PowerServer.gearChanged(p, after);
+        if (!was.equals(Suits.heroName(p))) p.refreshDisplayName();
         if (!after.isBare() && Awards.give(p, "suit_up"))
             p.sendSystemMessage(net.minecraft.network.chat.Component.translatable(dev.herovr.vr.VR.isVR(p) ? "tip.herovr.vr" : "tip.herovr.flat"));
     }
@@ -63,7 +67,23 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
         if (a != null) a.toggled(p, on);
     }
 
+    /** What counts as worn there: the suit's gear while you're suited up, otherwise (or where the suit has nothing) your own. */
     public ItemStack gear(GearSlot slot) {
+        if (slot != GearSlot.SUIT && suited()) {
+            ItemStack s = SuitItem.data(own(GearSlot.SUIT)).stack(slot);
+            if (!s.isEmpty()) return s;
+        }
+        return own(slot);
+    }
+
+    /** Wearing a super suit, and suited up. */
+    public boolean suited() { return own(GearSlot.SUIT).getItem() instanceof SuitItem && on.contains(Abilities.SUIT_UP.id); }
+
+    /** Should this gear be drawn? A suit can hide it. */
+    public boolean showsGear() { return !suited() || SuitItem.data(own(GearSlot.SUIT)).showGear(); }
+
+    /** What is really in the slot. */
+    public ItemStack own(GearSlot slot) {
         return slot.ordinal() < gear.size() ? gear.get(slot.ordinal()) : ItemStack.EMPTY;
     }
 
@@ -107,10 +127,12 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
 
     public Loadout withGear(GearSlot slot, ItemStack stack) {
         List<ItemStack> g = new ArrayList<>();
-        for (GearSlot s : GearSlot.values()) g.add(s == slot ? stack.copy() : gear(s));
+        for (GearSlot s : GearSlot.values()) g.add(s == slot ? stack.copy() : own(s));
         Loadout next = new Loadout(List.copyOf(g), left, right, powers, on);
+        // putting a suit on suits you up
+        if (slot == GearSlot.SUIT && stack.getItem() instanceof SuitItem && !ItemStack.matches(own(slot), stack)) next = next.withOn(Abilities.SUIT_UP, true);
         // a new gadget on a wrist is what you want to use
-        if (slot.side != null && stack.getItem() instanceof GearItem item && !gear(slot).is(item))
+        if (slot.side != null && stack.getItem() instanceof GearItem item && !own(slot).is(item))
             for (Ability a : item.abilities) if (a.handed) return next.withSelected(slot.side, a);
         return next;
     }
@@ -132,10 +154,9 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
     public static void fixSlots(ServerPlayer p) {
         Loadout l = of(p), fixed = l;
         for (GearSlot s : GearSlot.values()) {
-            GearItem g = l.item(s);
-            if (g == null || g.type == s.type) continue;
+            if (!(l.own(s).getItem() instanceof GearItem g) || g.type == s.type) continue;
             fixed = fixed.withGear(s, ItemStack.EMPTY);
-            ItemStack back = l.gear(s).copy();
+            ItemStack back = l.own(s).copy();
             if (!p.getInventory().add(back)) p.drop(back, false);
         }
         if (fixed != l) set(p, fixed);

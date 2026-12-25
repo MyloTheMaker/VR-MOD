@@ -12,6 +12,7 @@ server and the players' games.
 | Fire a wrist | that hand's trigger or grip, hand empty | **left / right mouse** with an empty main hand, or **V / B** any time |
 | Ability wheel | **grab your chest** (squeeze once), then point at an icon and squeeze. Quick way: hold a squeeze on your other wrist, move to an icon, let go | hold **R** and let go = both wrists; tap **R** and click = that side |
 | Read the spell tome | on the wheel | **J**, or on the wheel |
+| Suit up / down | on the wheel | **U**, or on the wheel |
 | Powers on/off | on the wheel | **N**, or on the wheel |
 | Normal click | turn powers off, or hold something | sneak + click |
 
@@ -29,6 +30,16 @@ server and the players' games.
 
 Make it on a crafting table: iron, redstone, iron / iron, crafting table, iron / iron, nothing, iron. It makes all the gear from
 what's in your inventory, and recolors the three parts of anything you put in its slot.
+
+## Super Suits
+
+Make a Super Suit at the bench, then open the bench's **Suits** page and put it in. Merge gear into it piece by piece or all
+at once with "Merge what I'm wearing", name it, and choose a skin: a built-in one, one of your own files, or a player's by
+name. Wear it like any gear. **U** or the wheel suits you up and down.
+
+Your own skins are 64x64 PNG files in `config/herovr/skins`. The server keeps the ones in use in `(world)/herovr_skins`.
+Suits' looks and names are in `suit/` and `client/suit/`; a new built-in skin is a picture in `textures/suit/`, its name in
+`SuitSkins.BUILT_IN` and a line in the language file.
 
 ## Adding a gadget
 

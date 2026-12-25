@@ -36,16 +36,26 @@ wear() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep
 rcon "tp Tester 0 -60 0 0 0"
 if [ "$MODE" = flat ]; then
   for g in ricochet_shield web_shooter spell_tome; do wear $g; done
-  sleep 2; hold b; sleep 0.5; up b; sleep 0.2; shot 01-sling; sleep 2.5
-  rcon "tp Tester 0 -44 14 0 -28"; sleep 0.1; hold v; sleep 0.45; shot 02-swing; sleep 0.5; shot 03-swing; up v; sleep 0.2; shot 04-fling; sleep 3
-  rcon "tp Tester 0 -60 0 0 0" "clear Tester" "summon husk 0 -60 9 {NoAI:1b}"; wear repulsor_gauntlet; rcon "clear Tester"; wear strength_bracer; rcon "clear Tester"; sleep 0.8
-  rcon "data get entity Tester neoforge:attachments"; hold v; sleep 1; shot 05-power-left; up v; sleep 0.06; shot 06-power-left; sleep 1; hold b; sleep 1; shot 07-power-right; up b; sleep 0.06; shot 08-power-right; sleep 1
-  # the tome alone casts
-  xdotool key g; sleep 1.2; for x in 575 647; do xdotool mousemove $x 303; sleep 0.3; xdotool keydown Shift_L; xdotool click 1; xdotool keyup Shift_L; sleep 0.4; done; xdotool key Escape; sleep 0.8
-  hold v; sleep 0.3; for i in $(seq 12); do xdotool mousemove_relative -- 9 -14; sleep 0.05; done; for i in $(seq 12); do xdotool mousemove_relative -- 9 14; sleep 0.05; done; sleep 0.4; shot 09-drawing; up v; sleep 0.25; shot 10-cast; sleep 0.6
-  for g in levitation_cloak size_belt; do wear $g; done
-  xdotool key F5; sleep 0.3; xdotool key F5; sleep 0.4; shot 11-suited
-  rcon "kill @e[type=husk]"
+  for g in levitation_cloak sense_mask size_belt; do wear $g; done
+  mkdir -p run/config/herovr/skins; cp src/main/resources/assets/herovr/textures/suit/ember.png run/config/herovr/skins/my_own.png
+  rcon "clear Tester" "setblock 0 -59 2 herovr:heros_bench" "give Tester herovr:super_suit"; xdotool key 9; sleep 1; xdotool click 3; sleep 1.5; shot 01-bench
+  click() { xdotool mousemove $1 $2; sleep 0.25; xdotool click 1; sleep 0.7; }
+  click 828 170; sleep 1; shot 02-suits-empty
+  # window is 278x224 at gui scale 2: its corner is at (362, 136)
+  xdotool mousemove 490 546; sleep 0.2; xdotool keydown Shift_L; xdotool click 1; xdotool keyup Shift_L; sleep 0.8
+  click 516 356; sleep 0.8; shot 03-merged
+  click 760 198; xdotool type --delay 60 "Nova Nine"; xdotool key Return; sleep 0.6
+  click 760 290; shot 04-builtin; click 760 334; shot 05-voltage
+  xdotool mousemove 760 310; for i in 1 2 3; do xdotool click 5; sleep 0.2; done; click 760 356; sleep 1; shot 06-own-file
+  click 382 188; xdotool mousemove 490 546; sleep 0.2; xdotool click 1; sleep 0.5; xdotool key Escape; sleep 0.8
+  rcon "data get entity Tester Inventory" "setblock 0 -59 2 air"
+  xdotool key 1; sleep 0.4; xdotool click 3; sleep 0.3; shot 07-suiting; sleep 1.5; shot 08-suited-hands
+  xdotool key F5; sleep 0.5; shot 09-back; xdotool key F5; sleep 0.5; shot 10-front
+  xdotool key t; sleep 0.5; xdotool type --delay 40 "Hello citizens"; xdotool key Return; sleep 0.8; shot 11-chat
+  rcon "data get entity Tester neoforge:attachments" "list"
+  xdotool key u; sleep 0.35; shot 12-down-anim; sleep 1.5; shot 13-down; xdotool key t; sleep 0.5; xdotool type --delay 40 "just me"; xdotool key Return; sleep 0.8; shot 14-chat-own
+  xdotool key F5; xdotool key u; sleep 1.5; xdotool key r; sleep 0.8; shot 15-wheel; xdotool key Escape; sleep 0.5; xdotool key g; sleep 1; shot 16-gear; xdotool key Escape
+  ls -la /tmp/srv/run/world/herovr_skins; grep -E "\[Server thread.*(<|joined)" server.log | tail -4
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2

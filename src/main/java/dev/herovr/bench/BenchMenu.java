@@ -15,8 +15,8 @@ import net.minecraft.world.item.ItemStack;
 
 /** The bench: buttons 0 and up make things; from PAINT on, they color a part of what's in the slot. */
 public class BenchMenu extends AbstractContainerMenu {
-    /** PAINT + part * 100 + palette index. RESET = back to its own colors. */
-    public static final int PAINT = 10000, RESET = 9999;
+    /** PAINT + part * 100 + palette index. RESET = back to its own colors, SUITS = over to the Suits page. */
+    public static final int PAINT = 10000, RESET = 9999, SUITS = 9998;
 
     private final ContainerLevelAccess access;
     private final SimpleContainer box = new SimpleContainer(1);
@@ -36,6 +36,11 @@ public class BenchMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player p, int id) {
+        if (id == SUITS) {
+            access.execute((l, pos) -> p.openMenu(new net.minecraft.world.SimpleMenuProvider((i, inv, pl) -> new dev.herovr.suit.SuitMenu(i, inv, ContainerLevelAccess.create(l, pos)),
+                net.minecraft.network.chat.Component.translatable("container.herovr.suits"))));
+            return true;
+        }
         if (id == RESET || id >= PAINT) {
             ItemStack s = painting();
             if (!(s.getItem() instanceof GearItem)) return false;

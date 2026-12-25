@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "tag": "minecraft:wool",
+      "count": 8
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 2
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "herovr:super_suit",
+    "count": 1
+  }
+}

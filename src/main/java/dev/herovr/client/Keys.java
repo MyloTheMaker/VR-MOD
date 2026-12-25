@@ -23,9 +23,11 @@ public final class Keys {
 
     public static final KeyMapping TOME = key("tome", GLFW.GLFW_KEY_J);
 
+    public static final KeyMapping SUIT = key("suit", GLFW.GLFW_KEY_U);
+
     public static KeyMapping power(Side side) { return side == Side.LEFT ? LEFT : RIGHT; }
 
     static void register(RegisterKeyMappingsEvent e) {
-        for (KeyMapping k : new KeyMapping[]{WHEEL, GEAR, LEFT, RIGHT, POWERS, TOME}) e.register(k);
+        for (KeyMapping k : new KeyMapping[]{WHEEL, GEAR, LEFT, RIGHT, POWERS, TOME, SUIT}) e.register(k);
     }
 }

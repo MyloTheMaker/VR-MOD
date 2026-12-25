@@ -2,6 +2,7 @@ package dev.herovr.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.herovr.client.suit.SuitLooks;
 import dev.herovr.gear.GearItem;
 import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.Loadout;
@@ -22,8 +23,8 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
 
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, float limbSwing, float limbAmount, float partial, float age, float headYaw, float headPitch) {
-        Loadout l = Loadout.of(p);
-        if (p.isInvisible() || l.isBare()) return;
+        Loadout l = SuitLooks.loadout(p);
+        if (p.isInvisible() || l.isBare() || !l.showsGear()) return;
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         // your own hands and face are drawn (or left out) separately when you look through your own eyes in VR
         boolean ownEyes = p == Minecraft.getInstance().player && VRClient.ownEyes();
@@ -35,7 +36,7 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         }
         for (GearSlot slot : GearSlot.values()) {
             ItemStack stack = l.gear(slot);
-            if (slot.side != null || !(stack.getItem() instanceof GearItem)) continue;
+            if (slot.side != null || slot == GearSlot.SUIT || !(stack.getItem() instanceof GearItem)) continue;
             if (slot == GearSlot.HEAD && ownEyes) continue;
             pose.pushPose();
             switch (slot.type) {

@@ -14,9 +14,10 @@ public enum GearSlot {
     BELT(Type.BELT, null),
     LEFT_WRIST(Type.WRIST, Side.LEFT),
     RIGHT_WRIST(Type.WRIST, Side.RIGHT),
-    TOME(Type.TOME, null);
+    TOME(Type.TOME, null),
+    SUIT(Type.SUIT, null);
 
-    public enum Type { HEAD, BACK, BELT, WRIST, TOME }
+    public enum Type { HEAD, BACK, BELT, WRIST, TOME, SUIT }
 
     public final Type type;
     @Nullable public final Side side;

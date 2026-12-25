@@ -18,7 +18,7 @@ public class GearMenu extends AbstractContainerMenu {
         SimpleContainer box = new SimpleContainer(GEAR);
         if (inv.player instanceof ServerPlayer sp) {
             Loadout l = Loadout.of(sp);
-            for (GearSlot s : GearSlot.values()) box.setItem(s.ordinal(), l.gear(s).copy());
+            for (GearSlot s : GearSlot.values()) box.setItem(s.ordinal(), l.own(s).copy());
             box.addListener(c -> save(sp, c));
         }
         for (GearSlot s : GearSlot.values()) addSlot(new Slot(box, s.ordinal(), x(s), y(s)) {
@@ -38,14 +38,14 @@ public class GearMenu extends AbstractContainerMenu {
     }
 
     public static int y(GearSlot s) {
-        return switch (s) { case HEAD -> 20; case BACK, TOME -> 20; case BELT -> 60; case LEFT_WRIST, RIGHT_WRIST -> 50; };
+        return switch (s) { case HEAD -> 20; case BACK, TOME -> 20; case SUIT -> 40; case BELT -> 60; case LEFT_WRIST, RIGHT_WRIST -> 50; };
     }
 
     private static void save(ServerPlayer p, Container c) {
         Loadout l = Loadout.of(p);
         boolean changed = false;
         for (GearSlot s : GearSlot.values()) {
-            if (!ItemStack.matches(l.gear(s), c.getItem(s.ordinal()))) {
+            if (!ItemStack.matches(l.own(s), c.getItem(s.ordinal()))) {
                 l = l.withGear(s, c.getItem(s.ordinal()));
                 changed = true;
             }

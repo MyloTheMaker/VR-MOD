@@ -43,4 +43,11 @@ public final class HeroConfig {
         .define("haptics", true);
 
     public static final ModConfigSpec SPEC = B.build();
+
+    // ---- the server's say (world/serverconfig/herovr-server.toml)
+    private static final ModConfigSpec.Builder S = new ModConfigSpec.Builder();
+    public static final ModConfigSpec.BooleanValue ALLOW_SKIN_UPLOADS = S
+        .comment("Players may use their own picture files as super suit skins. Off = only the built-in ones and other accounts' skins.")
+        .define("allowSkinUploads", true);
+    public static final ModConfigSpec SERVER_SPEC = S.build();
 }

@@ -23,6 +23,8 @@ public final class HeroVR {
         bus.addListener(Net::register);
         NeoForge.EVENT_BUS.register(ServerEvents.class);
         container.registerConfig(ModConfig.Type.CLIENT, HeroConfig.SPEC);
+        container.registerConfig(ModConfig.Type.SERVER, HeroConfig.SERVER_SPEC);
+        NeoForge.EVENT_BUS.addListener(dev.herovr.suit.Suits::nameFormat);
     }
 
     public static ResourceLocation id(String path) {

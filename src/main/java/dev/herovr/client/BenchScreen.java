@@ -93,6 +93,9 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
                 g.pose().popPose();
             }
         }
+        boolean suits = in(mx, my, 196, 5, 46, 13);
+        g.fill(x + 196, y + 5, x + 242, y + 18, suits ? EDGE : LINE);
+        g.drawCenteredString(font, Component.translatable("bench.herovr.suits"), x + 219, y + 8, 0xFFD0DCE2);
         for (Slot s : menu.slots) {
             g.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, s.index == 0 ? EDGE : LINE);
             g.fill(x + s.x, y + s.y, x + s.x + 16, y + s.y + 16, PANEL);
@@ -108,7 +111,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         pose.pushPose();
         pose.translate(x + 131, y + 44, 150);
         GearItem gear = (GearItem) stack.getItem();
-        float size = gear == dev.herovr.gear.ModContent.SHIELD.get() ? 38 : switch (gear.type) { case BACK -> 28; case WRIST -> 80; case HEAD, BELT -> 58; case TOME -> 66; };
+        float size = gear == dev.herovr.gear.ModContent.SHIELD.get() ? 38 : switch (gear.type) { case BACK -> 28; case WRIST -> 80; case HEAD, BELT -> 58; case TOME -> 66; case SUIT -> 34; };
         pose.scale(size, -size, size);
         pose.mulPose(Axis.XP.rotationDegrees(18));
         pose.mulPose(Axis.YP.rotationDegrees(spin * 1.6f));
@@ -155,6 +158,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (in(mx, my, 196, 5, 46, 13)) { press(BenchMenu.SUITS); return true; }
         int r = recipeAt(mx, my);
         if (r >= 0) {
             if (recipes().get(r).value().canMake(minecraft.player.getInventory())) press(r);

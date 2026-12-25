@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:super_suit"
+    },
+    "title": {
+      "translate": "advancement.herovr.super_suit"
+    },
+    "description": {
+      "translate": "advancement.herovr.super_suit.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:suit_up"
+}

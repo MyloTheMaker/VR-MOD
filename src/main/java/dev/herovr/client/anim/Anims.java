@@ -105,6 +105,11 @@ public final class Anims {
             Clip.start().key(5).arm(-20, -20, 4).other(-20, -20, 4).fp(-0.12f, -0.1f, 0.05f, 0, 0, 0).fpOther(-0.12f, -0.1f, 0.05f, 0, 0, 0)
                 .key(12).arm(-30, 0, 85).other(-30, 0, 85).legs(12, -4).fp(0.3f, 0.3f, -0.25f, 0, 0, -28).fpOther(0.3f, 0.3f, -0.25f, 0, 0, -28)
                 .key(17).key(24).arm(0, 0, 10).other(0, 0, 10).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        // fists together at the chest, then the suit snaps on: arms down and out, chest forward
+        register(Abilities.SUIT_UP, null,
+            Clip.start().key(4).arm(-58, -44, 0).other(-58, -44, 0).fp(-0.4f, 0.08f, -0.02f, 6, 32, 8).fpOther(-0.4f, 0.08f, -0.02f, 6, 32, 8).key(8)
+                .key(11).arm(14, 0, 34).other(14, 0, 34).legs(6, -6).fp(0.24f, -0.04f, -0.22f, -8, -8, -18).fpOther(0.24f, -0.04f, -0.22f, -8, -8, -18)
+                .key(18).arm(10, 0, 28).other(10, 0, 28).key(25).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
         register(Abilities.HERO_VISION, null,
             Clip.start().key(4).arm(-138, -32, 0).fp(-0.12f, 0.42f, 0.05f, 24, 12, 26).key(10).arm(-142, -34, 0).fp(-0.13f, 0.44f, 0.05f, 26, 12, 28).key(16).arm(0, 0, 0).fp(0, 0, 0, 0, 0, 0));
         register(Abilities.SHRINK, null,

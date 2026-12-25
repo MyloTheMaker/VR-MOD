@@ -48,6 +48,7 @@ public final class ServerEvents {
             if (a != null && a.kind != Ability.Kind.TOGGLE) clean = clean.withOn(a, false);
         }
         if (clean != l) Loadout.set(p, clean);
+        p.refreshDisplayName();
     }
 
     @SubscribeEvent

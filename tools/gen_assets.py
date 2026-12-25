@@ -97,6 +97,9 @@ worn("spell_tome", (236, 224, 196), box([5, 4.5, 7.2], [11, 12, 7.7], "a"), box(
      box([5.3, 4.8, 7.6], [10.7, 11.7, 9.1], "d"), box([10, 11, 7], [11.2, 12.2, 9.7], "b"), box([10, 4.3, 7], [11.2, 5.5, 9.7], "b"),
      disc(8.1, 8.3, 2.8, 9.4, 9.8, "c"), box([10.8, 7.6, 7.4], [11.3, 8.9, 9.3], "b"))
 
+worn("super_suit", DARK, box([4, -4, 6], [12, 8, 10], "a"), box([4.6, 1, 5.7], [11.4, 7, 6.1], "b"), disc(8, 4, 3.6, 5.2, 5.9, "c"),
+     box([1, 2, 6.3], [4, 8, 9.7], "a"), box([12, 2, 6.3], [15, 8, 9.7], "a"), box([3.8, -4.4, 5.8], [12.2, -2.6, 10.2], "b"), box([5, 7.6, 6.6], [11, 8.8, 9.4], "b"))
+
 # ---------------------------------------------------------------- inventory icons: layer 0 keeps its colors, 1 to 3 are tinted
 def icon(name, fn):
     none = (0, 0, 0, 0)
@@ -148,7 +151,10 @@ def tome(d, p, s, g, k):
     d.rectangle([3, 1, 12, 14], fill=shade(p, .95)); d.rectangle([12, 2, 13, 13], fill=k((236, 224, 196))); d.rectangle([3, 1, 4, 14], fill=shade(p, .7)); d.line([(5, 1), (12, 1)], fill=shade(p, 1.1))
     for x, y in ((11, 1), (11, 13)): d.rectangle([x, y, x + 1, y + 1], fill=s)
     d.polygon([(8, 4), (11, 7), (8, 10), (5, 7)], fill=g); d.point((8, 7), fill=k(DARK)); d.line([(6, 12), (9, 12)], fill=s)
-for n, f in dict(web_shooter=web_shooter, repulsor_gauntlet=repulsor, ricochet_shield=shield, levitation_cloak=cloak, sense_mask=mask, size_belt=belt,
+def suit(d, p, s, g, k):
+    d.polygon([(4, 2), (11, 2), (14, 5), (12, 8), (11, 7), (11, 14), (4, 14), (4, 7), (3, 8), (1, 5)], fill=shade(p, .95)); d.line([(4, 2), (1, 5)], fill=shade(p, 1.1))
+    d.polygon([(5, 2), (10, 2), (8, 5), (7, 5)], fill=s); d.rectangle([4, 11, 11, 12], fill=s); d.rectangle([6, 6, 9, 9], fill=g); d.point([(6, 6), (9, 6), (6, 9), (9, 9)], fill=s); d.rectangle([7, 7, 8, 8], fill=k((255, 255, 255, 255)))
+for n, f in dict(super_suit=suit, web_shooter=web_shooter, repulsor_gauntlet=repulsor, ricochet_shield=shield, levitation_cloak=cloak, sense_mask=mask, size_belt=belt,
                  strength_bracer=bracer, gravity_glove=glove, spell_tome=tome).items(): icon(n, f)
 
 # ---------------------------------------------------------------- the Hero's Bench
@@ -242,11 +248,109 @@ def g_read(d):
     d.polygon([(8, 30), (60, 40), (60, 108), (8, 98)], fill=W); d.polygon([(120, 30), (68, 40), (68, 108), (120, 98)], fill=W)
     ring(d, 94, 68, 15, (190, 120, 255, 255), 7)
     for y in (52, 66, 80): d.line([(18, y), (50, y + 6)], fill=(120, 130, 142, 255), width=5)
+def g_suit(d):
+    d.polygon([(40, 14), (88, 14), (118, 40), (102, 62), (92, 54), (92, 118), (36, 118), (36, 54), (26, 62), (10, 40)], fill=W); d.polygon([(48, 14), (80, 14), (64, 36)], fill=(90, 100, 112, 255))
+    dot(d, 64, 66, 17, C); dot(d, 64, 66, 8, W); d.rectangle([36, 98, 92, 107], fill=(90, 100, 112, 255))
 def g_powers(d):
     d.arc([22, 26, 106, 110], -55, 235, fill=W, width=13); d.line([(64, 12), (64, 62)], fill=C, width=13)
 for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_yank, repulsor_blast=g_blast, repulsor_thrust=g_thrust, shield_throw=g_shield,
                  power_punch=g_punch, thunderclap=g_clap, telekinesis=g_tele, cast=g_cast, read_tome=g_read,
+                 suit_up=g_suit,
                  levitate=g_levitate, hero_vision=g_vision, shrink=g_shrink, grow=g_grow, powers=g_powers).items(): glyph(n, f)
+
+# ---------------------------------------------------------------- suit skins: 64x64, wide arms, all our own designs
+PARTS = dict(head=(0, 0, 8, 8, 8), hat=(32, 0, 8, 8, 8), body=(16, 16, 8, 12, 4), jacket=(16, 32, 8, 12, 4), rarm=(40, 16, 4, 12, 4), rsleeve=(40, 32, 4, 12, 4),
+             larm=(32, 48, 4, 12, 4), lsleeve=(48, 48, 4, 12, 4), rleg=(0, 16, 4, 12, 4), rpants=(0, 32, 4, 12, 4), lleg=(16, 48, 4, 12, 4), lpants=(0, 48, 4, 12, 4))
+class Skin:
+    def __init__(self, name): self.name, self.im = name, Image.new("RGBA", (64, 64)); random.seed(name)
+    def face(self, part, f):
+        u, v, w, h, d = PARTS[part]
+        return {"top": (u + d, v, w, d), "bottom": (u + d + w, v, w, d), "right": (u, v + d, d, h), "front": (u + d, v + d, w, h), "left": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}[f]
+    def px(self, part, f, x, y, col):
+        fx, fy, w, h = self.face(part, f)
+        if 0 <= x < w and 0 <= y < h and col: self.im.putpixel((fx + x, fy + y), col if len(col) == 4 else col + (255,))
+    def fill(self, part, col, rows=None):
+        """The whole part, or only those rows of its sides, lightly shaded: lit from above, darker at the edges."""
+        for f in ("top", "bottom", "right", "front", "left", "back"):
+            _, _, w, h = self.face(part, f)
+            if rows and f in ("top", "bottom"): continue
+            for x in range(w):
+                for y in range(h):
+                    if rows and y not in rows: continue
+                    k = {"top": 1.1, "bottom": .7, "front": 1, "back": .92}.get(f, .88) * (1.06 - .16 * y / max(1, h - 1)) * (.93 if x in (0, w - 1) and f in ("front", "back") else 1) + random.uniform(-.025, .025)
+                    self.px(part, f, x, y, shade(col, k))
+    def rows(self, part, col, *rows): self.fill(part, col, rows)
+    def art(self, part, f, x, y, lines, **cols):
+        """Little drawings: one letter per pixel, a dot leaves what's there."""
+        for j, l in enumerate(lines):
+            for i, c in enumerate(l):
+                if c != ".": self.px(part, f, x + i, y + j, cols[c])
+    def limbs(self, parts, col, *rows):
+        for p in parts: self.rows(p, col, *rows) if rows else self.fill(p, col)
+    def save(self): self.im.save(path(f"{A}/textures/suit/{self.name}.png"))
+ARMS, LEGS, SKINTONE = ("rarm", "larm"), ("rleg", "lleg"), (198, 146, 112)
+
+def dusk():  # plum and charcoal, hooded, a crescent
+    s = Skin("dusk"); P, K, M = (74, 48, 104), (38, 36, 50), (226, 214, 160)
+    s.fill("head", K); s.fill("body", P); s.limbs(ARMS, P); s.limbs(LEGS, K)
+    s.art("head", "front", 0, 3, ["........", ".MM..MM.", ".MMM.MM.".replace("MMM.", "MM..")], M=(240, 236, 210))
+    s.fill("hat", P); [s.px("hat", "front", x, y, (0, 0, 0, 0)) for x in range(1, 7) for y in range(2, 8)]
+    s.limbs(ARMS, K, 8, 9, 10, 11); s.limbs(ARMS, M, 7); s.limbs(LEGS, P, 8, 9, 10, 11); s.limbs(LEGS, M, 7)
+    s.art("body", "front", 1, 2, ["..MMM.", ".MM...", ".M....", ".MM...", "..MMM."], M=M); s.rows("body", K, 9, 10); s.art("body", "front", 3, 9, ["MM", "MM"], M=M)
+    for x in range(8): [s.px("body", "back", x, y, shade(K, 1.1)) for y in range(12) if abs(x - 3.5) < 1 + y / 4]
+    s.save()
+def voltage():  # black and bright yellow with bolts
+    s = Skin("voltage"); Y, K, W2 = (246, 206, 48), (40, 42, 50), (250, 250, 236)
+    s.fill("head", K); s.fill("body", K); s.limbs(ARMS, K); s.limbs(LEGS, K)
+    s.rows("head", Y, 0, 1); s.art("head", "front", 0, 2, ["YY....YY", "Y......Y", ".WW..WW.", ".WW..WW."], Y=Y, W=W2); s.art("head", "top", 0, 0, ["YYYYYYYY"] * 8, Y=Y)
+    s.art("body", "front", 1, 1, ["...YYY", "..YYY.", ".YYY..", "YYYYYY", "..YYY.", ".YYY..", ".YY...", "YY...."], Y=Y); s.rows("body", Y, 10)
+    for a in ARMS:
+        s.rows(a, Y, 8, 9, 10, 11)
+        for f in ("front", "right", "left", "back"): s.art(a, f, 0, 1, ["..Y.", ".Y..", "YYYY", "..Y.", ".Y.."], Y=Y)
+    for l in LEGS:
+        s.rows(l, Y, 9, 10, 11)
+        for f in ("right", "left"): s.art(l, f, 0, 2, ["..Y.", ".Y..", "YYYY", "..Y.", ".Y.."], Y=Y)
+    s.save()
+def riptide():  # deep teal with foam waves
+    s = Skin("riptide"); T, D, F = (24, 128, 140), (16, 58, 84), (214, 244, 240)
+    s.fill("head", SKINTONE); s.fill("body", T); s.limbs(ARMS, T); s.limbs(LEGS, D)
+    s.rows("head", D, 0, 1); s.art("head", "top", 0, 0, ["DDDDDDDD"] * 8, D=D); s.art("head", "back", 0, 0, ["DDDDDDDD"] * 6, D=D)
+    for f in ("right", "left"): s.art("head", f, 0, 2, ["DDDDDDDD", "TTTTTTTT", "TTTTTTTT"], D=D, T=T)
+    s.art("head", "front", 0, 2, ["DDDDDDDD", "TTTTTTTT", "TFFTTFFT", "TTTTTTTT"], D=D, T=T, F=F); s.art("head", "front", 2, 6, ["MMMM"], M=(150, 92, 74))
+    wave = ["..FF....", ".F..F...", "F....FFF"]
+    for f in ("front", "back"): s.art("body", f, 0, 3, wave, F=F); s.art("body", f, 0, 6, ["DDDDDDDD"] * 6, D=D); s.art("body", f, 0, 5, ["F....FFF"], F=F)
+    for f in ("right", "left"): s.art("body", f, 0, 6, ["DDDD"] * 6, D=D)
+    s.limbs(ARMS, F, 6); s.limbs(ARMS, D, 7, 8, 9); s.limbs(LEGS, F, 7); s.limbs(LEGS, T, 8, 9, 10, 11)
+    s.save()
+def ember():  # coal cracking open, orange inside
+    s = Skin("ember"); C2, O2, R = (46, 38, 40), (255, 140, 36), (255, 214, 96)
+    for p in ("head", "body") + ARMS + LEGS: s.fill(p, C2)
+    s.art("head", "front", 0, 3, ["........", ".RR..RR.", "..O..O..", "........", "...OO..."], R=R, O=O2); s.art("head", "top", 1, 1, ["O..O.O", ".OO.O.", "..RR..", ".ORRO.", "O.OO.O", ".O..O."], O=O2, R=R)
+    s.art("body", "front", 0, 1, ["O......O", ".O.OO.O.", "..ORRO..", ".ORRRRO.", "..ORRO..", ".O.OO.O.", "O..O...O", "...O....", "..O.O..."], O=O2, R=R); s.art("body", "back", 1, 1, ["O....O", ".O..O.", "..OO..", "..RR..", ".O..O.", "O....O"], O=O2, R=R)
+    for p in ARMS + LEGS:
+        for f in ("front", "back", "right", "left"): s.art(p, f, 0, 2 + (f == "back"), [".O..", ".O..", "..O.", ".O.O", "O..."], O=O2)
+        s.rows(p, O2, 10); s.rows(p, R, 11)
+    s.save()
+def bulwark():  # white and moss green plates
+    s = Skin("bulwark"); W2, G2, S2 = (222, 224, 218), (92, 122, 70), (112, 118, 122)
+    s.fill("head", W2); s.fill("body", W2); s.limbs(ARMS, G2); s.limbs(LEGS, G2)
+    s.art("head", "front", 0, 0, ["WWGGGGWW", "WWGGGGWW", "SSSSSSSS", "KKKKKKKK", "SCCSSCCS", "WWSSSSWW", "WWWSSWWW", "WWWWWWWW"], W=W2, G=G2, S=S2, K=(60, 64, 68), C=(150, 232, 170)); s.art("head", "top", 2, 0, ["GGGG"] * 8, G=G2); s.art("head", "back", 2, 0, ["GGGG"] * 8, G=G2)
+    s.art("body", "front", 0, 0, ["SWWWWWWS", "WWWWWWWW", "WWGGGGWW", "WGGWWGGW", "WGWGGWGW", "WGGWWGGW", "WWGGGGWW", "SWWWWWWS", "SSSSSSSS"], W=W2, G=G2, S=S2); s.rows("body", S2, 9, 10); s.rows("body", G2, 11)
+    s.limbs(ARMS, W2, 0, 1, 2, 3); s.limbs(ARMS, S2, 4); s.limbs(ARMS, W2, 8, 9, 10, 11); s.limbs(LEGS, W2, 4, 5); s.limbs(LEGS, S2, 6); s.limbs(LEGS, W2, 8, 9, 10, 11)
+    for a, b in (("rsleeve", W2), ("lsleeve", W2)): s.rows(a, b, 0, 1, 2); s.art(a, "top", 0, 0, ["WWWW"] * 4, W=b)
+    s.save()
+def stardust():  # night blue, scattered stars, silver trim
+    s = Skin("stardust"); N2, V2, S2 = (28, 32, 84), (112, 66, 164), (214, 222, 240)
+    for p in ("head", "body") + ARMS + LEGS: s.fill(p, N2)
+    for p in ("head", "body") + ARMS + LEGS:
+        for f in ("front", "back", "left", "right", "top"):
+            _, _, w, h = s.face(p, f)
+            for _ in range(w * h // 10): s.px(p, f, random.randrange(w), random.randrange(h), random.choice([S2, (150, 170, 240), (240, 220, 170), V2, V2]))
+    s.art("head", "front", 0, 3, ["SSSSSSSS", "SWWSSWWS", "SSSSSSSS"], S=V2, W=(255, 255, 255))
+    s.art("body", "front", 0, 1, ["VVVVVVVV", ".VVSSVV.", "..SSSS..", "SSSWWSSS", ".SSWWSS.", "..SSSS..", ".SS..SS."], V=V2, S=S2, W=(255, 255, 255)); s.rows("body", S2, 10)
+    s.limbs(ARMS, S2, 7); s.limbs(ARMS, V2, 8, 9, 10, 11); s.limbs(LEGS, S2, 8); s.limbs(LEGS, V2, 9, 10, 11)
+    s.save()
+for f in (dusk, voltage, riptide, ember, bulwark, stardust): f()
 
 # ---------------------------------------------------------------- recipes: the bench on a crafting table, everything else on the bench
 js(f"{D}/recipe/heros_bench.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["IRI", "ICI", "I I"],
@@ -262,6 +366,7 @@ make("sense_mask", leather=3, ender_pearl=1, glowstone_dust=4)
 make("size_belt", leather=3, redstone=6, diamond=1, brown_mushroom=1)
 make("strength_bracer", iron_ingot=6, leather=2, blaze_powder=2)
 make("gravity_glove", leather=2, ender_pearl=2, amethyst_shard=6, diamond=1)
+make("super_suit", wool=8, iron_ingot=6, diamond=2, amethyst_shard=4)
 make("spell_tome", book=1, lapis_lazuli=8, amethyst_shard=4, gold_ingot=2)
 
 # ---------------------------------------------------------------- advancements: most are given by the code (gear/Awards), so their trigger is "impossible"
@@ -273,6 +378,7 @@ def adv(name, icon, parent=None, frame="task", criteria=None, **extra):
 adv("root", "heros_bench", criteria={"done": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "herovr:heros_bench"}]}}}, background="herovr:textures/block/heros_bench_side.png")
 adv("suit_up", "sense_mask", "root")
 adv("paint", "minecraft:magenta_dye", "root")
+adv("super_suit", "super_suit", "suit_up", "goal")
 adv("swing", "web_shooter", "suit_up")
 adv("landing", "minecraft:mace", "swing", "goal")
 adv("catch", "ricochet_shield", "suit_up")

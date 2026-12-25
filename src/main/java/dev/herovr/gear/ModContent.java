@@ -8,6 +8,9 @@ import dev.herovr.bench.HeroBenchBlock;
 import dev.herovr.entity.FireBoltEntity;
 import dev.herovr.entity.ShieldEntity;
 import dev.herovr.entity.WebShotEntity;
+import dev.herovr.suit.SuitData;
+import dev.herovr.suit.SuitItem;
+import dev.herovr.suit.SuitMenu;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -73,6 +76,13 @@ public final class ModContent {
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x46506E, 0x96A0B4, 0xA06EFF), Abilities.TELEKINESIS));
     public static final DeferredItem<GearItem> TOME = ITEMS.registerItem("spell_tome", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.TOME, new GearColors(0x78323C, 0xD6AA46, 0xBE78FF), Abilities.CAST, Abilities.READ_TOME));
+
+    /** What's merged into a super suit, its name and its skin. */
+    public static final Supplier<DataComponentType<SuitData>> SUIT_DATA = COMPONENTS.registerComponentType("suit", b ->
+        b.persistent(SuitData.CODEC).networkSynchronized(SuitData.STREAM_CODEC));
+    public static final DeferredItem<SuitItem> SUIT = ITEMS.registerItem("super_suit", p -> new SuitItem(p.rarity(Rarity.EPIC)));
+    public static final Supplier<MenuType<SuitMenu>> SUIT_MENU = MENUS.register("suits", () ->
+        new MenuType<>((id, inv) -> new SuitMenu(id, inv, ContainerLevelAccess.NULL), FeatureFlags.VANILLA_SET));
 
     public static final DeferredBlock<HeroBenchBlock> BENCH = BLOCKS.registerBlock("heros_bench", HeroBenchBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 6));

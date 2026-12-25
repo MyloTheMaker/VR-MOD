@@ -2,6 +2,15 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 
+## [0.4.0]
+### Added
+- **Super Suits:** made at the Hero's Bench, worn in the new Suit slot. On the bench's new Suits page you merge a whole set of gear into one (and can take pieces out again), give it a hero name and pick its skin, with a preview.
+- While you're suited up, all its gear counts as worn, you look like the suit, and chat, name tags and death messages show your hero name. The player list keeps your real name, and so does hovering over the name in chat.
+- **Suit up or down** from the wheel or with U. Your own gear stays on underneath and fills any slot the suit leaves empty.
+- **Suit skins:** six built-in ones, your own 64x64 PNG files (drop them on the window or put them in config/herovr/skins), or any player's skin by name. Everyone on the server sees them. Servers can turn file uploads off in herovr-server.toml.
+### Changed
+- The shared part of the mod talks a little differently, so server and players both need this version.
+
 ## [0.3.0]
 ### Added
 - **VR:** grab your chest to open the ability wheel. It stays open without holding: point at an icon (or reach for it) and squeeze. Squeezing an empty spot closes it. The quick hold on your other wrist still works.
