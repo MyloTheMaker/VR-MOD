@@ -30,6 +30,12 @@ public final class ClientAbilities {
             @Override public void tick(LocalPlayer p, Side side, Ability a) { Drawing.tick(p, side); }
             @Override public void release(LocalPlayer p, Side side, Ability a) { Drawing.finish(p, side); PowerInput.send(p, side, a, false); }
         });
+        register(Abilities.READ_TOME, new ClientAbility() {
+            @Override public void press(LocalPlayer p, Side side, Ability a) { net.minecraft.client.Minecraft.getInstance().setScreen(new dev.herovr.client.magic.TomeScreen()); }
+        });
+        register(Abilities.SHIELD_CHARGE, Moves.instant((p, side) -> Moves.charge(p)));
+        register(Abilities.GROUND_POUND, Moves.instant((p, side) -> Moves.pound(p)));
+        register(Abilities.QUICK_DODGE, Moves.instant((p, side) -> Moves.dodge(p)));
         register(Abilities.VOLT_DASH, Moves.instant(Moves::dash));
         register(Abilities.ROCKET_LEAP, Moves.instant((p, side) -> Moves.leap(p)));
         register(Abilities.AFTERBURNER, Moves.instant((p, side) -> Moves.burn(p)));

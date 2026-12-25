@@ -19,6 +19,8 @@ public final class Keys {
     public static final KeyMapping GEAR = key("gear", GLFW.GLFW_KEY_G);
     public static final KeyMapping LEFT = key("power_left", GLFW.GLFW_KEY_V);
     public static final KeyMapping RIGHT = key("power_right", GLFW.GLFW_KEY_B);
+    /** Held with a hand's mouse button or key: its second power. */
+    public static final KeyMapping SECOND = key("second_power", GLFW.GLFW_KEY_LEFT_ALT);
     public static final KeyMapping POWERS = key("toggle_powers", GLFW.GLFW_KEY_N);
 
     public static final KeyMapping TOME = key("tome", GLFW.GLFW_KEY_J);
@@ -30,6 +32,6 @@ public final class Keys {
     public static KeyMapping power(Side side) { return side == Side.LEFT ? LEFT : RIGHT; }
 
     static void register(RegisterKeyMappingsEvent e) {
-        for (KeyMapping k : new KeyMapping[]{WHEEL, GEAR, LEFT, RIGHT, POWERS, TOME, SUIT, SETTINGS}) e.register(k);
+        for (KeyMapping k : new KeyMapping[]{WHEEL, GEAR, LEFT, RIGHT, SECOND, POWERS, TOME, SUIT, SETTINGS}) e.register(k);
     }
 }

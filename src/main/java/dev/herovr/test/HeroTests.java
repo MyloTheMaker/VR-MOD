@@ -604,4 +604,64 @@ public final class HeroTests {
         h.assertTrue(arrow.isRemoved(), "catches the arrow");
         h.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void everyGadgetHasTwoPowers(GameTestHelper h) {
+        for (var i : ModContent.ITEMS.getEntries()) if (i.get() instanceof dev.herovr.gear.GearItem g) h.assertTrue(g.abilities.size() >= 2, i.getId() + " has only one");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void handsHaveTwoButtons(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.REPULSOR.toStack());
+        Loadout l = Loadout.of(p);
+        h.assertTrue(l.selected(Side.RIGHT) == Abilities.REPULSOR_BLAST && l.selected(Side.RIGHT, true) == Abilities.REPULSOR_THRUST, "blast and flight");
+        h.assertTrue(l.selected(Side.LEFT, true) == null, "nothing on the other hand");
+        Loadout.set(p, l.withSelected(Side.RIGHT, Abilities.REPULSOR_THRUST));
+        l = Loadout.of(p);
+        h.assertTrue(l.selected(Side.RIGHT) == Abilities.REPULSOR_THRUST && l.selected(Side.RIGHT, true) == Abilities.REPULSOR_BLAST, "they swap");
+        wear(p, GearSlot.HEAD, ModContent.MASK.toStack());
+        Loadout.set(p, Loadout.of(p).withSelected(Side.RIGHT, Abilities.QUICK_DODGE, true));
+        h.assertTrue(Loadout.of(p).selected(Side.RIGHT, true) == Abilities.QUICK_DODGE, "body gear can go on the second");
+        var ops = h.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        Loadout back = Loadout.CODEC.parse(ops, Loadout.CODEC.encodeStart(ops, Loadout.of(p)).getOrThrow()).getOrThrow();
+        h.assertTrue(back.picks().equals(Loadout.of(p).picks()), "saved");
+        wear(p, GearSlot.HEAD, ItemStack.EMPTY);
+        h.assertTrue(Loadout.of(p).selected(Side.RIGHT, true) == Abilities.REPULSOR_BLAST, "and falls back when it's gone");
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.PHOTON_BRACER.toStack());
+        h.assertTrue(Loadout.of(p).selected(Side.RIGHT, true) == Abilities.PHOTON_LANCE, "a new gadget brings its own two");
+        h.succeed();
+    }
+
+    /** Every second power that hurts, on someone right in front. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void secondPowersHit(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        LivingEntity z = target(h, p, 2);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.GLOVE.toStack());
+        press(p, Side.RIGHT, Abilities.FORCE_PUSH, true);
+        h.assertTrue(lost(z) > 0 && z.getDeltaMovement().z > 0.5, "pushed away");
+        Object[][] all = {{GearSlot.BACK, ModContent.CLOAK, Abilities.CLOAK_SWEEP}, {GearSlot.BACK, ModContent.BLAZE_WINGS, Abilities.EMBER_FEATHERS}, {GearSlot.BACK, ModContent.SHADOW_CAPE, Abilities.SHADOW_BIND},
+            {GearSlot.HEAD, ModContent.VOLT_GOGGLES, Abilities.STATIC_GAZE}, {GearSlot.HEAD, ModContent.STAR_CIRCLET, Abilities.HEALING_LIGHT}, {GearSlot.BELT, ModContent.DYNAMO_BELT, Abilities.DISCHARGE}};
+        for (Object[] t : all) {
+            z.setDeltaMovement(Vec3.ZERO);
+            z.setHealth(z.getMaxHealth());
+            wear(p, (GearSlot) t[0], ((net.neoforged.neoforge.registries.DeferredItem<?>) t[1]).toStack());
+            press(p, Side.RIGHT, (Ability) t[2], true);
+            h.assertTrue(lost(z) > 0, ((Ability) t[2]).id + " should hurt");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void dodgingIsSafe(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.HEAD, ModContent.MASK.toStack());
+        press(p, Side.RIGHT, Abilities.QUICK_DODGE, true);
+        var hit = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(p, new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().generic(), 5));
+        SetPowers.hurt(hit);
+        h.assertTrue(hit.isCanceled(), "nothing hits you meanwhile");
+        h.succeed();
+    }
 }

@@ -33,6 +33,27 @@ public final class Moves {
         Flight.coast();
     }
 
+    static void charge(LocalPlayer p) {
+        if (Loadout.of(p).isOn(Abilities.SHIELD_THROW)) return; // it isn't here
+        Vec3 d = look(p);
+        d = new Vec3(d.x, 0, d.z);
+        if (d.lengthSqr() < 1e-4) return;
+        p.setDeltaMovement(d.normalize().scale(1.7).add(0, 0.12, 0));
+        Flight.coast();
+    }
+
+    static void pound(LocalPlayer p) { if (!p.onGround()) p.setDeltaMovement(0, -2.6, 0); }
+
+    /** The way you're walking, or back if you aren't. */
+    static void dodge(LocalPlayer p) {
+        Vec3 d = look(p), f = new Vec3(d.x, 0, d.z);
+        if (f.lengthSqr() < 1e-4) return;
+        f = f.normalize();
+        Vec3 go = f.scale(p.input.forwardImpulse).add(new Vec3(f.z, 0, -f.x).scale(p.input.leftImpulse));
+        go = go.lengthSqr() < 0.01 ? f.scale(-1) : go.normalize();
+        p.setDeltaMovement(go.scale(1.25).add(0, 0.18, 0));
+    }
+
     static void leap(LocalPlayer p) {
         Vec3 d = look(p), flat = new Vec3(d.x, 0, d.z);
         if (flat.lengthSqr() > 1e-4) flat = flat.normalize();

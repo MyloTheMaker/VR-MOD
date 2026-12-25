@@ -74,7 +74,8 @@ public final class SetPowers {
     public static void hurt(LivingIncomingDamageEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
             Loadout l = Loadout.of(p);
-            if (e.getSource().is(DamageTypeTags.IS_FIRE) && l.gear(GearSlot.HEAD).is(ModContent.EMBER_MASK.get()) || BulwarkAbilities.stops(p, e.getSource())) {
+            if (e.getSource().is(DamageTypeTags.IS_FIRE) && l.gear(GearSlot.HEAD).is(ModContent.EMBER_MASK.get()) || BulwarkAbilities.stops(p, e.getSource())
+                || SecondAbilities.dodging(p) && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 e.setCanceled(true);
                 return;
             }

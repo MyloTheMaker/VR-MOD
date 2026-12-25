@@ -9,8 +9,9 @@ server and the players' games.
 | | VR (standing) | Flat screen |
 |---|---|---|
 | Put gear on | use the item | use the item, or **G** for the gear screen |
-| Fire a wrist | that hand's trigger, hand empty (or the grip, except with a web shooter) | **left / right mouse** with an empty main hand, or **V / B** any time |
-| Ability wheel | **grab your chest** (squeeze once), then point at an icon and squeeze. Quick way: hold a squeeze on your other wrist, move to an icon, let go | hold **R** and let go = both wrists; tap **R** and click = that side |
+| A hand's first power | that hand's **trigger**, hand empty | **left / right mouse** with an empty main hand, or **V / B** any time |
+| Its second power | that hand's **grip** (with a web shooter it holds on instead) | the same with **Alt** held |
+| Ability wheel | **grab your chest** (squeeze once), then point at an icon and squeeze the finger you want it on. Quick way: hold a squeeze on your other wrist, move to an icon, let go | hold **R** and let go = both hands; tap **R** and click = that hand. With **Alt**: its second power |
 | Read the spell tome | on the wheel | **J**, or on the wheel |
 | Hold on (web shooter) | **grip**: your web, the other hand's web, or a wall | walls: keep jumping against one to climb, sneak to hang on |
 | Settings | on the gear screen (last icon on the wheel) | **O**, or on the gear screen |
@@ -45,14 +46,14 @@ Three pieces each: head, back or belt, and wrist. All three together give the bo
 
 | Set | Head | Back or belt | Wrist | Bonus |
 |---|---|---|---|---|
-| Voltage | Volt Goggles: Overclock | Dynamo Belt: Super Speed | Shock Gauntlet: Chain Lightning, Volt Dash | running into someone at super speed shocks them |
-| Ember | Ember Mask: Flame Aura, fireproof | Blaze Wings: Blaze Glide | Flame Gauntlet: Flame Stream, Flame Nova | fire hits half again as hard |
-| Riptide | Tide Mask: Sonar, breathe under water | Current Belt: Torrent | Tide Gauntlet: Water Jet, Tidal Wave | heal while wet, water hits harder |
-| Dusk | Dusk Hood: Vanish | Shadow Cape: Shadow Step | Moon Launcher: Moon Disc, Smoke Bomb | double damage from behind or while vanished |
-| Bulwark | Bulwark Helm: Fortify | Jump Pack: Rocket Leap | Barrier Gauntlet: Barrier, Fissure | less damage, barriers send shots back |
-| Stardust | Star Circlet: Starfall | Comet Mantle: Comet Flight | Nebula Glove: Star Shot, Gravity Well | everything recharges faster |
+| Voltage | Volt Goggles: Overclock, Static Gaze | Dynamo Belt: Super Speed, Discharge | Shock Gauntlet: Chain Lightning, Volt Dash | running into someone at super speed shocks them |
+| Ember | Ember Mask: Flame Aura, Fire Breath, fireproof | Blaze Wings: Blaze Glide, Ember Feathers | Flame Gauntlet: Flame Stream, Flame Nova | fire hits half again as hard |
+| Riptide | Tide Mask: Sonar, Bubble Trap, breathe under water | Current Belt: Torrent, Geyser | Tide Gauntlet: Water Jet, Tidal Wave | heal while wet, water hits harder |
+| Dusk | Dusk Hood: Vanish, Dread | Shadow Cape: Shadow Step, Shadow Bind | Moon Launcher: Moon Disc, Smoke Bomb | double damage from behind or while vanished |
+| Bulwark | Bulwark Helm: Fortify, Battle Cry | Jump Pack: Rocket Leap, Ground Pound | Barrier Gauntlet: Barrier, Fissure | less damage, barriers send shots back |
+| Stardust | Star Circlet: Starfall, Healing Light | Comet Mantle: Comet Flight, Supernova | Nebula Glove: Star Shot, Gravity Well | everything recharges faster |
 
-Head, back and belt powers are picked on the wheel. A new set is a line in `gear/GearSet.java`, its gear in `ModContent` with
+Head, back and belt powers are picked on the wheel, for either button of a hand. A new set is a line in `gear/GearSet.java`, its gear in `ModContent` with
 `.in(GearSet.MY_SET)`, and its name and bonus in the language file.
 
 ## Super Suits
@@ -68,7 +69,7 @@ Suits' looks and names are in `suit/` and `client/suit/`; a new built-in skin is
 ## Adding a gadget
 
 1. **Ability:** make a class that extends `Ability` and register it in `ability/Abilities.java`. Override `start`, `hold`, `release` or `toggled`. If it moves the player, give it a client half in `client/ClientAbilities.java`.
-2. **Item:** one line in `gear/ModContent.java`: `new GearItem(props, GearSlot.Type.WRIST, new GearColors(main, trim, glow), Abilities.MY_ABILITY)`.
+2. **Item:** one line in `gear/ModContent.java`: `new GearItem(props, GearSlot.Type.WRIST, new GearColors(main, trim, glow), Abilities.MY_ABILITY, Abilities.MY_SECOND)`. The first two are what a wrist's two buttons do by themselves.
 3. **Looks:** `textures/ability/<ability>.png` (wheel icon), `models/item/<item>.json` (inventory) and `models/worn/<item>.json` (on the body), plus names in `lang/en_us.json`. Parts with tint 1, 2 and 3 get the item's colors; `tools/gen_assets.py` shows how.
 4. **Recipe:** a file in `data/herovr/recipe/bench/`, type `herovr:hero_bench`.
 5. **Animation** (for flat screens): an entry in `client/anim/Anims.java`. Without one it gets a plain raise and push.

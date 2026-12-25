@@ -2,6 +2,15 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 
+## [0.7.0]
+### Added
+- **Two powers per hand.** In VR the trigger fires the first and the grip the second. On a flat screen it's the mouse or V / B, and the same with Alt held. A held power goes on by itself after you use the other one in between.
+- **Every gadget has at least two powers.** New: Shield Charge, Force Push, Cloak Sweep, Grab and Toss, Ember Feathers, Shadow Bind, Ground Pound, Supernova, Quick Dodge, Static Gaze, Fire Breath, Bubble Trap, Dread, Battle Cry, Healing Light, Discharge and Geyser.
+- The wheel picks for either button: squeeze the finger you want a power on, or hold Alt. Both show beside the hotbar.
+
+With a web shooter on, the grip still holds webs and walls. Turn "Grip grabs" off to have it fire the second power too.
+The server and all players need this version.
+
 ## [0.6.0]
 ### Added
 - **Frost Gauntlet:** Ice Beam, Frost Burst, and Frost Path, which lays ice under your feet wherever you go.

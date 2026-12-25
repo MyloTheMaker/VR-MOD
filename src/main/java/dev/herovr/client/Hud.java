@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Each hand's ability beside the hotbar, and the mask's danger arrows around the middle of the screen. */
+/** Each hand's two abilities beside the hotbar, and the mask's danger arrows around the middle of the screen. */
 public final class Hud {
     private Hud() {}
 
@@ -46,26 +46,30 @@ public final class Hud {
         return a;
     }
 
+    private static void slot(GuiGraphics g, Minecraft mc, Loadout l, Side side, Ability a, int x, int y, int size, DeltaTracker delta) {
+        if (a == null) return;
+        boolean firing = PowerInput.active(side) == a || !a.handed && l.isOn(a);
+        g.fill(x - 2, y - 2, x + size + 2, y + size + 2, firing ? 0xE02B8FB0 : 0x90141A22);
+        boolean away = l.isOn(dev.herovr.ability.Abilities.SHIELD_THROW) && (a == dev.herovr.ability.Abilities.SHIELD_THROW || a == dev.herovr.ability.Abilities.SHIELD_CHARGE); // thrown, not back yet
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        g.setColor(1, 1, 1, l.powers() && !away ? 1f : 0.35f);
+        g.blit(a.icon(), x, y, size, size, 0, 0, 16, 16, 16, 16);
+        g.setColor(1, 1, 1, 1);
+        // recharging: a shade that sinks away
+        float wait = Cooling.left(mc.player, side, a, delta.getGameTimeDeltaPartialTick(false));
+        if (wait > 0) g.fill(x - 2, y + size + 2 - Math.round((size + 4) * wait), x + size + 2, y + size + 2, 0xB0101418);
+    }
+
     static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
         Loadout l = Loadout.of(mc.player);
         int cx = g.guiWidth() / 2, bottom = g.guiHeight();
         for (Side side : Side.values()) {
-            Ability a = l.selected(side);
-            if (a == null) continue;
-            int x = side == Side.LEFT ? cx - 91 - 54 : cx + 91 + 34, y = bottom - 21;
-            boolean firing = PowerInput.active(side) == a;
-            g.fill(x - 2, y - 2, x + 18, y + 18, firing ? 0xE02B8FB0 : 0x90141A22);
-            boolean away = a == dev.herovr.ability.Abilities.SHIELD_THROW && l.isOn(a); // thrown, not back yet
-            float dim = l.powers() && !away ? 1f : 0.35f;
-            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-            g.setColor(1, 1, 1, dim);
-            g.blit(a.icon(), x, y, 0, 0, 16, 16, 16, 16);
-            g.setColor(1, 1, 1, 1);
-            // recharging: a shade that sinks away
-            float wait = Cooling.left(mc.player, side, a, delta.getGameTimeDeltaPartialTick(false));
-            if (wait > 0) g.fill(x - 2, y + 18 - Math.round(20 * wait), x + 18, y + 18, 0xB0101418);
+            int x = side == Side.LEFT ? cx - 91 - 54 : cx + 91 + 34;
+            slot(g, mc, l, side, l.selected(side), x, bottom - 21, 16, delta);
+            // the second one, smaller, on the outside. In VR a web shooter's grip holds on instead.
+            if (!(VRClient.standing() && Grip.grabs(mc.player, side))) slot(g, mc, l, side, l.selected(side, true), side == Side.LEFT ? x - 19 : x + 23, bottom - 17, 12, delta);
         }
         dev.herovr.client.magic.Drawing.overlay(g, mc.player);
         float partial = delta.getGameTimeDeltaPartialTick(false);

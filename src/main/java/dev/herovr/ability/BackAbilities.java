@@ -33,7 +33,7 @@ final class BackAbilities {
         return p.position().add(Vec3.directionFromRotation(0, p.yBodyRot).scale(-back * s)).add(Vec3.directionFromRotation(0, p.yBodyRot + 90).scale(side * s)).add(0, up * s, 0);
     }
 
-    private static boolean foe(ServerPlayer p, LivingEntity e) { return e instanceof Enemy || e instanceof Mob m && m.getTarget() == p; }
+    static boolean foe(ServerPlayer p, LivingEntity e) { return e instanceof Enemy || e instanceof Mob m && m.getTarget() == p; }
 
     // ---------------------------------------------------------------- jet pack
 
@@ -153,9 +153,8 @@ final class BackAbilities {
             Fx.sound(p, SoundEvents.IRON_GOLEM_ATTACK, 0.5f, 1.5f);
         }
 
-        private static void strike(ServerPlayer p, Vec3 at) {
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Net.Strike(p.getId(), (p.tickCount / 3) % 4, at));
-        }
+        private static void strike(ServerPlayer p, Vec3 at) { strike(p, (p.tickCount / 3) % 4, at); }
+        static void strike(ServerPlayer p, int arm, Vec3 at) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new Net.Strike(p.getId(), arm, at)); }
     }
 
     // ---------------------------------------------------------------- storm cape

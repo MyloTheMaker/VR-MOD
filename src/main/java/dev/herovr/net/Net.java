@@ -47,10 +47,10 @@ public final class Net {
     }
 
     /** Picked on the wheel. */
-    public record Select(ResourceLocation ability, Side side) implements CustomPacketPayload {
+    public record Select(ResourceLocation ability, Side side, boolean second) implements CustomPacketPayload {
         public static final Type<Select> TYPE = Net.type("select");
         public static final StreamCodec<RegistryFriendlyByteBuf, Select> CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC, Select::ability, SIDE, Select::side, Select::new);
+            ResourceLocation.STREAM_CODEC, Select::ability, SIDE, Select::side, ByteBufCodecs.BOOL, Select::second, Select::new);
         @Override public Type<Select> type() { return TYPE; }
     }
 
@@ -180,7 +180,7 @@ public final class Net {
     public static Consumer<CustomPacketPayload> toClient = p -> {};
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("5");
+        var r = e.registrar("6");
         r.playToServer(Use.TYPE, Use.CODEC, Net::onUse);
         r.playToServer(Select.TYPE, Select.CODEC, Net::onSelect);
         r.playToServer(Action.TYPE, Action.CODEC, Net::onAction);
@@ -211,7 +211,7 @@ public final class Net {
         if (!(c.player() instanceof ServerPlayer sp)) return;
         Ability a = Abilities.get(p.ability);
         Loadout l = Loadout.of(sp);
-        if (a != null && a.handed && l.provides(a, p.side)) Loadout.set(sp, l.withSelected(p.side, a));
+        if (a != null && a.handed && l.provides(a, p.side)) Loadout.set(sp, l.withSelected(p.side, a, p.second));
     }
 
     private static void onAction(Action p, IPayloadContext c) {

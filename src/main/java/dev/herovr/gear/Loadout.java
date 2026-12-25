@@ -27,21 +27,36 @@ import java.util.Set;
  * on death, and synced to everyone who can see them. Treat it as unchangeable: make a new one with the with... methods
  * and hand it to {@link #set}.
  */
-public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Optional<ResourceLocation> right, boolean powers, List<ResourceLocation> on) {
-    public static final Loadout EMPTY = new Loadout(List.of(), Optional.empty(), Optional.empty(), true, List.of());
+public record Loadout(List<ItemStack> gear, Picks picks, boolean powers, List<ResourceLocation> on) {
+    /** What each hand's two buttons do. The second one is the grip in VR, and the mouse or key with Alt on a flat screen. */
+    public record Picks(Optional<ResourceLocation> left, Optional<ResourceLocation> right, Optional<ResourceLocation> left2, Optional<ResourceLocation> right2) {
+        static final Picks NONE = new Picks(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+        static final com.mojang.serialization.MapCodec<Picks> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            ResourceLocation.CODEC.optionalFieldOf("left").forGetter(Picks::left), ResourceLocation.CODEC.optionalFieldOf("right").forGetter(Picks::right),
+            ResourceLocation.CODEC.optionalFieldOf("left2").forGetter(Picks::left2), ResourceLocation.CODEC.optionalFieldOf("right2").forGetter(Picks::right2)).apply(i, Picks::new));
+        private static final StreamCodec<io.netty.buffer.ByteBuf, Optional<ResourceLocation>> ONE = ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC);
+        static final StreamCodec<io.netty.buffer.ByteBuf, Picks> STREAM_CODEC = StreamCodec.composite(ONE, Picks::left, ONE, Picks::right, ONE, Picks::left2, ONE, Picks::right2, Picks::new);
+
+        Optional<ResourceLocation> get(Side side, boolean second) { return side == Side.LEFT ? second ? left2 : left : second ? right2 : right; }
+
+        Picks with(Side side, boolean second, Optional<ResourceLocation> a) {
+            boolean l = side == Side.LEFT;
+            return new Picks(l && !second ? a : left, !l && !second ? a : right, l && second ? a : left2, !l && second ? a : right2);
+        }
+    }
+
+    public static final Loadout EMPTY = new Loadout(List.of(), Picks.NONE, true, List.of());
 
     public static final Codec<Loadout> CODEC = RecordCodecBuilder.create(i -> i.group(
         ItemStack.OPTIONAL_CODEC.listOf().fieldOf("gear").forGetter(Loadout::gear),
-        ResourceLocation.CODEC.optionalFieldOf("left").forGetter(Loadout::left),
-        ResourceLocation.CODEC.optionalFieldOf("right").forGetter(Loadout::right),
+        Picks.CODEC.forGetter(Loadout::picks),
         Codec.BOOL.optionalFieldOf("powers", true).forGetter(Loadout::powers),
         ResourceLocation.CODEC.listOf().optionalFieldOf("on", List.of()).forGetter(Loadout::on)
     ).apply(i, Loadout::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Loadout> STREAM_CODEC = StreamCodec.composite(
         ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list()), Loadout::gear,
-        ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), Loadout::left,
-        ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), Loadout::right,
+        Picks.STREAM_CODEC, Loadout::picks,
         ByteBufCodecs.BOOL, Loadout::powers,
         ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()), Loadout::on,
         Loadout::new);
@@ -105,12 +120,13 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
 
     public boolean isOn(Ability a) { return on.contains(a.id); }
 
-    /** The ability this hand fires, or null. */
+    /** The ability this hand's first button fires, or null. */
     @Nullable
-    public Ability selected(Side side) {
-        Optional<ResourceLocation> id = side == Side.LEFT ? left : right;
-        return id.map(Abilities::get).orElse(null);
-    }
+    public Ability selected(Side side) { return selected(side, false); }
+
+    /** Or the second one's. That can also be a toggle. */
+    @Nullable
+    public Ability selected(Side side, boolean second) { return picks.get(side, second).map(Abilities::get).orElse(null); }
 
     /** Everything this side can use: its own wrist's gear first, then what the rest of the body gives. */
     public List<Ability> available(Side side) {
@@ -129,26 +145,32 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
     public Loadout withGear(GearSlot slot, ItemStack stack) {
         List<ItemStack> g = new ArrayList<>();
         for (GearSlot s : GearSlot.values()) g.add(s == slot ? stack.copy() : own(s));
-        Loadout next = new Loadout(List.copyOf(g), left, right, powers, on);
+        Loadout next = new Loadout(List.copyOf(g), picks, powers, on);
         // putting a suit on suits you up
         if (slot == GearSlot.SUIT && stack.getItem() instanceof SuitItem && !ItemStack.matches(own(slot), stack)) next = next.withOn(Abilities.SUIT_UP, true);
         // a new gadget on a wrist is what you want to use
         if (slot.side != null && stack.getItem() instanceof GearItem item && !own(slot).is(item))
-            for (Ability a : item.abilities) if (a.handed) return next.withSelected(slot.side, a);
+            for (Ability a : item.abilities) if (a.handed) return next.withPicks(picks.with(slot.side, false, Optional.of(a.id)).with(slot.side, true, Optional.empty())); // tidy finds the second
         return next;
     }
 
-    public Loadout withSelected(Side side, Ability a) {
-        return side == Side.LEFT ? new Loadout(gear, Optional.of(a.id), right, powers, on)
-            : new Loadout(gear, left, Optional.of(a.id), powers, on);
+    private Loadout withPicks(Picks p) { return new Loadout(gear, p, powers, on); }
+
+    public Loadout withSelected(Side side, Ability a) { return withSelected(side, a, false); }
+
+    /** Puts it on one of a hand's two buttons. If it was on the other one, they swap. */
+    public Loadout withSelected(Side side, Ability a, boolean second) {
+        Picks p = picks;
+        if (selected(side, !second) == a) p = p.with(side, !second, picks.get(side, second));
+        return withPicks(p.with(side, second, Optional.of(a.id)));
     }
 
-    public Loadout withPowers(boolean v) { return new Loadout(gear, left, right, v, on); }
+    public Loadout withPowers(boolean v) { return new Loadout(gear, picks, v, on); }
 
     public Loadout withOn(Ability a, boolean v) {
         Set<ResourceLocation> s = new LinkedHashSet<>(on);
         if (v) s.add(a.id); else s.remove(a.id);
-        return new Loadout(gear, left, right, powers, List.copyOf(s));
+        return new Loadout(gear, picks, powers, List.copyOf(s));
     }
 
     /** Hands back anything sitting in a slot it no longer belongs in (the shield used to go on your back). */
@@ -160,7 +182,7 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
             ItemStack back = l.own(s).copy();
             if (!p.getInventory().add(back)) p.drop(back, false);
         }
-        if (fixed != l) set(p, fixed);
+        if (fixed != l || !fixed.tidy().picks.equals(fixed.picks)) set(p, fixed); // or saved before hands had two buttons
     }
 
     /** Which arm the shield is on, or null. */
@@ -176,7 +198,24 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
             Ability a = Abilities.get(id);
             return a != null && (provides(a, Side.LEFT) || provides(a, Side.RIGHT));
         }).toList();
-        return new Loadout(gear, pick(Side.LEFT), pick(Side.RIGHT), powers, keep);
+        Picks p = Picks.NONE;
+        for (Side s : Side.values()) {
+            Optional<ResourceLocation> first = pick(s);
+            p = p.with(s, false, first).with(s, true, second(s, first.map(Abilities::get).orElse(null)));
+        }
+        return new Loadout(gear, p, powers, keep);
+    }
+
+    /** By itself, the second button gets another power of the gadget the first one comes from. */
+    private Optional<ResourceLocation> second(Side side, @Nullable Ability first) {
+        Ability now = selected(side, true);
+        if (now != null && now != first && provides(now, side)) return Optional.of(now.id);
+        if (first == null) return Optional.empty();
+        for (GearSlot s : GearSlot.values()) {
+            GearItem g = s.side == null || s.side == side ? item(s) : null;
+            if (g != null && g.abilities.contains(first)) for (Ability a : g.abilities) if (a != first) return Optional.of(a.id);
+        }
+        return Optional.empty();
     }
 
     private Optional<ResourceLocation> pick(Side side) {

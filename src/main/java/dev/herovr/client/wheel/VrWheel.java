@@ -35,6 +35,8 @@ public final class VrWheel {
     private static boolean open, stays;
     /** Only for the quick way: the hand that points, and whose ability it picks. */
     private static Side finger, target;
+    /** Opened with the grip alone: you're picking for the grip. */
+    private static boolean second;
     private static List<WheelEntry> entries = List.of();
     /** Relative to the player, so it comes along when you move. */
     private static Vec3 center;
@@ -74,6 +76,7 @@ public final class VrWheel {
         if (p == null || hand == null || head == null || hand.pos().distanceToSqr(head.pos()) < 1e-4) return false;
         VrWheel.finger = finger;
         VrWheel.target = target;
+        second = dev.herovr.client.Grip.only(finger);
         begin(p, hand.pos(), head.pos(), false, target);
         return true;
     }
@@ -94,7 +97,7 @@ public final class VrWheel {
         if (!open) return;
         open = false;
         LocalPlayer p = Minecraft.getInstance().player;
-        if (choose && !stays && p != null && HOVER[finger.ordinal()] >= 0) choose(p, HOVER[finger.ordinal()], target);
+        if (choose && !stays && p != null && HOVER[finger.ordinal()] >= 0) choose(p, HOVER[finger.ordinal()], target, second);
     }
 
     /** A squeeze while the staying wheel is open. */
@@ -107,12 +110,12 @@ public final class VrWheel {
         }
         Ability a = entries.get(i).ability();
         boolean fits = a == null || !a.handed || Loadout.of(p).provides(a, side);
-        choose(p, i, fits ? side : side.opposite()); // it's on the other wrist: then that's the hand you mean
+        choose(p, i, fits ? side : side.opposite(), dev.herovr.client.Grip.only(side)); // it's on the other wrist: then that's the hand you mean
     }
 
-    private static void choose(LocalPlayer p, int i, Side side) {
+    private static void choose(LocalPlayer p, int i, Side side, boolean second) {
         if (i >= entries.size()) return;
-        entries.get(i).choose(p, side);
+        entries.get(i).choose(p, second, side);
         VRClient.rumble(side, 0.1f, 1f);
         p.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.35f, 1.2f);
     }
@@ -202,8 +205,9 @@ public final class VrWheel {
             Ability a = entries.get(i).ability();
             if (a == null || !a.handed) continue;
             float[] c = place(i, n, turn);
-            if (l.selected(Side.LEFT) == a) text(mc, buffers, m, Component.literal("L"), c[0] - 0.024f, c[1] + 0.02f, 0.0018f, 0xFF7FE9FF, 0);
-            if (l.selected(Side.RIGHT) == a) text(mc, buffers, m, Component.literal("R"), c[0] + 0.024f, c[1] + 0.02f, 0.0018f, 0xFFFFC46B, 0);
+            String left = entries.get(i).mark(l, Side.LEFT), right = entries.get(i).mark(l, Side.RIGHT);
+            if (left != null) text(mc, buffers, m, Component.literal(left), c[0] - 0.024f, c[1] + 0.02f, 0.0018f, 0xFF7FE9FF, 0);
+            if (right != null) text(mc, buffers, m, Component.literal(right), c[0] + 0.024f, c[1] + 0.02f, 0.0018f, 0xFFFFC46B, 0);
         }
         int h = HOVER[0] >= 0 ? HOVER[0] : HOVER[1];
         Component title = h >= 0 ? entries.get(h).name(l)

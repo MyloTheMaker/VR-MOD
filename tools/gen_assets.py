@@ -538,6 +538,29 @@ def g_updraft(d):
 def g_tempest(d):
     for x, y, q in ((38, 42, 24), (66, 32, 28), (94, 44, 22)): dot(d, x, y, q, (190, 200, 216, 255))
     d.rectangle([30, 44, 100, 64], fill=(190, 200, 216, 255)); bolt(d, 62, 90, .62, Y); d.line([(30, 74), (24, 96)], fill=B, width=6); d.line([(98, 74), (92, 96)], fill=B, width=6)
+def push(d, x, col=W):
+    for i, q in enumerate((18, 30, 42)): d.arc([x + i * 20 - q, 64 - q, x + i * 20 + q, 64 + q], -55, 55, fill=col, width=9)
+def rays(d, x, y, a, b, n, col, w=8):
+    for i in range(n): t = i * 2 * math.pi / n; d.line([(x + a * math.cos(t), y + a * math.sin(t)), (x + b * math.cos(t), y + b * math.sin(t))], fill=col, width=w)
+def face(d, y=34): d.rounded_rectangle([30, y, 98, y + 62], 26, fill=W)
+def g_scharge(d): ring(d, 84, 64, 34, B, 12); dot(d, 84, 64, 13, W); [d.line([(6 + abs(y - 64) * .3, y), (40, y)], fill=W, width=9) for y in (42, 64, 86)]
+def g_fpush(d): d.rounded_rectangle([6, 44, 34, 84], 9, fill=W); push(d, 42, V)
+def g_csweep(d): dot(d, 64, 64, 15, W); d.arc([14, 14, 114, 114], 20, 170, fill=(230, 80, 90, 255), width=15); d.arc([14, 14, 114, 114], 200, 350, fill=(230, 80, 90, 255), width=15); d.polygon([(100, 88), (122, 70), (120, 98)], fill=W); d.polygon([(28, 40), (6, 58), (8, 30)], fill=W)
+def g_gtoss(d): dot(d, 46, 84, 22, W); d.line([(8, 118), (24, 98)], fill=O, width=11); d.arc([18, 56, 74, 112], 100, 330, fill=O, width=9); arrow(d, (66, 62), (110, 18), W, 11, 26)
+def g_feather(d):
+    for a in (-50, -25, 0, 25, 50): t = math.radians(a - 90); e = (64 + 92 * math.cos(t), 118 + 92 * math.sin(t)); m = (64 + 50 * math.cos(t), 118 + 50 * math.sin(t)); n = (-math.sin(t) * 9, math.cos(t) * 9); d.polygon([(64, 118), (m[0] + n[0], m[1] + n[1]), e, (m[0] - n[0], m[1] - n[1])], fill=F if a % 50 else O)
+def g_sbind(d): person(d, 64, W); [d.arc([24, y, 104, y + 26], 0, 180, fill=V, width=9) for y in (48, 68, 88)]
+def g_pound(d): arrow(d, (64, 8), (64, 74), W, 16, 34); d.line([(10, 94), (118, 94)], fill=G, width=11); [d.line([(64 + s * 22, 104), (64 + s * 46, 122)], fill=G, width=9) for s in (-1, 1)]
+def g_nova2(d): rays(d, 64, 64, 34, 58, 12, B); spark(d, 64, 64, 34, W)
+def g_dodge(d): person(d, 88, W); person(d, 52, (180, 200, 215, 130)); arrow(d, (44, 118), (6, 118), Y, 7, 14)
+def g_gaze(d): d.ellipse([4, 40, 56, 88], outline=W, width=9); dot(d, 30, 64, 11, Y); bolt(d, 92, 64, .95, Y)
+def g_breath(d): d.pieslice([2, 34, 62, 94], 30, 330, fill=W); flame(d, 92, 70, .95)
+def g_btrap(d): ring(d, 64, 60, 52, B, 9); dot(d, 64, 44, 11, W); d.rounded_rectangle([53, 58, 75, 94], 8, fill=W); d.arc([28, 24, 100, 96], 190, 250, fill=W, width=7)
+def g_dread(d): face(d, 26); dot(d, 50, 58, 9, S); dot(d, 78, 58, 9, S); d.ellipse([54, 72, 74, 98], fill=S); d.arc([4, 4, 124, 124], 110, 160, fill=V, width=9); d.arc([4, 4, 124, 124], 20, 70, fill=V, width=9)
+def g_cry(d): d.polygon([(10, 50), (34, 50), (68, 20), (68, 108), (34, 78), (10, 78)], fill=W); [d.arc([68 - q, 64 - q, 68 + q, 64 + q], -40, 40, fill=G, width=9) for q in (28, 46)]
+def g_heal(d): rays(d, 64, 64, 48, 60, 12, Y, 6); d.rectangle([54, 32, 74, 96], fill=W); d.rectangle([32, 54, 96, 74], fill=W)
+def g_disch(d): dot(d, 64, 64, 14, W); [bolt(d, x, y, .42, Y) for x, y in ((64, 22), (106, 64), (64, 106), (22, 64))]; ring(d, 64, 64, 58, Y, 4)
+def g_geyser(d): d.polygon([(48, 116), (80, 116), (74, 40), (54, 40)], fill=B); [d.arc([64 + min(0, s * 44), 14, 64 + max(0, s * 44), 70], 180, 360, fill=W, width=10) for s in (-1, 1)]; d.line([(14, 116), (114, 116)], fill=W, width=9)
 def g_gear(d):
     for i in range(8):
         t = i * math.pi / 4; d.line([(64 + 34 * math.cos(t), 64 + 34 * math.sin(t)), (64 + 54 * math.cos(t), 64 + 54 * math.sin(t))], fill=W, width=18)
@@ -546,7 +569,8 @@ def g_powers(d):
     d.arc([22, 26, 106, 110], -55, 235, fill=W, width=13); d.line([(64, 12), (64, 62)], fill=C, width=13)
 for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_yank, repulsor_blast=g_blast, repulsor_thrust=g_thrust, shield_throw=g_shield,
                  power_punch=g_punch, thunderclap=g_clap, telekinesis=g_tele, cast=g_cast, read_tome=g_read,
-                 suit_up=g_suit, engulf=g_engulf, ice_beam=g_ibeam, frost_burst=g_fburst, frost_path=g_fpath, photon_blade=g_blade, photon_lance=g_lance, rift=g_rift, close_rifts=g_crift, time_lock=g_tlock, rewind=g_rewind,
+                 suit_up=g_suit, engulf=g_engulf, shield_charge=g_scharge, force_push=g_fpush, cloak_sweep=g_csweep, grab_toss=g_gtoss, ember_feathers=g_feather, shadow_bind=g_sbind, ground_pound=g_pound, supernova=g_nova2, quick_dodge=g_dodge, static_gaze=g_gaze,
+                 fire_breath=g_breath, bubble_trap=g_btrap, dread=g_dread, battle_cry=g_cry, healing_light=g_heal, discharge=g_disch, geyser=g_geyser, ice_beam=g_ibeam, frost_burst=g_fburst, frost_path=g_fpath, photon_blade=g_blade, photon_lance=g_lance, rift=g_rift, close_rifts=g_crift, time_lock=g_tlock, rewind=g_rewind,
                  jet_flight=g_jetf, afterburner=g_after, missile_swarm=g_swarm, auto_turret=g_turret, helper_arms=g_arms, updraft=g_updraft, tempest=g_tempest, release_shadows=g_release, shade_form=g_shade,
                  chain_lightning=g_chain, volt_dash=g_vdash, super_speed=g_speed, overclock=g_overclock, flame_stream=g_stream, flame_nova=g_nova, blaze_glide=g_glide, flame_aura=g_aura,
                  water_jet=g_jet, tidal_wave=g_wave, torrent=g_torrent, sonar=g_sonar, moon_disc=g_disc, smoke_bomb=g_smoke, shadow_step=g_step, vanish=g_vanish,

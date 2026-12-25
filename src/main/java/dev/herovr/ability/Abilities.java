@@ -91,6 +91,25 @@ public final class Abilities {
     public static final Ability COMET_FLIGHT = register(new StardustAbilities.Comet());
     public static final Ability STARFALL = register(new StardustAbilities.Starfall());
 
+    // ---- the second power of gadgets that would have only one
+    public static final Ability SHIELD_CHARGE = register(new SecondAbilities.ShieldCharge());
+    public static final Ability FORCE_PUSH = register(new SecondAbilities.ForcePush());
+    public static final Ability CLOAK_SWEEP = register(new SecondAbilities.CloakSweep());
+    public static final Ability GRAB_TOSS = register(new SecondAbilities.GrabToss());
+    public static final Ability EMBER_FEATHERS = register(new SecondAbilities.EmberFeathers());
+    public static final Ability SHADOW_BIND = register(new SecondAbilities.ShadowBind());
+    public static final Ability GROUND_POUND = register(new SecondAbilities.GroundPound());
+    public static final Ability SUPERNOVA = register(new SecondAbilities.Supernova());
+    public static final Ability QUICK_DODGE = register(new SecondAbilities.QuickDodge());
+    public static final Ability STATIC_GAZE = register(new SecondAbilities.StaticGaze());
+    public static final Ability FIRE_BREATH = register(new SecondAbilities.FireBreath());
+    public static final Ability BUBBLE_TRAP = register(new SecondAbilities.BubbleTrap());
+    public static final Ability DREAD = register(new SecondAbilities.Dread());
+    public static final Ability BATTLE_CRY = register(new SecondAbilities.BattleCry());
+    public static final Ability HEALING_LIGHT = register(new SecondAbilities.HealingLight());
+    public static final Ability DISCHARGE = register(new SecondAbilities.Discharge());
+    public static final Ability GEYSER = register(new SecondAbilities.Geyser());
+
     public static synchronized <T extends Ability> T register(T a) {
         if (ALL.putIfAbsent(a.id, a) != null) throw new IllegalStateException("Ability registered twice: " + a.id);
         return a;

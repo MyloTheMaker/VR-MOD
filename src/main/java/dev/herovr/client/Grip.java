@@ -19,7 +19,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * A hand with a web shooter in VR: the trigger shoots, the grip holds on. It holds the web you're on (so you can let go
+ * A hand's two fingers in VR: the trigger fires its first power, the grip its second.
+ * With a web shooter on it's different: the trigger shoots, and the grip holds on. It holds the web you're on (so you can let go
  * of the trigger), the other hand's web (pull it towards you, hand over hand), or a wall. On a flat screen the web
  * shooters stick to walls too: jump against one and keep going to climb it, sneak to hang on.
  */
@@ -29,6 +30,8 @@ public final class Grip {
     private static final class Hand {
         /** This press is ours: both fingers up ends it. */
         boolean armed;
+        /** The grip holds on to things, instead of firing the second power. */
+        boolean grabs;
         boolean trigger, grip, firing, again;
         /** What it's stuck to. */
         Vec3 wall;
@@ -41,20 +44,26 @@ public final class Grip {
 
     static boolean shooter(Player p, Side side) { return Loadout.of(p).gear(GearSlot.wrist(side)).is(ModContent.WEB_SHOOTER.get()); }
 
+    static boolean grabs(Player p, Side side) { return HeroConfig.VR_GRIP.get() && shooter(p, side); }
+
+    /** Only the grip is squeezed, as far as we can tell. */
+    public static boolean only(Side side) { VRClient.buttons(RAW); return RAW[side.ordinal()] == 2; }
+
     /** A squeeze of a hand that has powers. True: this takes care of it, false: just fire. */
     static boolean press(LocalPlayer p, Side side) {
-        if (!HeroConfig.VR_GRIP.get() || !shooter(p, side)) return false;
         VRClient.buttons(RAW);
         if (RAW[side.ordinal()] == 0) return false; // can't tell which finger it was
         HANDS[side.ordinal()].letGo();
         HANDS[side.ordinal()].armed = true;
+        HANDS[side.ordinal()].grabs = grabs(p, side);
         return true;
     }
 
     /** Both fingers let go. */
     static void release(Side side) {
         Hand h = HANDS[side.ordinal()];
-        if (h.firing) PowerInput.vrRelease(side);
+        PowerInput.vrRelease(side, false);
+        PowerInput.vrRelease(side, true);
         unhand(side);
         h.armed = false;
         h.trigger = h.grip = h.firing = h.again = false;
@@ -73,16 +82,23 @@ public final class Grip {
         for (Side side : Side.values()) {
             Hand h = HANDS[side.ordinal()];
             if (!h.armed) continue;
-            if (!shooter(p, side) || !Loadout.of(p).powers()) { release(side); continue; }
+            if (h.grabs != grabs(p, side) || !Loadout.of(p).powers()) { release(side); continue; }
             boolean trigger = (RAW[side.ordinal()] & 1) != 0, grip = (RAW[side.ordinal()] & 2) != 0;
+            if (!h.grabs) {
+                if (trigger != h.trigger) { if (trigger) PowerInput.vrPress(side, false); else PowerInput.vrRelease(side, false); }
+                if (grip != h.grip) { if (grip) PowerInput.vrPress(side, true); else PowerInput.vrRelease(side, true); }
+                h.trigger = trigger;
+                h.grip = grip;
+                continue;
+            }
             Swing.Line line = Swing.LINES[side.ordinal()];
             // trigger
-            if (h.again) { h.again = false; if (trigger) { PowerInput.vrPress(side, null); h.firing = true; } }
+            if (h.again) { h.again = false; if (trigger) { PowerInput.vrPress(side, false); h.firing = true; } }
             if (trigger && !h.trigger) {
-                if (h.firing) { PowerInput.vrRelease(side); h.firing = false; h.again = true; } // the grip was holding the last one: a new web
-                else { PowerInput.vrPress(side, null); h.firing = true; }
+                if (h.firing) { PowerInput.vrRelease(side, false); h.firing = false; h.again = true; } // the grip was holding the last one: a new web
+                else { PowerInput.vrPress(side, false); h.firing = true; }
             }
-            if (h.firing && !trigger && !(grip && line.on() && h.wall == null)) { PowerInput.vrRelease(side); h.firing = false; }
+            if (h.firing && !trigger && !(grip && line.on() && h.wall == null)) { PowerInput.vrRelease(side, false); h.firing = false; }
             // grip
             if (grip) hold(p, side, h, !h.grip); else if (h.grip) unhand(side);
             line.held = grip && line.on() && h.wall == null;

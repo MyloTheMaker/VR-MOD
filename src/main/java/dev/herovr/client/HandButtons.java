@@ -54,11 +54,11 @@ public enum HandButtons {
         @Override
         public boolean wants(LocalPlayer p, Side side, Vec3 at) {
             Loadout l = Loadout.of(p);
-            return l.powers() && empty(p, side) && l.selected(side) != null && !p.isSpectator();
+            return l.powers() && empty(p, side) && (l.selected(side) != null || l.selected(side, true) != null) && !p.isSpectator();
         }
 
-        @Override public boolean press(LocalPlayer p, Side side) { if (!Grip.press(p, side)) PowerInput.vrPress(side, null); return true; }
-        @Override public void release(Side side) { if (Grip.armed(side)) Grip.release(side); else PowerInput.vrRelease(side); }
+        @Override public boolean press(LocalPlayer p, Side side) { if (!Grip.press(p, side)) PowerInput.vrPress(side, false); return true; }
+        @Override public void release(Side side) { if (Grip.armed(side)) Grip.release(side); else PowerInput.vrRelease(side, false); }
     };
 
     public abstract boolean wants(LocalPlayer p, Side side, Vec3 handPos);

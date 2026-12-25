@@ -64,17 +64,17 @@ public final class ModContent {
     public static final DeferredItem<GearItem> REPULSOR = ITEMS.registerItem("repulsor_gauntlet", p ->
         new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.WRIST, new GearColors(0xBE7042, 0x808A96, 0x7FE9FF), Abilities.REPULSOR_BLAST, Abilities.REPULSOR_THRUST));
     public static final DeferredItem<GearItem> SHIELD = ITEMS.registerItem("ricochet_shield", p ->
-        new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.WRIST, new GearColors(0x808A96, 0x2696A0, 0x70D678), Abilities.SHIELD_THROW));
+        new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.WRIST, new GearColors(0x808A96, 0x2696A0, 0x70D678), Abilities.SHIELD_THROW, Abilities.SHIELD_CHARGE));
     public static final DeferredItem<GearItem> CLOAK = ITEMS.registerItem("levitation_cloak", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0x5C3A8C, 0x3A2460, 0xE8C43C), Abilities.LEVITATE));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0x5C3A8C, 0x3A2460, 0xE8C43C), Abilities.LEVITATE, Abilities.CLOAK_SWEEP));
     public static final DeferredItem<GearItem> MASK = ITEMS.registerItem("sense_mask", p ->
-        new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.HEAD, new GearColors(0x343A44, 0x808A96, 0xFFB83C), Abilities.HERO_VISION));
+        new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.HEAD, new GearColors(0x343A44, 0x808A96, 0xFFB83C), Abilities.HERO_VISION, Abilities.QUICK_DODGE));
     public static final DeferredItem<GearItem> SIZE_BELT = ITEMS.registerItem("size_belt", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x343A44, 0x808A96, 0x96F0FF), Abilities.SHRINK, Abilities.GROW));
     public static final DeferredItem<GearItem> BRACERS = ITEMS.registerItem("strength_bracer", p ->
         new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.WRIST, new GearColors(0xAA783C, 0x5A3A26, 0xFF8C28), Abilities.POWER_PUNCH, Abilities.THUNDERCLAP));
     public static final DeferredItem<GearItem> GRAVITY_GLOVE = ITEMS.registerItem("gravity_glove", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x46506E, 0x96A0B4, 0xA06EFF), Abilities.TELEKINESIS));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x46506E, 0x96A0B4, 0xA06EFF), Abilities.TELEKINESIS, Abilities.FORCE_PUSH));
     public static final DeferredItem<GearItem> TOME = ITEMS.registerItem("spell_tome", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.TOME, new GearColors(0x78323C, 0xD6AA46, 0xBE78FF), Abilities.CAST, Abilities.READ_TOME));
 
@@ -94,7 +94,7 @@ public final class ModContent {
     public static final DeferredItem<GearItem> MISSILE_RACK = ITEMS.registerItem("missile_rack", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0x4C5B45, 0x2A2E2A, 0xFF5040), Abilities.MISSILE_SWARM, Abilities.AUTO_TURRET));
     public static final DeferredItem<GearItem> HELPER_ARMS = ITEMS.registerItem("helper_arms", p ->
-        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BACK, new GearColors(0x8E99A6, 0x353B44, 0xFFB23C), Abilities.HELPER_ARMS));
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BACK, new GearColors(0x8E99A6, 0x353B44, 0xFFB23C), Abilities.HELPER_ARMS, Abilities.GRAB_TOSS));
     public static final DeferredItem<GearItem> STORM_CAPE = ITEMS.registerItem("storm_cape", p ->
         new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BACK, new GearColors(0x5B6B80, 0x27303D, 0xD8ECFF), Abilities.UPDRAFT, Abilities.TEMPEST));
     /** Ice that melts by itself, from the Frost Gauntlet. It has no item. */
@@ -105,39 +105,39 @@ public final class ModContent {
 
     // ---- sets: head, back or belt, wrist. Abilities are in ability/(set)Abilities ----
     public static final DeferredItem<GearItem> VOLT_GOGGLES = ITEMS.registerItem("volt_goggles", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x282A32, 0xF6CE30, 0xFFE94A), Abilities.OVERCLOCK).in(GearSet.VOLTAGE));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x282A32, 0xF6CE30, 0xFFE94A), Abilities.OVERCLOCK, Abilities.STATIC_GAZE).in(GearSet.VOLTAGE));
     public static final DeferredItem<GearItem> DYNAMO_BELT = ITEMS.registerItem("dynamo_belt", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x282A32, 0xF6CE30, 0xFFE94A), Abilities.SUPER_SPEED).in(GearSet.VOLTAGE));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x282A32, 0xF6CE30, 0xFFE94A), Abilities.SUPER_SPEED, Abilities.DISCHARGE).in(GearSet.VOLTAGE));
     public static final DeferredItem<GearItem> SHOCK_GAUNTLET = ITEMS.registerItem("shock_gauntlet", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0xF6CE30, 0x282A32, 0xFFE94A), Abilities.CHAIN_LIGHTNING, Abilities.VOLT_DASH).in(GearSet.VOLTAGE));
     public static final DeferredItem<GearItem> EMBER_MASK = ITEMS.registerItem("ember_mask", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x2E2628, 0x6A3A2A, 0xFF8C24), Abilities.FLAME_AURA).in(GearSet.EMBER));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x2E2628, 0x6A3A2A, 0xFF8C24), Abilities.FLAME_AURA, Abilities.FIRE_BREATH).in(GearSet.EMBER));
     public static final DeferredItem<GearItem> BLAZE_WINGS = ITEMS.registerItem("blaze_wings", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0x2E2628, 0xC8481C, 0xFFB03C), Abilities.BLAZE_GLIDE).in(GearSet.EMBER));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0x2E2628, 0xC8481C, 0xFFB03C), Abilities.BLAZE_GLIDE, Abilities.EMBER_FEATHERS).in(GearSet.EMBER));
     public static final DeferredItem<GearItem> FLAME_GAUNTLET = ITEMS.registerItem("flame_gauntlet", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x2E2628, 0x8A4A2C, 0xFF8C24), Abilities.FLAME_STREAM, Abilities.FLAME_NOVA).in(GearSet.EMBER));
     public static final DeferredItem<GearItem> TIDE_MASK = ITEMS.registerItem("tide_mask", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x18808C, 0x103A54, 0x5CE0F0), Abilities.SONAR).in(GearSet.RIPTIDE));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x18808C, 0x103A54, 0x5CE0F0), Abilities.SONAR, Abilities.BUBBLE_TRAP).in(GearSet.RIPTIDE));
     public static final DeferredItem<GearItem> CURRENT_BELT = ITEMS.registerItem("current_belt", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x103A54, 0x18808C, 0x5CE0F0), Abilities.TORRENT).in(GearSet.RIPTIDE));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x103A54, 0x18808C, 0x5CE0F0), Abilities.TORRENT, Abilities.GEYSER).in(GearSet.RIPTIDE));
     public static final DeferredItem<GearItem> TIDE_GAUNTLET = ITEMS.registerItem("tide_gauntlet", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x18808C, 0xD6F4F0, 0x5CE0F0), Abilities.WATER_JET, Abilities.TIDAL_WAVE).in(GearSet.RIPTIDE));
     public static final DeferredItem<GearItem> DUSK_HOOD = ITEMS.registerItem("dusk_hood", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x4A3068, 0x262432, 0xE2D6A0), Abilities.VANISH).in(GearSet.DUSK));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x4A3068, 0x262432, 0xE2D6A0), Abilities.VANISH, Abilities.DREAD).in(GearSet.DUSK));
     public static final DeferredItem<GearItem> SHADOW_CAPE = ITEMS.registerItem("shadow_cape", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0x262432, 0x4A3068, 0xE2D6A0), Abilities.SHADOW_STEP).in(GearSet.DUSK));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0x262432, 0x4A3068, 0xE2D6A0), Abilities.SHADOW_STEP, Abilities.SHADOW_BIND).in(GearSet.DUSK));
     public static final DeferredItem<GearItem> MOON_LAUNCHER = ITEMS.registerItem("moon_launcher", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x262432, 0x4A3068, 0xE2D6A0), Abilities.MOON_DISC, Abilities.SMOKE_BOMB).in(GearSet.DUSK));
     public static final DeferredItem<GearItem> BULWARK_HELM = ITEMS.registerItem("bulwark_helm", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0xDEE0DA, 0x5C7A46, 0x8CF0A8), Abilities.FORTIFY).in(GearSet.BULWARK));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0xDEE0DA, 0x5C7A46, 0x8CF0A8), Abilities.FORTIFY, Abilities.BATTLE_CRY).in(GearSet.BULWARK));
     public static final DeferredItem<GearItem> JUMP_PACK = ITEMS.registerItem("jump_pack", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0xDEE0DA, 0x5C7A46, 0x8CF0A8), Abilities.ROCKET_LEAP).in(GearSet.BULWARK));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0xDEE0DA, 0x5C7A46, 0x8CF0A8), Abilities.ROCKET_LEAP, Abilities.GROUND_POUND).in(GearSet.BULWARK));
     public static final DeferredItem<GearItem> BARRIER_GAUNTLET = ITEMS.registerItem("barrier_gauntlet", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0xDEE0DA, 0x5C7A46, 0x8CF0A8), Abilities.BARRIER, Abilities.FISSURE).in(GearSet.BULWARK));
     public static final DeferredItem<GearItem> STAR_CIRCLET = ITEMS.registerItem("star_circlet", p ->
-        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.HEAD, new GearColors(0xD6DEF0, 0x7042A4, 0xBFD4FF), Abilities.STARFALL).in(GearSet.STARDUST));
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.HEAD, new GearColors(0xD6DEF0, 0x7042A4, 0xBFD4FF), Abilities.STARFALL, Abilities.HEALING_LIGHT).in(GearSet.STARDUST));
     public static final DeferredItem<GearItem> COMET_MANTLE = ITEMS.registerItem("comet_mantle", p ->
-        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BACK, new GearColors(0x1C2054, 0xD6DEF0, 0xBFD4FF), Abilities.COMET_FLIGHT).in(GearSet.STARDUST));
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BACK, new GearColors(0x1C2054, 0xD6DEF0, 0xBFD4FF), Abilities.COMET_FLIGHT, Abilities.SUPERNOVA).in(GearSet.STARDUST));
     public static final DeferredItem<GearItem> NEBULA_GLOVE = ITEMS.registerItem("nebula_glove", p ->
         new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.WRIST, new GearColors(0x7042A4, 0xD6DEF0, 0xBFD4FF), Abilities.STAR_SHOT, Abilities.GRAVITY_WELL).in(GearSet.STARDUST));
     /** Only what a thrown one looks like; nobody gets to hold it. */

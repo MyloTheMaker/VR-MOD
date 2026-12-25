@@ -36,6 +36,9 @@ public class WheelScreen extends Screen {
     @Override public boolean isPauseScreen() { return false; }
     @Override public void renderBackground(GuiGraphics g, int mx, int my, float partial) {}
 
+    /** Alt held: for the second button. Keys don't count as down while a screen is open, so ask the keyboard. */
+    private boolean second() { return !Keys.SECOND.isUnbound() && Keys.SECOND.getKey().getType() == InputConstants.Type.KEYSYM && InputConstants.isKeyDown(minecraft.getWindow().getWindow(), Keys.SECOND.getKey().getValue()); }
+
     private int at(double mx, double my) {
         double dx = mx - width / 2.0, dy = my - height / 2.0;
         if (dx * dx + dy * dy < 20 * 20) return -1;
@@ -73,8 +76,9 @@ public class WheelScreen extends Screen {
             int size = 24 + Math.round(5 * grow[i]);
             g.blit(e.icon(), x - size / 2, y - 2 - size / 2, size, size, 0, 0, 16, 16, 16, 16);
             if (e.ability() != null && e.ability().handed) {
-                if (e.lit(l, Side.LEFT)) g.drawCenteredString(font, "L", x - 7, y + 10, 0xFF7FE9FF);
-                if (e.lit(l, Side.RIGHT)) g.drawCenteredString(font, "R", x + 7, y + 10, 0xFFFFC46B);
+                String left = e.mark(l, Side.LEFT), right = e.mark(l, Side.RIGHT);
+                if (left != null) g.drawCenteredString(font, left, x - 8, y + 10, 0xFF7FE9FF);
+                if (right != null) g.drawCenteredString(font, right, x + 8, y + 10, 0xFFFFC46B);
             } else if (e.lit(l, Side.LEFT)) g.drawCenteredString(font, Component.translatable("wheel.herovr.on"), x, y + 10, 0xFF8CF07A);
         }
         g.pose().popPose();
@@ -84,6 +88,7 @@ public class WheelScreen extends Screen {
             g.drawCenteredString(font, e.description(), cx, cy - (int) OUTER - 22, 0xFFB8C4CC);
         }
         g.drawCenteredString(font, Component.translatable("wheel.herovr.help"), cx, cy + (int) OUTER + 14, 0xFF8A97A0);
+        g.drawCenteredString(font, Component.translatable("wheel.herovr.help2", Keys.SECOND.getTranslatedKeyMessage()), cx, cy + (int) OUTER + 25, second() ? 0xFFFFC46B : 0xFF8A97A0);
     }
 
     private static void wedge(GuiGraphics g, int cx, int cy, int i, int n, float outer, int color) {
@@ -108,7 +113,7 @@ public class WheelScreen extends Screen {
 
     private void pick(Side... sides) {
         if (hover < 0 || hover >= entries.size()) return;
-        entries.get(hover).choose(minecraft.player, sides);
+        entries.get(hover).choose(minecraft.player, second(), sides);
         minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.25f, 1.3f);
     }
 

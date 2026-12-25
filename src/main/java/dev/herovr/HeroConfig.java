@@ -52,7 +52,7 @@ public final class HeroConfig {
         .comment("With enough speed a swing takes you over the top, upside down. In VR and on a flat screen. Off by default.")
         .define("swingFlips", false);
     public static final ModConfigSpec.BooleanValue VR_GRIP = B
-        .comment("In VR, with a web shooter on: only the trigger shoots, and the grip holds webs and walls. Off = both shoot.")
+        .comment("In VR, with a web shooter on: the grip holds webs and walls. Off = it fires the second power, like with other gear.")
         .define("vrGripGrabs", true);
 
     public static final ModConfigSpec SPEC = B.build();

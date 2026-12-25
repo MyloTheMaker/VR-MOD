@@ -52,10 +52,19 @@ public record WheelEntry(@Nullable Ability ability) {
     /** Lit up: a toggle that's on, or a power that side has picked. */
     public boolean lit(Loadout l, Side side) {
         if (ability == null) return l.powers();
-        return ability.handed ? l.selected(side) == ability : l.isOn(ability);
+        return ability.handed ? l.selected(side) == ability || l.selected(side, true) == ability : l.isOn(ability);
     }
 
-    public void choose(LocalPlayer p, Side... sides) {
+    /** "L", or "L2" if it's on that hand's second button. Null if it's on neither. */
+    @Nullable
+    public String mark(Loadout l, Side side) {
+        if (ability == null || !ability.handed) return null;
+        String s = side == Side.LEFT ? "L" : "R";
+        return l.selected(side) == ability ? s : l.selected(side, true) == ability ? s + "2" : null;
+    }
+
+    /** second: for the hand's second button. */
+    public void choose(LocalPlayer p, boolean second, Side... sides) {
         Loadout l = Loadout.of(p);
         if (ability == null) {
             PacketDistributor.sendToServer(new Net.Action(l.powers() ? 2 : 1));
@@ -69,7 +78,7 @@ public record WheelEntry(@Nullable Ability ability) {
             Side s = l.provides(ability, Side.RIGHT) ? Side.RIGHT : Side.LEFT;
             PacketDistributor.sendToServer(new Net.Use(ability.id, s, true, p.getEyePosition(), Vec3.directionFromRotation(p.getXRot(), p.getYRot())));
         } else {
-            for (Side s : sides) if (l.provides(ability, s)) PacketDistributor.sendToServer(new Net.Select(ability.id, s));
+            for (Side s : sides) if (l.provides(ability, s)) PacketDistributor.sendToServer(new Net.Select(ability.id, s, second));
         }
     }
 }
