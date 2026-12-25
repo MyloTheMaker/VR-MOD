@@ -49,10 +49,11 @@ if [ "$MODE" = flat ]; then
   on() { rcon "data get entity Tester neoforge:attachments"; }
   alt() { hold Alt_L; sleep 0.06; hold b; sleep ${1:-0.12}; }
   unalt() { up b; up Alt_L; }
-  one() { rcon "clear Tester" "kill @e[type=!player]" "tp Tester 0 -60 0 0 6" "summon husk 0 -60 ${1:-6} {Health:200f,Attributes:[{Name:\"generic.movement_speed\",Base:0.0},{Name:\"generic.max_health\",Base:200.0}],Rotation:[180f,0f]}"; sleep 0.6; }
+  one() { rcon "clear Tester" "kill @e[type=!player]" "tp Tester 0 -60 0 0 6" "summon husk 0 -60 ${1:-6} {Health:200f,attributes:[{id:\"minecraft:generic.movement_speed\",base:0.0d},{id:\"minecraft:generic.max_health\",base:200.0d}],Rotation:[180f,0f]}"; sleep 0.6; }
   at() { xdotool mousemove $(( (176 + $1) * 2 )) $(( (87 + $2) * 2 )); sleep 0.15; }   # a spot in the book
   tap_at() { at $1 $2; xdotool click 1; sleep 0.25; }
   # some land to look at
+  rcon "effect give Tester resistance infinite 4 true"
   rcon "fill -40 -60 20 -14 -56 60 grass_block" "fill -34 -55 26 -20 -51 50 stone" "fill 14 -61 10 40 -61 50 water" "fill 20 -60 60 40 -48 70 oak_log" "summon cow -6 -60 3 {NoAI:1b}"
   # watch: waypoint, radar, map (one wrist: right). wheel: 3 powers, powers off, gear
   wear holo_watch; one 9; rcon "summon cow 4 -60 12 {NoAI:1b}" "summon husk -4 -60 14 {NoAI:1b}"; tap; sleep 0.3
@@ -63,16 +64,17 @@ if [ "$MODE" = flat ]; then
   # back: drone, board
   wear drone_pack; one 9; pick 2 9 1; sleep 1.5; shot 13-drone; f5; shot 13-drone-back; f5; f5; on
   strip; wear hoverboard; one 12; pick 2 9 1; sleep 1; shot 14-board; hold w; sleep 1; shot 14-board-ride; f5; shot 14-board-back; f5; sleep 0.2; shot 14-board-front; f5; up w
+  # belts
+  strip; wear holo_projector; one 9; on; pick 4 11 3; tap; sleep 1; shot 18-decoy; pick 5 11 3; tap; sleep 0.35; shot 18-flash; sleep 1; front 18-projector
+  strip; wear medic_belt; one 9; pick 4 11 3; tap; sleep 0.8; shot 19-heal; front 19-medic
+  strip; wear gravity_belt; one 9; pick 5 11 3; tap; sleep 0.8; shot 19-crush; front 19-gravity
+  rcon "kill @e[type=!player]" "tp Tester 27 -60 14 0 10"; sleep 0.5; hold w; sleep 0.8; shot 20-water; up w; rcon "tp Tester -10 -60 30 90 0"; sleep 1.2; shot 20-hills
   # hands: watch right, drill left, then the others take turns on the right
   strip; wear drill_gauntlet; wear sonic_cannon; rcon "tp Tester 0 -60 0 0 25" "fill -2 -60 3 2 -58 4 stone" "setblock 0 -59 6 diamond_ore" "setblock 2 -61 5 gold_ore" "setblock -2 -60 5 iron_ore"; sleep 0.5
   hold v; sleep 0.5; shot 15-drill; up v; hold Alt_L; sleep 0.06; hold v; sleep 0.12; up v; up Alt_L; sleep 0.8; shot 15-ores; f5; hold v; sleep 0.4; shot 15-drill-back; up v; f5; f5
   rcon "fill -2 -60 3 2 -58 6 air"; one 5; power 0.6; shot 16-sonic; f5; shot 16-sonic-back; up b; f5; f5; alt; unalt; sleep 0.7; shot 16-bass; sleep 1
   for g in arrow_launcher energy_whip venom_gauntlet; do
     strip; wear $g; one 6; tap; shot 17-$g-1; sleep 0.1; shot 17-$g-2; sleep 1; alt; unalt; sleep 0.25; shot 17-$g-3; sleep 0.5; shot 17-$g-4; sleep 0.6; front 17-$g; done
-  # belts
-  strip; wear holo_projector; one 9; on; pick 4 11 3; tap; sleep 1; shot 18-decoy; pick 5 11 3; tap; sleep 0.35; shot 18-flash; sleep 1; front 18-projector
-  strip; wear medic_belt; one 9; pick 4 11 3; tap; sleep 0.8; shot 19-heal; front 19-medic
-  strip; wear gravity_belt; one 9; pick 5 11 3; tap; sleep 0.8; shot 19-crush; front 19-gravity
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2

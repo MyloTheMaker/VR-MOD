@@ -38,7 +38,8 @@ final class Draw {
     void quad(boolean through, int color, Vec3 a, Vec3 b, Vec3 c, Vec3 d) {
         if (color >>> 24 < 4) return;
         VertexConsumer vc = buffers.getBuffer(through ? RenderType.textBackgroundSeeThrough() : RenderType.debugQuads());
-        for (Vec3 v : new Vec3[]{a, b, c, d}) {
+        // the see-through kind only shows its front, so it gets two
+        for (Vec3 v : through ? new Vec3[]{a, b, c, d, d, c, b, a} : new Vec3[]{a, b, c, d}) {
             vc.addVertex(m, (float) (v.x - cam.x), (float) (v.y - cam.y), (float) (v.z - cam.z)).setColor(color);
             if (through) vc.setLight(LightTexture.FULL_BRIGHT);
         }

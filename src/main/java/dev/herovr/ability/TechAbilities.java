@@ -75,7 +75,7 @@ public final class TechAbilities {
 
     /** Where a drone hovers. The same on both sides. */
     public static Vec3 drone(Vec3 feet, float yaw, double time) {
-        return feet.add(Vec3.directionFromRotation(0, yaw + 90).scale(0.9 + 0.08 * Math.sin(time * 0.07))).add(Vec3.directionFromRotation(0, yaw).scale(0.85 + 0.12 * Math.cos(time * 0.05))).add(0, 2.05 + 0.1 * Math.sin(time * 0.11), 0);
+        return feet.add(Vec3.directionFromRotation(0, yaw + 90).scale(1.2 + 0.08 * Math.sin(time * 0.07))).add(Vec3.directionFromRotation(0, yaw).scale(1.5 + 0.12 * Math.cos(time * 0.05))).add(0, 2.3 + 0.1 * Math.sin(time * 0.11), 0);
     }
 
     /** Marks enemies for everyone, stings the nearest and brings you what's lying around. */

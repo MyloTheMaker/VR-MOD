@@ -131,7 +131,7 @@ final class TechLooks {
         Running flip = running(Net.Show.FLIP, p);
         float spin = flip == null ? 0 : 360 * Mth.clamp((flip.age + partial) / flip.s.size(), 0, 1);
         double drop = flip == null ? 0 : 0.35 * Math.sin(Math.PI * Mth.clamp((flip.age + partial) / flip.s.size(), 0, 1));
-        Vec3 at = feet.add(0, -0.07 - drop, 0), o = at.subtract(camera.getPosition());
+        Vec3 at = feet.add(0, -0.02 - drop, 0), o = at.subtract(camera.getPosition());
         pose.pushPose();
         pose.translate(o.x, o.y, o.z);
         pose.mulPose(Axis.YP.rotationDegrees(180 - r.yaw));
@@ -159,7 +159,7 @@ final class TechLooks {
     static void drill(PoseStack pose, MultiBufferSource buffers, Camera camera, Player p, Side side, Aim aim, float age) {
         ItemStack stack = Loadout.of(p).gear(GearSlot.wrist(side));
         if (!stack.is(ModContent.DRILL_GAUNTLET.get())) return;
-        Vec3 d = aim.dir(), at = aim.pos().add(d.scale(0.34 * p.getScale())), o = at.subtract(camera.getPosition());
+        Vec3 d = aim.dir(), at = aim.pos().add(d.scale((dev.herovr.vr.VR.isVR(p) || p == Minecraft.getInstance().player && VRClient.active() ? 0.32 : 0.62) * p.getScale())), o = at.subtract(camera.getPosition());
         pose.pushPose();
         pose.translate(o.x, o.y, o.z);
         pose.mulPose(new Quaternionf().rotationTo(0, 1, 0, (float) d.x, (float) d.y, (float) d.z));

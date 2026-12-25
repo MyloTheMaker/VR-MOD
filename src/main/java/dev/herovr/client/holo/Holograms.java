@@ -98,7 +98,7 @@ public final class Holograms {
                 while (y > middle.getY() - 14 && level.getBlockState(b.set(x, y - 1, z)).getMapColor(level, b).col == 0) y--;
                 if (y == middle.getY() + 3) y = middle.getY() + 4; // solid all the way: a wall
             } else y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-            HEIGHT[i][j] = Mth.clamp(y - middle.getY(), -16, 18);
+            HEIGHT[i][j] = Mth.clamp(y - middle.getY(), -12, 10);
             COLOR[i][j] = level.isLoaded(b.set(x, y - 1, z)) ? level.getBlockState(b).getMapColor(level, b).col : 0;
         }
     }
@@ -123,11 +123,11 @@ public final class Holograms {
         Aim hand = VRClient.renderHand(wrist);
         if (l.isOn(Abilities.RADAR)) {
             if (hand != null) { double s = VRClient.worldScale(); radar(d, p, hand.pos().add(0, 0.13 * s, 0), 0.12 * s * size, true, glow, partial, time); }
-            else radar(d, p, flat(d, 1.0 - 0.22 * (size - 1), 0.43 - 0.2 * (size - 1)), 0.2 * size * K, false, glow, partial, time);
+            else radar(d, p, flat(d, 0.95 - 0.22 * (size - 1), 0.43 - 0.2 * (size - 1)), 0.2 * size * K, false, glow, partial, time);
         }
         if (l.isOn(Abilities.HOLO_MAP)) {
             if (hand != null) { double s = VRClient.worldScale(); map(d, p, hand.pos().add(0, (l.isOn(Abilities.RADAR) ? 0.42 : 0.2) * s, 0), 0.2 * s * size, true, glow, partial, time); }
-            else map(d, p, flat(d, -0.78 + 0.3 * (size - 1), -0.02), 0.3 * size * K, false, glow, partial, time);
+            else map(d, p, flat(d, -0.9 + 0.25 * (size - 1), 0), 0.25 * size * K, false, glow, partial, time);
         }
         if (l.isOn(Abilities.VISOR_HUD)) visor(d, p, visor, partial, time);
     }
@@ -269,7 +269,7 @@ public final class Holograms {
         double open = Mth.clamp((locked + partial - 4) / 6, 0, 1);
         if (open <= 0) return;
         String name = e.getDisplayName().getString();
-        double wide = Math.max(8.5 * s, Minecraft.getInstance().font.width(name) * s / 9 + s), x = w + s * 1.4, y = Math.max(h, s * 1.5);
+        double wide = Math.max(10 * s, Minecraft.getInstance().font.width(name) * s / 9 + s), x = w + s * 1.4, y = Math.max(h, s * 1.5);
         Vec3 o = at.add(d.right.scale(x)).add(d.up.scale(y)).add(d.cam.subtract(at).normalize().scale(0.05));
         d.line(false, at.add(d.right.scale(w)).add(d.up.scale(h * 0.6)), o.subtract(d.up.scale(s)), t, Draw.solid(glow, 200));
         double tall = s * 5.4 * open;
