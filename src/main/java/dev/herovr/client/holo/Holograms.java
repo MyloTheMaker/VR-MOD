@@ -310,7 +310,7 @@ public final class Holograms {
             boolean big = a % 45 == 0;
             Vec3 q = at.apply(x, y);
             d.rect(false, q, -0.0016 * k, big ? -0.02 * k : -0.012 * k, 0.0016 * k, 0, Draw.alpha(c, fade));
-            if (big) d.text(true, names[a / 45], at.apply(x, y - 0.045 / high), s * (a % 90 == 0 ? 1 : 0.75), 0.5f, Draw.alpha(a == 180 ? 0xFFFF6A6A : 0xFFFFFFFF, fade));
+            if (big) d.text(false, names[a / 45], at.apply(x, y - 0.045 / high), s * (a % 90 == 0 ? 1 : 0.75), 0.5f, Draw.alpha(a == 180 ? 0xFFFF6A6A : 0xFFFFFFFF, fade));
         }
         diamond(d, false, at.apply(0.0, y + 0.018), 0.012 * k, 0xFFFFFFFF);
         for (var m : Waypoints.here()) {
@@ -328,19 +328,19 @@ public final class Holograms {
         // speed on the left, height on the right, with bars
         gauge(d, at.apply(-0.36, 0.0), k, speed / 40, c, dim, -1);
         gauge(d, at.apply(0.36, 0.0), k, (p.getY() - p.level().getMinBuildHeight()) / (p.level().getMaxBuildHeight() - p.level().getMinBuildHeight()), c, dim, 1);
-        d.text(true, String.format(Locale.ROOT, "%.0f", speed), at.apply(-0.40, 0.015), s, 1, 0xFFFFFFFF);
-        d.text(true, "m/s", at.apply(-0.40, -0.025), s * 0.65, 1, c);
-        d.text(true, String.format(Locale.ROOT, "%.0f", p.getY()), at.apply(0.40, 0.015), s, 0, 0xFFFFFFFF);
-        d.text(true, "Y", at.apply(0.40, -0.025), s * 0.65, 0, c);
+        d.text(false, String.format(Locale.ROOT, "%.0f", speed), at.apply(-0.40, 0.015), s, 1, 0xFFFFFFFF);
+        d.text(false, "m/s", at.apply(-0.40, -0.025), s * 0.65, 1, c);
+        d.text(false, String.format(Locale.ROOT, "%.0f", p.getY()), at.apply(0.40, 0.015), s, 0, 0xFFFFFFFF);
+        d.text(false, "Y", at.apply(0.40, -0.025), s * 0.65, 0, c);
         // place, time, health
         long day = p.level().getDayTime() % 24000;
         BlockPos b = p.blockPosition();
         String biome = p.level().getBiome(b).unwrapKey().map(x -> net.minecraft.client.resources.language.I18n.get(net.minecraft.Util.makeDescriptionId("biome", x.location()))).orElse("");
-        d.text(true, b.getX() + "  " + b.getZ(), at.apply(-0.42, 0.52), s * 0.8, 1, 0xFFE0F0FF);
-        d.text(true, biome, at.apply(-0.42, 0.48), s * 0.65, 1, c);
-        d.text(true, String.format(Locale.ROOT, "%02d:%02d", (day / 1000 + 6) % 24, day % 1000 * 60 / 1000), at.apply(vr ? 0.42 : 0.46, 0.52), s * 0.8, 0, 0xFFE0F0FF);
+        d.text(false, b.getX() + "  " + b.getZ(), at.apply(-0.42, 0.52), s * 0.8, 1, 0xFFE0F0FF);
+        d.text(false, biome, at.apply(-0.42, 0.48), s * 0.65, 1, c);
+        d.text(false, String.format(Locale.ROOT, "%02d:%02d", (day / 1000 + 6) % 24, day % 1000 * 60 / 1000), at.apply(vr ? 0.42 : 0.46, 0.52), s * 0.8, 0, 0xFFE0F0FF);
         float hp = p.getHealth() / p.getMaxHealth();
-        if (hp <= 0.35f && Math.sin(time * 0.5) > 0) d.text(true, net.minecraft.client.resources.language.I18n.get("holo.herovr.low"), at.apply(0.0, -0.3), s * 1.1, 0.5f, 0xFFFF5A4A);
+        if (hp <= 0.35f && Math.sin(time * 0.5) > 0) d.text(false, net.minecraft.client.resources.language.I18n.get("holo.herovr.low"), at.apply(0.0, -0.3), s * 1.1, 0.5f, 0xFFFF5A4A);
         // what's coming at you from where you can't see it
         for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(14), e -> e instanceof Enemy && e.isAlive() && !e.isInvisible())) {
             Vec3 o = e.position().subtract(p.position());
