@@ -22,7 +22,7 @@ server and the players' games.
 - **Swinging in VR:** a web only sticks and holds you. Pull your arm back to launch yourself along it; a harder pull goes further. Web Zip works the same way, but takes you all the way there. Both the pull distance and going back to automatic webs are in the config.
 - **Grip in VR:** with a web shooter on, the trigger shoots and the grip holds. Grip while a web is out and you can let go of the trigger. Grab the other hand's web to pull yourself up it, hand over hand. Grip a wall to climb it, and pull hard as you let go to jump off.
 - **Lean and flips** are off by default; turn them on in the settings. Leaning tilts your whole view with a swing in VR. With flips on, enough speed takes you over the top, upside down, and letting go halfway finishes the somersault.
-- **Umbral Gauntlet:** hold Engulf and sweep your hand over people. They lie on the ground as shadows for 45 seconds (players 5), can't act or be hurt, and come back unharmed, or earlier with Release Shadows. Anything with 100 health or more only gets hurt.
+- **Umbral Gauntlet:** hold Engulf and sweep your hand over people. In an instant they're nothing but a shadow on the ground, for 45 seconds (players 5), can't act or be hurt, and come back unharmed, or earlier with Release Shadows. Anything with 100 health or more only gets hurt.
 - **Rift Bracer:** the first press opens one end, the second the other, the third moves the first end, and so on. They stay for 5 minutes.
 - **Photon Blade:** in VR it points where your hand points and hurts what it touches. Without VR, hold it and it slashes in front of you.
 - **Frost Path** and Ice Beam only put ice in air and water, only where you may build, and it melts after a few seconds.

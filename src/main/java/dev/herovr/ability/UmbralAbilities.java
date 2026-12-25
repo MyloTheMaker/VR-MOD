@@ -27,7 +27,7 @@ public final class UmbralAbilities {
     /** Too big to swallow. */
     private static final float BOSS = 100;
 
-    /** Hold out your hand and sweep it over them: one after the other they turn into shadows. */
+    /** Hold out your hand and sweep it over them: one after the other they're gone, with nothing left but a shadow. No smoke, no beam: it just happens. */
     static final class Engulf extends Ability {
         Engulf() { super(HeroVR.id("engulf"), Kind.HOLD, 10); }
 
@@ -45,7 +45,7 @@ public final class UmbralAbilities {
                 p.serverLevel().sendParticles(ParticleTypes.SQUID_INK, at.x, at.y + 0.05, at.z, 3, 0.5, 0.02, 0.5, 0.005);
             }
             if (ticks % 20 == 0) Net.buzz(p, side.ordinal(), 0.2f, 0.3f);
-            if (ticks % 5 != 4) return;
+            if (ticks % 4 != 1) return; // the first one at once
             LivingEntity best = null;
             double score = 0.93;
             for (LivingEntity e : Fx.living(p, aim.pos(), RANGE)) {
@@ -63,9 +63,9 @@ public final class UmbralAbilities {
     /** One of them. Returns whether they became a shadow. */
     public static boolean take(ServerPlayer p, Side side, Aim aim, LivingEntity e) {
         Vec3 at = e.getBoundingBox().getCenter();
-        Net.beam(p, Fx.nozzle(p, aim), at, 0xE0100818, 0.05f, 8);
-        Fx.puff(p, ParticleTypes.SQUID_INK, at, 16, 0.3, 0.02);
         if (e.getMaxHealth() >= BOSS && !(e instanceof Player)) {
+            Net.beam(p, Fx.nozzle(p, aim), at, 0xE0100818, 0.05f, 8);
+            Fx.puff(p, ParticleTypes.SQUID_INK, at, 16, 0.3, 0.02);
             Shock.hurt(p, e, 5);
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2), p);
             return false;
@@ -96,10 +96,7 @@ public final class UmbralAbilities {
         @Override
         public void start(ServerPlayer p, Side side, Aim aim) {
             var all = mine(p);
-            for (LivingEntity e : all) {
-                Shadowed.release(e);
-                Fx.puff(p, ParticleTypes.SQUID_INK, e.position().add(0, 0.2, 0), 12, 0.4, 0.05);
-            }
+            for (LivingEntity e : all) Shadowed.release(e);
             Fx.sound(p, SoundEvents.SOUL_ESCAPE.value(), 1.5f, 1f);
             p.displayClientMessage(Component.translatable("message.herovr.released", all.size()), true);
         }

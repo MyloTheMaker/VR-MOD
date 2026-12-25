@@ -44,10 +44,10 @@ final class RiftAbilities {
             Awards.give(p, "rift");
         }
 
-        /** Standing on the floor rather than half in it, and under the ceiling. */
+        /** Standing on the floor if that's near, rather than half in it, and under the ceiling. */
         private static Vec3 fit(ServerPlayer p, Vec3 at, Vec3 facing) {
             Vec3 c = at.add(facing.scale(0.25));
-            var down = p.level().clip(new ClipContext(c, c.add(0, -Rift.RADIUS, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+            var down = p.level().clip(new ClipContext(c, c.add(0, -Rift.RADIUS - 0.8, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
             if (down.getType() != HitResult.Type.MISS) return new Vec3(at.x, down.getLocation().y + Rift.RADIUS, at.z);
             var up = p.level().clip(new ClipContext(c, c.add(0, Rift.RADIUS, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
             return up.getType() == HitResult.Type.MISS ? at : new Vec3(at.x, up.getLocation().y - Rift.RADIUS, at.z);

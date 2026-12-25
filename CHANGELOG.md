@@ -13,6 +13,9 @@ Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 - **Helper Arms:** four mechanical arms that fight, catch shots and climb walls.
 - **Storm Cape:** ride the wind up, or call a thunderstorm.
 
+### Changed
+- **Engulf** is instant: in one frame they're gone and only a black shadow with soft edges is left, in the shape they stood in. It lies over steps and edges too. Release Shadows brings them back just as suddenly.
+
 The server and all players need this version.
 
 ## [0.5.0]

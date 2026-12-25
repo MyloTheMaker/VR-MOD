@@ -73,6 +73,7 @@ final class ArmLooks {
             double side = i % 2 == 0 ? 1 : -1, high = i < 2 ? 1 : 0, sway = Math.sin(time * 0.09 + i * 1.7), nod = Math.cos(time * 0.07 + i * 2.3);
             Vec3 root = feet.add(f.scale(-0.27 * s)).add(r.scale(side * 0.13 * s)).add(0, (1.02 + 0.22 * high + low) * s, 0);
             Vec3 claw = root.add(r.scale(side * (0.75 + 0.15 * high + 0.08 * sway) * s)).add(f.scale((0.5 - 0.15 * high + 0.1 * nod) * s)).add(0, (high > 0 ? 0.85 + 0.08 * sway : -0.35 + 0.08 * nod) * s, 0);
+            if (high > 0 && p == mc.player && (VRClient.active() || mc.options.getCameraType().isFirstPerson())) claw = claw.add(r.scale(side * 0.25 * s)).add(f.scale(-0.3 * s));
             if (climbing) { // two hold while two move
                 double step = (feet.y * 0.9 + (i == 0 || i == 3 ? 0 : 0.5)) % 1;
                 claw = root.add(f.scale(0.62 * s)).add(r.scale(side * 0.8 * s)).add(0, ((high > 0 ? 0.95 : 0.1) + 0.45 - step * 0.9) * s, 0);

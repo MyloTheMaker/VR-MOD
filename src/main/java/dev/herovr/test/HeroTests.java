@@ -510,7 +510,7 @@ public final class HeroTests {
         LivingEntity z = target(h, p, 5);
         h.assertTrue(UmbralAbilities.take(p, Side.RIGHT, new dev.herovr.vr.Aim(p.getEyePosition(), AHEAD), z), "taken");
         h.runAfterDelay(20, () -> {
-            h.assertTrue(Shadowed.of(z) != null && Shadowed.of(z).amount(h.getLevel().getGameTime()) == 1, "flat on the ground by now");
+            h.assertTrue(Shadowed.of(z) != null, "still a shadow");
             z.invulnerableTime = 0;
             h.assertFalse(z.hurt(p.damageSources().playerAttack(p), 5), "shadows can't be hurt");
             PowerServer.use(p, Abilities.RELEASE_SHADOWS.id, Side.RIGHT, true, p.getEyePosition(), AHEAD);

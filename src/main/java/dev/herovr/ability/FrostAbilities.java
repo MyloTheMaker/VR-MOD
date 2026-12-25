@@ -104,7 +104,7 @@ public final class FrostAbilities {
             if (p.isShiftKeyDown() || p.isPassenger() || p.isUnderWater() || p.getAbilities().flying) return;
             Vec3 v = SetPowers.velocity(p);
             if (v.y > 0.02) return; // on the way up from a jump
-            int y = (int) Math.floor(p.getY() - 0.3 + Math.min(0, v.y));
+            int y = (int) Math.floor(p.getY() - 0.3 + Math.min(0, v.y) * 3); // falling: low enough that your own game hears about it in time
             boolean laid = false;
             // ahead of you too, so it's there before you are
             for (int step = 0; step <= 4; step++) {

@@ -8,7 +8,6 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -24,13 +23,11 @@ import java.util.UUID;
  * wears off. Kept on the creature itself, so it survives leaving and coming back, and every client can draw it.
  *
  * @param from  when it began, in game time
- * @param until when they're back (standing up again takes the last FALL ticks)
+ * @param until when they're back 
  * @param away  the way the shadow falls, in radians
  * @param by    whose doing it was
  */
 public record Shadowed(long from, long until, float away, UUID by) {
-    public static final int FALL = 14;
-
     public static final Codec<Shadowed> CODEC = RecordCodecBuilder.create(i -> i.group(
         Codec.LONG.fieldOf("from").forGetter(Shadowed::from), Codec.LONG.fieldOf("until").forGetter(Shadowed::until),
         Codec.FLOAT.fieldOf("away").forGetter(Shadowed::away), UUIDUtil.CODEC.fieldOf("by").forGetter(Shadowed::by)).apply(i, Shadowed::new));
@@ -43,9 +40,6 @@ public record Shadowed(long from, long until, float away, UUID by) {
         return s == null || e.level().getGameTime() >= s.until ? null : s;
     }
 
-    /** 0 = standing there as usual, 1 = flat on the ground. */
-    public float amount(double now) { return (float) Math.min(1, Math.min(Mth.clamp((now - from) / FALL, 0, 1), Mth.clamp((until - now) / FALL, 0, 1))); }
-
     static void take(ServerPlayer p, LivingEntity e, int ticks) {
         long now = e.level().getGameTime();
         double x = e.getX() - p.getX(), z = e.getZ() - p.getZ();
@@ -54,11 +48,11 @@ public record Shadowed(long from, long until, float away, UUID by) {
         e.stopRiding();
     }
 
-    /** Begins to stand up now. */
+    /** Back at once. The entry itself goes the next time they tick. */
     static void release(LivingEntity e) {
         Shadowed s = of(e);
         long now = e.level().getGameTime();
-        if (s != null && s.until > now + FALL) e.setData(ModContent.SHADOWED, new Shadowed(Math.min(s.from, now - FALL), now + FALL, s.away, s.by));
+        if (s != null) e.setData(ModContent.SHADOWED, new Shadowed(s.from, now, s.away, s.by));
     }
 
     /** Shadows don't do anything. Players keep ticking (their game would come apart), but can't get anywhere. */

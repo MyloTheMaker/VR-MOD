@@ -80,9 +80,10 @@ final class HeldLooks {
         Vec3 from = aim.pos(), dir = aim.dir();
         if (!VR.isVR(p) && !(p == Minecraft.getInstance().player && VRClient.active())) {
             Vec3 f = p.getViewVector(partial), r = Vec3.directionFromRotation(0, p.getViewYRot(partial) + 90), u = r.cross(f);
-            double s = p.getScale(), out = side == Side.RIGHT ? 1 : -1, a = Math.sin(age * Math.PI / 9);
+            // the same back and forth as the arm in client/anim/Anims: -1 = out to its own side, 1 = across the body
+            double s = p.getScale(), out = side == Side.RIGHT ? 1 : -1, a = -Math.cos((age - 2) * Math.PI * 2 / 9);
             boolean own = p == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
-            from = p.getEyePosition(partial).add(r.scale(out * (0.34 - 0.12 * a) * s)).add(u.scale((own ? -0.2 : -0.35) * s)).add(f.scale((own ? 0.75 : 0.65) * s));
+            from = p.getEyePosition(partial).add(r.scale(out * (own ? 0.16 - 0.22 * a : 0.23 - 0.42 * a) * s)).add(u.scale((own ? -0.18 + 0.08 * a : -0.28) * s)).add(f.scale((own ? 0.75 : 0.6) * s));
             dir = f.scale(0.75).add(u.scale(0.55 - 0.25 * Math.abs(a))).add(r.scale(-out * a * 0.95)).normalize();
         }
         Vec3 to = from.add(dir.scale(dev.herovr.ability.PhotonAbilities.BLADE * grow * p.getScale()));
