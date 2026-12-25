@@ -9,6 +9,9 @@ Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 - The wheel picks for either button: squeeze the finger you want a power on, or hold Alt. Both show beside the hotbar.
 
 With a web shooter on, the grip still holds webs and walls. Turn "Grip grabs" off to have it fire the second power too.
+### Fixed
+- Missiles no longer blow up on a low ceiling.
+
 The server and all players need this version.
 
 ## [0.6.0]

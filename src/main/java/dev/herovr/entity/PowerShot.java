@@ -41,11 +41,17 @@ public class PowerShot extends ThrowableItemProjectile {
 
     private LivingEntity target;
     private Vec3 goal;
+    private boolean low;
 
     /** target may be null: then it goes to that place. */
     public static void missile(ServerPlayer p, Vec3 from, Vec3 dir, LivingEntity target, Vec3 goal) {
+        // under a ceiling they go straight for it instead of up first
+        var up = p.level().clip(new net.minecraft.world.level.ClipContext(from, from.add(dir.scale(7)), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+        boolean low = up.getType() != HitResult.Type.MISS;
+        if (low) dir = (target != null ? target.getBoundingBox().getCenter() : goal).subtract(from).normalize();
         PowerShot s = new PowerShot(ModContent.POWER_SHOT.get(), p.level());
         s.kind = Kind.MISSILE;
+        s.low = low;
         s.target = target;
         s.goal = goal;
         s.setOwner(p);
@@ -79,7 +85,7 @@ public class PowerShot extends ThrowableItemProjectile {
     }
 
     private void home() {
-        if (tickCount < 7) return;
+        if (tickCount < 7 && !low) return;
         Vec3 to = target != null && target.isAlive() ? target.getBoundingBox().getCenter() : goal;
         if (to == null) return;
         goal = to; // if it dies on the way, go on to where it was
