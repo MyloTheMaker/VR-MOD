@@ -639,7 +639,7 @@ public final class HeroTests {
     public static void secondPowersHit(GameTestHelper h) {
         ServerPlayer p = player(h);
         LivingEntity z = target(h, p, 2);
-        wear(p, GearSlot.RIGHT_WRIST, ModContent.GLOVE.toStack());
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.GRAVITY_GLOVE.toStack());
         press(p, Side.RIGHT, Abilities.FORCE_PUSH, true);
         h.assertTrue(lost(z) > 0 && z.getDeltaMovement().z > 0.5, "pushed away");
         Object[][] all = {{GearSlot.BACK, ModContent.CLOAK, Abilities.CLOAK_SWEEP}, {GearSlot.BACK, ModContent.BLAZE_WINGS, Abilities.EMBER_FEATHERS}, {GearSlot.BACK, ModContent.SHADOW_CAPE, Abilities.SHADOW_BIND},

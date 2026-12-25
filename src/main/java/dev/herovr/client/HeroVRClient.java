@@ -156,7 +156,7 @@ public final class HeroVRClient {
         while (Keys.GEAR.consumeClick()) PacketDistributor.sendToServer(new Net.Action(0));
         while (Keys.SETTINGS.consumeClick()) mc.setScreen(new SettingsScreen(null));
         while (Keys.SUIT.consumeClick()) {
-            if (Loadout.of(mc.player).item(GearSlot.SUIT) != null) new dev.herovr.client.wheel.WheelEntry(Abilities.SUIT_UP).choose(mc.player);
+            if (Loadout.of(mc.player).item(GearSlot.SUIT) != null) new dev.herovr.client.wheel.WheelEntry(Abilities.SUIT_UP).choose(mc.player, false);
             else mc.player.displayClientMessage(Component.translatable("message.herovr.no_suit"), true);
         }
         while (Keys.TOME.consumeClick()) {
