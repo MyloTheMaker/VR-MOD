@@ -22,12 +22,31 @@ public final class ClientAbilities {
         });
         register(Abilities.WEB_ZIP, new ClientAbility() {
             @Override public void press(LocalPlayer p, Side side, Ability a) { Swing.zip(p, side); }
+            @Override public void release(LocalPlayer p, Side side, Ability a) { Swing.letGo(p, side); }
         });
         register(Abilities.REPULSOR_THRUST, new ClientAbility() {
             @Override public void tick(LocalPlayer p, Side side, Ability a) { Flight.thrust(p, side); }
         });
         register(Abilities.REPULSOR_BLAST, new ClientAbility() {
-            @Override public void tick(LocalPlayer p, Side side, Ability a) { VRClient.rumble(side, 0.05f, 0.25f); }
+            private final int[] held = new int[2];
+
+            @Override
+            public void press(LocalPlayer p, Side side, Ability a) {
+                held[side.ordinal()] = 0;
+                ClientAbility.super.press(p, side, a);
+            }
+
+            @Override
+            public void tick(LocalPlayer p, Side side, Ability a) {
+                float charge = Math.min(1, ++held[side.ordinal()] / 20f);
+                VRClient.rumble(side, 0.05f, 0.1f + 0.3f * charge);
+            }
+
+            @Override
+            public void release(LocalPlayer p, Side side, Ability a) {
+                ClientAbility.super.release(p, side, a);
+                Flight.recoil(p, side, Math.min(1, held[side.ordinal()] / 20f));
+            }
         });
     }
 

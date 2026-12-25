@@ -14,7 +14,9 @@ server and the players' games.
 | Powers on/off | on the wheel | **N**, or on the wheel |
 | Normal click | turn powers off, or hold something | sneak + click |
 
-- **Swinging:** hold to swing, let go at the front of the arc to fling, quick tap to zip, sneak to reel in. In VR, pull your hand back sharply to yank yourself along the web.
+- **Swinging:** hold to swing, let go at the front of the arc to fling, sneak to reel in. A quick tap zips on a flat screen.
+- **Swinging in VR:** a web only sticks and holds you. Pull your arm back to launch yourself along it; a harder pull goes further. Web Zip works the same way, but takes you all the way there. Both the pull distance and going back to automatic webs are in the config.
+- **Repulsor launch:** a blast aimed down, behind you or to the side throws you the other way. Charge it for more, or fire both at once.
 - **Shield in VR:** reach over your shoulder, squeeze to grab it, throw, let go.
 - Doors, chests and creatures you reach into still work in VR with powers on.
 - Swinging turns you with the curve. If that's uncomfortable in VR, set "Turn with swings (VR)" to 0 in Mods > HeroVR > Config.

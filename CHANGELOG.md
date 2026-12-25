@@ -2,6 +2,12 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 
+## [0.1.1]
+### Changed
+- In VR, webs no longer spring you towards them. They stick and hold you, and you pull your arm back to launch: a harder pull goes further, and pulling with both arms adds up. Web Zip works the same way. (Config: "Pull your arm to launch" and "Arm pull distance".)
+### Added
+- Repulsor blasts launch you. Aim down, behind you or to the side and you're thrown the other way, more the longer you charge. Aiming ahead at an enemy only gives a small kick, and you land safely. (Config: "Repulsor launch power".)
+
 ## [0.1.0]
 The first build.
 ### Added

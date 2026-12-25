@@ -1,6 +1,8 @@
 package dev.herovr.client;
 
+import dev.herovr.HeroConfig;
 import dev.herovr.ability.Abilities;
+import dev.herovr.ability.Recoil;
 import dev.herovr.client.swing.Swing;
 import dev.herovr.gear.Loadout;
 import dev.herovr.gear.Side;
@@ -14,11 +16,11 @@ public final class Flight {
 
     /** Vanilla air drag per tick, which we partly undo. */
     public static final double AIR = 0.91;
-    private static int coasting;
+    private static int coasting, coastAge;
     private static boolean thrusting;
 
     /** Keep momentum until landing. */
-    public static void coast() { coasting = 200; }
+    public static void coast() { coasting = 200; coastAge = 0; }
     public static boolean coasting() { return coasting > 0; }
 
     public static Vec3 drag(Vec3 v, double keep) { return new Vec3(v.x * keep / AIR, v.y, v.z * keep / AIR); }
@@ -44,6 +46,21 @@ public final class Flight {
         VRClient.rumble(side, 0.05f, 0.35f);
     }
 
+    /** A repulsor blast throws you the other way. Both hands at once add up. */
+    static void recoil(LocalPlayer p, Side side, float charge) {
+        Aim head = VRClient.head();
+        Vec3 look = head != null ? head.dir() : p.getLookAngle(), aim = PowerInput.aim(p, side).dir();
+        Vec3 push = Recoil.push(look, aim, charge).scale(HeroConfig.REPULSOR_LAUNCH.get());
+        if (push.lengthSqr() < 1e-4) return;
+        Vec3 v = p.getDeltaMovement();
+        if (push.y > 0.2 && v.y < 0) v = new Vec3(v.x, 0, v.z); // stops a fall first
+        v = v.add(push);
+        if (v.length() > 3.4) v = v.scale(3.4 / v.length());
+        p.setDeltaMovement(v);
+        if (Recoil.launches(look, aim)) coast();
+        VRClient.rumble(side, 0.2f, 0.5f + 0.5f * charge);
+    }
+
     /** After the abilities ran for this tick. */
     static void tick(LocalPlayer p) {
         boolean free = !p.onGround() && !p.isInWater() && !p.isInLava() && !p.isPassenger() && !p.getAbilities().flying && !p.isFallFlying();
@@ -53,7 +70,7 @@ public final class Flight {
             coasting = 0;
             levitate(p);
         } else if (!free) {
-            coasting = 0;
+            if (++coastAge > 3) coasting = 0; // a moment to get off the ground first
         } else if (coasting > 0 && !Swing.swinging() && !thrusting) {
             coasting--;
             p.setDeltaMovement(drag(p.getDeltaMovement(), 0.982));

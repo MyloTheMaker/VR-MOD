@@ -5,6 +5,7 @@ import dev.herovr.HeroVR;
 import dev.herovr.ability.Abilities;
 import dev.herovr.ability.Ability;
 import dev.herovr.ability.PowerServer;
+import dev.herovr.ability.Recoil;
 import dev.herovr.entity.ShieldEntity;
 import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.Loadout;
@@ -96,6 +97,20 @@ public final class HeroTests {
             h.assertTrue(z.getMaxHealth() - z.getHealth() > 8, "a full charge should do over 8 damage, did " + (z.getMaxHealth() - z.getHealth()));
             h.succeed();
         });
+    }
+
+    @GameTest(template = "empty")
+    public static void blastDownLaunchesUp(GameTestHelper h) {
+        Vec3 down = new Vec3(0, -1, 0);
+        h.assertTrue(Recoil.push(AHEAD, down, 1).y > 1.5, "blasting the floor should throw you up");
+        h.assertTrue(Recoil.push(AHEAD, AHEAD.reverse(), 1).z > 1.5, "blasting behind you should throw you forward");
+        h.assertTrue(Recoil.push(AHEAD, AHEAD, 1).length() < 0.3, "blasting an enemy ahead should barely move you");
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.REPULSOR.toStack());
+        PowerServer.use(p, Abilities.REPULSOR_BLAST.id, Side.RIGHT, true, p.getEyePosition(), down);
+        PowerServer.use(p, Abilities.REPULSOR_BLAST.id, Side.RIGHT, false, p.getEyePosition(), down);
+        h.assertTrue(PowerServer.cushioned(p), "and you should land safely");
+        h.succeed();
     }
 
     @GameTest(template = "empty")

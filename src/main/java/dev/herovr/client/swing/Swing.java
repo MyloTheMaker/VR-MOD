@@ -25,7 +25,7 @@ import java.util.Map;
  * Web swinging, one line per wrist. Grown out of ChaosSuper's Swing Line: a line only ever pulls, so you fall, it
  * catches you and you arc through the bottom; lines snag on corners and unwrap again; two at once both hold you.
  * New here: you keep far more of your speed (air drag is undone while swinging and after letting go), the bottom of
- * each arc gives a push, you are turned along with the curve, and in VR you can yank yourself along a line.
+ * each arc gives a push, you are turned along with the curve, and in VR a web just holds you until you pull your arm back.
  */
 public final class Swing {
     private Swing() {}
@@ -37,6 +37,10 @@ public final class Swing {
         double length;
         public int age;
         int yankWait;
+        /** How far the arm has been pulled back in one go. */
+        double pulled;
+        /** A zip web: pulling launches you all the way to it. */
+        boolean zip;
         Line(Side side) { this.side = side; }
         public boolean on() { return !pts.isEmpty(); }
         Vec3 pivot() { return pts.get(pts.size() - 1); }
@@ -95,7 +99,12 @@ public final class Swing {
         return best;
     }
 
-    public static void fire(LocalPlayer p, Side side) {
+    /** Webs that wait for your arm: only with real hands. */
+    private static boolean pullMode() { return HeroConfig.VR_PULL.get() && VRClient.standing(); }
+
+    public static void fire(LocalPlayer p, Side side) { attach(p, side, false); }
+
+    private static void attach(LocalPlayer p, Side side, boolean zip) {
         Line l = LINES[side.ordinal()];
         Vec3 a = findAnchor(p, side);
         if (a == null) {
@@ -106,9 +115,11 @@ public final class Swing {
         if (!swinging()) lastDir = Vec3.ZERO;
         l.pts.clear();
         l.pts.add(a);
-        l.length = Math.max(3, a.distanceTo(p.getEyePosition()) * 0.88);
+        l.length = Math.max(3, a.distanceTo(p.getEyePosition()) * (pullMode() ? 1 : 0.88));
         l.age = 0;
-        l.yankWait = 6;
+        l.yankWait = 3;
+        l.pulled = 0;
+        l.zip = zip;
         p.playSound(SoundEvents.FISHING_BOBBER_THROW, 1f, 1.7f);
         p.playSound(SoundEvents.SLIME_BLOCK_PLACE, 0.5f, 1.6f);
         VRClient.rumble(side, 0.08f, 0.9f);
@@ -119,8 +130,12 @@ public final class Swing {
         PacketDistributor.sendToServer(new Net.Line(0, l.side, new ArrayList<>(l.pts)));
     }
 
-    /** Straight to where you aim, no swinging. */
+    /** Straight to where you aim, no swinging. In VR the web sticks first and you pull to go. */
     public static void zip(LocalPlayer p, Side side) {
+        if (pullMode()) {
+            attach(p, side, true); // and then it's up to your arm
+            return;
+        }
         Vec3 a = findAnchor(p, side);
         if (a == null) {
             p.playSound(SoundEvents.DISPENSER_FAIL, 0.6f, 1.8f);
@@ -204,6 +219,7 @@ public final class Swing {
         }
         zipTo = null;
         double momentum = HeroConfig.SWING_MOMENTUM.get(), max = HeroConfig.SWING_MAX_SPEED.get();
+        boolean pullMode = pullMode();
         Vec3 eye = p.getEyePosition();
         Vec3 v = p.getDeltaMovement();
         // hardly any air drag on a web, a bit more the faster you go
@@ -212,6 +228,7 @@ public final class Swing {
             double keep = Mth.lerp(Math.min(1, momentum), Flight.AIR, 0.995 - 0.012 * Math.max(0, flat / max - 0.6));
             v = Flight.drag(v, keep);
         }
+        boolean launched = false;
         int count = 0;
         double tension = 0;
         Vec3 pull = Vec3.ZERO;
@@ -223,7 +240,7 @@ public final class Swing {
             double dist = d.length(), fixed = caught(l);
             if (dist + fixed > 130) { drop(p, l); continue; }
             Vec3 dir = d.scale(1 / Math.max(dist, 1e-4));
-            l.length = Math.max(fixed + 2.5, l.length - (p.input.shiftKeyDown ? 0.7 : 0.06));
+            l.length = Math.max(fixed + 2.5, l.length - (p.input.shiftKeyDown ? 0.7 : pullMode ? 0 : 0.06));
             double free = l.length - fixed;
             if (dist > free) {
                 double out = v.dot(dir);
@@ -239,13 +256,35 @@ public final class Swing {
                 }
                 v = v.add(dir.scale(Math.min(0.5, (dist - free) * 0.25)));
             }
-            v = v.add(yank(p, l, dir));
+            double yank = yank(l, dir);
+            if (yank > 0) {
+                p.playSound(SoundEvents.CROSSBOW_SHOOT, 0.6f, 1.8f);
+                VRClient.rumble(l.side, 0.15f, 1f);
+                if (l.zip) {
+                    Vec3 at = l.pivot();
+                    drop(p, l);
+                    launch(p, at);
+                    zipSpeed = Math.min(max, zipSpeed * Mth.clamp(0.8 + yank * 3, 0.9, 1.4));
+                    continue;
+                }
+                l.length = Math.max(fixed + 2.5, Math.min(l.length, dist + fixed) - 4);
+                // a pull that's going up cancels your fall first, so it always feels like it did something
+                if (dir.y > 0 && v.y < 0) v = new Vec3(v.x, v.y * 0.3, v.z);
+                v = v.add(dir.scale(Math.min(1.7, 0.6 + yank * 6))).add(0, p.onGround() ? 0.4 : 0.12, 0);
+                launched = true;
+            }
             pull = pull.add(dir);
             count++;
         }
         if (count == 0) return;
+        // standing around with a loose web: it does nothing until you pull
+        if (pullMode && p.onGround() && !launched && !p.input.shiftKeyDown) {
+            lastDir = Vec3.ZERO;
+            turnRate *= 0.7f;
+            return;
+        }
         Vec3 up = pull.lengthSqr() > 1e-6 ? pull.normalize() : new Vec3(0, 1, 0);
-        if (p.onGround()) v = v.add(up.scale(0.2)).add(0, 0.25, 0);
+        if (p.onGround() && !launched) v = v.add(up.scale(0.2)).add(0, 0.25, 0);
         // steer with your head; the bottom of the arc, straight under the anchor, is where a push counts most
         Aim head = VRClient.head();
         Vec3 look = head != null ? head.dir() : p.getLookAngle();
@@ -264,16 +303,20 @@ public final class Swing {
         if (p.tickCount % 4 == 0 && sp > 0.9) p.playSound(SoundEvents.ELYTRA_FLYING, (float) Math.min(0.25, sp * 0.08), 1.4f);
     }
 
-    /** VR: pull your hand back sharply, away from the anchor, and you shoot along the line. */
-    private static Vec3 yank(LocalPlayer p, Line l, Vec3 dir) {
-        if (--l.yankWait > 0 || !HeroConfig.VR_YANK.get() || !VRClient.standing()) return Vec3.ZERO;
+    /**
+     * VR: how fast you're pulling (blocks per tick) at the moment a pull has gone far enough to launch you, otherwise 0.
+     * Only your arm counts, not your body flying through the air, and each launch needs a fresh pull.
+     */
+    private static double yank(Line l, Vec3 dir) {
+        if (!VRClient.standing()) return 0;
         double pull = -VRClient.handVelocity(l.side).dot(dir) / VRClient.worldScale();
-        if (pull < 0.09) return Vec3.ZERO;
-        l.yankWait = 14;
-        l.length = Math.max(caught(l) + 2.5, l.length - 3);
-        p.playSound(SoundEvents.CROSSBOW_SHOOT, 0.6f, 1.8f);
-        VRClient.rumble(l.side, 0.15f, 1f);
-        return dir.scale(Math.min(1.1, 0.45 + pull * 3)).add(0, 0.12, 0);
+        if (--l.yankWait > 0 || pull < 0.012) { l.pulled = 0; return 0; }
+        l.pulled += pull;
+        VRClient.rumble(l.side, 0.03f, (float) Math.min(0.6, l.pulled * 2)); // the web stretching
+        if (l.pulled < HeroConfig.VR_PULL_DISTANCE.get() || pull < 0.03) return 0;
+        l.yankWait = 8;
+        l.pulled = 0;
+        return pull;
     }
 
     /** How fast your path is curving, sideways. Swinging back the other way (a sudden flip) doesn't count, so you aren't spun round. */
@@ -299,10 +342,11 @@ public final class Swing {
     public static void letGo(LocalPlayer p, Side side) {
         Line l = LINES[side.ordinal()];
         if (!l.on()) return;
+        if (l.zip) { drop(p, l); return; } // changed your mind
         Vec3 pivot = l.pivot();
         boolean other = LINES[1 - side.ordinal()].on();
-        if (l.age < 5) launch(p, pivot);
-        else if (!other && p.getDeltaMovement().length() > 0.4) {
+        if (l.age < 5 && !pullMode()) launch(p, pivot);
+        else if (!other && !p.onGround() && p.getDeltaMovement().length() > 0.4) {
             // the fling: forward and up, more the faster you were going
             Vec3 v = p.getDeltaMovement(), flat = new Vec3(v.x, 0, v.z);
             double m = HeroConfig.SWING_MOMENTUM.get();

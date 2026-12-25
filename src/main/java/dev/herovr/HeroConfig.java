@@ -26,9 +26,15 @@ public final class HeroConfig {
     public static final ModConfigSpec.BooleanValue AIM_ASSIST = B
         .comment("Webs find a good anchor above your aim when you miss.")
         .define("webAimAssist", true);
-    public static final ModConfigSpec.BooleanValue VR_YANK = B
-        .comment("In VR: pull your hand back while on a web to launch yourself along it.")
-        .define("vrYankBoost", true);
+    public static final ModConfigSpec.BooleanValue VR_PULL = B
+        .comment("In VR: a web only holds you, and you pull your arm back to launch yourself. Off = webs pull you in by themselves.")
+        .define("vrPullToLaunch", true);
+    public static final ModConfigSpec.DoubleValue VR_PULL_DISTANCE = B
+        .comment("How far you pull your arm back to launch, in blocks (0.2 = about 20 cm).")
+        .defineInRange("vrPullDistance", 0.2, 0.05, 0.6);
+    public static final ModConfigSpec.DoubleValue REPULSOR_LAUNCH = B
+        .comment("How hard a repulsor blast throws you the other way. 0 = off.")
+        .defineInRange("repulsorLaunch", 1.0, 0.0, 2.0);
     public static final ModConfigSpec.BooleanValue MOUSE_POWERS = B
         .comment("On a flat screen: with an empty main hand and powers on, left/right mouse fire the left/right wrist.")
         .define("mousePowers", true);

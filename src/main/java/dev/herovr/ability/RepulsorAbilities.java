@@ -18,7 +18,7 @@ final class RepulsorAbilities {
     static final int GLOW = 0xE07FE9FF;
     static final int FULL = 20;
 
-    /** Hold to charge, let go to fire. */
+    /** Hold to charge, let go to fire. The recoil that launches you is in client/Flight. */
     static final class Blast extends Ability {
         Blast() { super(HeroVR.id("repulsor_blast"), Kind.HOLD, 6); }
 
@@ -34,6 +34,8 @@ final class RepulsorAbilities {
         public void release(ServerPlayer p, Side side, Aim aim, int ticks) {
             float charge = Math.min(1f, ticks / (float) FULL);
             Ray hit = Ray.cast(p, aim, 40, 0.25 + 0.25 * charge);
+            // it may have thrown you (client/Flight), so land safely
+            if (Recoil.launches(p.getLookAngle(), aim.dir()) || VR.isVR(p)) PowerServer.cushion(p, 140);
             var level = p.serverLevel();
             Net.beam(p, aim.pos(), hit.at(), GLOW, 0.04f + 0.1f * charge, 6);
             level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.25f + 0.35f * charge, 2f);
