@@ -57,10 +57,10 @@ if [ "$MODE" = flat ]; then
   sleep 0.5; pick 4 8; tap; for i in 1 2 3; do shot 15-back-$i; done
   strip; pick 2 8 1; on; hold w; sleep 1.5; up w; sleep 0.5; pick 2 8 1; on
   pick 2 8 1; rcon "tp Tester 0 -40 -20 0 20"; sleep 1.2; hold w; sleep 1.5; shot 16-air; up w; rcon "data get entity Tester Pos"; sleep 1; rcon "data get entity Tester Pos"; pick 2 8 1; sleep 3
-  strip; wear photon_bracer; wear photon_bracer; wear helper_arms; mobs; sleep 0.3
+  strip; wear photon_bracer; wear helper_arms; mobs; sleep 0.3
   hold b; sleep 0.3; for i in 1 2 3 4 5 6; do sleep 0.05; shot 24-blade-$i; done; f5; f5; for i in 1 2 3 4; do sleep 0.05; shot 24-blade-front-$i; done; f5; up b
-  rcon "kill @e[type=!player]"; pick 2 5 1; sleep 0.8; shot 35-arms
-  wear storm_cape; mobs; pick 3 6; tap; sleep 0.5; rcon "tp Tester 0 -60 -6 0 -20"; for i in 1 2 3; do sleep 0.4; shot 38-storm-$i; done
+  rcon "kill @e[type=!player]"; pick 3 8 1; sleep 0.8; shot 35-arms
+  wear storm_cape; mobs; pick 4 9; tap; sleep 0.5; rcon "tp Tester 0 -60 -6 0 -20"; for i in 1 2 3; do sleep 0.4; shot 38-storm-$i; done
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2
