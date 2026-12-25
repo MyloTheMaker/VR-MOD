@@ -53,23 +53,17 @@ if [ "$MODE" = flat ]; then
   at() { xdotool mousemove $(( (176 + $1) * 2 )) $(( (87 + $2) * 2 )); sleep 0.15; }   # a spot in the book
   tap_at() { at $1 $2; xdotool click 1; sleep 0.25; }
   wear spell_tome; strip
-  xdotool key j; sleep 0.8; shot 11-tome; at 60 60; for i in $(seq 1 12); do xdotool click 5; sleep 0.08; done; sleep 1; shot 11-tome-2
-  tap_at 215 172; shot 12-merge                       # merge / own sigil
-  tap_at 60 50; tap_at 60 82; tap_at 60 82; tap_at 60 114
-  at 175 95; xdotool mousedown 1; for q in "175 40" "210 40" "210 95" "250 95" "250 40" "262 60"; do at $q; done; shot 13-drawing; xdotool mouseup 1; sleep 0.4; shot 13-drawn
-  tap_at 235 172; sleep 0.6; shot 14-saved
-  tap_at 60 146; at 215 40; xdotool mousedown 1; for i in $(seq 1 16); do at $(python3 -c "import math;a=$i/16*2*math.pi;print(round(215+28*math.sin(a)),round(68-28*math.cos(a)))"); done; xdotool mouseup 1; sleep 0.4; shot 15-clash
-  xdotool key Escape; sleep 0.3; xdotool key Escape; sleep 0.4
+  # Ice Lance + Black Hole on a triangle, then Meteor + Chain Spark + Fangs on a castle
+  xdotool key j; sleep 0.8; tap_at 215 172; tap_at 56 172; sleep 0.3; shot 12-list
+  tap_at 60 34; tap_at 60 114; at 215 40; xdotool mousedown 1; for q in "245 95" "185 95" "215 40"; do at $q; done; xdotool mouseup 1; sleep 0.4; shot 13-drawn
+  tap_at 215 16; xdotool type "Cold Star"; sleep 0.3; shot 13-named; tap_at 235 172; sleep 0.8; shot 14-saved
+  tap_at 60 146; sleep 0.3; tap_at 56 172; tap_at 60 50; tap_at 60 82; tap_at 60 98; at 178 95; xdotool mousedown 1; for q in "178 45" "215 45" "215 70" "252 70" "252 45" "252 95"; do at $q; done; xdotool mouseup 1; sleep 0.4; shot 15-second; tap_at 235 172; sleep 0.8; shot 15-both
+  xdotool key Escape; sleep 0.4
   # draw it: Z and an arrow and the new one, with the mouse. draw "dx dy" ...
   draw() { hold b; sleep 0.15; for q in "$@"; do set -- $q; for i in 1 2 3 4 5 6 7 8; do xdotool mousemove_relative -- $(($1 / 8)) $(($2 / 8)); sleep 0.02; done; done; sleep 0.15; [ -n "$SHOW" ] && shot $SHOW; up b; }
-  one 9; SHOW=21-lance-draw draw "240 0" "-80 -80" "80 80" "-80 80"; SHOW=; sleep 0.12; shot 21-lance; sleep 0.15; shot 21-lance-2; sleep 1
-  one 9; SHOW=22-sigil-draw draw "0 -240" "160 0" "0 240" "160 0" "0 -240" "48 80"; SHOW=; sleep 0.12; for i in 1 2 3 4 5; do shot 22-sigil-$i; sleep 0.15; done
-  one 7; draw "0 240" "-80 -80" "80 80" "80 -80"; sleep 0.2; for i in 1 2 3 4; do shot 23-meteor-$i; sleep 0.12; done; sleep 1
-  one 8; draw "240 0" "-240 240" "240 0" "-240 -240"; sleep 0.8; shot 24-hole; f5; f5; shot 24-hole-front; f5; sleep 1
-  one 8; draw "0 -240" "-120 160" "160 0"; sleep 1.2; shot 25-tornado; sleep 0.8; shot 25-tornado-2; sleep 2
-  one 5; draw "0 -240" "120 0" "0 120" "-120 0"; sleep 0.5; shot 26-chicken; rcon "kill @e[type=chicken]"
-  one 6; draw "240 0" "0 240"; sleep 0.4; shot 27-wall; sleep 1; one 7; draw "80 240" "80 -160" "80 160" "80 -240"; sleep 0.6; shot 28-fangs; sleep 1
-  one 7; draw "0 240" "-240 0"; for i in 1 2 3; do sleep 0.12; shot 29-tide-$i; done
+  one 10; SHOW=21-draw draw "120 240" "-240 0" "120 -240"; SHOW=; for i in 1 2 3 4; do sleep 0.1; shot 21-merged-$i; done; sleep 1.2; shot 21-merged-5; sleep 2
+  one 8; SHOW=22-draw draw "0 -200" "160 0" "0 100" "160 0" "0 -100" "0 200"; SHOW=; for i in 1 2 3 4 5 6 7; do sleep 0.12; shot 22-merged-$i; done; sleep 1
+  rcon "data get entity Tester neoforge:attachments.herovr:sigils"
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2

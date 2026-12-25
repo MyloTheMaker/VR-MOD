@@ -77,10 +77,20 @@ public final class Pattern {
         return loop(xy);
     }
 
-    /** Something a player drew. From either end. */
+    /** Something a player drew. From either end, and if it ends about where it began, from anywhere along it. */
     public static Pattern own(double[][] shape) {
         Pattern out = new Pattern(shape);
         out.way(reversed(shape));
+        double[] a = out.ways.get(0)[0], b = out.ways.get(0)[N - 1];
+        if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.2) return out;
+        int n = 48;
+        double[][] round = resample(shape, n);
+        for (int from = 3; from < n; from += 3) {
+            double[][] p = new double[n + 1][];
+            for (int i = 0; i <= n; i++) p[i] = round[(from + i) % n];
+            out.way(p);
+            out.way(reversed(p));
+        }
         return out;
     }
 

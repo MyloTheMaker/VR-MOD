@@ -52,7 +52,8 @@ public final class Sigils {
         return null;
     }
 
-    private static boolean close(Pattern a, Pattern b) { return Math.min(a.badness(b.shape), b.badness(a.shape)) < 1.12; }
+    /** The best match wins, so two may be a bit alike: a heart and a circle are fine, a square and a circle aren't. */
+    private static boolean close(Pattern a, Pattern b) { return Math.min(a.badness(b.shape), b.badness(a.shape)) < 0.75; }
 
     /** From the network: index -1 = a new one, an empty shape = throw it away. */
     public static boolean edit(ServerPlayer p, int index, Sigil s) {

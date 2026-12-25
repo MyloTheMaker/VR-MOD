@@ -832,4 +832,19 @@ public final class HeroTests {
         h.assertTrue(e.isCanceled() && p.getHealth() == 10, "back with 5 hearts");
         h.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void commonShapesAreAllowed(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        double[][] heart = new double[33][];
+        for (int i = 0; i < 33; i++) { double t = i * Math.PI / 16; heart[i] = new double[]{16 * Math.pow(Math.sin(t), 3), 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)}; }
+        var one = java.util.List.of(HeroVR.id("mend"));
+        h.assertTrue(Sigils.edit(p, -1, new Sigil("Heart", one, dev.herovr.magic.Pattern.pack(heart))), "a heart");
+        h.assertTrue(Sigils.edit(p, -1, new Sigil("Triangle", one, dev.herovr.magic.Pattern.pack(new double[][]{{0, 1}, {1, -0.8}, {-1, -0.8}, {0, 1}}))), "a triangle");
+        h.assertTrue(!Sigils.edit(p, -1, new Sigil("Box", one, dev.herovr.magic.Pattern.pack(new double[][]{{-1, 1}, {1, 1}, {1, -1}, {-1, -1}, {-1, 1}}))), "a square is too round");
+        h.assertTrue(Spells.recognize(p, new double[][]{{1, -0.8}, {-1, -0.8}, {0, 1}, {1, -0.8}}).displayName().getString().equals("Triangle"), "from another corner");
+        h.assertTrue(Spells.recognize(p, heart).displayName().getString().equals("Heart"), "and the heart isn't a circle");
+        for (Spell s : Spells.all()) h.assertTrue(Spells.recognize(p, s.pattern().shape) == s, s.id() + " still works");
+        h.succeed();
+    }
 }
