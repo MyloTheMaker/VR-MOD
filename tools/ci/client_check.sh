@@ -35,31 +35,23 @@ sleep 25; xdotool mousemove 646 364; shot 00-joined
 wear() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep 1.5; xdotool click 3; sleep 1.5; }
 rcon "tp Tester 0 -60 0 0 0"
 if [ "$MODE" = flat ]; then
-  for g in web_shooter web_shooter ricochet_shield sense_mask size_belt; do wear $g; done
-  rcon "data get entity Tester neoforge:attachments"
-  shot 01-first-person
-  xdotool key g; sleep 2; shot 02-gear-screen; xdotool key Escape; sleep 1
-  hold r; sleep 1; xdotool mousemove 700 300; sleep 1; shot 03-wheel; xdotool mousemove 646 364; sleep 0.3; up r; sleep 1
-  xdotool key F5; sleep 1; shot 04-back; xdotool key F5; sleep 1; shot 05-front; xdotool key F5; sleep 1
-  # swinging down the street: first in first person, then from behind; the last one has its anchor off to the side, for a curve
-  swing() { # name, start, anchor beam to aim at (facing)
-    rcon "tp Tester $2"; sleep 0.15; hold b
-    for i in 1 2 3 4 5; do sleep 0.2; shot "06-swing-$1-$i"; rcon "data get entity Tester Pos" "data get entity Tester Rotation"; done
-    up b; sleep 0.3; shot "07-fling-$1"; rcon "data get entity Tester Pos"; sleep 1; rcon "data get entity Tester Pos" "data get entity Tester Health"; sleep 1.5
-  }
-  swing first "0 -44 14 0 -28"
-  xdotool key F5; swing third "0 -44 14 0 -28"
-  swing curve "0 -44 20 -55 -25"
-  xdotool key F5; xdotool key F5; sleep 0.5
-  # zip, with the wheel click for just the right wrist
-  hold r; sleep 0.7; xdotool mousemove 700 300; sleep 0.5; xdotool click 3; up r; xdotool mousemove 646 364; sleep 0.5
-  rcon "tp Tester 0 -50 20 0 -40"; sleep 0.3; hold b; sleep 0.02; up b
-  for i in 1 2 3; do sleep 0.3; rcon "data get entity Tester Pos"; done; shot 08-zip; sleep 2; rcon "data get entity Tester Pos"
-  rcon "data get entity Tester Health" "tp Tester 0 -60 0 0 0" "summon husk 0 -60 9 {NoAI:1b}"; sleep 1
-  for g in repulsor_gauntlet; do wear $g; done
-  rcon "item replace entity Tester weapon.mainhand with air"; sleep 1; shot 09-repulsor; hold b; sleep 1.5; shot 10-charge; up b; sleep 0.05; shot 10-blast
-  rcon "data get entity @e[type=husk,limit=1] Health"
-  rcon "summon husk 6 -60 7"; sleep 1.2; shot 11-danger; rcon "kill @e[type=husk]"
+  for g in ricochet_shield web_shooter sense_mask spell_tome size_belt; do wear $g; done
+  rcon "item replace entity Tester weapon.mainhand with air"; sleep 1; shot 01-first-person
+  xdotool key g; sleep 2; shot 02-gear; xdotool key Escape; sleep 1
+  xdotool key F5; sleep 1; shot 03-back; xdotool key F5; sleep 1; shot 04-front; xdotool key F5; sleep 1
+  xdotool key j; sleep 2; shot 05-tome; xdotool key Right; sleep 0.4; xdotool key Right; sleep 1.2; shot 06-tome-ward; xdotool key j; sleep 1
+  # the bench, opened with powers on
+  rcon "give Tester iron_ingot 32" "give Tester redstone 16" "give Tester string 16" "give Tester leather 8" "give Tester herovr:gravity_glove" "clear Tester nothing" "setblock 0 -59 2 herovr:heros_bench" "tp Tester 0 -60 0 0 0"
+  xdotool key 9; sleep 1; shot 07-bench-block; xdotool click 3; sleep 2; shot 08-bench-make
+  # hotbar slot with the glove -> into the paint slot, then colors
+  xdotool mousemove 646 364; sleep 0.5; rcon "data get entity Tester Inventory"
+  for i in 1 2 3 4 5 6; do xdotool mousemove $((390 + 76 + 16 + (i-1)*36)) 542; sleep 0.2; xdotool keydown Shift_L; xdotool click 1; xdotool keyup Shift_L; sleep 0.3; done
+  sleep 1; shot 09-bench-paint
+  xdotool mousemove 575 312; sleep 0.2; xdotool click 1; sleep 0.8; shot 10-bench-painted; xdotool key Escape; sleep 1
+  rcon "setblock 0 -59 2 air" "clear Tester" "data get entity Tester neoforge:attachments"
+  # swap to magic on the right hand: draw a caret by looking around
+  rcon "summon husk 0 -60 9 {NoAI:1b}"; wear gravity_glove; wear strength_bracer; rcon "clear Tester"; sleep 1; shot 11-bracer
+  xdotool key F5; sleep 1; shot 12-back; xdotool key F5; sleep 1; shot 13-front; xdotool key F5; sleep 1
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2
