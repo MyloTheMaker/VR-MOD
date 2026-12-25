@@ -74,6 +74,7 @@ public final class HeroVRClient {
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModContent.WEB_SHOT.get(), ThrownItemRenderer::new);
             e.registerEntityRenderer(ModContent.FIRE_BOLT.get(), c -> new ThrownItemRenderer<>(c, 1.2f, true));
+            e.registerEntityRenderer(ModContent.POWER_SHOT.get(), c -> new ThrownItemRenderer<>(c, 1f, true));
             e.registerEntityRenderer(ModContent.THROWN_SHIELD.get(), ShieldRenderer::new);
         });
         bus.addListener((EntityRenderersEvent.AddLayers e) -> {
@@ -95,6 +96,8 @@ public final class HeroVRClient {
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> clear());
         game.addListener((ClientPlayerNetworkEvent.Clone e) -> clear());
         game.addListener((ComputeFovModifierEvent e) -> {
+            // running that fast would stretch the view all the way
+            if (Loadout.of(e.getPlayer()).isOn(Abilities.SUPER_SPEED)) e.setNewFovModifier(Math.min(e.getNewFovModifier(), 1.18f));
             // a little speed stretch while swinging (flat screen only; VR ignores it)
             if (Swing.swinging() || Flight.coasting())
                 e.setNewFovModifier(e.getNewFovModifier() * (float) (1 + Math.min(0.18, Math.max(0, e.getPlayer().getDeltaMovement().length() - 0.8) * 0.08)));
@@ -111,6 +114,7 @@ public final class HeroVRClient {
         Anims.clear();
         SuitLooks.clear();
         Hud.clear();
+        Cooling.clear();
         VrWheel.close(false);
     }
 
@@ -183,6 +187,7 @@ public final class HeroVRClient {
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             Beams.render(e.getPoseStack(), buffers, e.getCamera(), partial);
+            HeldLooks.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             Drawing.render(e.getPoseStack(), buffers, e.getCamera(), mc.player, partial);
             GearRender.vrHands(mc.player, e.getPoseStack(), buffers);
             buffers.endBatch();

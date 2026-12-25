@@ -6,6 +6,7 @@ import dev.herovr.ability.Abilities;
 import dev.herovr.ability.Ability;
 import dev.herovr.ability.PowerServer;
 import dev.herovr.ability.Recoil;
+import dev.herovr.ability.SetPowers;
 import dev.herovr.ability.ShieldBlock;
 import dev.herovr.ability.StrengthAbilities;
 import dev.herovr.bench.BenchMenu;
@@ -13,6 +14,7 @@ import dev.herovr.bench.BenchRecipe;
 import dev.herovr.entity.ShieldEntity;
 import dev.herovr.gear.GearColors;
 import dev.herovr.gear.GearItem;
+import dev.herovr.gear.GearSet;
 import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.Loadout;
 import dev.herovr.gear.ModContent;
@@ -345,5 +347,152 @@ public final class HeroTests {
         for (String bad : new String[]{"file:../../secret", "herovr:nope", "player:a b", "file:" + "0".repeat(40) + ":wide"}) h.assertFalse(SuitSkins.valid(server, bad), bad);
         for (String s : SuitSkins.BUILT_IN) h.assertTrue(HeroTests.class.getResource("/assets/herovr/textures/suit/" + s + ".png") != null, s + " has no picture");
         h.succeed();
+    }
+
+    /** Lets a player's powers run for a while (fake players don't tick by themselves). */
+    private static void run(ServerPlayer p, int ticks) {
+        for (int i = 0; i < ticks; i++) { SetPowers.tick(p); PowerServer.tick(p); }
+    }
+
+    private static float lost(LivingEntity e) { return e.getMaxHealth() - e.getHealth(); }
+
+    @GameTest(template = "empty")
+    public static void everySetIsComplete(GameTestHelper h) {
+        for (GearSet set : GearSet.values()) {
+            ServerPlayer p = player(h);
+            int pieces = 0;
+            for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+                if (!(item instanceof GearItem g) || g.set() != set) continue;
+                h.assertFalse(set.worn(p), set + " shouldn't be complete with " + pieces);
+                GearSlot slot = java.util.Arrays.stream(GearSlot.values()).filter(s -> s.type == g.type).findFirst().orElseThrow();
+                wear(p, slot, item.getDefaultInstance());
+                pieces++;
+                h.assertTrue(BenchRecipe.all(h.getLevel()).stream().anyMatch(r -> r.value().result().is(item)), item + " has no recipe");
+                for (Ability a : g.abilities) for (String f : new String[]{"textures/ability/" + a.id.getPath() + ".png", "models/worn/" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath() + ".json"})
+                    h.assertTrue(HeroTests.class.getResource("/assets/herovr/" + f) != null, "missing " + f);
+            }
+            h.assertTrue(pieces == 3 && set.worn(p), set + " should be complete with 3, has " + pieces);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void headGearLeavesHandsAlone(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.BACK, ModContent.SHADOW_CAPE.toStack());
+        h.assertTrue(Loadout.of(p).selected(Side.RIGHT) == null, "a cape alone shouldn't take over clicks");
+        Loadout.set(p, Loadout.of(p).withSelected(Side.RIGHT, Abilities.SHADOW_STEP));
+        h.assertTrue(Loadout.of(p).selected(Side.RIGHT) == Abilities.SHADOW_STEP, "but can be picked");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void lightningJumps(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.SHOCK_GAUNTLET.toStack());
+        LivingEntity a = target(h, p, 5), b = target(h, p, 9);
+        press(p, Side.RIGHT, Abilities.CHAIN_LIGHTNING, true);
+        h.assertTrue(lost(a) > 0 && lost(b) > 0 && lost(a) > lost(b), "both hit, the first one harder: " + lost(a) + " and " + lost(b));
+        float before = lost(a);
+        press(p, Side.RIGHT, Abilities.CHAIN_LIGHTNING, true);
+        h.assertTrue(lost(a) == before, "and then it has to recharge");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void superSpeedComesAndGoes(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        var speed = net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED;
+        double normal = p.getAttributeValue(speed);
+        wear(p, GearSlot.BELT, ModContent.DYNAMO_BELT.toStack());
+        PowerServer.toggle(p, Abilities.SUPER_SPEED);
+        h.assertTrue(p.getAttributeValue(speed) > normal * 2, "faster");
+        wear(p, GearSlot.BELT, ItemStack.EMPTY);
+        h.assertTrue(Math.abs(p.getAttributeValue(speed) - normal) < 1e-6, "taking the belt off ends it");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void emberIsFireproof(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.HEAD, ModContent.EMBER_MASK.toStack());
+        var e = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(p, new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().lava(), 4));
+        SetPowers.hurt(e);
+        h.assertTrue(e.isCanceled(), "lava shouldn't hurt");
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.FLAME_GAUNTLET.toStack());
+        LivingEntity z = target(h, p, 3), far = target(h, p, 14);
+        press(p, Side.RIGHT, Abilities.FLAME_NOVA, true);
+        h.assertTrue(lost(z) > 0 && z.isOnFire() && lost(far) == 0, "the nova burns what's near");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void waterJetPushes(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.TIDE_GAUNTLET.toStack());
+        LivingEntity z = target(h, p, 5);
+        z.igniteForSeconds(10);
+        press(p, Side.RIGHT, Abilities.WATER_JET, true);
+        run(p, 3);
+        h.assertTrue(z.getDeltaMovement().z > 0.2 && !z.isOnFire(), "pushed away and put out");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void duskHitsFromBehind(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.HEAD, ModContent.DUSK_HOOD.toStack());
+        wear(p, GearSlot.BACK, ModContent.SHADOW_CAPE.toStack());
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.MOON_LAUNCHER.toStack());
+        LivingEntity z = target(h, p, 6);
+        z.setYRot(180); z.setXRot(0); // looking at the player
+        press(p, Side.RIGHT, Abilities.SHADOW_STEP, true);
+        h.assertTrue(p.getZ() > z.getZ() + 0.5, "should be behind it, is at " + (p.getZ() - z.getZ()));
+        var src = p.damageSources().playerAttack(p);
+        var e = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(z, new net.neoforged.neoforge.common.damagesource.DamageContainer(src, 4));
+        SetPowers.hurt(e);
+        h.assertTrue(e.getAmount() == 8, "double from behind, was " + e.getAmount());
+        PowerServer.toggle(p, Abilities.VANISH);
+        run(p, 1);
+        h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY), "vanished");
+        SetPowers.hurt(new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(z, new net.neoforged.neoforge.common.damagesource.DamageContainer(src, 4)));
+        h.assertFalse(p.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY) || Loadout.of(p).isOn(Abilities.VANISH), "attacking gives you away");
+        PowerServer.toggle(p, Abilities.VANISH);
+        h.assertFalse(Loadout.of(p).isOn(Abilities.VANISH), "and it has to recharge");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void barrierStopsHits(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.BARRIER_GAUNTLET.toStack());
+        LivingEntity z = target(h, p, 2);
+        press(p, Side.RIGHT, Abilities.BARRIER, true);
+        PowerServer.track(p, Side.RIGHT, p.getEyePosition(), AHEAD);
+        var front = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(p, new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().mobAttack(z), 4));
+        SetPowers.hurt(front);
+        z.moveTo(p.getX(), p.getY(), p.getZ() - 2);
+        var back = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(p, new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().mobAttack(z), 4));
+        SetPowers.hurt(back);
+        h.assertTrue(front.isCanceled() && !back.isCanceled(), "stops what's in front, not what's behind");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void gravityWellPullsAndStarsFall(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.NEBULA_GLOVE.toStack());
+        LivingEntity z = target(h, p, 8);
+        double from = z.getZ();
+        PowerServer.use(p, Abilities.STAR_SHOT.id, Side.RIGHT, true, p.getEyePosition(), AHEAD);
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(lost(z) > 0, "the star should have hit");
+            h.setBlock(new BlockPos(4, 3, 6), Blocks.STONE);
+            PowerServer.use(p, Abilities.GRAVITY_WELL.id, Side.RIGHT, true, p.getEyePosition(), AHEAD);
+        });
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(z.getZ() < from - 0.5, "pulled towards the well, moved " + (z.getZ() - from));
+            h.succeed();
+        });
     }
 }

@@ -30,6 +30,14 @@ public class GearItem extends Item {
         this.abilities = List.of(abilities);
     }
 
+    private GearSet set;
+
+    /** Makes it part of a set. */
+    public GearItem in(GearSet s) { set = s; return this; }
+
+    @javax.annotation.Nullable
+    public GearSet set() { return set; }
+
     /** This gadget's colors, or its item's own if nobody changed them. */
     public static GearColors colors(ItemStack stack) {
         GearColors c = stack.get(ModContent.COLORS.get());
@@ -75,6 +83,12 @@ public class GearItem extends Item {
         for (Ability a : abilities) {
             tip.add(Component.literal("- ").append(a.displayName()).withStyle(ChatFormatting.AQUA));
             if (flag.hasShiftDown()) tip.add(Component.literal("  ").append(a.description()).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        String extra = getDescriptionId() + ".passive";
+        if (net.minecraft.locale.Language.getInstance().has(extra)) tip.add(Component.translatable(extra).withStyle(ChatFormatting.DARK_AQUA));
+        if (set != null) {
+            tip.add(Component.translatable("tooltip.herovr.set", set.label()).withStyle(ChatFormatting.GOLD));
+            if (flag.hasShiftDown()) tip.add(Component.literal("  ").append(set.bonus()).withStyle(ChatFormatting.DARK_GRAY));
         }
         if (!flag.hasShiftDown()) tip.add(Component.translatable("tooltip.herovr.shift").withStyle(ChatFormatting.DARK_GRAY));
     }

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/bulwark_helm",
+    "layer1": "herovr:item/bulwark_helm_1",
+    "layer2": "herovr:item/bulwark_helm_2",
+    "layer3": "herovr:item/bulwark_helm_3"
+  }
+}

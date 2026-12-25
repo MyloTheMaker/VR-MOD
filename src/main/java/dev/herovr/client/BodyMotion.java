@@ -36,6 +36,18 @@ public final class BodyMotion {
         return m == null ? null : m.get(side);
     }
 
+    /** Head first: comets all the way, wings halfway. Null when not flying fast. */
+    private static Vec3 flying(Player p) {
+        dev.herovr.gear.Loadout l = dev.herovr.gear.Loadout.of(p);
+        boolean comet = l.isOn(dev.herovr.ability.Abilities.COMET_FLIGHT);
+        if (p.onGround() || p.isInWater() || p.getAbilities().flying || !comet && !l.isOn(dev.herovr.ability.Abilities.BLAZE_GLIDE)) return null;
+        Vec3 v = new Vec3(p.getX() - p.xo, p.getY() - p.yo, p.getZ() - p.zo);
+        if (v.length() < 0.35) return null;
+        double k = comet ? Math.clamp((v.length() - 0.35) * 2, 0, 1) : 0.75;
+        Vec3 want = v.normalize().scale(k).add(0, comet ? 1.05 - k : 0.45, 0);
+        return want.y < 0.12 ? new Vec3(want.x, 0.12, want.z) : want;
+    }
+
     static void tick(Minecraft mc) {
         for (Player p : mc.level.players()) {
             Vec3 pull = Vec3.ZERO;
@@ -45,12 +57,14 @@ public final class BodyMotion {
             }
             Tilt t = TILTS.get(p.getId());
             boolean on = pull.lengthSqr() > 0.01 && !p.onGround();
+            Vec3 fly = flying(p);
             if (t == null) {
-                if (!on) continue;
+                if (!on && fly == null) continue;
                 TILTS.put(p.getId(), t = new Tilt());
             }
             Vec3 want = new Vec3(0, 1, 0);
             if (on) want = pull.normalize().add(0, 0.35, 0); // never quite flat
+            else if (fly != null) want = fly;
             t.last = t.now;
             Vec3 next = t.now.lerp(want.normalize(), 0.25);
             t.now = next.lengthSqr() < 1e-3 ? new Vec3(0, 1, 0) : next.normalize();

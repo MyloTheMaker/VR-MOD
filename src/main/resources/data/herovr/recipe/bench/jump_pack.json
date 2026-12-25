@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:firework_rocket",
+      "count": 6
+    },
+    {
+      "item": "minecraft:blaze_powder",
+      "count": 2
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "herovr:jump_pack",
+    "count": 1
+  }
+}

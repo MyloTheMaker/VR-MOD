@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/volt_goggles",
+    "layer1": "herovr:item/volt_goggles_1",
+    "layer2": "herovr:item/volt_goggles_2",
+    "layer3": "herovr:item/volt_goggles_3"
+  }
+}

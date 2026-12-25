@@ -2,6 +2,16 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 
+## [0.5.0]
+### Added
+- **Six gear sets**, one to go with each built-in suit skin: Voltage, Ember, Riptide, Dusk, Bulwark and Stardust. Each has something for the head, the back or belt, and a wrist: 18 new gadgets with 24 new powers.
+- Wearing all three pieces of a set gives its **bonus**. Pieces merged into a Super Suit count.
+- The Hero's Bench has pages: single gadgets first, then one set per row. Hovering shows what a gadget can do.
+- Powers with a longer wait show it on their icon beside the hotbar.
+### Changed
+- A hand only starts with a power from its own wrist, or spells. Powers from your head, back or belt are picked on the wheel, so wearing just a cape no longer takes over your clicks.
+- Everything worn on the back protects from falls, not only the Levitation Cloak.
+
 ## [0.4.0]
 ### Added
 - **Super Suits:** made at the Hero's Bench, worn in the new Suit slot. On the bench's new Suits page you merge a whole set of gear into one (and can take pieces out again), give it a hero name and pick its skin, with a preview.

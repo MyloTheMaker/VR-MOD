@@ -43,6 +43,32 @@ public final class Abilities {
     public static final Ability SHRINK = register(new SizeAbility(HeroVR.id("shrink"), 0.3f));
     public static final Ability GROW = register(new SizeAbility(HeroVR.id("grow"), 2.5f));
 
+    // ---- the gear sets
+    public static final Ability CHAIN_LIGHTNING = register(new VoltageAbilities.Chain());
+    public static final Ability VOLT_DASH = register(new VoltageAbilities.Dash());
+    public static final Ability SUPER_SPEED = register(new VoltageAbilities.SuperSpeed());
+    public static final Ability OVERCLOCK = register(new VoltageAbilities.Overclock());
+    public static final Ability FLAME_STREAM = register(new EmberAbilities.Stream());
+    public static final Ability FLAME_NOVA = register(new EmberAbilities.Nova());
+    public static final Ability BLAZE_GLIDE = register(new EmberAbilities.Glide());
+    public static final Ability FLAME_AURA = register(new EmberAbilities.Aura());
+    public static final Ability WATER_JET = register(new RiptideAbilities.Jet());
+    public static final Ability TIDAL_WAVE = register(new RiptideAbilities.Wave());
+    public static final Ability TORRENT = register(new RiptideAbilities.Torrent());
+    public static final Ability SONAR = register(new RiptideAbilities.Sonar());
+    public static final Ability MOON_DISC = register(new DuskAbilities.Disc());
+    public static final Ability SMOKE_BOMB = register(new DuskAbilities.Smoke());
+    public static final Ability SHADOW_STEP = register(new DuskAbilities.Step());
+    public static final Ability VANISH = register(new DuskAbilities.Vanish());
+    public static final Ability BARRIER = register(new BulwarkAbilities.Barrier());
+    public static final Ability FISSURE = register(new BulwarkAbilities.Fissure());
+    public static final Ability ROCKET_LEAP = register(new BulwarkAbilities.Leap());
+    public static final Ability FORTIFY = register(new BulwarkAbilities.Fortify());
+    public static final Ability STAR_SHOT = register(new StardustAbilities.StarShot());
+    public static final Ability GRAVITY_WELL = register(new StardustAbilities.Well());
+    public static final Ability COMET_FLIGHT = register(new StardustAbilities.Comet());
+    public static final Ability STARFALL = register(new StardustAbilities.Starfall());
+
     public static synchronized <T extends Ability> T register(T a) {
         if (ALL.putIfAbsent(a.id, a) != null) throw new IllegalStateException("Ability registered twice: " + a.id);
         return a;

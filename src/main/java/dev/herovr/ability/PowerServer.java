@@ -3,6 +3,7 @@ package dev.herovr.ability;
 import dev.herovr.gear.Awards;
 import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.Loadout;
+import dev.herovr.gear.ModContent;
 import dev.herovr.gear.Side;
 import dev.herovr.mixin.ServerConnectionAccessor;
 import dev.herovr.net.Net;
@@ -61,7 +62,7 @@ public final class PowerServer {
             return;
         }
         if (now < s.ready.getOrDefault(cooldownKey(a, side), 0L)) return;
-        s.ready.put(cooldownKey(a, side), now + a.cooldown);
+        s.ready.put(cooldownKey(a, side), now + a.wait(p));
         if (a.kind == Ability.Kind.HOLD) {
             s.held[i] = a;
             Net.holding(p, side, a);
@@ -98,6 +99,12 @@ public final class PowerServer {
     public static int waitLeft(ServerPlayer p, ResourceLocation what) {
         return (int) Math.max(0, state(p).ready.getOrDefault(what, 0L) - p.level().getGameTime());
     }
+
+    /** Makes something wait this long, whatever it was doing (0 = ready now). */
+    static void setWait(ServerPlayer p, ResourceLocation what, int ticks) { state(p).ready.put(what, p.level().getGameTime() + ticks); }
+
+    /** So one landing only shakes the ground once. */
+    static final ResourceLocation LANDING = dev.herovr.HeroVR.id("landing");
 
     public static Aim checkedAim(ServerPlayer p, Vec3 pos, Vec3 dir) { return checked(p, pos, dir); }
 
@@ -181,7 +188,7 @@ public final class PowerServer {
     private static void landing(ServerPlayer p, State s) {
         if (p.onGround() || p.isInWater() || p.isPassenger()) {
             double fell = s.top - p.getY();
-            if (p.onGround() && s.powered && fell > 9 * p.getScale()) {
+            if (p.onGround() && s.powered && fell > 9 * p.getScale() && Loadout.of(p).item(GearSlot.BACK) != ModContent.JUMP_PACK.get() && ready(p, LANDING, 10)) {
                 float hard = (float) Math.min(1, fell / 40);
                 Shock.ring(p, p.position(), 2.5 + 2 * hard, 2 + 4 * hard, 0.35 + 0.3 * hard);
                 p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 0.6f + 0.4f * hard, 0.9f);
@@ -198,6 +205,7 @@ public final class PowerServer {
 
     public static void forget(ServerPlayer p) {
         TelekinesisAbility.forget(p);
+        SetPowers.forget(p);
         STATES.remove(p.getUUID());
     }
 }

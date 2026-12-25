@@ -96,7 +96,7 @@ public final class PowerInput {
                 if (now.kind == Ability.Kind.HOLD) Anims.hold(p, side, null);
                 ACTIVE[i] = now = null;
             }
-            if (down && !WAS[i] && want != null) {
+            if (down && !WAS[i] && want != null && Cooling.press(p, side, want)) {
                 ACTIVE[i] = now = want;
                 ClientAbilities.of(want).press(p, side, want);
                 if (want.kind == Ability.Kind.TAP) Anims.act(p, side, want); else Anims.hold(p, side, want);

@@ -1,0 +1,21 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:leather",
+      "count": 3
+    },
+    {
+      "item": "minecraft:prismarine_shard",
+      "count": 6
+    },
+    {
+      "item": "minecraft:nautilus_shell",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "herovr:current_belt",
+    "count": 1
+  }
+}

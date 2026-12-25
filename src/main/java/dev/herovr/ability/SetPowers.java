@@ -1,0 +1,93 @@
+package dev.herovr.ability;
+
+import dev.herovr.gear.Awards;
+import dev.herovr.gear.GearSet;
+import dev.herovr.gear.GearSlot;
+import dev.herovr.gear.Loadout;
+import dev.herovr.gear.ModContent;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** What gear does just by being worn, and most of the full-set bonuses. */
+public final class SetPowers {
+    private SetPowers() {}
+
+    private record Went(Vec3 at, double speed) {}
+
+    private static final Map<UUID, Went> MOVED = new HashMap<>();
+
+    /** Blocks per tick, measured: the server doesn't know a player's own speed otherwise. */
+    static double speed(ServerPlayer p) {
+        Went w = MOVED.get(p.getUUID());
+        return w == null ? 0 : w.speed;
+    }
+
+    public static void tick(ServerPlayer p) {
+        Went last = MOVED.get(p.getUUID());
+        double d = last == null ? 0 : p.position().distanceTo(last.at);
+        MOVED.put(p.getUUID(), new Went(p.position(), d > 8 ? 0 : d));
+        Loadout l = Loadout.of(p);
+        if (l.gear(GearSlot.HEAD).is(ModContent.EMBER_MASK.get())) p.clearFire();
+        if (l.gear(GearSlot.HEAD).is(ModContent.TIDE_MASK.get()) && p.isUnderWater()) {
+            MobEffectInstance now = p.getEffect(MobEffects.CONDUIT_POWER);
+            if (now == null || now.getDuration() < 60) p.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 260, 0, true, false, false));
+        }
+        if (p.tickCount % 30 == 0 && p.isInWaterRainOrBubble() && p.getHealth() < p.getMaxHealth() && GearSet.RIPTIDE.worn(l)) {
+            p.heal(1);
+            Fx.puff(p, ParticleTypes.HEART, p.position().add(0, 2, 0), 1, 0.2, 0);
+        }
+    }
+
+    /** The loadout changed: say so when a set is complete. */
+    public static void changed(ServerPlayer p, Loadout before, Loadout after) {
+        for (GearSet s : GearSet.values()) {
+            if (!s.worn(after) || s.worn(before)) continue;
+            p.displayClientMessage(Component.translatable("message.herovr.full_set", s.label(), s.bonus()), true);
+            Fx.sound(p, SoundEvents.PLAYER_LEVELUP, 0.5f, 1.5f);
+            Awards.give(p, "full_set");
+        }
+    }
+
+    public static void hurt(LivingIncomingDamageEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) {
+            Loadout l = Loadout.of(p);
+            if (e.getSource().is(DamageTypeTags.IS_FIRE) && l.gear(GearSlot.HEAD).is(ModContent.EMBER_MASK.get()) || BulwarkAbilities.stops(p, e.getSource())) {
+                e.setCanceled(true);
+                return;
+            }
+            if (l.isOn(Abilities.FLAME_AURA) && e.getSource().getDirectEntity() instanceof LivingEntity by && by != p) by.igniteForSeconds(5);
+            if (GearSet.BULWARK.worn(l) && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setAmount(e.getAmount() * 0.7f);
+        }
+        if (e.getSource().getEntity() instanceof ServerPlayer p && e.getEntity() != p) {
+            Loadout l = Loadout.of(p);
+            boolean hidden = l.isOn(Abilities.VANISH);
+            LivingEntity v = e.getEntity();
+            if (GearSet.DUSK.worn(l) && (hidden || ShieldBlock.flat(v.getLookAngle()).dot(ShieldBlock.flat(v.position().subtract(p.position()))) > 0.4)) {
+                e.setAmount(e.getAmount() * 2);
+                Fx.puff(p, ParticleTypes.CRIT, v.getBoundingBox().getCenter(), 14, 0.3, 0.3);
+                Fx.sound(p, v.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1f, 0.8f);
+            }
+            if (hidden) PowerServer.toggle(p, Abilities.VANISH);
+        }
+    }
+
+    /** Nobody finds a vanished player. */
+    public static void target(LivingChangeTargetEvent e) {
+        if (e.getNewAboutToBeSetTarget() instanceof ServerPlayer p && Loadout.of(p).isOn(Abilities.VANISH)) e.setCanceled(true);
+    }
+
+    public static void forget(ServerPlayer p) { MOVED.remove(p.getUUID()); }
+}

@@ -1,0 +1,97 @@
+package dev.herovr.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.herovr.ability.Abilities;
+import dev.herovr.ability.Ability;
+import dev.herovr.ability.RiptideAbilities;
+import dev.herovr.client.anim.Anims;
+import dev.herovr.gear.GearItem;
+import dev.herovr.gear.GearSlot;
+import dev.herovr.gear.Loadout;
+import dev.herovr.gear.Side;
+import dev.herovr.vr.Aim;
+import dev.herovr.vr.VR;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+
+/** Things that are there as long as a button is held, drawn fresh every frame so they stick to the hand: barrier and water jet. */
+final class HeldLooks {
+    private HeldLooks() {}
+
+    static void render(PoseStack pose, MultiBufferSource buffers, Camera camera, float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        for (Player p : mc.level.players()) for (Side side : Side.values()) {
+            Ability a = Anims.held(p, side);
+            if (a != Abilities.BARRIER && a != Abilities.WATER_JET) continue;
+            float age = Anims.heldFor(p, side) + partial;
+            Aim aim = aim(mc, p, side, partial);
+            int color = GearItem.glow(Loadout.of(p), GearSlot.wrist(side), 0x8CF0F0);
+            if (a == Abilities.BARRIER) barrier(pose, buffers, camera, aim, color, age); else jet(pose, buffers, camera, p, aim, side, color, age);
+        }
+    }
+
+    private static Aim aim(Minecraft mc, Player p, Side side, float partial) {
+        Aim a = p == mc.player ? VRClient.renderHand(side) : null;
+        if (a == null) a = VR.hand(p, side);
+        if (a != null) return a;
+        Vec3 look = p.getViewVector(partial), right = Vec3.directionFromRotation(0, p.getViewYRot(partial) + 90);
+        double s = p.getScale();
+        return new Aim(p.getEyePosition(partial).add(right.scale(side == Side.RIGHT ? 0.3 * s : -0.3 * s)).add(0, -0.25 * s, 0).add(look.scale(0.4 * s)), look);
+    }
+
+    /** Seven hexagons, popping up from the middle. */
+    private static void barrier(PoseStack pose, MultiBufferSource buffers, Camera camera, Aim aim, int color, float age) {
+        Vec3 f = aim.dir(), r = f.cross(Math.abs(f.y) > 0.98 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), u = r.cross(f);
+        Vec3 c = aim.pos().add(f.scale(1.6)), cam = camera.getPosition();
+        double cell = 0.52;
+        for (int i = 0; i < 7; i++) {
+            float grow = Mth.clamp((age - (i == 0 ? 0 : 1.5f + i * 0.3f)) / 3, 0, 1);
+            if (grow <= 0) continue;
+            double t = Math.toRadians(60 * i + 30), d = i == 0 ? 0 : cell * Math.sqrt(3);
+            Vec3 mid = c.add(r.scale(Math.cos(t) * d)).add(u.scale(Math.sin(t) * d)).subtract(f.scale(i == 0 ? 0 : 0.18)); // slightly domed
+            float pulse = 0.5f + 0.5f * Mth.sin(age * 0.25f - i);
+            int line = ((int) (120 + 60 * pulse) << 24) | color, fill = ((int) (24 + 16 * pulse) << 24) | color;
+            Vec3[] v = new Vec3[6];
+            for (int k = 0; k < 6; k++) {
+                double a = Math.toRadians(60 * k), s = cell * 0.94 * grow;
+                v[k] = mid.add(r.scale(Math.cos(a) * s)).add(u.scale(Math.sin(a) * s));
+            }
+            VertexConsumer vc = buffers.getBuffer(RenderType.debugQuads());
+            Matrix4f m = pose.last().pose();
+            quad(vc, m, cam, fill, v[0], v[1], v[2], v[3]);
+            quad(vc, m, cam, fill, v[0], v[3], v[4], v[5]);
+            for (int k = 0; k < 6; k++) Beams.ribbon(buffers, pose, camera, v[k], v[(k + 1) % 6], 0.012f, line);
+        }
+    }
+
+    private static void quad(VertexConsumer vc, Matrix4f m, Vec3 cam, int color, Vec3... v) {
+        for (Vec3 p : v) vc.addVertex(m, (float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z)).setColor(color);
+    }
+
+    /** Three strands twisting round each other, getting wider. */
+    private static void jet(PoseStack pose, MultiBufferSource buffers, Camera camera, Player p, Aim aim, Side side, int color, float age) {
+        double reach = RiptideAbilities.reach(p) * Mth.clamp(age / 4, 0, 1);
+        Vec3 from = aim.pos(), f = aim.dir();
+        reach = p.level().clip(new ClipContext(from, from.add(f.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation().distanceTo(from);
+        Vec3 r = f.cross(Math.abs(f.y) > 0.98 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), u = r.cross(f);
+        for (int s = 0; s < 4; s++) {
+            Vec3 last = null;
+            for (double d = 0; d <= reach + 0.01; d += Math.max(0.2, reach / 24)) {
+                double a = d * 1.6 - age * 0.9 + s * Math.PI * 2 / 3, w = s == 3 ? 0 : 0.03 + d * 0.012;
+                Vec3 now = from.add(f.scale(d)).add(r.scale(Math.cos(a) * w)).add(u.scale(Math.sin(a) * w));
+                // thin near your eyes
+                float wide = (float) ((s == 3 ? 0.02 : 0.012) + d * 0.004);
+                if (last != null) Beams.ribbon(buffers, pose, camera, last, now, wide, s == 3 ? 0xB0FFFFFF : 0x90000000 | color);
+                last = now;
+            }
+        }
+    }
+}

@@ -21,6 +21,20 @@ import net.minecraft.world.item.ItemStack;
 public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     public GearLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) { super(parent); }
 
+    private static final java.util.Map<Integer, float[]> WINGS = new java.util.HashMap<>();
+
+    /** How far open the wings are: folded on the ground, wide in the air, and down hard on a flap. */
+    private static float spread(AbstractClientPlayer p, float partial) {
+        float time = p.tickCount + partial, want = Loadout.of(p).isOn(dev.herovr.ability.Abilities.BLAZE_GLIDE) && !p.onGround() ? 1.3f : 0.5f;
+        if (WINGS.size() > 100) WINGS.clear();
+        float[] w = WINGS.computeIfAbsent(p.getId(), k -> new float[]{want, time});
+        float dt = Mth.clamp(time - w[1], 0, 5);
+        w[1] = time;
+        w[0] += (want - w[0]) * (1 - (float) Math.exp(-dt * 0.35f));
+        float flap = dev.herovr.client.anim.Anims.flapping(p, time);
+        return w[0] * (1 - 0.45f * flap) + (want > 1 ? Mth.sin(time * 0.12f) * 0.05f : 0);
+    }
+
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, float limbSwing, float limbAmount, float partial, float age, float headYaw, float headPitch) {
         Loadout l = SuitLooks.loadout(p);
@@ -56,7 +70,10 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                 default -> {
                     model.body.translateAndRotate(pose);
                     pose.translate(0, 0, 2 / 16f);
-                    if (stack.is(ModContent.CLOAK.get())) {
+                    if (stack.is(ModContent.BLAZE_WINGS.get())) {
+                        pose.translate(0, 2 / 16f, 0);
+                        pose.scale(spread(p, partial), 1, 1);
+                    } else if (stack.is(ModContent.CLOAK.get()) || stack.is(ModContent.SHADOW_CAPE.get()) || stack.is(ModContent.COMET_MANTLE.get())) {
                         double dx = p.getX() - p.xo, dy = p.getY() - p.yo, dz = p.getZ() - p.zo;
                         float speed = (float) Math.sqrt(dx * dx + dz * dz), wave = Mth.sin((p.tickCount + partial) * 0.15f) * 3;
                         pose.mulPose(Axis.XP.rotationDegrees(Mth.clamp(6 + speed * 70 - (float) dy * 40 + wave * (1 + speed * 2), 3, 95)));

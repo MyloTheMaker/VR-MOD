@@ -29,7 +29,7 @@ public final class Flight {
     public static Vec3 drag(Vec3 v, double keep) { return new Vec3(v.x * keep / AIR, v.y, v.z * keep / AIR); }
 
     /** What vertical speed would be if gravity hadn't pulled last tick. */
-    private static double undoGravity(LocalPlayer p, double vy) { return vy / 0.98 + p.getGravity(); }
+    static double undoGravity(LocalPlayer p, double vy) { return vy / 0.98 + p.getGravity(); }
 
     public static void thrust(LocalPlayer p, Side side) {
         Aim hand = VRClient.standing() ? VRClient.hand(side) : null;
@@ -67,6 +67,11 @@ public final class Flight {
     /** After the abilities ran for this tick. */
     static void tick(LocalPlayer p) {
         boolean free = !p.onGround() && !p.isInWater() && !p.isInLava() && !p.isPassenger() && !p.getAbilities().flying && !p.isFallFlying();
+        if (Moves.tick(p, free) && !thrusting) { // wings or comet
+            coasting = 0;
+            flew = 5;
+            return;
+        }
         if (thrusting && free) p.setDeltaMovement(drag(p.getDeltaMovement(), 0.965));
         if (thrusting) p.fallDistance = 0;
         flew = thrusting || Loadout.of(p).isOn(Abilities.LEVITATE) && free ? 5 : Math.max(0, flew - 1);

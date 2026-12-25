@@ -100,6 +100,58 @@ worn("spell_tome", (236, 224, 196), box([5, 4.5, 7.2], [11, 12, 7.7], "a"), box(
 worn("super_suit", DARK, box([4, -4, 6], [12, 8, 10], "a"), box([4.6, 1, 5.7], [11.4, 7, 6.1], "b"), disc(8, 4, 3.6, 5.2, 5.9, "c"),
      box([1, 2, 6.3], [4, 8, 9.7], "a"), box([12, 2, 6.3], [15, 8, 9.7], "a"), box([3.8, -4.4, 5.8], [12.2, -2.6, 10.2], "b"), box([5, 7.6, 6.6], [11, 8.8, 9.4], "b"))
 
+# ---- gear sets. Voltage: goggles with bolt fins, a belt with a coil, a gauntlet with two prongs
+def turned(b, axis, angle, origin=(8, 8, 8)): b["rotation"] = {"origin": list(origin), "axis": axis, "angle": angle}; return b
+worn("volt_goggles", DARK, box([3.6, 7, 3.6], [12.4, 9, 12.4], "a"), box([3.9, 6.4, 3], [7.5, 9.6, 4], "b"), box([8.5, 6.4, 3], [12.1, 9.6, 4], "b"), box([7.3, 7.4, 3.2], [8.7, 8.4, 4], "a"),
+     box([4.5, 7, 2.8], [6.9, 9, 3.2], "c"), box([9.1, 7, 2.8], [11.5, 9, 3.2], "c"),
+     *[turned(box([x, 8.2, 7], [x + .5, 11.4, 9.4], "b"), "x", 22.5) for x in (3.1, 12.4)], *[turned(box([x, 10.4, 9], [x + .3, 13, 10.6], "c"), "x", 22.5) for x in (3.2, 12.5)])
+worn("dynamo_belt", DARK, box([3.6, 7, 5.6], [12.4, 9, 10.4], "a"), disc(8, 8, 4.4, 4.7, 5.8, "b"), disc(8, 8, 3, 4.4, 5.2, "d"), box([7.9, 6.9, 4.1], [8.9, 8.4, 4.6], "c"), box([7.1, 7.6, 4.1], [8.1, 9.1, 4.6], "c"),
+     box([3.3, 6.8, 7], [3.8, 9.2, 9], "c"), box([12.2, 6.8, 7], [12.7, 9.2, 9], "c"), box([4.4, 6.7, 10.2], [11.6, 9.3, 10.9], "b"))
+worn("shock_gauntlet", DARK, box([5.6, 5.3, 5.6], [10.4, 8.6, 10.4], "b"), box([5.3, 8.6, 5.3], [10.7, 12.2, 10.7], "a"), box([5.1, 9.6, 5.1], [10.9, 10.2, 10.9], "c"),
+     box([6, 5, 4.6], [7, 10.6, 5.5], "d"), box([9, 5, 4.6], [10, 10.6, 5.5], "d"), box([6.2, 4, 4.7], [6.8, 5.2, 5.3], "c"), box([9.2, 4, 4.7], [9.8, 5.2, 5.3], "c"), box([7.2, 7.4, 4.8], [8.8, 11.4, 5.5], "c"))
+# Ember: a coal mask with a grille, two wings of blade feathers, a gauntlet with vents
+worn("ember_mask", DARK, box([3.7, 4, 3.7], [12.3, 8, 9], "a"), box([4.6, 4.6, 3.2], [11.4, 7, 3.9], "b"), *[box([x, 4.9, 3], [x + .7, 6.7, 3.4], "c") for x in (5.2, 6.8, 8.5, 10.1)],
+     box([3.6, 9.6, 3.6], [12.4, 10.6, 12.4], "a"), box([4.4, 8.4, 3.4], [7.2, 9.3, 3.9], "c"), box([8.8, 8.4, 3.4], [11.6, 9.3, 3.9], "c"), *[turned(box([x, 10.2, 5], [x + 1, 13.4, 6.4], "b"), "z", a) for x, a in ((3.8, 22.5), (11.2, -22.5))])
+def wing(s):
+    out = []
+    for i, (l, a) in enumerate(((11, 45), (11.5, 22.5), (9.5, 0), (7, -22.5))):  # feathers fan out from the shoulder
+        x = 8 + s * (1.6 + i * .3)
+        for w, z, m, k in ((2.6, 8.3 + i * .12, "a", 1), (1.5, 8.2 + i * .12, "b", .82), (.6, 8.1 + i * .12, "c", .6)):
+            b = box([round(min(x, x + s * l * k), 3), round(6.4 - i * 1.1 - w / 2, 3), z], [round(max(x, x + s * l * k), 3), round(6.4 - i * 1.1 + w / 2, 3), z + (.7 if m == "a" else .9 if m == "b" else 1.1)], m)
+            out.append(turned(b, "z", s * a, (x, 6.4 - i * 1.1, 8.5)) if a else b)
+    return out
+worn("blaze_wings", DARK, box([5.6, 1.4, 8], [10.4, 8, 9.2], "a"), box([7, 2.4, 8.8], [9, 7, 9.6], "c"), *wing(1), *wing(-1))
+worn("flame_gauntlet", DARK, box([5.5, 5.2, 5.5], [10.5, 9.4, 10.5], "a"), box([5.2, 9.4, 5.2], [10.8, 12.4, 10.8], "b"), box([5, 12, 5], [11, 12.8, 11], "a"), disc(8, 7, 3.4, 10.4, 10.9, "b"), disc(8, 7, 2.2, 10.6, 11.2, "c"),
+     *[box([5, y, 6.4], [5.4, y + .6, 9.6], "c") for y in (9.9, 11)], *[box([10.6, y, 6.4], [11, y + .6, 9.6], "c") for y in (9.9, 11)], *[turned(box([x, 9.6, 4.4], [x + 1, 12.6, 5.4], "a"), "x", 22.5) for x in (6, 7.5, 9)])
+# Riptide: a diver's visor with gill fins, a belt with two little jets, a gauntlet with a nozzle and tanks
+worn("tide_mask", DARK, box([3.6, 6.2, 3.6], [12.4, 9.8, 12.4], "a"), box([4.2, 6.4, 3], [11.8, 9.6, 3.8], "b"), box([4.7, 6.9, 2.8], [11.3, 9.1, 3.2], "c"),
+     *[turned(box([x, 6 + i * 1.1, 8 + i], [x + .4, 6.9 + i * 1.1, 12.4 + i * .6], "b"), "y", a) for i in range(3) for x, a in ((3.1, -22.5), (12.5, 22.5))], box([7.6, 9.6, 3.4], [8.4, 11.2, 11], "b"))
+worn("current_belt", DARK, box([3.6, 7, 5.6], [12.4, 9, 10.4], "a"), box([6, 6.3, 5], [10, 9.7, 5.8], "b"), box([6.8, 7, 4.7], [9.2, 7.7, 5.2], "c"), box([7.4, 8.1, 4.7], [8.6, 8.9, 5.2], "c"),
+     box([4, 5.6, 10.2], [6.4, 10, 12], "b"), box([9.6, 5.6, 10.2], [12, 10, 12], "b"), box([4.5, 5.2, 10.6], [5.9, 5.8, 11.6], "c"), box([10.1, 5.2, 10.6], [11.5, 5.8, 11.6], "c"))
+worn("tide_gauntlet", DARK, box([5.6, 5.4, 5.6], [10.4, 9, 10.4], "a"), box([5.3, 9, 5.3], [10.7, 12.2, 10.7], "a"), box([5.1, 8.7, 5.1], [10.9, 9.4, 10.9], "b"), box([5.1, 11.8, 5.1], [10.9, 12.5, 10.9], "b"),
+     box([7.1, 4.8, 10.2], [8.9, 9.6, 11.6], "b"), box([7.5, 4.2, 10.5], [8.5, 5, 11.3], "c"), box([5, 6.4, 7], [5.7, 11.6, 9], "c"), box([10.3, 6.4, 7], [11, 11.6, 9], "c"), turned(box([7.7, 8.4, 3.6], [8.3, 12, 5.6], "b"), "x", 22.5))
+# Dusk: a deep hood, a ragged cape, a launcher with a crescent
+worn("dusk_hood", DARK, box([3.4, 11.6, 3.2], [12.6, 12.8, 12.8], "a"), box([3.2, 3.8, 3.4], [4, 12.2, 12.8], "a"), box([12, 3.8, 3.4], [12.8, 12.2, 12.8], "a"), box([3.4, 3.6, 12], [12.6, 12.4, 13], "a"),
+     box([3.3, 11, 2.7], [12.7, 12.5, 3.5], "b"), box([3, 4, 2.9], [3.9, 11.4, 3.6], "b"), box([12.1, 4, 2.9], [13, 11.4, 3.6], "b"), turned(box([6, 11.8, 11], [10, 13.2, 14.4], "a"), "x", -22.5), box([7.5, 11.5, 2.5], [8.5, 12.2, 2.9], "c"))
+worn("shadow_cape", DARK, box([3.6, -8, 8], [12.4, 8, 8.5], "a"), box([3.2, 6.6, 7.4], [12.8, 9.4, 9], "b"), box([7.4, 7.2, 7.1], [8.6, 8.6, 7.5], "c"),
+     *[box([x, y, 8], [x + 1.76, -7.8, 8.5], "a") for x, y in ((3.6, -11), (5.36, -9.4), (7.12, -12), (8.88, -10), (10.64, -11.4))], box([4.2, -7, 8.4], [11.8, 6.6, 8.6], "b"),
+     *[box([x, y, 8.5], [x + 1, y + 1, 8.75], "c") for x, y in ((9, 2), (8, 2.8), (7.4, 1.8), (7.4, .8), (8, -.2), (9, .6 - .1))])
+worn("moon_launcher", DARK, box([5.6, 6, 5.6], [10.4, 11.6, 10.4], "a"), box([5.4, 6.4, 5.4], [10.6, 7.2, 10.6], "b"), box([5.4, 10.4, 5.4], [10.6, 11.2, 10.6], "b"), box([6.4, 6.4, 4.6], [9.6, 11, 5.6], "b"),
+     *[box([a, b, 4.2], [c, d, 4.8], "c") for a, b, c, d in ((8.6, 10, 10.2, 10.6), (7.6, 9.4, 9, 10.3), (7.1, 8, 8.2, 9.6), (7.6, 7.3, 9, 8.2), (8.6, 7, 10.2, 7.6))])
+# Bulwark: a visored helm, a pack with two thrusters, a heavy gauntlet with a hexagon
+worn("bulwark_helm", DARK, box([3.5, 9.6, 3.5], [12.5, 12.7, 12.5], "a"), box([3.4, 3.8, 5], [4.1, 9.8, 12.5], "a"), box([11.9, 3.8, 5], [12.6, 9.8, 12.5], "a"), box([3.5, 3.8, 11.9], [12.5, 9.8, 12.6], "a"),
+     box([3.3, 9, 3.1], [12.7, 10.2, 4.2], "b"), box([3.9, 7, 3.2], [12.1, 9, 3.6], "c"), box([4, 3.7, 3.3], [6.6, 6.4, 4.2], "a"), box([9.4, 3.7, 3.3], [12, 6.4, 4.2], "a"), box([7, 12.5, 3.8], [9, 13.4, 12], "b"), box([2.9, 6, 7], [3.5, 9, 9.6], "b"), box([12.5, 6, 7], [13.1, 9, 9.6], "b"))
+worn("jump_pack", DARK, box([4.4, -1, 8], [11.6, 7.6, 10], "a"), box([5.4, 1, 9.8], [10.6, 6, 10.8], "b"), disc(8, 3.6, 2.6, 10.6, 11.1, "c"), *[e for x in (3, 10.4) for e in (box([x, -2, 9], [x + 2.6, 5.4, 11.6], "a"), box([x + .3, 5.2, 9.3], [x + 2.3, 6.4, 11.3], "b"), box([x + .3, -3.2, 9.3], [x + 2.3, -1.8, 11.3], "d"), box([x + .7, -3.5, 9.7], [x + 1.9, -2.6, 10.9], "c"))],
+     box([4, 6.4, 3.4], [5.6, 8.4, 8.2], "b"), box([10.4, 6.4, 3.4], [12, 8.4, 8.2], "b"))
+worn("barrier_gauntlet", DARK, box([5.5, 5.2, 5.5], [10.5, 8.8, 10.5], "a"), box([5, 8.8, 5], [11, 12.6, 11], "a"), box([4.8, 9.6, 4.8], [11.2, 10.6, 11.2], "b"), disc(8, 10.6, 4.6, 4.2, 5.2, "b"), disc(8, 10.6, 3, 3.9, 4.8, "c"), box([5.3, 5, 4.8], [10.7, 6.6, 6], "b"))
+# Stardust: a circlet with a star, a long mantle with stars, a glove with rings
+worn("star_circlet", DARK, box([3.6, 9, 3.6], [12.4, 10, 12.4], "a"), box([7.5, 9, 3], [8.5, 13, 3.7], "a"), box([6, 10.4, 3], [10, 11.4, 3.7], "a"), turned(box([7.2, 10.1, 2.8], [8.8, 11.7, 3.4], "c"), "z", 45, (8, 10.9, 3)),
+     *[box([x, 9.8, 3.3], [x + .7, 11.2, 4], "a") for x in (4.6, 10.7)], *[box([x, 9.2, 5.6], [x + .4, 10.8, 6.6], "b") for x in (3.3, 12.3)], *[box([x, 9.2, 8.8], [x + .4, 10.8, 9.8], "c") for x in (3.3, 12.3)])
+worn("comet_mantle", DARK, box([3.6, -12, 8], [12.4, 8, 8.5], "a"), box([3, 6.6, 6.8], [13, 9.4, 9.2], "b"), box([3.4, -12.4, 7.9], [12.6, -11.4, 8.6], "b"), turned(box([7, 6.8, 6.4], [9, 8.8, 7], "c"), "z", 45, (8, 7.8, 6.7)),
+     *[box([x, y, 8.4], [x + w, y + w, 8.65], "c") for x, y, w in ((5, 3, .8), (10, 4.6, .6), (8.4, .4, 1), (5.8, -2.6, .6), (10.4, -3.4, .9), (7.2, -6, .7), (4.8, -8.4, .9), (9.6, -9.2, .7))])
+worn("nebula_glove", DARK, box([5.6, 5.3, 5.6], [10.4, 10, 10.4], "a"), box([5.3, 10, 5.3], [10.7, 11.2, 10.7], "b"), box([5, 7.9, 5], [11, 8.4, 11], "b"), turned(box([6.9, 6.6, 4.3], [9.1, 8.8, 5.6], "c"), "z", 45, (8, 7.7, 5)), box([7, 5, 7], [9, 5.4, 9], "c"),
+     *[box([x, 10.3, 5.1], [x + .5, 10.9, 5.5], "c") for x in (6, 7.75, 9.5)])
+
 # ---------------------------------------------------------------- inventory icons: layer 0 keeps its colors, 1 to 3 are tinted
 def icon(name, fn):
     none = (0, 0, 0, 0)
@@ -154,6 +206,63 @@ def tome(d, p, s, g, k):
 def suit(d, p, s, g, k):
     d.polygon([(4, 2), (11, 2), (14, 5), (12, 8), (11, 7), (11, 14), (4, 14), (4, 7), (3, 8), (1, 5)], fill=shade(p, .95)); d.line([(4, 2), (1, 5)], fill=shade(p, 1.1))
     d.polygon([(5, 2), (10, 2), (8, 5), (7, 5)], fill=s); d.rectangle([4, 11, 11, 12], fill=s); d.rectangle([6, 6, 9, 9], fill=g); d.point([(6, 6), (9, 6), (6, 9), (9, 9)], fill=s); d.rectangle([7, 7, 8, 8], fill=k((255, 255, 255, 255)))
+def goggles(d, p, s, g, k):
+    d.rectangle([1, 7, 14, 9], fill=p); d.ellipse([2, 5, 7, 10], fill=s); d.ellipse([8, 5, 13, 10], fill=s); d.rectangle([4, 7, 5, 8], fill=g); d.rectangle([10, 7, 11, 8], fill=g); d.point([(3, 7), (4, 6), (9, 7), (10, 6)], fill=g)
+    d.line([(1, 6), (0, 3)], fill=s); d.line([(14, 6), (15, 3)], fill=s)
+def dynamo(d, p, s, g, k):
+    d.rectangle([1, 6, 14, 10], fill=shade(p, .9)); d.ellipse([4, 4, 11, 12], fill=s); d.ellipse([5, 5, 10, 11], fill=k(DARK)); d.line([(8, 5), (6, 8)], fill=g); d.line([(6, 8), (9, 8)], fill=g); d.line([(9, 8), (7, 11)], fill=g); d.rectangle([2, 7, 2, 9], fill=g); d.rectangle([13, 7, 13, 9], fill=g)
+def gauntlet(style):
+    def f(d, p, s, g, k):
+        d.rectangle([4, 5, 11, 9], fill=shade(p if style != "shock" else s, .95)); d.rectangle([3, 9, 12, 14], fill=p); d.rectangle([3, 9, 12, 9], fill=shade(p, 1.1)); d.rectangle([3, 14, 12, 14], fill=s)
+        if style == "shock":
+            d.rectangle([4, 1, 5, 10], fill=k(DARK)); d.rectangle([10, 1, 11, 10], fill=k(DARK)); d.rectangle([4, 1, 5, 2], fill=g); d.rectangle([10, 1, 11, 2], fill=g); d.line([(6, 2), (7, 3)], fill=g); d.line([(8, 1), (9, 2)], fill=g); d.rectangle([7, 8, 8, 12], fill=g)
+        if style == "flame":
+            d.polygon([(7, 0), (10, 4), (9, 7), (6, 7), (5, 4)], fill=g); d.rectangle([7, 4, 8, 6], fill=k((255, 246, 200))); d.line([(5, 11), (10, 11)], fill=g); d.line([(5, 13), (10, 13)], fill=g)
+        if style == "tide":
+            d.rectangle([6, 2, 9, 6], fill=s); d.rectangle([7, 1, 8, 2], fill=g); d.rectangle([4, 7, 4, 12], fill=g); d.rectangle([11, 7, 11, 12], fill=g); d.line([(6, 11), (7, 10)], fill=s); d.line([(8, 10), (9, 11)], fill=s)
+        if style == "moon":
+            d.rectangle([4, 5, 11, 13], fill=s); d.ellipse([4, 3, 11, 11], fill=g); d.ellipse([7, 3, 12, 9], fill=s)
+        if style == "barrier":
+            d.polygon([(5, 2), (10, 2), (13, 6), (10, 10), (5, 10), (2, 6)], fill=s); d.polygon([(6, 3), (9, 3), (11, 6), (9, 9), (6, 9), (4, 6)], fill=g); d.rectangle([7, 5, 8, 7], fill=k((255, 255, 255)))
+        if style == "nebula":
+            d.line([(2, 7), (13, 4)], fill=s); d.ellipse([5, 2, 10, 8], fill=g); d.rectangle([7, 4, 8, 5], fill=k((255, 255, 255))); d.point([(5, 12), (8, 11), (10, 12)], fill=g)
+    return f
+def emask(d, p, s, g, k):
+    d.polygon([(2, 3), (13, 3), (13, 10), (10, 14), (5, 14), (2, 10)], fill=shade(p, 1)); d.rectangle([3, 5, 6, 6], fill=g); d.rectangle([9, 5, 12, 6], fill=g); d.rectangle([4, 9, 11, 12], fill=s)
+    for x in (5, 7, 9): d.line([(x, 9), (x, 12)], fill=g)
+    d.line([(2, 3), (1, 0)], fill=s); d.line([(13, 3), (14, 0)], fill=s)
+def wings(d, p, s, g, k):
+    for m in (lambda x: x, lambda x: 15 - x):
+        d.polygon([(m(7), 5), (m(1), 1), (m(0), 5), (m(2), 8), (m(1), 11), (m(4), 11), (m(4), 14), (m(7), 11)], fill=p); d.line([(m(6), 6), (m(1), 3)], fill=s); d.line([(m(6), 8), (m(2), 9)], fill=s); d.line([(m(6), 6), (m(2), 5)], fill=g); d.line([(m(6), 10), (m(5), 12)], fill=g)
+def tmask(d, p, s, g, k):
+    d.rectangle([2, 4, 13, 11], fill=p); d.rectangle([3, 5, 12, 10], fill=s); d.rectangle([4, 6, 11, 9], fill=g); d.point([(5, 7), (6, 6)], fill=k((255, 255, 255)))
+    for y in (5, 7, 9): d.line([(0, y + 1), (1, y)], fill=s); d.line([(14, y), (15, y + 1)], fill=s)
+    d.rectangle([7, 2, 8, 4], fill=s)
+def cbelt(d, p, s, g, k):
+    d.rectangle([1, 6, 14, 9], fill=p); d.rectangle([5, 5, 10, 10], fill=s); d.line([(6, 7), (7, 6)], fill=g); d.line([(7, 6), (9, 7)], fill=g); d.line([(6, 9), (9, 9)], fill=g)
+    for x in (1, 12): d.rectangle([x, 5, x + 2, 11], fill=s); d.rectangle([x, 12, x + 2, 13], fill=g)
+def hood(d, p, s, g, k):
+    d.polygon([(7, 0), (12, 3), (14, 9), (13, 14), (2, 14), (1, 9), (3, 3)], fill=p); d.ellipse([4, 4, 11, 14], fill=k((16, 14, 22))); d.arc([3, 3, 12, 15], 180, 360, fill=s); d.rectangle([5, 9, 6, 9], fill=g); d.rectangle([9, 9, 10, 9], fill=g); d.point((7, 2), fill=g); d.point((8, 2), fill=g)
+def cape(star):
+    def f(d, p, s, g, k):
+        d.polygon([(4, 2), (11, 2), (14, 14), (1, 14)], fill=p); d.rectangle([3, 1, 12, 3], fill=s)
+        if star: d.line([(1, 14), (14, 14)], fill=s); d.point([(5, 6), (10, 7), (7, 9), (4, 11), (11, 12), (8, 12)], fill=g); d.rectangle([7, 1, 8, 2], fill=g)
+        else:
+            d.point([(3, 14), (6, 14), (7, 14), (10, 14), (13, 14), (6, 13), (10, 13)], fill=(0, 0, 0, 0)); d.ellipse([5, 5, 10, 11], fill=g); d.ellipse([7, 5, 11, 10], fill=p)
+    return f
+def helm(d, p, s, g, k):
+    d.polygon([(4, 1), (11, 1), (14, 4), (14, 14), (10, 14), (9, 11), (6, 11), (5, 14), (1, 14), (1, 4)], fill=p); d.rectangle([7, 0, 8, 4], fill=s); d.rectangle([1, 5, 14, 5], fill=s); d.rectangle([3, 7, 12, 8], fill=g); d.rectangle([1, 7, 2, 10], fill=s); d.rectangle([13, 7, 14, 10], fill=s)
+def pack(d, p, s, g, k):
+    d.rectangle([5, 2, 10, 11], fill=p); d.rectangle([6, 4, 9, 8], fill=s); d.rectangle([7, 5, 8, 7], fill=g)
+    for x in (1, 11): d.rectangle([x, 3, x + 3, 11], fill=shade(p, .9)); d.rectangle([x, 2, x + 3, 3], fill=s); d.rectangle([x + 1, 12, x + 2, 12], fill=k(DARK)); d.rectangle([x + 1, 13, x + 2, 14], fill=g)
+def circlet(d, p, s, g, k):
+    d.arc([0, 4, 15, 14], 0, 360, fill=p); d.arc([0, 5, 15, 15], 20, 160, fill=p); d.polygon([(7, 1), (8, 1), (9, 5), (13, 6), (9, 8), (8, 12), (7, 12), (6, 8), (2, 6), (6, 5)], fill=p); d.rectangle([6, 5, 9, 8], fill=g); d.point([(1, 10), (14, 10)], fill=s)
+SETS = dict(volt_goggles=goggles, dynamo_belt=dynamo, shock_gauntlet=gauntlet("shock"), ember_mask=emask, blaze_wings=wings, flame_gauntlet=gauntlet("flame"), tide_mask=tmask, current_belt=cbelt, tide_gauntlet=gauntlet("tide"),
+            dusk_hood=hood, shadow_cape=cape(False), moon_launcher=gauntlet("moon"), bulwark_helm=helm, jump_pack=pack, barrier_gauntlet=gauntlet("barrier"), star_circlet=circlet, comet_mantle=cape(True), nebula_glove=gauntlet("nebula"))
+for n, f in SETS.items(): icon(n, f)
+moon = Image.new("RGBA", (16, 16)); d = ImageDraw.Draw(moon)
+d.ellipse([1, 1, 14, 14], fill=(226, 214, 160, 255)); d.ellipse([5, 0, 16, 11], fill=(0, 0, 0, 0)); d.arc([1, 1, 14, 14], 60, 210, fill=(255, 248, 214, 255)); moon.save(path(f"{A}/textures/item/moon_disc.png"))
+js(f"{A}/models/item/moon_disc.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "herovr:item/moon_disc"}})
 for n, f in dict(super_suit=suit, web_shooter=web_shooter, repulsor_gauntlet=repulsor, ricochet_shield=shield, levitation_cloak=cloak, sense_mask=mask, size_belt=belt,
                  strength_bracer=bracer, gravity_glove=glove, spell_tome=tome).items(): icon(n, f)
 
@@ -251,11 +360,90 @@ def g_read(d):
 def g_suit(d):
     d.polygon([(40, 14), (88, 14), (118, 40), (102, 62), (92, 54), (92, 118), (36, 118), (36, 54), (26, 62), (10, 40)], fill=W); d.polygon([(48, 14), (80, 14), (64, 36)], fill=(90, 100, 112, 255))
     dot(d, 64, 66, 17, C); dot(d, 64, 66, 8, W); d.rectangle([36, 98, 92, 107], fill=(90, 100, 112, 255))
+Y, F, B, V, S = (255, 226, 70, 255), (255, 120, 40, 255), (90, 190, 255, 255), (180, 130, 255, 255), (90, 100, 112, 255)
+def bolt(d, x, y, k, col): d.polygon([(x + a * k, y + b * k) for a, b in ((10, -50), (-26, 8), (-4, 8), (-12, 50), (28, -12), (4, -12), (24, -50))], fill=col)
+def flame(d, x, y, k, a=F, b=O):
+    for c, m in ((a, 1), (b, .62)): d.polygon([(x + p * k * m, y + (q - 20) * k * m + 20 * k) for p, q in ((0, -58), (16, -26), (24, -34), (34, 4), (24, 34), (0, 44), (-24, 34), (-34, 4), (-22, -18), (-12, -8))], fill=c)
+def waves(d, y, col, w=10): d.line([(8 + i * 4, y + 9 * math.sin(i / 28 * math.pi * 4)) for i in range(29)], fill=col, width=w, joint="curve")
+def moon_shape(d, x, y, r, col):
+    pts = [(x + r * math.cos(t), y + r * math.sin(t)) for t in [math.radians(a) for a in range(50, 311, 8)]]
+    d.polygon(pts + [(x + r * .35 + r * .75 * math.cos(t), y + r * .78 * math.sin(t)) for t in [math.radians(a) for a in range(285, 74, -8)]], fill=col)
+def spark(d, x, y, r, col): d.polygon([(x + (r if i % 2 == 0 else r * .32) * math.cos(i * math.pi / 4 - math.pi / 2), y + (r if i % 2 == 0 else r * .32) * math.sin(i * math.pi / 4 - math.pi / 2)) for i in range(8)], fill=col)
+def hexa(d, x, y, r, col, w=8): d.line([(x + r * math.cos(i * math.pi / 3), y + r * math.sin(i * math.pi / 3)) for i in range(8)], fill=col, width=w, joint="curve")
+def g_chain(d):
+    bolt(d, 34, 58, .95, Y); d.line([(56, 50), (74, 66), (82, 46), (100, 58)], fill=W, width=7); dot(d, 106, 58, 11, W); d.line([(74, 66), (86, 92)], fill=W, width=7); dot(d, 90, 100, 11, W)
+def g_vdash(d):
+    for i, y in enumerate((36, 64, 92)): d.line([(6 + 12 * (i % 2), y), (52, y)], fill=W, width=8)
+    bolt(d, 84, 64, 1.05, Y)
+def g_speed(d):
+    dot(d, 82, 24, 13, W); d.line([(74, 42), (56, 76)], fill=W, width=17); d.line([(56, 76), (84, 88), (78, 116)], fill=W, width=12, joint="curve"); d.line([(56, 76), (40, 98), (16, 98)], fill=W, width=12, joint="curve"); d.line([(72, 48), (100, 62)], fill=W, width=10); d.line([(70, 48), (44, 48)], fill=W, width=10)
+    for y in (30, 64, 80): d.line([(4, y), (30, y)], fill=Y, width=7)
+def g_overclock(d):
+    ring(d, 64, 68, 44, W, 10); d.line([(64, 68), (64, 40)], fill=Y, width=9); d.line([(64, 68), (84, 78)], fill=Y, width=9); d.rectangle([54, 8, 74, 20], fill=W); dot(d, 64, 68, 7, W)
+def g_stream(d):
+    d.polygon([(30, 56), (96, 24), (122, 44), (110, 64), (122, 84), (96, 104), (30, 72)], fill=F); d.polygon([(30, 60), (84, 46), (98, 64), (84, 82), (30, 68)], fill=O); d.rounded_rectangle([6, 48, 34, 80], 7, fill=W)
+def g_nova(d):
+    for i in range(8):
+        t = i * math.pi / 4; d.polygon([(64 + 58 * math.cos(t), 64 + 58 * math.sin(t))] + [(64 + 30 * math.cos(t + s), 64 + 30 * math.sin(t + s)) for s in (.38, -.38)], fill=F)
+    dot(d, 64, 64, 30, O); dot(d, 64, 64, 15, W)
+def g_glide(d):
+    for s in (1, -1):
+        for x, y in ((58, 22), (56, 52), (42, 78)): d.polygon([(64 + s * 6, 56), (64 + s * x, y), (64 + s * (x - 10), y + 22), (64 + s * 8, 84)], fill=F if y != 52 else O)
+    d.rounded_rectangle([55, 46, 73, 104], 8, fill=W)
+def g_aura(d):
+    flame(d, 64, 62, 1.25); dot(d, 64, 58, 11, W); d.rounded_rectangle([50, 72, 78, 106], 9, fill=W)
+def g_jet(d):
+    d.rounded_rectangle([6, 50, 40, 78], 6, fill=W)
+    for y, e in ((48, 22), (64, 64), (80, 106)): d.line([(44, 64 + (y - 64) * .5), (90, y), (118, e)], fill=B, width=10, joint="curve")
+    d.line([(46, 64), (106, 64)], fill=W, width=6)
+def g_wave(d):
+    d.polygon([(6, 108), (20, 66), (48, 32), (86, 22), (114, 42), (116, 62), (98, 52), (80, 56), (78, 76), (96, 96), (122, 108)], fill=B); d.arc([26, 28, 116, 118], 180, 300, fill=W, width=9); waves(d, 114, W, 8)
+def g_torrent(d):
+    waves(d, 98, B); waves(d, 116, B, 8); d.polygon([(26, 70), (74, 34), (104, 26), (96, 54), (58, 84)], fill=W); d.polygon([(26, 70), (4, 62), (16, 84), (12, 100)], fill=W); arrow(d, (88, 16), (108, 8), C, 6, 14)
+def g_sonar(d):
+    dot(d, 64, 64, 12, W)
+    for i, r2 in enumerate((28, 44, 60)): d.arc([64 - r2, 64 - r2, 64 + r2, 64 + r2], -50, 50, fill=C, width=9); d.arc([64 - r2, 64 - r2, 64 + r2, 64 + r2], 130, 230, fill=C, width=9)
+def g_disc(d):
+    moon_shape(d, 76, 64, 44, (240, 228, 176, 255))
+    for y in (40, 64, 88): d.line([(4, y), (24, y)], fill=V, width=8)
+def g_smoke(d):
+    for x, y, q in ((38, 74, 26), (66, 52, 30), (94, 76, 26), (64, 88, 24)): dot(d, x, y, q, (150, 150, 168, 255))
+    for x, y, q in ((38, 74, 15), (66, 52, 18), (94, 76, 15)): dot(d, x, y, q, (190, 190, 206, 255))
+    dot(d, 102, 26, 11, S); d.line([(108, 18), (118, 8)], fill=O, width=7)
+def person(d, x, col): dot(d, x, 36, 14, col); d.rounded_rectangle([x - 15, 54, x + 15, 110], 10, fill=col)
+def g_step(d):
+    person(d, 30, (120, 90, 180, 130)); person(d, 98, W); arrow(d, (50, 72), (68, 72), V, 9, 18)
+def g_vanish(d):
+    dot(d, 64, 36, 20, W); d.rounded_rectangle([42, 62, 86, 116], 14, fill=W)
+    for y in range(8, 124, 18): d.line([(20, y + 24), (108, y - 6)], fill=(0, 0, 0, 0), width=7)
+    ring(d, 64, 64, 58, V, 7)
+def g_barrier(d):
+    for x, y in ((64, 64), (64, 24), (64, 104), (30, 44), (98, 44), (30, 84), (98, 84)): hexa(d, x, y, 21, G if (x, y) != (64, 64) else W, 7)
+def g_fissure(d):
+    d.line([(4, 84), (40, 84)], fill=W, width=9); d.line([(88, 84), (124, 84)], fill=W, width=9); d.polygon([(40, 80), (54, 104), (60, 92), (72, 120), (76, 98), (90, 80), (74, 88), (64, 78), (54, 90)], fill=O)
+    for x, y, q in ((38, 48, 9), (64, 24, 12), (92, 46, 9)): d.polygon([(x - q, y), (x, y - q), (x + q, y), (x, y + q)], fill=W)
+def g_leap(d):
+    d.arc([14, 26, 114, 150], 190, 330, fill=W, width=9); arrow(d, (103, 54), (111, 74), W, 9, 24); d.rounded_rectangle([8, 82, 32, 108], 5, fill=W); flame(d, 20, 118, .24); d.line([(88, 112), (122, 112)], fill=G, width=9)
+def g_fortify(d):
+    d.polygon([(64, 8), (112, 24), (106, 78), (64, 120), (22, 78), (16, 24)], fill=W); d.polygon([(64, 24), (96, 36), (92, 72), (64, 100), (36, 72), (32, 36)], fill=G); d.rectangle([57, 40, 71, 82], fill=W); d.rectangle([44, 52, 84, 66], fill=W)
+def g_sshot(d):
+    spark(d, 84, 46, 40, W); dot(d, 84, 46, 8, (190, 210, 255, 255)); d.line([(56, 74), (16, 114)], fill=V, width=9); d.line([(46, 62), (18, 88)], fill=B, width=6); d.line([(68, 86), (44, 112)], fill=B, width=6)
+def g_well(d):
+    for i in range(3): d.arc([64 - 52 + i * 12, 64 - 52 + i * 12, 64 + 52 - i * 12, 64 + 52 - i * 12], i * 120, i * 120 + 230, fill=(V, W, B)[i], width=9)
+    dot(d, 64, 64, 15, (24, 18, 48, 255)); ring(d, 64, 64, 17, W, 5)
+def g_comet(d):
+    d.polygon([(10, 118), (66, 34), (96, 62)], fill=V); d.polygon([(22, 106), (72, 42), (88, 56)], fill=B); spark(d, 88, 40, 38, W); dot(d, 88, 40, 14, W)
+def g_starfall(d):
+    for x, y, q in ((40, 34, 24), (88, 50, 28), (46, 88, 22)): spark(d, x, y, q, W); d.line([(x + q * .5, y - q * .6), (x + q * 1.2, y - q * 1.5)], fill=V, width=6)
+    d.line([(14, 118), (114, 118)], fill=B, width=8)
 def g_powers(d):
     d.arc([22, 26, 106, 110], -55, 235, fill=W, width=13); d.line([(64, 12), (64, 62)], fill=C, width=13)
 for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_yank, repulsor_blast=g_blast, repulsor_thrust=g_thrust, shield_throw=g_shield,
                  power_punch=g_punch, thunderclap=g_clap, telekinesis=g_tele, cast=g_cast, read_tome=g_read,
                  suit_up=g_suit,
+                 chain_lightning=g_chain, volt_dash=g_vdash, super_speed=g_speed, overclock=g_overclock, flame_stream=g_stream, flame_nova=g_nova, blaze_glide=g_glide, flame_aura=g_aura,
+                 water_jet=g_jet, tidal_wave=g_wave, torrent=g_torrent, sonar=g_sonar, moon_disc=g_disc, smoke_bomb=g_smoke, shadow_step=g_step, vanish=g_vanish,
+                 barrier=g_barrier, fissure=g_fissure, rocket_leap=g_leap, fortify=g_fortify, star_shot=g_sshot, gravity_well=g_well, comet_flight=g_comet, starfall=g_starfall,
                  levitate=g_levitate, hero_vision=g_vision, shrink=g_shrink, grow=g_grow, powers=g_powers).items(): glyph(n, f)
 
 # ---------------------------------------------------------------- suit skins: 64x64, wide arms, all our own designs
@@ -366,6 +554,24 @@ make("sense_mask", leather=3, ender_pearl=1, glowstone_dust=4)
 make("size_belt", leather=3, redstone=6, diamond=1, brown_mushroom=1)
 make("strength_bracer", iron_ingot=6, leather=2, blaze_powder=2)
 make("gravity_glove", leather=2, ender_pearl=2, amethyst_shard=6, diamond=1)
+make("volt_goggles", glass_pane=2, gold_ingot=3, redstone=4, lightning_rod=1)
+make("dynamo_belt", leather=3, copper_ingot=8, redstone=8, sugar=8)
+make("shock_gauntlet", copper_ingot=8, iron_ingot=3, lightning_rod=2, diamond=1)
+make("ember_mask", iron_ingot=3, coal=8, magma_cream=1)
+make("blaze_wings", feather=8, blaze_powder=6, leather=4, gold_ingot=2)
+make("flame_gauntlet", iron_ingot=4, fire_charge=3, blaze_rod=2, diamond=1)
+make("tide_mask", glass_pane=2, dried_kelp=6, prismarine_crystals=2)
+make("current_belt", leather=3, prismarine_shard=6, nautilus_shell=1)
+make("tide_gauntlet", iron_ingot=4, prismarine_shard=6, water_bucket=1, diamond=1)
+make("dusk_hood", wool=4, phantom_membrane=2, ink_sac=4)
+make("shadow_cape", wool=6, phantom_membrane=2, ender_pearl=3)
+make("moon_launcher", iron_ingot=5, gunpowder=4, ender_pearl=1, amethyst_shard=4)
+make("bulwark_helm", iron_ingot=8, emerald=2, glass_pane=1)
+make("jump_pack", iron_ingot=8, firework_rocket=6, blaze_powder=2, piston=2)
+make("barrier_gauntlet", iron_ingot=8, emerald=2, amethyst_shard=4, diamond=1)
+make("star_circlet", gold_ingot=4, amethyst_shard=6, diamond=2, ghast_tear=1)
+make("comet_mantle", wool=6, amethyst_shard=6, phantom_membrane=4, ender_eye=2)
+make("nebula_glove", leather=2, amethyst_shard=8, ender_eye=2, diamond=2)
 make("super_suit", wool=8, iron_ingot=6, diamond=2, amethyst_shard=4)
 make("spell_tome", book=1, lapis_lazuli=8, amethyst_shard=4, gold_ingot=2)
 
@@ -379,6 +585,7 @@ adv("root", "heros_bench", criteria={"done": {"trigger": "minecraft:inventory_ch
 adv("suit_up", "sense_mask", "root")
 adv("paint", "minecraft:magenta_dye", "root")
 adv("super_suit", "super_suit", "suit_up", "goal")
+adv("full_set", "star_circlet", "suit_up", "goal")
 adv("swing", "web_shooter", "suit_up")
 adv("landing", "minecraft:mace", "swing", "goal")
 adv("catch", "ricochet_shield", "suit_up")

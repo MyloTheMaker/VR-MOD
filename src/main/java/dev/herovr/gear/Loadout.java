@@ -58,6 +58,7 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
         for (ResourceLocation id : before.on) if (!after.on.contains(id)) toggled(p, id, false);
         for (ResourceLocation id : after.on) if (!before.on.contains(id)) toggled(p, id, true);
         PowerServer.gearChanged(p, after);
+        dev.herovr.ability.SetPowers.changed(p, before, after);
         if (!after.isBare() && Awards.give(p, "suit_up"))
             p.sendSystemMessage(net.minecraft.network.chat.Component.translatable(dev.herovr.vr.VR.isVR(p) ? "tip.herovr.vr" : "tip.herovr.flat"));
     }
@@ -181,7 +182,11 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
     private Optional<ResourceLocation> pick(Side side) {
         Ability now = selected(side);
         if (now != null && now.handed && provides(now, side)) return Optional.of(now.id);
-        for (Ability a : available(side)) if (a.handed) return Optional.of(a.id);
+        // by itself a hand only takes its wrist's powers or spells; the rest you pick on the wheel, so a hood alone doesn't take over your clicks
+        for (GearSlot s : new GearSlot[]{GearSlot.wrist(side), GearSlot.TOME}) {
+            GearItem g = item(s);
+            if (g != null) for (Ability a : g.abilities) if (a.handed) return Optional.of(a.id);
+        }
         return Optional.empty();
     }
 }

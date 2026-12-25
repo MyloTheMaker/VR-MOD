@@ -30,6 +30,11 @@ public final class ClientAbilities {
             @Override public void tick(LocalPlayer p, Side side, Ability a) { Drawing.tick(p, side); }
             @Override public void release(LocalPlayer p, Side side, Ability a) { Drawing.finish(p, side); PowerInput.send(p, side, a, false); }
         });
+        register(Abilities.VOLT_DASH, Moves.instant(Moves::dash));
+        register(Abilities.ROCKET_LEAP, Moves.instant((p, side) -> Moves.leap(p)));
+        register(Abilities.WATER_JET, new ClientAbility() {
+            @Override public void tick(LocalPlayer p, Side side, Ability a) { Moves.jet(p, side); }
+        });
         register(Abilities.REPULSOR_THRUST, new ClientAbility() {
             @Override public void tick(LocalPlayer p, Side side, Ability a) { Flight.thrust(p, side); }
         });

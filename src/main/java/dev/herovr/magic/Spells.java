@@ -192,8 +192,11 @@ public final class Spells {
         return true;
     }
 
-    private static boolean blink(ServerPlayer p, Side side, Aim aim) {
-        Vec3 from = p.getEyePosition(), to = from.add(aim.dir().scale(24));
+    private static boolean blink(ServerPlayer p, Side side, Aim aim) { return blink(p, aim, 24); }
+
+    /** Teleports that way, as far as there's room. */
+    public static boolean blink(ServerPlayer p, Aim aim, double range) {
+        Vec3 from = p.getEyePosition(), to = from.add(aim.dir().scale(range));
         HitResult h = p.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         double d = h.getLocation().distanceTo(from);
         // back along the way until there's room to stand

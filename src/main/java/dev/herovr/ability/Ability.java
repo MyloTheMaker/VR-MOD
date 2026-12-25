@@ -28,6 +28,9 @@ public class Ability {
         this.cooldown = cooldown;
     }
 
+    /** Ticks between uses for this player: a full Stardust set is quicker. */
+    public int wait(net.minecraft.world.entity.player.Player p) { return dev.herovr.gear.GearSet.STARDUST.worn(p) ? Math.round(cooldown * 0.65f) : cooldown; }
+
     /** Button pressed (HOLD and TAP). */
     public void start(ServerPlayer p, Side side, Aim aim) {}
     /** Every tick while a HOLD ability's button is down. */

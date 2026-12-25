@@ -1,0 +1,21 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "tag": "minecraft:wool",
+      "count": 4
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 2
+    },
+    {
+      "item": "minecraft:ink_sac",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "herovr:dusk_hood",
+    "count": 1
+  }
+}

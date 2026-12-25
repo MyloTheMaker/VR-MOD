@@ -1,0 +1,143 @@
+package dev.herovr.client;
+
+import dev.herovr.ability.Abilities;
+import dev.herovr.ability.Ability;
+import dev.herovr.client.swing.Swing;
+import dev.herovr.gear.Loadout;
+import dev.herovr.gear.Side;
+import dev.herovr.vr.Aim;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.phys.Vec3;
+
+/** How the gear sets move you: dashes, leaps, gliding, flying, swimming and running on water. */
+public final class Moves {
+    private Moves() {}
+
+    private static int air, flapWait;
+    private static boolean wasJumping;
+
+    private static Vec3 look(LocalPlayer p) {
+        Aim head = VRClient.head();
+        return head != null ? head.dir() : p.getLookAngle();
+    }
+
+    /** Volt Dash: along the hand in VR, else where you look. Never into the ground. */
+    static void dash(LocalPlayer p, Side side) {
+        Aim hand = VRClient.standing() ? VRClient.hand(side) : null;
+        Vec3 d = hand != null ? hand.dir() : look(p);
+        if (p.onGround()) d = new Vec3(d.x, Math.max(0.12, d.y), d.z).normalize();
+        p.setDeltaMovement(d.scale(2.1));
+        Flight.coast();
+    }
+
+    static void leap(LocalPlayer p) {
+        Vec3 d = look(p), flat = new Vec3(d.x, 0, d.z);
+        if (flat.lengthSqr() > 1e-4) flat = flat.normalize();
+        p.setDeltaMovement(p.getDeltaMovement().multiply(0.5, 0, 0.5).add(flat.scale(0.75 + 0.35 * Math.max(0, 1 - Math.abs(d.y)))).add(0, 1.05 + 0.45 * Math.max(0, d.y), 0));
+        Flight.coast();
+        VRClient.rumble(Side.LEFT, 0.3f, 0.8f);
+        VRClient.rumble(Side.RIGHT, 0.3f, 0.8f);
+    }
+
+    /** The water jet pushes back; pointed down it holds you up. */
+    static void jet(LocalPlayer p, Side side) {
+        Aim hand = VRClient.standing() ? VRClient.hand(side) : null;
+        Vec3 dir = hand != null ? hand.dir() : p.getLookAngle();
+        double down = Math.max(0, -dir.y);
+        Vec3 push = dir.scale(-(0.02 + 0.115 * down * down));
+        Vec3 v = p.getDeltaMovement().add(push);
+        if (p.onGround() && push.y > 0.06) v = v.add(0, 0.1, 0);
+        if (v.length() > 1.2 && v.length() > p.getDeltaMovement().length()) return;
+        p.setDeltaMovement(v);
+        if (down > 0.4) p.fallDistance = 0;
+        VRClient.rumble(side, 0.05f, 0.25f);
+    }
+
+    /** Every tick. True: one of these is flying you, so nothing else should. */
+    static boolean tick(LocalPlayer p, boolean free) {
+        Loadout l = Loadout.of(p);
+        boolean flap = p.input.jumping && !wasJumping;
+        wasJumping = p.input.jumping;
+        air = free ? air + 1 : 0;
+        if (flapWait > 0) flapWait--;
+        if (l.isOn(Abilities.TORRENT) && p.isInWater() && !p.getAbilities().flying && !p.isPassenger()) swim(p);
+        if (l.isOn(Abilities.SUPER_SPEED)) onWater(p);
+        if (!free || Swing.swinging()) return false;
+        if (l.isOn(Abilities.COMET_FLIGHT)) { comet(p); return true; }
+        if (l.isOn(Abilities.BLAZE_GLIDE)) return glide(p, flap);
+        return false;
+    }
+
+    /** Goes where you look; without going forward you hang in the air. */
+    private static void comet(LocalPlayer p) {
+        Vec3 v = p.getDeltaMovement(), d = look(p);
+        v = new Vec3(v.x / Flight.AIR, Flight.undoGravity(p, v.y), v.z / Flight.AIR);
+        Vec3 left = new Vec3(d.z, 0, -d.x);
+        Vec3 want = Vec3.ZERO;
+        if (p.input.forwardImpulse > 0.1) want = d.scale((p.isSprinting() ? 1.55 : 0.85) * Math.min(1, p.input.forwardImpulse));
+        else if (p.input.forwardImpulse < -0.1) want = d.scale(-0.35);
+        if (Math.abs(p.input.leftImpulse) > 0.1 && left.lengthSqr() > 1e-4) want = want.add(left.normalize().scale(0.4 * p.input.leftImpulse));
+        if (p.input.jumping) want = want.add(0, 0.5, 0);
+        if (p.input.shiftKeyDown) want = want.add(0, -0.5, 0);
+        p.setDeltaMovement(v.lerp(want, want.lengthSqr() > v.lengthSqr() ? 0.09 : 0.13));
+        p.fallDistance = 0;
+    }
+
+    /** Dive for speed, pull up to trade it for height, jump to flap. */
+    private static boolean glide(LocalPlayer p, boolean flap) {
+        Vec3 v = p.getDeltaMovement(), d = look(p);
+        if (air < 6 && v.y > 0) return false; // an ordinary jump first
+        double vy = Flight.undoGravity(p, v.y);
+        Vec3 flat = new Vec3(d.x, 0, d.z);
+        flat = flat.lengthSqr() < 1e-4 ? Vec3.directionFromRotation(0, p.getYRot()) : flat.normalize();
+        double s = Math.sqrt(v.x * v.x + v.z * v.z) / Flight.AIR;
+        s = Math.clamp(s + (d.y < 0 ? -d.y * 0.05 : -d.y * 0.035) - 0.004, 0.3, 1.7);
+        double want = d.y > 0 ? d.y * s * 0.8 - 0.09 : d.y * 0.9 - 0.09;
+        vy += (want - vy) * 0.18;
+        if (flap && flapWait == 0) {
+            flapWait = 14;
+            vy = Math.max(vy, 0) + 0.62;
+            s = Math.min(1.7, s + 0.15);
+            p.playSound(SoundEvents.PHANTOM_FLAP, 0.8f, 1.1f);
+            dev.herovr.client.anim.Anims.flap(p);
+            VRClient.rumble(Side.LEFT, 0.12f, 0.6f);
+            VRClient.rumble(Side.RIGHT, 0.12f, 0.6f);
+        }
+        if (p.input.shiftKeyDown) { s *= 0.94; vy -= 0.03; }
+        Vec3 way = new Vec3(v.x / Flight.AIR, 0, v.z / Flight.AIR).lerp(flat.scale(s), 0.2);
+        p.setDeltaMovement(way.x, vy, way.z);
+        p.fallDistance = 0;
+        return true;
+    }
+
+    private static void swim(LocalPlayer p) {
+        if (p.input.forwardImpulse < 0.1) return;
+        Vec3 v = p.getDeltaMovement().lerp(look(p).scale(p.isUnderWater() ? 1.15 : 1.0), 0.22);
+        p.setDeltaMovement(v);
+        // shooting out of the water keeps its speed
+        if (v.y > 0.35) Flight.coast();
+    }
+
+    private static void onWater(LocalPlayer p) {
+        if (p.isShiftKeyDown() || p.isUnderWater() || p.isPassenger() || p.getAbilities().flying) return;
+        Vec3 v = p.getDeltaMovement();
+        if (v.horizontalDistance() < 0.17 || v.y > 0.1) return;
+        BlockPos in = BlockPos.containing(p.getX(), p.getY() - 0.12, p.getZ());
+        var fluid = p.level().getFluidState(in);
+        if (!fluid.is(FluidTags.WATER) || !p.level().getFluidState(in.above()).isEmpty()) return;
+        double top = in.getY() + fluid.getHeight(p.level(), in) + 0.02;
+        if (p.getY() < top - 0.75) return;
+        p.setDeltaMovement(v.x, Math.clamp(top - p.getY(), -0.1, 0.35), v.z);
+        p.setOnGround(true); // runs, and can jump
+        p.fallDistance = 0;
+    }
+
+    static ClientAbility instant(java.util.function.BiConsumer<LocalPlayer, Side> move) {
+        return new ClientAbility() {
+            @Override public void press(LocalPlayer p, Side side, Ability a) { move.accept(p, side); ClientAbility.super.press(p, side, a); }
+        };
+    }
+}

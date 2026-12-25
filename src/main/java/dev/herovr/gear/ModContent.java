@@ -6,6 +6,7 @@ import dev.herovr.bench.BenchMenu;
 import dev.herovr.bench.BenchRecipe;
 import dev.herovr.bench.HeroBenchBlock;
 import dev.herovr.entity.FireBoltEntity;
+import dev.herovr.entity.PowerShot;
 import dev.herovr.entity.ShieldEntity;
 import dev.herovr.entity.WebShotEntity;
 import dev.herovr.suit.SuitData;
@@ -77,6 +78,46 @@ public final class ModContent {
     public static final DeferredItem<GearItem> TOME = ITEMS.registerItem("spell_tome", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.TOME, new GearColors(0x78323C, 0xD6AA46, 0xBE78FF), Abilities.CAST, Abilities.READ_TOME));
 
+    // ---- sets: head, back or belt, wrist. Abilities are in ability/(set)Abilities ----
+    public static final DeferredItem<GearItem> VOLT_GOGGLES = ITEMS.registerItem("volt_goggles", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x282A32, 0xF6CE30, 0xFFE94A), Abilities.OVERCLOCK).in(GearSet.VOLTAGE));
+    public static final DeferredItem<GearItem> DYNAMO_BELT = ITEMS.registerItem("dynamo_belt", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x282A32, 0xF6CE30, 0xFFE94A), Abilities.SUPER_SPEED).in(GearSet.VOLTAGE));
+    public static final DeferredItem<GearItem> SHOCK_GAUNTLET = ITEMS.registerItem("shock_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0xF6CE30, 0x282A32, 0xFFE94A), Abilities.CHAIN_LIGHTNING, Abilities.VOLT_DASH).in(GearSet.VOLTAGE));
+    public static final DeferredItem<GearItem> EMBER_MASK = ITEMS.registerItem("ember_mask", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x2E2628, 0x6A3A2A, 0xFF8C24), Abilities.FLAME_AURA).in(GearSet.EMBER));
+    public static final DeferredItem<GearItem> BLAZE_WINGS = ITEMS.registerItem("blaze_wings", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0x2E2628, 0xC8481C, 0xFFB03C), Abilities.BLAZE_GLIDE).in(GearSet.EMBER));
+    public static final DeferredItem<GearItem> FLAME_GAUNTLET = ITEMS.registerItem("flame_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x2E2628, 0x8A4A2C, 0xFF8C24), Abilities.FLAME_STREAM, Abilities.FLAME_NOVA).in(GearSet.EMBER));
+    public static final DeferredItem<GearItem> TIDE_MASK = ITEMS.registerItem("tide_mask", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x18808C, 0x103A54, 0x5CE0F0), Abilities.SONAR).in(GearSet.RIPTIDE));
+    public static final DeferredItem<GearItem> CURRENT_BELT = ITEMS.registerItem("current_belt", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x103A54, 0x18808C, 0x5CE0F0), Abilities.TORRENT).in(GearSet.RIPTIDE));
+    public static final DeferredItem<GearItem> TIDE_GAUNTLET = ITEMS.registerItem("tide_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x18808C, 0xD6F4F0, 0x5CE0F0), Abilities.WATER_JET, Abilities.TIDAL_WAVE).in(GearSet.RIPTIDE));
+    public static final DeferredItem<GearItem> DUSK_HOOD = ITEMS.registerItem("dusk_hood", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x4A3068, 0x262432, 0xE2D6A0), Abilities.VANISH).in(GearSet.DUSK));
+    public static final DeferredItem<GearItem> SHADOW_CAPE = ITEMS.registerItem("shadow_cape", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0x262432, 0x4A3068, 0xE2D6A0), Abilities.SHADOW_STEP).in(GearSet.DUSK));
+    public static final DeferredItem<GearItem> MOON_LAUNCHER = ITEMS.registerItem("moon_launcher", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x262432, 0x4A3068, 0xE2D6A0), Abilities.MOON_DISC, Abilities.SMOKE_BOMB).in(GearSet.DUSK));
+    public static final DeferredItem<GearItem> BULWARK_HELM = ITEMS.registerItem("bulwark_helm", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0xDEE0DA, 0x5C7A46, 0x8CF0A8), Abilities.FORTIFY).in(GearSet.BULWARK));
+    public static final DeferredItem<GearItem> JUMP_PACK = ITEMS.registerItem("jump_pack", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0xDEE0DA, 0x5C7A46, 0x8CF0A8), Abilities.ROCKET_LEAP).in(GearSet.BULWARK));
+    public static final DeferredItem<GearItem> BARRIER_GAUNTLET = ITEMS.registerItem("barrier_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0xDEE0DA, 0x5C7A46, 0x8CF0A8), Abilities.BARRIER, Abilities.FISSURE).in(GearSet.BULWARK));
+    public static final DeferredItem<GearItem> STAR_CIRCLET = ITEMS.registerItem("star_circlet", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.HEAD, new GearColors(0xD6DEF0, 0x7042A4, 0xBFD4FF), Abilities.STARFALL).in(GearSet.STARDUST));
+    public static final DeferredItem<GearItem> COMET_MANTLE = ITEMS.registerItem("comet_mantle", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BACK, new GearColors(0x1C2054, 0xD6DEF0, 0xBFD4FF), Abilities.COMET_FLIGHT).in(GearSet.STARDUST));
+    public static final DeferredItem<GearItem> NEBULA_GLOVE = ITEMS.registerItem("nebula_glove", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.WRIST, new GearColors(0x7042A4, 0xD6DEF0, 0xBFD4FF), Abilities.STAR_SHOT, Abilities.GRAVITY_WELL).in(GearSet.STARDUST));
+    /** Only what a thrown one looks like; nobody gets to hold it. */
+    public static final DeferredItem<Item> MOON_DISC = ITEMS.registerSimpleItem("moon_disc");
+
     /** What's merged into a super suit, its name and its skin. */
     public static final Supplier<DataComponentType<SuitData>> SUIT_DATA = COMPONENTS.registerComponentType("suit", b ->
         b.persistent(SuitData.CODEC).networkSynchronized(SuitData.STREAM_CODEC));
@@ -111,11 +152,15 @@ public final class ModContent {
         EntityType.Builder.<FireBoltEntity>of(FireBoltEntity::new, MobCategory.MISC).sized(0.4f, 0.4f)
             .clientTrackingRange(6).updateInterval(5).noSave().build("fire_bolt"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<PowerShot>> POWER_SHOT = ENTITIES.register("power_shot", () ->
+        EntityType.Builder.<PowerShot>of(PowerShot::new, MobCategory.MISC).sized(0.35f, 0.35f)
+            .clientTrackingRange(6).updateInterval(2).noSave().build("power_shot"));
+
     static {
         TABS.register("gear", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.herovr"))
             .icon(() -> WEB_SHOOTER.get().getDefaultInstance())
-            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> out.accept((Item) e.get())))
+            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (e.get() != MOON_DISC.get()) out.accept((Item) e.get()); }))
             .build());
     }
 

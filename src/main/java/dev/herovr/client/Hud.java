@@ -63,6 +63,9 @@ public final class Hud {
             g.setColor(1, 1, 1, dim);
             g.blit(a.icon(), x, y, 0, 0, 16, 16, 16, 16);
             g.setColor(1, 1, 1, 1);
+            // recharging: a shade that sinks away
+            float wait = Cooling.left(mc.player, side, a, delta.getGameTimeDeltaPartialTick(false));
+            if (wait > 0) g.fill(x - 2, y + 18 - Math.round(20 * wait), x + 18, y + 18, 0xB0101418);
         }
         dev.herovr.client.magic.Drawing.overlay(g, mc.player);
         float partial = delta.getGameTimeDeltaPartialTick(false);

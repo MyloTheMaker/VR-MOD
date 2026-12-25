@@ -31,6 +31,22 @@ server and the players' games.
 Make it on a crafting table: iron, redstone, iron / iron, crafting table, iron / iron, nothing, iron. It makes all the gear from
 what's in your inventory, and recolors the three parts of anything you put in its slot.
 
+## Gear sets
+
+Three pieces each: head, back or belt, and wrist. All three together give the bonus.
+
+| Set | Head | Back or belt | Wrist | Bonus |
+|---|---|---|---|---|
+| Voltage | Volt Goggles: Overclock | Dynamo Belt: Super Speed | Shock Gauntlet: Chain Lightning, Volt Dash | running into someone at super speed shocks them |
+| Ember | Ember Mask: Flame Aura, fireproof | Blaze Wings: Blaze Glide | Flame Gauntlet: Flame Stream, Flame Nova | fire hits half again as hard |
+| Riptide | Tide Mask: Sonar, breathe under water | Current Belt: Torrent | Tide Gauntlet: Water Jet, Tidal Wave | heal while wet, water hits harder |
+| Dusk | Dusk Hood: Vanish | Shadow Cape: Shadow Step | Moon Launcher: Moon Disc, Smoke Bomb | double damage from behind or while vanished |
+| Bulwark | Bulwark Helm: Fortify | Jump Pack: Rocket Leap | Barrier Gauntlet: Barrier, Fissure | less damage, barriers send shots back |
+| Stardust | Star Circlet: Starfall | Comet Mantle: Comet Flight | Nebula Glove: Star Shot, Gravity Well | everything recharges faster |
+
+Head, back and belt powers are picked on the wheel. A new set is a line in `gear/GearSet.java`, its gear in `ModContent` with
+`.in(GearSet.MY_SET)`, and its name and bonus in the language file.
+
 ## Super Suits
 
 Make a Super Suit at the bench, then open the bench's **Suits** page and put it in. Merge gear into it piece by piece or all

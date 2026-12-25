@@ -22,10 +22,17 @@ import java.util.List;
 
 /** Something the Hero's Bench makes: a list of what it costs and what you get (data/.../recipe/*.json, type herovr:hero_bench). */
 public record BenchRecipe(List<SizedIngredient> cost, ItemStack result) implements Recipe<SingleRecipeInput> {
-    /** All of them, in the same order on both sides. */
+    /** All of them, in the same order on both sides: single gadgets first, then set by set. */
     public static List<RecipeHolder<BenchRecipe>> all(Level level) {
-        return level.getRecipeManager().getAllRecipesFor(ModContent.BENCH_RECIPE.get()).stream().sorted(Comparator.comparing(RecipeHolder::id)).toList();
+        return level.getRecipeManager().getAllRecipesFor(ModContent.BENCH_RECIPE.get()).stream().sorted(
+            Comparator.<RecipeHolder<BenchRecipe>>comparingInt(r -> r.value().set() == null ? -1 : r.value().set().ordinal())
+                .thenComparingInt(r -> r.value().set() == null ? 0 : ((dev.herovr.gear.GearItem) r.value().result().getItem()).type.ordinal())
+                .thenComparing(RecipeHolder::id)).toList();
     }
+
+    /** The gear set it belongs to, or null. */
+    @javax.annotation.Nullable
+    public dev.herovr.gear.GearSet set() { return result.getItem() instanceof dev.herovr.gear.GearItem g ? g.set() : null; }
 
     public static int count(Inventory inv, SizedIngredient need) {
         int n = 0;

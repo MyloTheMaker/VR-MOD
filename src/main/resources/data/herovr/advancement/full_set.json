@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:star_circlet"
+    },
+    "title": {
+      "translate": "advancement.herovr.full_set"
+    },
+    "description": {
+      "translate": "advancement.herovr.full_set.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:suit_up"
+}

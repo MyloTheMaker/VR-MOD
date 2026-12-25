@@ -2,18 +2,23 @@ package dev.herovr;
 
 import dev.herovr.ability.Ability;
 import dev.herovr.ability.Abilities;
+import dev.herovr.ability.Later;
 import dev.herovr.ability.PowerServer;
+import dev.herovr.ability.SetPowers;
 import dev.herovr.ability.ShieldBlock;
 import dev.herovr.gear.DangerSense;
 import dev.herovr.gear.Loadout;
-import dev.herovr.gear.ModContent;
+import dev.herovr.gear.GearSlot;
 import dev.herovr.magic.Spells;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 public final class ServerEvents {
     private ServerEvents() {}
@@ -21,6 +26,7 @@ public final class ServerEvents {
     @SubscribeEvent
     public static void tick(PlayerTickEvent.Post e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || !p.isAlive()) return;
+        SetPowers.tick(p);
         PowerServer.tick(p);
         DangerSense.tick(p);
         Spells.tick(p);
@@ -28,14 +34,24 @@ public final class ServerEvents {
 
     @SubscribeEvent
     public static void fall(LivingFallEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p && (PowerServer.cushioned(p) || Loadout.of(p).wears(ModContent.CLOAK.get()))) e.setCanceled(true);
+        if (e.getEntity() instanceof ServerPlayer p && (PowerServer.cushioned(p) || Loadout.of(p).item(GearSlot.BACK) != null)) e.setCanceled(true); // everything for the back catches you
     }
 
     /** The arm shield: hold it up towards whatever is hitting you. */
     @SubscribeEvent
     public static void hurt(LivingIncomingDamageEvent e) {
         if (e.getEntity() instanceof ServerPlayer p && ShieldBlock.blocks(p, e.getSource())) e.setCanceled(true);
+        else SetPowers.hurt(e);
     }
+
+    @SubscribeEvent
+    public static void target(LivingChangeTargetEvent e) { SetPowers.target(e); }
+
+    @SubscribeEvent
+    public static void later(ServerTickEvent.Post e) { Later.tick(); }
+
+    @SubscribeEvent
+    public static void stopped(ServerStoppedEvent e) { Later.clear(); }
 
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent e) {

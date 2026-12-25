@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/moon_launcher",
+    "layer1": "herovr:item/moon_launcher_1",
+    "layer2": "herovr:item/moon_launcher_2",
+    "layer3": "herovr:item/moon_launcher_3"
+  }
+}

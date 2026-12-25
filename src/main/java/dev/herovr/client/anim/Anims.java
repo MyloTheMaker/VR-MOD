@@ -100,6 +100,79 @@ public final class Anims {
         register(Abilities.READ_TOME,
             Clip.start().key(5).arm(-58, -28, 0).other(-58, -28, 0).key(40).arm(-58, -28, 0).key(43).arm(-66, -44, 0).key(48).arm(-58, -28, 0).loop(5),
             Clip.start().arm(-58, -28, 0).other(-58, -28, 0).key(6).arm(0, 0, 0).other(0, 0, 0));
+        // ---- Voltage: a quick two-finger jab; a sprinter's launch; fingers to the goggles; crouch and burst
+        register(Abilities.CHAIN_LIGHTNING, null,
+            Clip.start().key(2).arm(-50, 25, 20).other(-30, 0, 10).fp(0.16f, 0.1f, 0.24f, 10, -18, -10).key(3.5f).arm(-96, -8, 0).fp(-0.2f, 0.22f, -0.5f, -8, 8, 6)
+                .key(5).arm(-90, 4, 4).fp(-0.15f, 0.26f, -0.44f, -4, 2, -6).key(6.5f).arm(-98, -6, -3).fp(-0.21f, 0.2f, -0.5f, -9, 8, 8).key(8).arm(-92, 2, 2).fp(-0.17f, 0.23f, -0.46f, -5, 4, 0)
+                .key(14).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.VOLT_DASH, null,
+            Clip.start().key(1.5f).arm(-70, 0, 0).other(40, 0, 10).legs(-20, 30).fp(-0.1f, 0.12f, -0.35f, -6, 0, 0).fpOther(0.1f, -0.15f, 0.2f, 0, 0, 0)
+                .key(4).arm(50, 0, 20).other(50, 0, 20).legs(35, 10).fp(0.26f, -0.12f, 0.2f, -16, 0, -14).fpOther(0.26f, -0.12f, 0.2f, -16, 0, -14).key(10)
+                .key(16).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        register(Abilities.OVERCLOCK, null,
+            Clip.start().key(4).arm(-142, -30, 0).other(-142, -30, 0).fp(-0.12f, 0.42f, 0.02f, 24, 14, 22).fpOther(-0.12f, 0.42f, 0.02f, 24, 14, 22).key(8).key(10).arm(-120, 20, 30).other(-120, 20, 30).fp(0.2f, 0.36f, -0.15f, 10, -10, -10).fpOther(0.2f, 0.36f, -0.15f, 10, -10, -10)
+                .key(18).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        register(Abilities.SUPER_SPEED, null,
+            Clip.start().key(5).arm(-50, 0, 6).other(40, 0, 6).legs(-15, 15).fp(-0.05f, 0.12f, -0.25f, 4, 0, 0).fpOther(0.05f, -0.1f, 0.2f, 0, 0, 0).key(9).arm(40, 0, 10).other(-50, 0, 10).fp(0.05f, -0.1f, 0.2f, 0, 0, 0).fpOther(-0.05f, 0.12f, -0.25f, 4, 0, 0)
+                .key(15).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        // ---- Ember: an open palm shaking with the fire; arms crossed, then thrown wide; fists rising
+        register(Abilities.FLAME_STREAM,
+            Clip.start().key(3).arm(-88, -4, 0).other(-62, -36, 0).fp(-0.14f, 0.18f, -0.34f, -16, 4, 6).fpOther(-0.26f, 0.04f, -0.08f, 0, 14, 0).key(4.5f).arm(-90, -2, 2).fp(-0.132f, 0.19f, -0.325f, -14, 3, 8).key(6).arm(-87, -6, -2).fp(-0.147f, 0.172f, -0.345f, -17, 5, 4)
+                .key(7.5f).arm(-88, -4, 0).fp(-0.14f, 0.18f, -0.34f, -16, 4, 6).loop(3).aims(),
+            Clip.start().arm(-88, -4, 0).other(-62, -36, 0).fp(-0.14f, 0.18f, -0.34f, -16, 4, 6).fpOther(-0.26f, 0.04f, -0.08f, 0, 14, 0).key(3).arm(-105, 6, 4).fp(-0.06f, 0.26f, -0.1f, 14, 0, 0).key(10).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.FLAME_NOVA, null,
+            Clip.start().key(3).arm(-78, -52, 0).other(-78, -52, 0).legs(-10, -10).fp(-0.44f, 0.1f, 0, 8, 36, 8).fpOther(-0.44f, 0.1f, 0, 8, 36, 8).key(5).arm(-88, 58, 20).other(-88, 58, 20).legs(8, 8).fp(0.42f, 0.24f, -0.34f, -6, -26, -16).fpOther(0.42f, 0.24f, -0.34f, -6, -26, -16)
+                .key(10).arm(-84, 60, 22).other(-84, 60, 22).key(18).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        register(Abilities.FLAME_AURA, null,
+            Clip.start().key(4).arm(20, 0, 16).other(20, 0, 16).fp(0.1f, -0.2f, 0.05f, 0, 0, -8).fpOther(0.1f, -0.2f, 0.05f, 0, 0, -8).key(12).arm(-96, 20, 24).other(-96, 20, 24).fp(0.14f, 0.3f, -0.24f, 20, -4, -10).fpOther(0.14f, 0.3f, -0.24f, 20, -4, -10)
+                .key(16).key(23).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        register(Abilities.BLAZE_GLIDE, null,
+            Clip.start().key(4).arm(-30, -30, 6).other(-30, -30, 6).fp(-0.3f, 0, 0, 0, 20, 0).fpOther(-0.3f, 0, 0, 0, 20, 0).key(9).arm(8, 0, 95).other(8, 0, 95).fp(0.4f, 0.3f, -0.2f, 0, -8, -34).fpOther(0.4f, 0.3f, -0.2f, 0, -8, -34)
+                .key(14).key(21).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        // ---- Riptide: both hands on the hose; a scoop from below; a hand to the ear
+        register(Abilities.WATER_JET,
+            Clip.start().key(4).arm(-86, -8, 0).other(-80, -34, 0).fp(-0.2f, 0.16f, -0.3f, -8, 6, 0).fpOther(-0.32f, 0.12f, -0.26f, -4, 18, 0).key(7).arm(-88, -7, 1).fp(-0.195f, 0.168f, -0.27f, -7, 6, 1).key(10).arm(-86, -8, 0).fp(-0.2f, 0.16f, -0.3f, -8, 6, 0).loop(4).aims(),
+            Clip.start().arm(-86, -8, 0).other(-80, -34, 0).fp(-0.2f, 0.16f, -0.3f, -8, 6, 0).fpOther(-0.32f, 0.12f, -0.26f, -4, 18, 0).key(8).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.TIDAL_WAVE, null,
+            Clip.start().key(4).arm(38, 0, 14).other(38, 0, 14).legs(-14, 14).fp(0.06f, -0.24f, 0.3f, -10, 0, 0).fpOther(0.06f, -0.24f, 0.3f, -10, 0, 0).key(8).arm(-120, -6, 0).other(-120, -6, 0).fp(-0.1f, 0.4f, -0.36f, 16, 0, 0).fpOther(-0.1f, 0.4f, -0.36f, 16, 0, 0)
+                .key(11).arm(-84, 0, 0).other(-84, 0, 0).fp(-0.12f, 0.16f, -0.56f, -20, 0, 0).fpOther(-0.12f, 0.16f, -0.56f, -20, 0, 0).key(14).key(21).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        register(Abilities.SONAR, null,
+            Clip.start().key(4).arm(-128, 18, 8).fp(0.1f, 0.4f, 0.1f, 28, -12, 0).key(14).arm(-130, 20, 8).fp(0.1f, 0.41f, 0.1f, 29, -12, 0).key(20).arm(0, 0, 0).fp(0, 0, 0, 0, 0, 0));
+        register(Abilities.TORRENT, null,
+            Clip.start().key(5).arm(-172, -8, 0).other(-172, -8, 0).fp(-0.28f, 0.36f, -0.4f, 0, 12, 0).fpOther(-0.28f, 0.36f, -0.4f, 0, 12, 0).key(12).arm(12, 0, 40).other(12, 0, 40).legs(14, -14).fp(0.3f, -0.12f, 0.1f, 0, 0, -20).fpOther(0.3f, -0.12f, 0.1f, 0, 0, -20)
+                .key(19).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        // ---- Dusk: a backhand flick; straight down at the floor; the cape across; the hood pulled low
+        register(Abilities.MOON_DISC, null,
+            Clip.start().key(2).arm(-78, -66, 0).fp(-0.52f, 0.16f, 0.02f, 4, 48, 10).key(3.5f).arm(-88, 26, 6).fp(0.12f, 0.24f, -0.46f, -6, -22, -14).key(6).arm(-70, 40, 12).fp(0.26f, 0.12f, -0.2f, 0, -26, -18).key(12).arm(0, 0, 0).fp(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.SMOKE_BOMB, null,
+            Clip.start().key(3).arm(-158, 6, 0).fp(0, 0.46f, 0, 26, 0, 0).key(5).arm(-46, -4, 0).legs(-8, 8).fp(-0.12f, -0.02f, -0.5f, -34, 4, 0).key(8).key(14).arm(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0));
+        register(Abilities.SHADOW_STEP, null,
+            Clip.start().key(2).arm(-84, -58, 0).other(-20, 0, 12).fp(-0.46f, 0.26f, 0.02f, 4, 40, 6).key(6).key(9).arm(-64, 46, 24).other(10, 0, 18).fp(0.34f, 0.14f, -0.14f, 0, -26, -20).key(16).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0));
+        register(Abilities.VANISH, null,
+            Clip.start().key(5).arm(-150, -16, 0).other(-150, -16, 0).fp(-0.1f, 0.5f, 0, 20, 10, 10).fpOther(-0.1f, 0.5f, 0, 20, 10, 10).key(10).arm(-118, -24, 0).other(-118, -24, 0).fp(-0.16f, 0.26f, 0, 10, 16, 10).fpOther(-0.16f, 0.26f, 0, 10, 16, 10).key(17).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        // ---- Bulwark: braced behind the wall; an uppercut out of the floor; knees and fists; chest out
+        register(Abilities.BARRIER,
+            Clip.start().key(3).arm(-92, -6, 0).other(-70, -44, 0).fp(-0.18f, 0.24f, -0.36f, -20, 6, 0).fpOther(-0.34f, 0.04f, -0.12f, 0, 22, 0).key(13).arm(-90, -6, 0).fp(-0.18f, 0.23f, -0.35f, -19, 6, 0).key(23).arm(-92, -6, 0).fp(-0.18f, 0.24f, -0.36f, -20, 6, 0).loop(3).aims(),
+            Clip.start().arm(-92, -6, 0).other(-70, -44, 0).fp(-0.18f, 0.24f, -0.36f, -20, 6, 0).fpOther(-0.34f, 0.04f, -0.12f, 0, 22, 0).key(2).arm(-94, -4, 0).fp(-0.18f, 0.24f, -0.52f, -24, 6, 0).key(9).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.FISSURE, null,
+            Clip.start().key(4).arm(-165, 0, 6).other(-20, 0, 16).fp(0.04f, 0.5f, 0.06f, 30, 0, 0).key(7).arm(-38, -8, 0).other(20, 0, 24).legs(-12, 12).fp(-0.16f, -0.14f, -0.42f, -40, 6, 0).key(9).arm(-34, -8, 0).fp(-0.16f, -0.18f, -0.4f, -42, 6, 0).key(13).key(20).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0));
+        register(Abilities.ROCKET_LEAP, null,
+            Clip.start().key(2).arm(30, 0, 10).other(30, 0, 10).fp(0.05f, -0.2f, 0.15f, 0, 0, 0).fpOther(0.05f, -0.2f, 0.15f, 0, 0, 0).key(5).arm(-170, 0, 4).other(14, 0, 14).legs(-46, 8).fp(-0.12f, 0.44f, -0.3f, 10, 0, 0).fpOther(0.14f, -0.16f, 0, -10, 0, -8)
+                .key(14).key(20).arm(-30, 0, 40).other(-30, 0, 40).legs(-30, -10).key(28).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        register(Abilities.FORTIFY, null,
+            Clip.start().key(4).arm(-70, -48, 0).other(-70, -48, 0).fp(-0.4f, 0.14f, 0, 8, 34, 12).fpOther(-0.4f, 0.14f, 0, 8, 34, 12).key(6).arm(-66, -42, 0).other(-66, -42, 0).fp(-0.34f, 0.12f, 0.06f, 8, 28, 10).fpOther(-0.34f, 0.12f, 0.06f, 8, 28, 10).key(8).arm(-72, -50, 0).other(-72, -50, 0).fp(-0.42f, 0.15f, -0.02f, 8, 36, 12).fpOther(-0.42f, 0.15f, -0.02f, 8, 36, 12)
+                .key(12).arm(-30, 30, 36).other(-30, 30, 36).fp(0.24f, 0, -0.14f, 0, -14, -14).fpOther(0.24f, 0, -0.14f, 0, -14, -14).key(21).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        // ---- Stardust: a gentle toss; closing a fist on nothing; pulling the sky down; rising
+        register(Abilities.STAR_SHOT, null,
+            Clip.start().key(2).arm(-60, 14, 10).fp(0.06f, 0.06f, 0.18f, 16, -8, 0).key(4).arm(-100, -4, 0).fp(-0.14f, 0.28f, -0.44f, -12, 4, 10).key(6).key(12).arm(0, 0, 0).fp(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.GRAVITY_WELL, null,
+            Clip.start().key(3).arm(-92, 6, 0).other(-92, 6, 0).fp(-0.08f, 0.22f, -0.42f, -10, 0, 0).fpOther(-0.08f, 0.22f, -0.42f, -10, 0, 0).key(9).arm(-86, -34, 0).other(-86, -34, 0).fp(-0.34f, 0.18f, -0.3f, -2, 22, 14).fpOther(-0.34f, 0.18f, -0.3f, -2, 22, 14)
+                .key(13).key(19).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.STARFALL, null,
+            Clip.start().key(5).arm(-172, 8, 12).other(-172, 8, 12).fp(0.08f, 0.56f, -0.16f, 14, -4, -6).fpOther(0.08f, 0.56f, -0.16f, 14, -4, -6).key(9).key(13).arm(-60, -6, 8).other(-60, -6, 8).fp(-0.08f, 0.04f, -0.36f, -26, 4, 0).fpOther(-0.08f, 0.04f, -0.36f, -26, 4, 0)
+                .key(16).key(23).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        register(Abilities.COMET_FLIGHT, null,
+            Clip.start().key(4).arm(16, 0, 12).other(16, 0, 12).fp(0.06f, -0.18f, 0.08f, 0, 0, -6).fpOther(0.06f, -0.18f, 0.08f, 0, 0, -6).key(9).arm(-174, 0, 0).legs(8, -4).fp(-0.12f, 0.44f, -0.34f, 4, 0, 0).key(15).key(22).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
         // ---- body gear, on and off
         register(Abilities.LEVITATE, null,
             Clip.start().key(5).arm(-20, -20, 4).other(-20, -20, 4).fp(-0.12f, -0.1f, 0.05f, 0, 0, 0).fpOther(-0.12f, -0.1f, 0.05f, 0, 0, 0)
@@ -153,10 +226,31 @@ public final class Anims {
         t.actFrom = p.tickCount;
     }
 
-    public static void clear() { TRACKS.clear(); }
+    public static void clear() { TRACKS.clear(); FLAPS.clear(); }
 
     public static void tick(Minecraft mc) {
         TRACKS.entrySet().removeIf(e -> !(mc.level.getEntity(e.getKey()) instanceof Player p) || !e.getValue()[0].busy(p.tickCount) && !e.getValue()[1].busy(p.tickCount));
+    }
+
+    /** What this arm is holding down right now, or null, and for how many ticks. */
+    public static Ability held(Player p, Side side) {
+        Track[] t = TRACKS.get(p.getId());
+        return t == null ? null : t[side.ordinal()].hold;
+    }
+
+    public static int heldFor(Player p, Side side) {
+        Track[] t = TRACKS.get(p.getId());
+        return t == null ? 0 : p.tickCount - t[side.ordinal()].holdFrom;
+    }
+
+    private static final Map<Integer, Integer> FLAPS = new HashMap<>();
+    public static void flap(Player p) { FLAPS.put(p.getId(), p.tickCount); }
+
+    /** 0 to 1 and back over a wing beat. */
+    public static float flapping(Player p, float time) {
+        Integer from = FLAPS.get(p.getId());
+        float t = from == null ? 99 : time - from;
+        return t < 0 || t > 9 ? 0 : Mth.sin(t / 9 * Mth.PI);
     }
 
     /** Is either side's animation moving this arm? */
@@ -200,6 +294,30 @@ public final class Anims {
             for (Side side : Side.values()) turn(arm(m, side), side, -6 + 3 * s, 0, 16 + 4 * s, 0.8f, 0, 0);
             m.leftLeg.xRot = Mth.lerp(0.85f, m.leftLeg.xRot, rad(14 + 4 * s));
             m.rightLeg.xRot = Mth.lerp(0.85f, m.rightLeg.xRot, rad(-2 - 3 * s));
+            any = true;
+        }
+        Loadout l = Loadout.of(p);
+        if (l.isOn(Abilities.COMET_FLIGHT) && !p.onGround() && !p.isInWater()) {
+            boolean fast = Math.abs(p.getX() - p.xo) + Math.abs(p.getY() - p.yo) + Math.abs(p.getZ() - p.zo) > 0.5;
+            float s = Mth.sin(time * 0.1f);
+            Side lead = Side.of(p.getMainArm());
+            if (fast) { // one fist ahead
+                turn(arm(m, lead), lead, -176, 0, 2 + s, 0.95f, 0, 0);
+                turn(arm(m, lead.opposite()), lead.opposite(), 8, 0, 8 + s, 0.95f, 0, 0);
+            } else for (Side side : Side.values()) turn(arm(m, side), side, 4 + 3 * s, 0, 22 + 4 * s, 0.8f, 0, 0);
+            m.leftLeg.xRot = rad(fast ? 4 + 2 * s : 12 + 4 * s);
+            m.rightLeg.xRot = rad(fast ? -2 - 2 * s : -4 - 3 * s);
+            any = true;
+        }
+        if (l.isOn(Abilities.BLAZE_GLIDE) && !p.onGround() && !p.isInWater()) {
+            float beat = flapping(p, time);
+            for (Side side : Side.values()) turn(arm(m, side), side, 10 + 20 * beat, 0, 78 - 50 * beat, 0.85f, 0, 0);
+            m.leftLeg.xRot = rad(6 + 3 * Mth.sin(time * 0.1f));
+            m.rightLeg.xRot = rad(2 - 3 * Mth.sin(time * 0.1f));
+            any = true;
+        }
+        if (l.isOn(Abilities.SUPER_SPEED) && p.onGround() && Math.abs(p.getX() - p.xo) + Math.abs(p.getZ() - p.zo) > 0.35) { // arms swept back
+            for (Side side : Side.values()) turn(arm(m, side), side, 48 + 6 * Mth.sin(time * 1.6f + side.ordinal() * 3), 0, 14, 0.85f, 0, 0);
             any = true;
         }
         for (Side side : Side.values()) {

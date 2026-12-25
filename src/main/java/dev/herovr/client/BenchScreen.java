@@ -24,8 +24,8 @@ import java.util.List;
 /** The Hero's Bench: make things on the left, recolor the one in the slot on the right. */
 public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     private static final int EDGE = 0xFF2B8FB0, PANEL = 0xFF0F1419, LINE = 0xFF2C3A46;
-    private static final int GRID_X = 8, GRID_Y = 22, CELL = 22, COLS = 3, PARTS_X = 156, PARTS_Y = 22, PAL_X = 86, PAL_Y = 72, SW = 13;
-    private int part;
+    private static final int GRID_X = 8, GRID_Y = 22, CELL = 20, COLS = 3, ROWS = 4, PARTS_X = 156, PARTS_Y = 22, PAL_X = 86, PAL_Y = 72, SW = 13;
+    private int part, page;
     private float spin;
 
     public BenchScreen(BenchMenu menu, Inventory inv, Component title) {
@@ -40,9 +40,43 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     private boolean in(double mx, double my, int x, int y, int w, int h) { return mx >= leftPos + x && mx < leftPos + x + w && my >= topPos + y && my < topPos + y + h; }
 
     private int recipeAt(double mx, double my) {
-        int n = recipes().size();
-        for (int i = 0; i < n; i++) if (in(mx, my, GRID_X + i % COLS * CELL, GRID_Y + i / COLS * CELL, 20, 20)) return i;
+        int n = 0;
+        for (int i : shown()) {
+            if (in(mx, my, GRID_X + n % COLS * CELL, GRID_Y + n / COLS * CELL, 18, 18)) return i;
+            n++;
+        }
         return -1;
+    }
+
+    /** The recipes on each page, by their place in the whole list: single gadgets first, then the sets, one set a row. */
+    private List<List<Integer>> pages() {
+        List<List<Integer>> out = new ArrayList<>();
+        var all = recipes();
+        for (int i = 0; i < all.size(); i++) {
+            boolean set = all.get(i).value().set() != null;
+            boolean fresh = out.isEmpty() || out.get(out.size() - 1).size() == COLS * ROWS || set && all.get(i - 1).value().set() == null;
+            if (fresh) out.add(new ArrayList<>());
+            out.get(out.size() - 1).add(i);
+        }
+        return out;
+    }
+
+    private List<Integer> shown() {
+        var p = pages();
+        return p.isEmpty() ? List.of() : p.get(page = Math.clamp(page, 0, p.size() - 1));
+    }
+
+    private void turn(int by) {
+        int n = pages().size();
+        if (n > 1) page = Math.floorMod(page + by, n);
+        minecraft.player.playSound(SoundEvents.BOOK_PAGE_TURN, 0.5f, 1.2f);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (!in(mx, my, 0, 18, 78, 100) || dy == 0) return super.mouseScrolled(mx, my, dx, dy);
+        turn(dy > 0 ? -1 : 1);
+        return true;
     }
 
     private int swatchAt(double mx, double my) {
@@ -60,6 +94,8 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             BenchRecipe recipe = recipes().get(r).value();
             List<Component> tip = new ArrayList<>();
             tip.add(recipe.result().getHoverName());
+            if (recipe.set() != null) tip.add(Component.translatable("tooltip.herovr.set", recipe.set().label()).withStyle(ChatFormatting.GOLD));
+            if (recipe.result().getItem() instanceof GearItem made) for (var a : made.abilities) tip.add(Component.literal("- ").append(a.displayName()).withStyle(ChatFormatting.AQUA));
             for (SizedIngredient s : recipe.cost()) {
                 int have = BenchRecipe.count(minecraft.player.getInventory(), s);
                 ItemStack[] kinds = s.getItems();
@@ -80,19 +116,28 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         g.fill(x, y + 118, x + imageWidth, y + 119, LINE);
         // things to make
         var all = recipes();
-        for (int i = 0; i < all.size(); i++) {
-            int cx = x + GRID_X + i % COLS * CELL, cy = y + GRID_Y + i / COLS * CELL;
+        int n = 0;
+        for (int i : shown()) {
+            int cx = x + GRID_X + n % COLS * CELL, cy = y + GRID_Y + n / COLS * CELL;
+            n++;
             boolean can = all.get(i).value().canMake(minecraft.player.getInventory()), hover = recipeAt(mx, my) == i;
-            g.fill(cx, cy, cx + 20, cy + 20, hover ? EDGE : can ? 0xFF3E8A5A : LINE);
-            g.fill(cx + 1, cy + 1, cx + 19, cy + 19, PANEL);
-            g.renderItem(all.get(i).value().result(), cx + 2, cy + 2);
+            g.fill(cx, cy, cx + 18, cy + 18, hover ? EDGE : can ? 0xFF3E8A5A : LINE);
+            g.fill(cx + 1, cy + 1, cx + 17, cy + 17, PANEL);
+            g.renderItem(all.get(i).value().result(), cx + 1, cy + 1);
             if (!can) {
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 200);
-                g.fill(cx + 1, cy + 1, cx + 19, cy + 19, 0x90101418);
+                g.fill(cx + 1, cy + 1, cx + 17, cy + 17, 0x90101418);
                 g.pose().popPose();
             }
         }
+        int pages = pages().size();
+        for (int s = 0; s < 2 && pages > 1; s++) {
+            int bx = s == 0 ? 8 : 54;
+            g.fill(x + bx, y + 103, x + bx + 14, y + 115, in(mx, my, bx, 103, 14, 12) ? EDGE : LINE);
+            g.drawCenteredString(font, s == 0 ? "<" : ">", x + bx + 7, y + 105, 0xFFD0DCE2);
+        }
+        if (pages > 1) g.drawCenteredString(font, (page + 1) + "/" + pages, x + 38, y + 105, 0xFF9FB0BA);
         boolean suits = in(mx, my, 196, 5, 46, 13);
         g.fill(x + 196, y + 5, x + 242, y + 18, suits ? EDGE : LINE);
         g.drawCenteredString(font, Component.translatable("bench.herovr.suits"), x + 219, y + 8, 0xFFD0DCE2);
@@ -159,6 +204,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (in(mx, my, 196, 5, 46, 13)) { press(BenchMenu.SUITS); return true; }
+        for (int s = 0; s < 2; s++) if (in(mx, my, s == 0 ? 8 : 54, 103, 14, 12)) { turn(s == 0 ? -1 : 1); return true; }
         int r = recipeAt(mx, my);
         if (r >= 0) {
             if (recipes().get(r).value().canMake(minecraft.player.getInventory())) press(r);
