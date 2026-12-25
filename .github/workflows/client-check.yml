@@ -1,0 +1,29 @@
+# Launches the real game without a screen, once flat and once in VR (Vivecraft's pretend headset), and takes pictures.
+# Only runs by hand: Actions tab > client-check > Run workflow.
+name: client-check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { mode: [flat, vr] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri >/dev/null
+      - run: ./gradlew build --no-daemon
+      - run: tools/ci/client_check.sh ${{ matrix.mode }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-${{ matrix.mode }}
+          path: |
+            shots/
+            client.log
+            server.log
