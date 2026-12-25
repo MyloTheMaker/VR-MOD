@@ -127,7 +127,7 @@ public class TomeScreen extends Screen {
             else if (row(mx, my) == i) g.fill(x + 10, ry, x + W / 2 - 10, ry + 15, 0x28A07840);
             if (s == null) { g.drawString(font, "?", x + 32, ry + 4, FAINT, false); continue; }
             draw(g, s.pattern().shape, x + 19, ry + 7, 11, 1, 32, on ? INK : FAINT, 1);
-            g.drawString(font, font.plainSubstrByWidth(s.displayName().getString(), W / 2 - 58), x + 32, ry + 4, on ? INK : MID, false);
+            g.drawString(font, shorter(s.displayName(), W / 2 - (editing() ? 58 : 44)), x + 32, ry + 4, on ? INK : MID, false);
             if (editing() && on) g.drawString(font, String.valueOf(parts.indexOf(s) + 1), x + W / 2 - 20, ry + 4, GREEN, false);
         }
         if (list.size() > rows()) {
@@ -169,6 +169,11 @@ public class TomeScreen extends Screen {
             g.drawString(font, b.text, b.x + (b.w - font.width(b.text)) / 2, b.y + 3, b.on ? INK : 0xFFB09C74, false);
         }
         g.drawCenteredString(font, say(editing() ? "help_draw" : "help"), width / 2, y + H + 9, 0xFFE8DDBF);
+    }
+
+    private String shorter(Component t, int wide) {
+        String s = t.getString();
+        return font.width(s) <= wide ? s : font.plainSubstrByWidth(s, wide - font.width("...")).stripTrailing() + "...";
     }
 
     private static Component cooldown(int ticks) { return say("cooldown", String.format(Locale.ROOT, "%.0f", ticks / 20f)); }
@@ -224,7 +229,7 @@ public class TomeScreen extends Screen {
     private boolean pad(double mx, double my) { int x = left() + W / 2 + 12, y = top() + 27; return mx >= x && mx < x + W / 2 - 24 && my >= y && my < y + PAD_H; }
 
     private void editor(GuiGraphics g, int r, int y, int wide, int foot) {
-        name.setHint(Sigil.name("", parts).copy().withStyle(net.minecraft.ChatFormatting.GRAY));
+        name.setHint(Component.literal(shorter(Sigil.name("", parts), wide - 8)).withStyle(net.minecraft.ChatFormatting.GRAY));
         int py = y + 27;
         g.fill(r, py, r + wide, py + PAD_H, 0xFFB7A27A);
         g.fill(r + 1, py + 1, r + wide - 1, py + PAD_H - 1, 0xFFF8F0DA);
