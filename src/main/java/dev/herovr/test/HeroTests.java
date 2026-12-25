@@ -946,4 +946,81 @@ public final class HeroTests {
         h.assertTrue(lost(z) > 0 && z.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "marked and stung");
         h.succeed();
     }
+
+    private static dev.herovr.suit.MechState mech(ServerPlayer p) { return dev.herovr.ability.Mechs.state(p); }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void mechPartsFlyOn(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.LEFT_WRIST, ModContent.WEB_SHOOTER.toStack());
+        wear(p, GearSlot.SUIT, ModContent.MECH_PARTS.toStack());
+        double armor = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        h.assertTrue(!Loadout.of(p).suited() && !Loadout.of(p).provides(Abilities.CHEST_BEAM, Side.RIGHT) && Loadout.of(p).item(GearSlot.RIGHT_WRIST) == null, "it has to come first");
+        PowerServer.toggle(p, Abilities.SUIT_UP);
+        h.assertTrue(!Loadout.of(p).suited() && mech(p).phase() == dev.herovr.suit.MechState.UP, "on its way");
+        h.runAfterDelay(dev.herovr.suit.MechMode.PARTS.total + 4, () -> {
+            Loadout l = Loadout.of(p);
+            h.assertTrue(l.armored() && mech(p).phase() == dev.herovr.suit.MechState.NONE, "all on");
+            h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) >= armor + 16, "it's armor");
+            h.assertTrue(l.gear(GearSlot.LEFT_WRIST).is(ModContent.WEB_SHOOTER.get()) && l.gear(GearSlot.RIGHT_WRIST).is(ModContent.REPULSOR.get()) && l.builtIn(GearSlot.RIGHT_WRIST) && !l.builtIn(GearSlot.LEFT_WRIST), "your own gear goes first");
+            h.assertTrue(l.isOn(Abilities.VISOR_HUD) && l.provides(Abilities.JET_FLIGHT, Side.LEFT) && l.provides(Abilities.CHEST_BEAM, Side.LEFT), "with its powers");
+            PowerServer.toggle(p, Abilities.FACEPLATE);
+            PowerServer.toggle(p, Abilities.SUIT_UP);
+            l = Loadout.of(p);
+            h.assertTrue(!l.suited() && !l.isOn(Abilities.VISOR_HUD) && !l.isOn(Abilities.FACEPLATE) && l.item(GearSlot.RIGHT_WRIST) == null, "and without them");
+            h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == armor && mech(p).phase() == dev.herovr.suit.MechState.DOWN, "flying off");
+        });
+        h.runAfterDelay(dev.herovr.suit.MechMode.PARTS.total + 8 + dev.herovr.suit.MechMode.PARTS.downTotal(), () -> { h.assertTrue(mech(p).phase() == dev.herovr.suit.MechState.NONE, "gone"); h.succeed(); });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void mechSentryWaitsForYou(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        for (int x = 1; x < 8; x++) for (int z = 1; z < 8; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        wear(p, GearSlot.SUIT, ModContent.MECH_SENTRY.toStack());
+        PowerServer.toggle(p, Abilities.SUIT_UP);
+        h.runAfterDelay(65, () -> {
+            var all = h.getEntities(ModContent.MECH_SUIT.get());
+            h.assertTrue(all.size() == 1 && all.get(0).mode() == dev.herovr.entity.MechEntity.WAITING, "it stands there: " + all.size());
+            h.assertTrue(!Loadout.of(p).suited() && mech(p).phase() == dev.herovr.suit.MechState.NONE, "and waits");
+            h.assertTrue(all.get(0).position().distanceTo(p.position()) > 1, "in front of you");
+            p.setPos(all.get(0).position());
+        });
+        h.runAfterDelay(92, () -> {
+            h.assertTrue(Loadout.of(p).armored() && h.getEntities(ModContent.MECH_SUIT.get()).isEmpty(), "stepped in");
+            PowerServer.toggle(p, Abilities.SUIT_UP);
+            h.assertTrue(!Loadout.of(p).suited(), "stepped out");
+        });
+        h.runAfterDelay(94, () -> { h.assertTrue(h.getLevel().getEntities(ModContent.MECH_SUIT.get(), e -> e.position().distanceTo(p.position()) < 6).size() == 1, "it leaves by itself"); h.succeed(); });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void mechComesBackHalfway(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.SUIT, ModContent.MECH_NANO.toStack());
+        PowerServer.toggle(p, Abilities.SUIT_UP);
+        h.runAfterDelay(20, () -> { PowerServer.toggle(p, Abilities.SUIT_UP); h.assertTrue(mech(p).phase() == dev.herovr.suit.MechState.DOWN, "called off"); });
+        h.runAfterDelay(45, () -> {
+            h.assertTrue(mech(p).phase() == dev.herovr.suit.MechState.NONE && !Loadout.of(p).suited(), "gone again");
+            wear(p, GearSlot.SUIT, ModContent.MECH_CASE.toStack());
+            PowerServer.toggle(p, Abilities.SUIT_UP);
+        });
+        h.runAfterDelay(60, () -> wear(p, GearSlot.SUIT, ItemStack.EMPTY)); // taken away while unfolding
+        h.runAfterDelay(140, () -> { h.assertTrue(!Loadout.of(p).suited() && mech(p).phase() == dev.herovr.suit.MechState.NONE, "no suit, no suit"); h.succeed(); });
+    }
+
+    @GameTest(template = "empty")
+    public static void chestBeamBurns(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        LivingEntity z = target(h, p, 5);
+        wear(p, GearSlot.SUIT, ModContent.MECH_NANO.toStack());
+        Loadout.set(p, Loadout.of(p).withOn(Abilities.SUIT_UP, true));
+        press(p, Side.RIGHT, Abilities.CHEST_BEAM, true);
+        run(p, 8);
+        h.assertTrue(lost(z) == 0, "still charging");
+        run(p, 14);
+        h.assertTrue(lost(z) > 3, "did " + lost(z));
+        press(p, Side.RIGHT, Abilities.CHEST_BEAM, false);
+        h.succeed();
+    }
 }

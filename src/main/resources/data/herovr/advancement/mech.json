@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:mech_sentry"
+    },
+    "title": {
+      "translate": "advancement.herovr.mech"
+    },
+    "description": {
+      "translate": "advancement.herovr.mech.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:suit_up"
+}

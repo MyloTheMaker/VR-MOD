@@ -187,6 +187,15 @@ public final class ModContent {
     public static final Supplier<DataComponentType<SuitData>> SUIT_DATA = COMPONENTS.registerComponentType("suit", b ->
         b.persistent(SuitData.CODEC).networkSynchronized(SuitData.STREAM_CODEC));
     public static final DeferredItem<SuitItem> SUIT = ITEMS.registerItem("super_suit", p -> new SuitItem(p.rarity(Rarity.EPIC)));
+    public static final DeferredItem<dev.herovr.suit.MechItem> MECH_SENTRY = mech("mech_sentry", dev.herovr.suit.MechMode.SENTRY, 0xE8E4DA, 0xD9772B, 0x8CF0FF);
+    public static final DeferredItem<dev.herovr.suit.MechItem> MECH_CASE = mech("mech_case", dev.herovr.suit.MechMode.CASE, 0x2F7D5B, 0xC9B27A, 0xD6FF8C);
+    public static final DeferredItem<dev.herovr.suit.MechItem> MECH_PARTS = mech("mech_parts", dev.herovr.suit.MechMode.PARTS, 0x2B4C8C, 0xC4CCD6, 0xFFD36A);
+    public static final DeferredItem<dev.herovr.suit.MechItem> MECH_NANO = mech("mech_nano", dev.herovr.suit.MechMode.NANO, 0x24262E, 0x7A5AC8, 0xC9A0FF);
+
+    private static DeferredItem<dev.herovr.suit.MechItem> mech(String name, dev.herovr.suit.MechMode mode, int main, int trim, int glow) {
+        return ITEMS.registerItem(name, p -> new dev.herovr.suit.MechItem(p.rarity(Rarity.EPIC).fireResistant(), mode, new GearColors(main, trim, glow)));
+    }
+
     public static final Supplier<MenuType<SuitMenu>> SUIT_MENU = MENUS.register("suits", () ->
         new MenuType<>((id, inv) -> new SuitMenu(id, inv, ContainerLevelAccess.NULL), FeatureFlags.VANILLA_SET));
 
@@ -203,6 +212,10 @@ public final class ModContent {
     // ---- the rest ----
     public static final Supplier<AttachmentType<Loadout>> LOADOUT = ATTACHMENTS.register("loadout", () ->
         AttachmentType.builder(() -> Loadout.EMPTY).serialize(Loadout.CODEC).copyOnDeath().sync(Loadout.STREAM_CODEC).build());
+
+    /** A mechanical suit going on or coming off. */
+    public static final Supplier<AttachmentType<dev.herovr.suit.MechState>> MECH = ATTACHMENTS.register("mech", () ->
+        AttachmentType.builder(() -> dev.herovr.suit.MechState.OFF).sync(dev.herovr.suit.MechState.CODEC).build());
 
     /** The sigils a player drew. Only they need to know. */
     public static final Supplier<AttachmentType<dev.herovr.magic.Sigils>> SIGILS = ATTACHMENTS.register("sigils", () ->
@@ -232,6 +245,10 @@ public final class ModContent {
     public static final DeferredHolder<EntityType<?>, EntityType<dev.herovr.entity.Rift>> RIFT = ENTITIES.register("rift", () ->
         EntityType.Builder.<dev.herovr.entity.Rift>of(dev.herovr.entity.Rift::new, MobCategory.MISC).sized(2, 2).fireImmune()
             .clientTrackingRange(10).updateInterval(20).noSave().build("rift"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.herovr.entity.MechEntity>> MECH_SUIT = ENTITIES.register("mech_suit", () ->
+        EntityType.Builder.<dev.herovr.entity.MechEntity>of(dev.herovr.entity.MechEntity::new, MobCategory.MISC).sized(0.7f, 1.95f).fireImmune()
+            .clientTrackingRange(10).updateInterval(1).noSave().build("mech_suit"));
 
     static {
         TABS.register("gear", () -> CreativeModeTab.builder()

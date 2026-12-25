@@ -48,6 +48,7 @@ public final class GearRender {
         e.register(ARM);
         e.register(CLAW);
         for (var m : TechLooks.MODELS) e.register(m);
+        for (var m : dev.herovr.client.mech.MechLooks.MODELS) e.register(m);
         e.register(Shows.RUBBER);
         e.register(Shows.RUBBER_FIST);
         e.register(Shows.LIGHT_FIST);
@@ -64,7 +65,7 @@ public final class GearRender {
 
     public static void draw(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) { draw(stack, worn(stack.getItem()), pose, buffers, light); }
 
-    static void draw(ItemStack stack, ModelResourceLocation model, PoseStack pose, MultiBufferSource buffers, int light) {
+    public static void draw(ItemStack stack, ModelResourceLocation model, PoseStack pose, MultiBufferSource buffers, int light) {
         Minecraft mc = Minecraft.getInstance();
         mc.getItemRenderer().render(stack, ItemDisplayContext.NONE, false, pose, buffers, light, OverlayTexture.NO_OVERLAY,
             mc.getModelManager().getModel(model));
@@ -73,7 +74,7 @@ public final class GearRender {
     /** pose: at the shoulder with +Y down the arm, as in the player model. */
     static void onArm(Loadout l, Side side, PoseStack pose, MultiBufferSource buffers, int light, float center, boolean onTop) {
         ItemStack stack = l.gear(GearSlot.wrist(side));
-        if (!l.showsGear()) return;
+        if (!l.showsGear() || l.builtIn(GearSlot.wrist(side))) return;
         boolean shield = stack.is(ModContent.SHIELD.get());
         if (shield && l.isOn(Abilities.SHIELD_THROW)) return; // it's flying around somewhere
         if (stack.getItem() instanceof GearItem) {
@@ -98,6 +99,7 @@ public final class GearRender {
         // where the player model keeps that arm
         pose.translate((side == Side.RIGHT ? -5 : 5) / 16f, 2 / 16f, 0);
         pose.mulPose(Axis.ZP.rotation(side == Side.RIGHT ? 0.1f : -0.1f));
+        dev.herovr.client.mech.MechLooks.arm(e.getPlayer(), side, pose, e.getMultiBufferSource(), e.getPackedLight());
         onArm(l, side, pose, e.getMultiBufferSource(), e.getPackedLight(), center(e.getPlayer()), false);
         pose.popPose();
     }
@@ -118,6 +120,7 @@ public final class GearRender {
             pose.mulPose(Axis.XP.rotationDegrees(-90));
             pose.mulPose(Axis.YP.rotationDegrees(180));
             pose.translate(-5 * out / 16f, 2 / 16f, 0);
+            dev.herovr.client.mech.MechLooks.arm(p, side, pose, buffers, light);
             onArm(l, side, pose, buffers, light, c, true);
             pose.popPose();
         }

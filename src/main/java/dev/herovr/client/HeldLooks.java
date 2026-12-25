@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /** Things that are there as long as a button is held, drawn fresh every frame so they stick to the hand: barrier, blade, water jet and ice beam. */
-final class HeldLooks {
+public final class HeldLooks {
     private HeldLooks() {}
 
     static void render(PoseStack pose, MultiBufferSource buffers, Camera camera, float partial) {
@@ -48,7 +48,7 @@ final class HeldLooks {
         }
     }
 
-    static Aim aim(Minecraft mc, Player p, Side side, float partial) {
+    public static Aim aim(Minecraft mc, Player p, Side side, float partial) {
         Aim a = p == mc.player ? VRClient.renderHand(side) : null;
         if (a == null) a = VR.hand(p, side);
         if (a != null) return a;

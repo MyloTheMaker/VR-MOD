@@ -213,6 +213,25 @@ worn("holo_projector", DARK, box([3.6, 7, 5.6], [12.4, 9, 10.4], "a"), box([5.6,
 worn("energy_whip", (120, 90, 60), box([5.6, 5.8, 5.6], [10.4, 12.2, 10.4], "a"), *[box([5.35, y, 5.35], [10.65, y + .6, 10.65], "b") for y in (6.2, 11.2)], disc(8, 8.8, 5, 4.2, 5.6, "b"), disc(8, 8.8, 4.2, 4, 4.8, "d"), *[disc(8, 8.8, r, 3.9 - i * .15, 4.4, c) for i, (r, c) in enumerate(((3.6, "c"), (2.6, "d"), (1.8, "c")))], box([7.5, 4.6, 4.4], [8.5, 6.6, 5.4], "b"), box([7.7, 3.6, 4.6], [8.3, 4.8, 5.2], "c"))
 worn("venom_gauntlet", (60, 74, 54), box([5.6, 5.4, 5.6], [10.4, 9, 10.4], "b"), box([5.4, 9, 5.4], [10.6, 12.4, 10.6], "a"), *[box([x, 8.6, 4], [x + 1.7, 12, 5.6], "c") for x in (5.8, 8.5)], *[box([x - .15, y, 3.85], [x + 1.85, y + .6, 5.7], "a") for x in (5.8, 8.5) for y in (8.3, 11.7)], *[turned(box([x, 3, 4.6], [x + .8, 6.6, 5.5], "d"), "x", -22.5, (x, 6.4, 5)) for x in (6, 9.2)], *[box([x + .1, 6.4, 4.9], [x + .7, 8.4, 5.4], "c") for x in (6, 9.2)], box([5, 10, 7], [5.5, 11.4, 9], "c"), box([10.5, 10, 7], [11, 11.4, 9], "c"))
 
+# ---- mechanical suits: what sticks out of the plating, for the right side, around the middle of each piece (the chest's around its light)
+worn("mech_part_helmet", STEEL, disc(8, 8, .1, 7.9, 8.1, "d"), box([2.3, 6.4, 6.6], [3.1, 9.6, 9.8], "b"), box([12.9, 6.4, 6.6], [13.7, 9.6, 9.8], "b"), box([2, 7.2, 7.4], [2.5, 8.8, 9], "c"), box([13.5, 7.2, 7.4], [14, 8.8, 9], "c"), box([7.3, 12.6, 3.4], [8.7, 13.6, 11.6], "b"), box([7.6, 13.2, 5], [8.4, 14, 10.4], "a"))
+PM = dict(texture="mech_part_helmet")
+worn("mech_part_chest", STEEL, disc(8, 8, 4.2, 4.5, 5.5, "b"), disc(8, 8, 3.2, 4.3, 5.2, "d"), disc(8, 8, 2.4, 4.1, 5, "c"), *[turned(box([x, 9.2, 4.6], [x + 2.6, 11.4, 5.4], "a"), "z", a, (x + 1.3, 10.3, 5)) for x, a in ((3.9, -22.5), (9.5, 22.5))], *[box([x, 3.4, 4.7], [x + 1.8, 4.4, 5.3], "b") for x in (4.6, 9.6)], *[box([x, 1.6, 4.7], [x + 1.8, 2.6, 5.3], "b") for x in (4.9, 9.3)], **PM)
+worn("mech_part_back", STEEL, box([7.3, 1.4, 10.5], [8.7, 11.4, 11.5], "b"), *[turned(e, "z", a, (8, 8, 11)) for x, a in ((4.1, 22.5), (9.7, -22.5)) for e in (box([x, 5, 10.5], [x + 2.2, 10.8, 11.9], "a"), box([x + .5, 4.6, 10.8], [x + 1.7, 5.2, 11.6], "c"))], box([7.6, 7.4, 11.3], [8.4, 9.4, 11.8], "c"), **PM)
+worn("mech_part_shoulder", STEEL, box([6.6, 9.6, 4.7], [11.9, 12.6, 11.3], "a"), box([11.5, 8.4, 5.4], [12.6, 11.8, 10.6], "a"), box([6.4, 12.3, 5.4], [12.3, 13, 10.6], "b"), box([12.4, 9.4, 7], [12.9, 10.6, 9], "c"), **PM)
+worn("mech_part_gauntlet", STEEL, box([4.8, 9.9, 4.8], [11.2, 10.9, 11.2], "b"), box([10.4, 5.8, 6.2], [11.9, 9.6, 9.8], "a"), box([11.6, 6.6, 7.4], [12.2, 9, 8.6], "c"), box([6.6, 4.1, 6.6], [9.4, 4.8, 9.4], "d"), box([7.1, 3.8, 7.1], [8.9, 4.4, 8.9], "c"), **PM)
+worn("mech_part_boot", STEEL, box([4.8, 3.9, 4.6], [11.2, 5, 11.4], "b"), box([5.4, 4.8, 3.9], [10.6, 6.8, 5.4], "a"), box([4.8, 9.6, 4.8], [11.2, 10.6, 11.2], "b"), box([6.8, 3.5, 6.8], [9.2, 4.1, 9.2], "c"), box([7.2, 5.4, 11], [8.8, 9.2, 12.2], "a"), box([7.5, 4.9, 11.2], [8.5, 5.5, 12], "c"), **PM)
+CASE = [box([2.4, 4, 6.7], [13.6, 11.6, 9.3], "a"), box([2.1, 7.4, 6.5], [13.9, 8.2, 9.5], "b"), *[box([x, y, 6.4], [x + 1.6, y + 1.6, 9.6], "b") for x in (2.1, 12.3) for y in (3.7, 10.3)], disc(8, 7.8, 3.2, 6, 6.8, "b"), disc(8, 7.8, 2.2, 5.8, 6.7, "c"), box([6, 11.5, 7.5], [6.7, 13.2, 8.5], "d"), box([9.3, 11.5, 7.5], [10, 13.2, 8.5], "d"), box([6, 12.8, 7.4], [10, 13.5, 8.6], "d")]
+worn("mech_part_case", STEEL, *CASE, **PM)
+BUST = [box([4, -2.6, 6], [12, 6, 10], "a"), disc(8, 2, 3.8, 5.3, 6.1, "b"), disc(8, 2, 2.4, 5, 6, "c"), box([1.8, 2.4, 5.6], [4.4, 6.6, 10.4], "b"), box([11.6, 2.4, 5.6], [14.2, 6.6, 10.4], "b")]
+HEADP = [box([5, 6.6, 5], [11, 12.6, 11], "a"), box([5.6, 9.2, 4.7], [7.5, 10, 5.1], "c"), box([8.5, 9.2, 4.7], [10.4, 10, 5.1], "c"), box([5.8, 6.8, 4.6], [10.2, 8.6, 5.2], "b")]
+worn("mech_sentry", STEEL, *BUST, *HEADP, box([4.6, -7, 6.4], [7.6, -2.8, 9.6], "a"), box([8.4, -7, 6.4], [11.4, -2.8, 9.6], "a"), **PM)
+worn("mech_case", STEEL, *CASE, **PM)
+def shift(els, x, y, z): return [e | {"from": [a + b for a, b in zip(e["from"], (x, y, z))], "to": [a + b for a, b in zip(e["to"], (x, y, z))]} for e in flat(els)]
+def flat(els): return [e for x in els for e in (x if isinstance(x, list) else [x])]
+worn("mech_parts", STEEL, *shift(HEADP, 0, 2.4, 0), box([4, -2, 6], [12, 4.6, 10], "a"), box([6.6, .6, 5.4], [9.4, 3.4, 6.2], "c"), box([-.4, 1.6, 6], [2.4, 6, 10], "b"), box([13.6, 1.6, 6], [16.4, 6, 10], "b"), box([4.2, -8, 6.4], [7.2, -3.8, 9.6], "a"), box([8.8, -8, 6.4], [11.8, -3.8, 9.6], "a"), **PM)
+worn("mech_nano", STEEL, disc(8, 4, 8, 6.6, 8.4, "a"), disc(8, 4, 6, 6.1, 7.4, "b"), disc(8, 4, 4, 5.7, 7, "c"), *[box([x, y, 6.8], [x + 1.4, y + 1.4, 8.2], "a") for x, y in ((2, 9), (12.4, 8.2), (13, -.6), (2.6, -1.8), (.6, 3), (14.6, 4), (7.6, -3), (6.6, 10.4))], **PM)
+
 # ---------------------------------------------------------------- inventory icons: layer 0 keeps its colors, 1 to 3 are tinted
 def icon(name, fn):
     none = (0, 0, 0, 0)
@@ -399,6 +418,20 @@ js(f"{A}/models/item/missile.json", {"parent": "minecraft:item/generated", "text
 js(f"{A}/blockstates/frost.json", {"variants": {"": {"model": "herovr:block/frost"}}})
 js(f"{A}/models/block/frost.json", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent", "textures": {"all": "minecraft:block/ice"}})
 js(f"{A}/models/item/moon_disc.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "herovr:item/moon_disc"}})
+def mech(style):
+    def f(d, p, s, g, k):
+        w, dk = k((255, 255, 255)), k(DARK)
+        if style == "sentry":
+            d.rectangle([5, 0, 10, 5], fill=p); d.rectangle([5, 2, 6, 3], fill=g); d.rectangle([9, 2, 10, 3], fill=g); d.rectangle([7, 0, 8, 1], fill=s); d.rectangle([4, 6, 11, 11], fill=p); d.rectangle([1, 6, 3, 8], fill=s); d.rectangle([12, 6, 14, 8], fill=s); d.rectangle([1, 9, 2, 12], fill=p); d.rectangle([13, 9, 14, 12], fill=p); d.rectangle([7, 7, 8, 8], fill=g); d.rectangle([4, 11, 11, 11], fill=s); d.rectangle([4, 12, 6, 15], fill=p); d.rectangle([9, 12, 11, 15], fill=p); d.rectangle([4, 15, 6, 15], fill=g); d.rectangle([9, 15, 11, 15], fill=g)
+        if style == "case":
+            d.rectangle([5, 1, 10, 4], fill=dk); d.rectangle([6, 2, 9, 4], fill=(0, 0, 0, 0)); d.rectangle([1, 4, 14, 14], fill=p); d.rectangle([1, 8, 14, 9], fill=s); [d.rectangle([x, y, x + 1, y + 1], fill=s) for x in (1, 13) for y in (4, 13)]; d.ellipse([5, 6, 10, 11], fill=s); d.rectangle([7, 7, 8, 10], fill=g); d.rectangle([6, 8, 9, 9], fill=g)
+        if style == "parts":
+            d.rectangle([5, 0, 10, 4], fill=p); d.rectangle([6, 2, 6, 2], fill=g); d.rectangle([9, 2, 9, 2], fill=g); d.rectangle([5, 6, 10, 10], fill=p); d.rectangle([7, 7, 8, 8], fill=g); d.rectangle([0, 5, 2, 9], fill=s); d.rectangle([13, 5, 15, 9], fill=s); d.rectangle([2, 12, 5, 15], fill=p); d.rectangle([10, 12, 13, 15], fill=p); d.line([(2, 12), (5, 12)], fill=s); d.line([(10, 12), (13, 12)], fill=s); d.line([(1, 1), (3, 3)], fill=g); d.line([(14, 1), (12, 3)], fill=g); d.line([(7, 13), (7, 15)], fill=g); d.line([(1, 11), (1, 12)], fill=g)
+        if style == "nano":
+            d.ellipse([3, 3, 12, 12], fill=p); d.ellipse([4, 4, 11, 11], fill=s); d.ellipse([5, 5, 10, 10], fill=dk); d.ellipse([6, 6, 9, 9], fill=g); d.rectangle([7, 7, 8, 8], fill=w)
+            for x, y, c in ((1, 2, p), (2, 0, g), (13, 1, p), (15, 3, s), (14, 12, p), (12, 14, g), (1, 13, s), (3, 15, p), (0, 7, p), (15, 8, g), (8, 0, p), (7, 15, s), (13, 4, g), (2, 11, g)): d.point((x, y), fill=c)
+    return f
+for q in ("sentry", "case", "parts", "nano"): icon("mech_" + q, mech(q))
 for n, f in dict(super_suit=suit, web_shooter=web_shooter, repulsor_gauntlet=repulsor, ricochet_shield=shield, levitation_cloak=cloak, sense_mask=mask, size_belt=belt,
                  strength_bracer=bracer, gravity_glove=glove, spell_tome=tome).items(): icon(n, f)
 
@@ -496,6 +529,8 @@ def g_read(d):
 def g_suit(d):
     d.polygon([(40, 14), (88, 14), (118, 40), (102, 62), (92, 54), (92, 118), (36, 118), (36, 54), (26, 62), (10, 40)], fill=W); d.polygon([(48, 14), (80, 14), (64, 36)], fill=(90, 100, 112, 255))
     dot(d, 64, 66, 17, C); dot(d, 64, 66, 8, W); d.rectangle([36, 98, 92, 107], fill=(90, 100, 112, 255))
+def g_beamc(d): d.polygon([(10, 26), (50, 14), (50, 114), (10, 102)], fill=W); d.polygon([(46, 48), (124, 30), (124, 98), (46, 80)], fill=(127, 233, 255, 150)); d.polygon([(46, 56), (124, 46), (124, 82), (46, 72)], fill=W); dot(d, 46, 64, 17, C); dot(d, 46, 64, 8, W)
+def g_plate(d): d.rounded_rectangle([30, 50, 98, 118], 18, fill=(90, 100, 112, 255)); d.polygon([(26, 44), (38, 12), (90, 12), (102, 44), (86, 54), (42, 54)], fill=W); d.line([(46, 32), (58, 36)], fill=C, width=9); d.line([(82, 32), (70, 36)], fill=C, width=9); dot(d, 50, 78, 6, W); dot(d, 78, 78, 6, W); d.arc([48, 80, 80, 104], 20, 160, fill=W, width=6)
 Y, F, B, V, S = (255, 226, 70, 255), (255, 120, 40, 255), (90, 190, 255, 255), (180, 130, 255, 255), (90, 100, 112, 255)
 def bolt(d, x, y, k, col): d.polygon([(x + a * k, y + b * k) for a, b in ((10, -50), (-26, 8), (-4, 8), (-12, 50), (28, -12), (4, -12), (24, -50))], fill=col)
 def flame(d, x, y, k, a=F, b=O):
@@ -692,7 +727,7 @@ def g_powers(d):
     d.arc([22, 26, 106, 110], -55, 235, fill=W, width=13); d.line([(64, 12), (64, 62)], fill=C, width=13)
 for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_yank, repulsor_blast=g_blast, repulsor_thrust=g_thrust, shield_throw=g_shield,
                  power_punch=g_punch, thunderclap=g_clap, telekinesis=g_tele, cast=g_cast, read_tome=g_read,
-                 suit_up=g_suit, engulf=g_engulf, radar=g_radar, holo_map=g_map, target_scan=g_scan, visor_hud=g_visor, waypoint=g_waypt, drone=g_drone, drone_strike=g_dstrike, drill=g_drill, ore_scan=g_ores, sonic_wave=g_sonic, bass_drop=g_bass, low_gravity=g_lowg, gravity_crush=g_gcrush, arrow_rain=g_arain, blast_arrow=g_barrow, hoverboard=g_board, kickflip=g_flip, heal_field=g_hfield, adrenaline=g_adren, decoy=g_decoy, flashbang=g_flash, whip_crack=g_whip, whip_grab=g_wgrab, venom_spit=g_venom, toxic_cloud=g_toxic,
+                 suit_up=g_suit, chest_beam=g_beamc, faceplate=g_plate, engulf=g_engulf, radar=g_radar, holo_map=g_map, target_scan=g_scan, visor_hud=g_visor, waypoint=g_waypt, drone=g_drone, drone_strike=g_dstrike, drill=g_drill, ore_scan=g_ores, sonic_wave=g_sonic, bass_drop=g_bass, low_gravity=g_lowg, gravity_crush=g_gcrush, arrow_rain=g_arain, blast_arrow=g_barrow, hoverboard=g_board, kickflip=g_flip, heal_field=g_hfield, adrenaline=g_adren, decoy=g_decoy, flashbang=g_flash, whip_crack=g_whip, whip_grab=g_wgrab, venom_spit=g_venom, toxic_cloud=g_toxic,
                  laser_eyes=g_leyes, optic_blast=g_oblast, spirit_wave=g_swave, spirit_flurry=g_flurry, long_punch=g_lpunch, slingshot=g_sling, claw_slash=g_claw, pounce=g_pounce, throwing_stars=g_stars, shadow_clones=g_clones,
                  light_fist=g_lfist, light_dome=g_dome, grapple=g_grap, sticky_bomb=g_bomb, surge=g_surge, shield_charge=g_scharge, force_push=g_fpush, cloak_sweep=g_csweep, grab_toss=g_gtoss, ember_feathers=g_feather, shadow_bind=g_sbind, ground_pound=g_pound, supernova=g_nova2, quick_dodge=g_dodge, static_gaze=g_gaze,
                  fire_breath=g_breath, bubble_trap=g_btrap, dread=g_dread, battle_cry=g_cry, healing_light=g_heal, discharge=g_disch, geyser=g_geyser, ice_beam=g_ibeam, frost_burst=g_fburst, frost_path=g_fpath, photon_blade=g_blade, photon_lance=g_lance, rift=g_rift, close_rifts=g_crift, time_lock=g_tlock, rewind=g_rewind,
@@ -731,7 +766,16 @@ class Skin:
                 if c != ".": self.px(part, f, x + i, y + j, cols[c])
     def limbs(self, parts, col, *rows):
         for p in parts: self.rows(p, col, *rows) if rows else self.fill(p, col)
-    def save(self): self.im.save(path(f"{A}/textures/suit/{self.name}.png"))
+    def lit(self, part, f, x, y, lines, **cols):
+        """Like art, and it glows in the dark."""
+        if not hasattr(self, "glow"): self.glow = Image.new("RGBA", (64, 64))
+        self.art(part, f, x, y, lines, **cols)
+        im, self.im = self.im, self.glow
+        self.art(part, f, x, y, lines, **cols)
+        self.im = im
+    def save(self):
+        self.im.save(path(f"{A}/textures/suit/{self.name}.png"))
+        if hasattr(self, "glow"): self.glow.save(path(f"{A}/textures/suit/{self.name}_glow.png"))
 ARMS, LEGS, SKINTONE = ("rarm", "larm"), ("rleg", "lleg"), (198, 146, 112)
 
 def dusk():  # plum and charcoal, hooded, a crescent
@@ -794,7 +838,51 @@ def stardust():  # night blue, scattered stars, silver trim
     s.art("body", "front", 0, 1, ["VVVVVVVV", ".VVSSVV.", "..SSSS..", "SSSWWSSS", ".SSWWSS.", "..SSSS..", ".SS..SS."], V=V2, S=S2, W=(255, 255, 255)); s.rows("body", S2, 10)
     s.limbs(ARMS, S2, 7); s.limbs(ARMS, V2, 8, 9, 10, 11); s.limbs(LEGS, S2, 8); s.limbs(LEGS, V2, 9, 10, 11)
     s.save()
-for f in (dusk, voltage, riptide, ember, bulwark, stardust): f()
+def plated(name, main, second, dark, light, eyes, mouth, chest, seams=True):
+    """A suit of armor: plates with dark seams, a mask with eyes, a light in the chest."""
+    s = Skin(name)
+    for p in ("head", "body") + ARMS + LEGS: s.fill(p, main)
+    M2, D2, L2, S3 = second, dark, light, shade(main, .72)[:3]
+    kw = dict(M=main, S=M2, D=D2, s=S3)
+    s.art("head", "front", 0, 0, mouth, **kw); s.lit("head", "front", 0, 3, eyes, L=L2)
+    for f in ("left", "right"): s.art("head", f, 0, 0, ["MMMMMMMM", "MMMMMMMM", "SSSSSSSS", "MMMDDMMM", "MMDSSDMM", "MMDSSDMM", "MMMDDMMM", "SSSSSSSS"], **kw)
+    s.art("head", "back", 0, 0, ["MMMSSMMM", "MMMSSMMM", "MMMSSMMM", "DDDDDDDD", "MMMSSMMM", "MMMSSMMM", "DDDDDDDD", "SSSSSSSS"], **kw); s.art("head", "top", 0, 0, ["MMMSSMMM"] * 8, **kw)
+    s.art("body", "front", 0, 0, chest, **kw); s.lit("body", "front", 3, 3, ["LL", "LL"], L=L2)
+    s.art("body", "back", 0, 0, ["SSMDDMSS", "SMMDDMMS", "MMMSSMMM", "MMMSSMMM", "DMMSSMMD", "DDDSSDDD", "MMDSSDMM", "MMDSSDMM", "DDDSSDDD", "SSSSSSSS", "MMMDDMMM", "MMMDDMMM"], **kw)
+    s.lit("body", "back", 1, 3, ["L....L"], L=L2)
+    for f in ("left", "right"): s.art("body", f, 0, 0, ["SSSS", "MMMM", "MDDM", "MDDM", "DDDD", "MMMM", "DDDD", "MMMM", "DDDD", "SSSS", "MMMM", "MMMM"], **kw)
+    for a in ARMS:
+        for f in ("front", "back", "left", "right"):
+            s.art(a, f, 0, 0, ["SSSS", "MMMM", "MMMM", "SSSS", "DDDD", "DssD", "DDDD", "SSSS", "MMMM", "MMMM", "MMMM", "DDDD"], **kw)
+        s.lit(a, "bottom", 1, 1, ["LL", "LL"], L=L2)
+        s.lit(a, "right" if a == "rarm" else "left", 1, 9, ["LL"], L=L2)
+    for l in LEGS:
+        for f in ("front", "back", "left", "right"):
+            s.art(l, f, 0, 0, ["DDDD", "MMMM", "MMMM", "MMMM", "SSSS", "DSSD", "SSSS", "DMMD", "MMMM", "MMMM", "SSSS", "SSSS"], **kw)
+        s.lit(l, "bottom", 1, 1, ["LL", "LL"], L=L2); s.lit(l, "back", 1, 9, ["LL"], L=L2)
+    return s
+def vanguard():  # ivory and orange: heavy brow, straight slits
+    plated("vanguard", (228, 224, 212), (214, 116, 40), (58, 62, 72), (150, 244, 255), ["LLL..LLL"],
+        ["MMMSSMMM", "MMMSSMMM", "SSSSSSSS", "DDDSSDDD", "MMMSSMMM", "MMDDDDMM", "MDMDDMDM", "MMDDDDMM"],
+        ["SSMMMMSS", "SMMMMMMS", "MMMDDMMM", "MMDDDDMM", "MMDDDDMM", "DMMDDMMD", "DDMMMMDD", "MDDMMDDM", "DDMMMMDD", "SSSSSSSS", "MMMDDMMM", "MMMDDMMM"]).save()
+def courier():  # deep green and brass: round lenses
+    plated("courier", (42, 112, 82), (196, 164, 96), (28, 42, 40), (222, 255, 150), [".LL..LL.", ".LL..LL."],
+        ["MMSSSSMM", "MSMMMMSM", "SSSSSSSS", "SDDSSDDS", "SDDSSDDS", "MSSMMSSM", "MMMSSMMM", "MMSDDSMM"],
+        ["SMMMMMMS", "MSMMMMSM", "MMSSSSMM", "MMSDDSMM", "MMSDDSMM", "MMSSSSMM", "SMMMMMMS", "DSMMMMSD", "DDSMMSDD", "SSSSSSSS", "MMMSSMMM", "MMMSSMMM"]).save()
+def scatter():  # navy, silver and amber: every plate has an edge
+    plated("scatter", (40, 72, 138), (190, 200, 212), (24, 30, 48), (255, 214, 110), ["L......L", ".LL..LL."],
+        ["SMMMMMMS", "SSMMMMSS", "MSSMMSSM", "DMSSSSMD", "MDDSSDDM", "MMMSSMMM", "SMDSSDMS", "SSDDDDSS"],
+        ["SSSMMSSS", "SMMSSMMS", "SMMSSMMS", "SMSDDSMS", "SMSDDSMS", "SSMSSMSS", "DDDSSDDD", "SMMDDMMS", "DDDSSDDD", "SSSDDSSS", "MMSDDSMM", "MMSDDSMM"]).save()
+def swarm():  # near black and violet: one wide visor, everything in little cells
+    s = plated("swarm", (38, 40, 50), (92, 66, 158), (20, 20, 28), (206, 164, 255), ["LLLLLLLL", ".LL..LL."],
+        ["MMSMMSMM", "MSMMMMSM", "SMMMMMMS", "DDDDDDDD", "SDDSSDDS", "MSMMMMSM", "MMSMMSMM", "MMMSSMMM"],
+        ["MSMMMMSM", "SMMSSMMS", "MMSMMSMM", "MSMDDMSM", "MSMDDMSM", "MMSMMSMM", "SMMSSMMS", "MSMMMMSM", "MMSMMSMM", "DSDSSDSD", "MMSMMSMM", "MMMSSMMM"])
+    for p in ("body",) + ARMS + LEGS:
+        for f in ("left", "right", "back"):
+            _, _, w, h = s.face(p, f)
+            [s.px(p, f, x, y, shade((62, 58, 84), random.uniform(.85, 1.2))) for x in range(w) for y in range(h) if (x + 2 * y) % 5 == 0]
+    s.save()
+for f in (dusk, voltage, riptide, ember, bulwark, stardust, vanguard, courier, scatter, swarm): f()
 # shade form: only a shape
 sh = Skin("shade"); [sh.fill(q, (3, 2, 5)) for q in ("head", "body") + ARMS + LEGS]; sh.save()
 
@@ -858,6 +946,10 @@ make("medic_belt", leather=3, golden_carrot=2, glistering_melon_slice=2, ghast_t
 make("holo_projector", leather=2, glass=4, glowstone_dust=6, amethyst_shard=4)
 make("energy_whip", leather=4, string=6, blaze_powder=4, copper_ingot=4)
 make("venom_gauntlet", iron_ingot=4, spider_eye=6, slime_ball=4, glass_bottle=2)
+make("mech_sentry", iron_block=4, gold_ingot=6, redstone=16, diamond=4, firework_rocket=8)
+make("mech_case", iron_block=3, chest=1, piston=4, redstone=16, diamond=4)
+make("mech_parts", iron_block=3, ender_pearl=4, firework_rocket=12, redstone=12, diamond=4)
+make("mech_nano", iron_block=2, netherite_ingot=1, amethyst_shard=16, echo_shard=1, diamond=6)
 make("super_suit", wool=8, iron_ingot=6, diamond=2, amethyst_shard=4)
 make("spell_tome", book=1, lapis_lazuli=8, amethyst_shard=4, gold_ingot=2)
 
@@ -871,6 +963,7 @@ adv("root", "heros_bench", criteria={"done": {"trigger": "minecraft:inventory_ch
 adv("suit_up", "sense_mask", "root")
 adv("paint", "minecraft:magenta_dye", "root")
 adv("super_suit", "super_suit", "suit_up", "goal")
+adv("mech", "mech_sentry", "suit_up", "goal")
 adv("rift", "rift_bracer", "suit_up")
 adv("surge", "laser_visor", "suit_up", "goal")
 adv("shadows", "umbral_gauntlet", "suit_up", "goal")

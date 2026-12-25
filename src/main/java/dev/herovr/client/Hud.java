@@ -74,6 +74,7 @@ public final class Hud {
     static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
+        dev.herovr.client.mech.MechLooks.hud(g, delta.getGameTimeDeltaPartialTick(false));
         Loadout l = Loadout.of(mc.player);
         int cx = g.guiWidth() / 2, bottom = g.guiHeight();
         for (Side side : Side.values()) {

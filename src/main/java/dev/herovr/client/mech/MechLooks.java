@@ -1,0 +1,374 @@
+package dev.herovr.client.mech;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.herovr.HeroVR;
+import dev.herovr.ability.Abilities;
+import dev.herovr.client.Beams;
+import dev.herovr.client.GearRender;
+import dev.herovr.client.HeldLooks;
+import dev.herovr.client.VRClient;
+import dev.herovr.client.anim.Anims;
+import dev.herovr.client.suit.SuitLooks;
+import dev.herovr.entity.MechEntity;
+import dev.herovr.gear.GearItem;
+import dev.herovr.gear.GearSlot;
+import dev.herovr.gear.Loadout;
+import dev.herovr.gear.ModContent;
+import dev.herovr.gear.Side;
+import dev.herovr.suit.MechItem;
+import dev.herovr.suit.MechMode;
+import dev.herovr.suit.MechMode.Part;
+import dev.herovr.suit.MechMode.Piece;
+import dev.herovr.suit.MechState;
+import dev.herovr.suit.SuitItem;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/**
+ * Mechanical suits on people: plating (Shell) plus bits that stick out (models/worn/mech_*), and all four ways of getting
+ * it on. Pieces that are on you go on the player model and on your own arms; pieces still in the air are drawn in the world.
+ */
+public final class MechLooks {
+    private MechLooks() {}
+
+    private static ModelResourceLocation model(String n) { return ModelResourceLocation.standalone(HeroVR.id("worn/" + n)); }
+    private static final ModelResourceLocation HELMET = model("mech_part_helmet"), CHEST = model("mech_part_chest"), BACK = model("mech_part_back"), SHOULDER = model("mech_part_shoulder"),
+        GAUNTLET = model("mech_part_gauntlet"), BOOT = model("mech_part_boot"), CASE = model("mech_part_case");
+    public static final List<ModelResourceLocation> MODELS = List.of(HELMET, CHEST, BACK, SHOULDER, GAUNTLET, BOOT, CASE);
+    /** Skins with a second picture of what glows. */
+    private static final Set<String> GLOWING = Set.of("vanguard", "courier", "scatter", "swarm");
+
+    // ---------------------------------------------------------------- how far everyone is
+
+    private static final class Seen { MechState state = MechState.OFF; float age; float plate, plateLast; }
+    private static final Map<Player, Seen> SEEN = new WeakHashMap<>();
+
+    private static Seen seen(Player p) { return SEEN.computeIfAbsent(p, k -> new Seen()); }
+
+    public static void clear() { SEEN.clear(); }
+
+    public static void tick(Minecraft mc) {
+        for (Player p : mc.level.players()) {
+            MechState now = p.getData(ModContent.MECH);
+            Seen s = seen(p);
+            if (now != s.state) { // the first look tells when it began, then your own clock counts
+                s.state = now;
+                s.age = Mth.clamp(mc.level.getGameTime() - now.start(), 0, 200);
+            } else s.age++;
+            s.plateLast = s.plate;
+            s.plate = Mth.clamp(s.plate + (Loadout.of(p).isOn(Abilities.FACEPLATE) ? 0.2f : -0.2f), 0, 1);
+        }
+    }
+
+    /** What to draw: the suit and how many ticks along it is (full = all on). */
+    private record Now(ItemStack stack, MechMode mode, float t, boolean full) {}
+
+    private static Now now(Player p, Loadout l, float partial) {
+        if (l.isOn(Abilities.SHADE_FORM)) return null;
+        if (l.armored()) { ItemStack s = l.own(GearSlot.SUIT); MechMode m = ((MechItem) s.getItem()).mode; return new Now(s, m, m.total, true); }
+        Seen s = seen(p);
+        if (s.state.phase() == MechState.NONE || !(s.state.stack().getItem() instanceof MechItem m)) return null;
+        return new Now(s.state.stack(), m.mode, s.state.time(s.age + partial), false);
+    }
+
+    /** Is there any of it on that arm yet? */
+    public static boolean on(Player p, Side side) {
+        Now n = now(p, Loadout.of(p), 0);
+        return n != null && (n.full || n.mode == MechMode.NANO || n.mode == MechMode.SENTRY || n.mode.amount(side == Side.RIGHT ? Piece.GAUNTLET_R : Piece.GAUNTLET_L, n.t) > 0);
+    }
+
+    // ---------------------------------------------------------------- one piece
+
+    private record Look(ResourceLocation skin, boolean slim, ResourceLocation glow) {}
+
+    private static Look look(ItemStack stack) {
+        String name = MechItem.skin(stack);
+        PlayerSkin s = SuitLooks.resolve(name);
+        if (s == null) { name = ((MechItem) stack.getItem()).plating(); s = SuitLooks.resolve(name); } // still on its way
+        String own = name.startsWith("herovr:") ? name.substring(7) : "";
+        return new Look(s.texture(), s.model() == PlayerSkin.Model.SLIM, GLOWING.contains(own) ? HeroVR.id("textures/suit/" + own + "_glow.png") : null);
+    }
+
+    /** pose: where the body part turns, +Y down. swarm: Shell.ALL or how far the pixels are. */
+    private static void piece(Piece q, ItemStack stack, Look look, PoseStack pose, MultiBufferSource buffers, int light, float swarm) {
+        int color = GearItem.colors(stack).glow();
+        Shell.draw(q, pose, buffers, light, look.skin, look.slim, look.glow, swarm, color);
+        if (!SuitItem.data(stack).showGear()) return;
+        ModelResourceLocation m = switch (q) {
+            case HELMET -> HELMET; case CHEST -> CHEST; case BACKPLATE -> BACK; case SHOULDER_L, SHOULDER_R -> SHOULDER; case GAUNTLET_L, GAUNTLET_R -> GAUNTLET; case BOOT_L, BOOT_R -> BOOT;
+            default -> null;
+        };
+        if (m == null) return;
+        float grow = Float.isNaN(swarm) ? 1 : Mth.clamp((swarm - switch (q) { case CHEST -> -0.1f; case BACKPLATE -> 0.5f; case SHOULDER_L, SHOULDER_R -> 0.35f; case HELMET -> 0.6f; default -> 0.75f; }) * 5, 0, 1);
+        if (grow <= 0) return;
+        boolean left = q == Piece.SHOULDER_L || q == Piece.GAUNTLET_L;
+        pose.pushPose();
+        // models are made for the right arm, around the middle of the piece (the chest's around its light)
+        float y = switch (q) { case CHEST, BACKPLATE -> 4; case HELMET -> -4; default -> q.y; };
+        pose.translate(q.x / 16, y / 16, 0);
+        pose.mulPose(Axis.ZP.rotationDegrees(180));
+        if (left) pose.mulPose(Axis.YP.rotationDegrees(180));
+        pose.scale(grow, grow, grow);
+        GearRender.draw(stack, m, pose, buffers, light);
+        pose.popPose();
+    }
+
+    private static void turn(PoseStack pose, float x, float y, float z, float degrees) {
+        pose.translate(x / 16, y / 16, z / 16);
+        pose.mulPose(Axis.XP.rotationDegrees(degrees));
+        pose.translate(-x / 16, -y / 16, -z / 16);
+    }
+
+    /** Folding out of the case: 0 = folded away, 1 = in place. */
+    private static void unfold(PoseStack pose, Piece q, float k) {
+        float ease = 1 - (1 - k) * (1 - k), back = 1 - ease + 0.12f * Mth.sin(ease * Mth.PI) * (1 - ease);
+        switch (q) {
+            case CHEST -> { pose.translate(0, 5 / 16f, -2.6f / 16); pose.scale(0.25f + 0.75f * ease, 0.15f + 0.85f * ease, 1); pose.translate(0, -5 / 16f, 2.6f / 16); }
+            case BACKPLATE -> turn(pose, 0, -0.5f, 0, back * 170); // over the shoulders
+            case HELMET -> turn(pose, 0, 0, 4.5f, -back * 130);
+            case MASK -> plate(pose, 1 - ease);
+            default -> { // slides down out of the piece above it
+                float top = q.arm() ? q.y - 3 : q.y - 3;
+                turn(pose, q.x, top, 0, -back * 70);
+                pose.translate(0, top / 16, 0);
+                pose.scale(1, Math.max(0.06f, ease), 1);
+                pose.translate(0, -top / 16, 0);
+            }
+        }
+    }
+
+    /** The faceplate, 1 = up on your forehead. */
+    private static void plate(PoseStack pose, float up) {
+        if (up <= 0) return;
+        float s = 1 + 0.1f * up;
+        turn(pose, 0, -5.5f, 0, -82 * up);
+        pose.translate(0, -5.5f / 16, 0);
+        pose.scale(s, s, s);
+        pose.translate(0, 5.5f / 16, 0);
+    }
+
+    /** Open at the back so someone can get in: 1 = wide open. */
+    private static void opened(PoseStack pose, Piece q, float o) {
+        if (o <= 0) return;
+        float e = o * o * (3 - 2 * o);
+        switch (q) {
+            case BACKPLATE -> { pose.translate(0, -e / 16, e * 1.5f / 16); turn(pose, 0, 0, 2, 118 * e); }
+            case HELMET, MASK -> { pose.translate(0, -e / 16, -e * 1.5f / 16); turn(pose, 0, 0, -4, 42 * e); }
+            case CHEST -> pose.translate(0, 0, -1.2f * e / 16);
+            case SHOULDER_L, GAUNTLET_L, THIGH_L, BOOT_L -> pose.translate(e * (q.arm() ? 1.6f : 0.8f) / 16, 0, 0);
+            default -> pose.translate(-e * (q.arm() ? 1.6f : 0.8f) / 16, 0, 0);
+        }
+    }
+
+    // ---------------------------------------------------------------- on someone
+
+    /** One piece that's on (or going on) a body part whose pose is already there. */
+    private static void worn(Now n, Look look, Piece q, PoseStack pose, MultiBufferSource buffers, int light, float plate) {
+        float k = n.full ? 1 : n.mode.amount(q, n.t);
+        pose.pushPose();
+        if (n.full) { if (q == Piece.MASK) plate(pose, plate * plate * (3 - 2 * plate)); piece(q, n.stack, look, pose, buffers, light, Shell.ALL); }
+        else switch (n.mode) {
+            case NANO -> piece(q, n.stack, look, pose, buffers, light, n.t / n.mode.total * 1.06f);
+            case SENTRY -> { opened(pose, q, 1 - n.t / (n.mode.total - 3)); piece(q, n.stack, look, pose, buffers, light, Shell.ALL); }
+            case CASE -> { if (k > 0) { unfold(pose, q, k); piece(q, n.stack, look, pose, buffers, light, Shell.ALL); } }
+            // still flying ones are drawn in the world; one that just locked on flashes
+            case PARTS -> { if (k >= 1) piece(q, n.stack, look, pose, buffers, n.t - n.mode.locks(q) < 3 ? LightTexture.FULL_BRIGHT : light, Shell.ALL); }
+        }
+        pose.popPose();
+    }
+
+    public static void layer(PlayerModel<AbstractClientPlayer> model, PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, Loadout l, float partial) {
+        Now n = now(p, l, partial);
+        if (n == null) return;
+        Look look = look(n.stack);
+        Seen s = seen(p);
+        float plate = Mth.lerp(partial, s.plateLast, s.plate);
+        boolean ownEyes = p == Minecraft.getInstance().player && VRClient.ownEyes();
+        for (Piece q : Piece.values()) {
+            if (ownEyes && (q.arm() || q.part == Part.HEAD)) continue; // your hands are drawn on their own
+            pose.pushPose();
+            switch (q) {
+                // Vivecraft's own model bends at the elbow; this finds the hand on both
+                case GAUNTLET_R -> model.translateToHand(Side.RIGHT.arm(), pose);
+                case GAUNTLET_L -> model.translateToHand(Side.LEFT.arm(), pose);
+                default -> (switch (q.part) { case HEAD -> model.head; case BODY -> model.body; case ARM_R -> model.rightArm; case ARM_L -> model.leftArm; case LEG_R -> model.rightLeg; case LEG_L -> model.leftLeg; }).translateAndRotate(pose);
+            }
+            worn(n, look, q, pose, buffers, light, plate);
+            pose.popPose();
+        }
+    }
+
+    /** Your own arm: first person on a flat screen, or your real hand in VR. pose: at the shoulder, +Y down the arm. */
+    public static void arm(AbstractClientPlayer p, Side side, PoseStack pose, MultiBufferSource buffers, int light) {
+        Now n = now(p, Loadout.of(p), Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+        if (n == null) return;
+        Look look = look(n.stack);
+        for (Piece q : Piece.values()) if (q.part == (side == Side.RIGHT ? Part.ARM_R : Part.ARM_L)) worn(n, look, q, pose, buffers, light, 0);
+    }
+
+    /** An empty one. pose: at its feet, +Y up, facing -Z. */
+    static void standing(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light, float open, float lean) {
+        if (!(stack.getItem() instanceof MechItem)) return;
+        Look look = look(stack);
+        pose.pushPose();
+        pose.scale(-0.9375f, -0.9375f, 0.9375f);
+        pose.translate(0, -1.501f, 0);
+        for (Piece q : Piece.values()) {
+            pose.pushPose();
+            pivot(pose, q.part);
+            if (q.arm()) pose.mulPose(Axis.ZP.rotationDegrees((q.part == Part.ARM_R ? 1 : -1) * (6 + 10 * open)));
+            if (q.part == Part.HEAD) pose.mulPose(Axis.XP.rotationDegrees(-60 * Math.max(0, lean)));
+            opened(pose, q, open);
+            piece(q, stack, look, pose, buffers, light, Shell.ALL);
+            pose.popPose();
+        }
+        pose.popPose();
+    }
+
+    private static Vec3 pivot(Part part) {
+        return switch (part) {
+            case HEAD, BODY -> Vec3.ZERO;
+            case ARM_R -> new Vec3(-5, 2, 0); case ARM_L -> new Vec3(5, 2, 0);
+            case LEG_R -> new Vec3(-1.9, 12, 0); case LEG_L -> new Vec3(1.9, 12, 0);
+        };
+    }
+    private static void pivot(PoseStack pose, Part part) { Vec3 v = pivot(part); pose.translate(v.x / 16, v.y / 16, v.z / 16); }
+
+    // ---------------------------------------------------------------- in the world
+
+    public static void world(PoseStack pose, MultiBufferSource.BufferSource buffers, Camera camera, float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        for (Player p : mc.level.players()) {
+            if (p.isInvisible() || p.isSpectator()) continue;
+            Loadout l = Loadout.of(p);
+            Now n = now(p, l, partial);
+            if (n == null) continue;
+            Vec3 feet = p == mc.player ? VRClient.feet(mc.player, partial) : p.getPosition(partial);
+            float yaw = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot);
+            if (n.full) boots(pose, buffers, camera, p, l, feet, yaw, partial);
+            else if (n.mode == MechMode.PARTS) flying(mc, pose, buffers, camera, p, n, feet, yaw, partial);
+            else if (n.mode == MechMode.CASE && n.t < 20) briefcase(mc, pose, buffers, camera, p, n, feet, yaw, partial);
+        }
+        for (var e : mc.level.entitiesForRendering()) if (e instanceof MechEntity m && m.mode() != MechEntity.WAITING && (m.mode() == MechEntity.ARRIVING || m.getPosition(partial).distanceTo(m.position()) > 0.02)) {
+            Vec3 at = m.getPosition(partial), v = m.position().subtract(new Vec3(m.xo, m.yo, m.zo)), r = Vec3.directionFromRotation(0, m.getYRot() + 90);
+            Vec3 down = v.scale(-0.6).add(0, -0.35, 0);
+            for (int s = -1; s <= 1; s += 2) flame(pose, buffers, camera, at.add(r.scale(s * 0.13)), down, GearItem.colors(m.stack()).glow(), m.tickCount + partial);
+        }
+    }
+
+    private static void flame(PoseStack pose, MultiBufferSource buffers, Camera camera, Vec3 at, Vec3 way, int color, float time) {
+        Vec3 end = at.add(way.scale(1 + 0.18 * Math.sin(time * 2.9)));
+        for (int i = 0; i < 3; i++) Beams.ribbon(buffers, pose, camera, at.lerp(end, i / 3.0), at.lerp(end, (i + 1) / 3.0), 0.085f * (1 - i * 0.28f), 0x70000000 | color);
+        Beams.ribbon(buffers, pose, camera, at, at.lerp(end, 0.55), 0.035f, 0xE0FFFFFF);
+    }
+
+    /** Flying in it: jets out of the boots. */
+    private static void boots(PoseStack pose, MultiBufferSource buffers, Camera camera, Player p, Loadout l, Vec3 feet, float yaw, float partial) {
+        boolean thrust = Anims.held(p, Side.LEFT) == Abilities.REPULSOR_THRUST || Anims.held(p, Side.RIGHT) == Abilities.REPULSOR_THRUST;
+        if (!thrust && !(l.isOn(Abilities.JET_FLIGHT) && l.builtIn(GearSlot.BACK)) || p.onGround() || p.isInWater()) return;
+        Vec3 r = Vec3.directionFromRotation(0, yaw + 90), v = p.position().subtract(new Vec3(p.xo, p.yo, p.zo));
+        double s = p.getScale();
+        for (int i = -1; i <= 1; i += 2) flame(pose, buffers, camera, feet.add(r.scale(i * 0.13 * s)).add(0, 0.05, 0), new Vec3(-v.x * 0.5, -0.4 * s - Math.max(0, v.y) * 0.4, -v.z * 0.5), GearItem.colors(l.own(GearSlot.SUIT)).glow(), p.tickCount + partial);
+    }
+
+    /** The middle of a piece on someone standing there. */
+    private static Vec3 target(Minecraft mc, Player p, Piece q, Vec3 feet, float yaw, float partial) {
+        if (q.arm() && p == mc.player && (VRClient.active() || mc.options.getCameraType().isFirstPerson())) { // right to the hand you see
+            var a = HeldLooks.aim(mc, p, q.part == Part.ARM_R ? Side.RIGHT : Side.LEFT, partial);
+            return a.pos().subtract(a.dir().scale(q.name().startsWith("SHOULDER") ? 0.35 : 0.1));
+        }
+        Vec3 v = pivot(q.part);
+        double k = 0.9375 / 16 * p.getScale(), x = (v.x + q.x) * k, y = (24.016 - v.y - q.y) * k, z = (v.z + q.z) * k;
+        Vec3 f = Vec3.directionFromRotation(0, yaw), r = Vec3.directionFromRotation(0, yaw + 90);
+        return feet.add(r.scale(-x)).add(0, y, 0).add(f.scale(-z));
+    }
+
+    /** Where a piece is k of the way (0 to 1) to its place. They come from ahead, high up, and swing round. */
+    private static Vec3 path(Vec3 to, float yaw, Piece q, double k) {
+        double far = Math.pow(1 - k, 1.6), h = (q.ordinal() * 0.618) % 1, a = Math.toRadians(yaw + 90 + (h - 0.5) * 150 + far * 70 * (h > 0.5 ? 1 : -1));
+        return to.add(Math.cos(a) * 26 * far, (5 + 9 * ((h * 7) % 1)) * Math.pow(1 - k, 1.2) * (k < 0.75 ? 1 : (1 - k) * 4), Math.sin(a) * 26 * far);
+    }
+
+    private static void flying(Minecraft mc, PoseStack pose, MultiBufferSource buffers, Camera camera, Player p, Now n, Vec3 feet, float yaw, float partial) {
+        Look look = look(n.stack);
+        int glow = GearItem.colors(n.stack).glow();
+        boolean own = p == mc.player && (VRClient.active() || mc.options.getCameraType().isFirstPerson());
+        for (Piece q : Piece.values()) {
+            float k = n.mode.amount(q, n.t);
+            if (k <= 0 || k >= 1) continue;
+            Vec3 to = target(mc, p, q, feet, yaw, partial), at = path(to, yaw, q, k), o = at.subtract(camera.getPosition());
+            if (own && o.length() < 0.45 && !q.arm()) continue; // not inside your eyes
+            Vec3 behind = path(to, yaw, q, Math.max(0, k - 0.05)), way = behind.subtract(at);
+            float s = 0.9375f * p.getScale(), tumble = (float) Math.pow(1 - k, 1.3) * 540 * (q.ordinal() % 2 == 0 ? 1 : -1);
+            pose.pushPose();
+            pose.translate(o.x, o.y, o.z);
+            pose.mulPose(Axis.YP.rotationDegrees(180 - yaw + tumble));
+            pose.mulPose(Axis.XP.rotationDegrees(tumble * 0.6f));
+            pose.scale(-s, -s, s);
+            pose.translate(-q.x / 16, -q.y / 16, -q.z / 16);
+            piece(q, n.stack, look, pose, buffers, LevelRenderer.getLightColor(p.level(), BlockPos.containing(at)), Shell.ALL);
+            pose.popPose();
+            if (way.length() > 0.02) {
+                Vec3 tail = at.add(way.normalize().scale(Math.min(1.6, way.length() * 1.5)));
+                Beams.ribbon(buffers, pose, camera, at, tail, 0.07f, 0x60000000 | glow);
+                Beams.ribbon(buffers, pose, camera, at, at.lerp(tail, 0.6), 0.03f, 0xD0FFFFFF);
+            }
+        }
+    }
+
+    /** Out at your side, up against your chest, and gone as the suit comes out of it. */
+    private static void briefcase(Minecraft mc, PoseStack pose, MultiBufferSource buffers, Camera camera, Player p, Now n, Vec3 feet, float yaw, float partial) {
+        double s = p.getScale();
+        Vec3 f = Vec3.directionFromRotation(0, yaw), hand;
+        if (p == mc.player && (VRClient.active() || mc.options.getCameraType().isFirstPerson())) { var a = HeldLooks.aim(mc, p, Side.RIGHT, partial); hand = a.pos().add(a.dir().scale(VRClient.active() ? 0 : 0.35)).add(0, -0.2 * s, 0); }
+        else hand = feet.add(Vec3.directionFromRotation(0, yaw + 90).scale(0.42 * s)).add(f.scale(0.3 * s)).add(0, 0.62 * s, 0);
+        float k = Mth.clamp((n.t - 6) / 6, 0, 1), show = Math.min(Mth.clamp(n.t / 3, 0, 1), Mth.clamp((20 - n.t) / 6, 0, 1));
+        k = k * k * (3 - 2 * k);
+        Vec3 at = hand.lerp(feet.add(0, 1.08 * s, 0).add(f.scale(0.36 * s)), k), o = at.subtract(camera.getPosition());
+        pose.pushPose();
+        pose.translate(o.x, o.y, o.z);
+        pose.mulPose(Axis.YP.rotationDegrees(180 - yaw + 90 * (1 - k)));
+        float z = 0.9f * (float) s * show;
+        pose.scale(z, z, z);
+        GearRender.draw(n.stack, CASE, pose, buffers, LevelRenderer.getLightColor(p.level(), BlockPos.containing(at)));
+        pose.popPose();
+    }
+
+    // ---------------------------------------------------------------- on your screen
+
+    /** Flat screen: the faceplate closes in front of your eyes. */
+    public static void hud(GuiGraphics g, float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || VRClient.active() || !mc.options.getCameraType().isFirstPerson()) return;
+        Now n = now(mc.player, Loadout.of(mc.player), partial);
+        if (n == null || n.full) return;
+        float at = n.mode == MechMode.SENTRY ? n.mode.total - 5 : n.mode == MechMode.NANO ? n.mode.total - 6 : n.mode.locks(Piece.MASK) - 3, t = n.t - at;
+        if (t < -4 || t > 5) return;
+        float shut = t < 0 ? 1 + t / 4 : 1 - t / 5;
+        int w = g.guiWidth(), h = g.guiHeight(), bar = (int) (h / 2f * shut * shut), glow = GearItem.colors(n.stack).glow();
+        g.fill(0, 0, w, bar, 0xF0080A0E);
+        g.fill(0, h - bar, w, h, 0xF0080A0E);
+        g.fill(0, bar - 1, w, bar, 0xC0000000 | glow);
+        g.fill(0, h - bar, w, h - bar + 1, 0xC0000000 | glow);
+    }
+}

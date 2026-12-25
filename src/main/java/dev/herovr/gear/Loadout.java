@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.herovr.ability.Abilities;
 import dev.herovr.ability.Ability;
 import dev.herovr.ability.PowerServer;
+import dev.herovr.suit.MechItem;
 import dev.herovr.suit.SuitItem;
 import dev.herovr.suit.Suits;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -88,9 +89,19 @@ public record Loadout(List<ItemStack> gear, Picks picks, boolean powers, List<Re
         if (slot != GearSlot.SUIT && suited()) {
             ItemStack s = SuitItem.data(own(GearSlot.SUIT)).stack(slot);
             if (!s.isEmpty()) return s;
+            if (own(slot).isEmpty() && own(GearSlot.SUIT).getItem() instanceof MechItem) return MechItem.hardware(own(GearSlot.SUIT), slot);
         }
         return own(slot);
     }
+
+    /** Is what counts as worn there part of a mechanical suit itself? Then the suit is what you see. */
+    public boolean builtIn(GearSlot slot) {
+        return slot != GearSlot.SUIT && suited() && own(GearSlot.SUIT).getItem() instanceof MechItem && own(slot).isEmpty()
+            && SuitItem.data(own(GearSlot.SUIT)).stack(slot).isEmpty() && !MechItem.hardware(own(GearSlot.SUIT), slot).isEmpty();
+    }
+
+    /** In a mechanical suit? */
+    public boolean armored() { return suited() && own(GearSlot.SUIT).getItem() instanceof MechItem; }
 
     /** Wearing a super suit, and suited up. */
     public boolean suited() { return own(GearSlot.SUIT).getItem() instanceof SuitItem && on.contains(Abilities.SUIT_UP.id); }
@@ -135,7 +146,8 @@ public record Loadout(List<ItemStack> gear, Picks picks, boolean powers, List<Re
         if (wrist != null) out.addAll(wrist.abilities);
         for (GearSlot s : GearSlot.values()) {
             GearItem g = s.side == null ? item(s) : null;
-            if (g != null) for (Ability a : g.abilities) if (!out.contains(a)) out.add(a);
+            if (g instanceof MechItem && !suited()) out.add(Abilities.SUIT_UP); // the rest is in the suit, not on you
+            else if (g != null) for (Ability a : g.abilities) if (!out.contains(a)) out.add(a);
         }
         return out;
     }
@@ -146,8 +158,9 @@ public record Loadout(List<ItemStack> gear, Picks picks, boolean powers, List<Re
         List<ItemStack> g = new ArrayList<>();
         for (GearSlot s : GearSlot.values()) g.add(s == slot ? stack.copy() : own(s));
         Loadout next = new Loadout(List.copyOf(g), picks, powers, on);
-        // putting a suit on suits you up
-        if (slot == GearSlot.SUIT && stack.getItem() instanceof SuitItem && !ItemStack.matches(own(slot), stack)) next = next.withOn(Abilities.SUIT_UP, true);
+        // putting a suit on suits you up, but a mechanical one waits to be called
+        if (slot == GearSlot.SUIT && stack.getItem() instanceof MechItem && !own(slot).is(stack.getItem())) next = next.withOn(Abilities.SUIT_UP, false);
+        else if (slot == GearSlot.SUIT && !(stack.getItem() instanceof MechItem) && stack.getItem() instanceof SuitItem && !ItemStack.matches(own(slot), stack)) next = next.withOn(Abilities.SUIT_UP, true);
         // a new gadget on a wrist is what you want to use
         if (slot.side != null && stack.getItem() instanceof GearItem item && !own(slot).is(item))
             for (Ability a : item.abilities) if (a.handed) return next.withPicks(picks.with(slot.side, false, Optional.of(a.id)).with(slot.side, true, Optional.empty())); // tidy finds the second

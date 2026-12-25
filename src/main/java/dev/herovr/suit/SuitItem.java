@@ -14,6 +14,8 @@ import java.util.List;
 
 /** A whole set of gear in one, with a name and a look. While you're suited up, its gear counts as worn (see Loadout.gear). */
 public class SuitItem extends GearItem {
+    protected SuitItem(Properties props, GearColors look, dev.herovr.ability.Ability... abilities) { super(props, GearSlot.Type.SUIT, look, abilities); }
+
     public SuitItem(Properties props) { super(props, GearSlot.Type.SUIT, new GearColors(0x2F6F9F, 0x1D2733, 0x7FE9FF), Abilities.SUIT_UP); }
 
     public static SuitData data(ItemStack stack) { return stack.getOrDefault(ModContent.SUIT_DATA.get(), SuitData.EMPTY); }

@@ -17,8 +17,20 @@ import net.minecraft.world.phys.Vec3;
 final class SuitUp extends Ability {
     SuitUp() { super(HeroVR.id("suit_up"), Kind.TOGGLE, 0); }
 
+    /** A mechanical suit has to come first; Mechs switches this on once it's all there. */
+    @Override
+    public boolean canToggle(ServerPlayer p, boolean on) {
+        if (!on || !Mechs.is(p)) return true;
+        Mechs.call(p);
+        return false;
+    }
+
+    @Override public void onTick(ServerPlayer p) { Mechs.tick(p); }
+
     @Override
     public void toggled(ServerPlayer p, boolean on) {
+        if (on && Mechs.is(p)) { Mechs.on(p); return; }
+        if (!on && Mechs.off(p)) return;
         PowerServer.cushion(p, 40); // changing in mid-air shouldn't drop you
         var level = p.serverLevel();
         int glow = GearItem.colors(Loadout.of(p).own(GearSlot.SUIT)).glow();

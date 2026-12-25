@@ -55,26 +55,23 @@ if [ "$MODE" = flat ]; then
   # some land to look at
   rcon "effect give Tester resistance infinite 4 true"
   rcon "fill -40 -60 20 -14 -56 60 grass_block" "fill -34 -55 26 -20 -51 50 stone" "fill 14 -61 10 40 -61 50 water" "fill 20 -60 60 40 -48 70 oak_log" "summon cow -6 -60 3 {NoAI:1b}"
-  # watch: waypoint, radar, map (one wrist: right). wheel: 3 powers, powers off, gear
-  wear holo_watch; one 9; rcon "summon cow 4 -60 12 {NoAI:1b}" "summon husk -4 -60 14 {NoAI:1b}"; tap; sleep 0.3
-  pick 1 5 1; pick 2 5 1; sleep 1; shot 11-watch; xdotool mousemove_relative -- 300 0; sleep 0.6; shot 11-watch-turned; xdotool mousemove_relative -- 0 160; sleep 0.6; shot 11-watch-down
-  # visor: display, scan
-  strip; wear tactical_visor; pick 0 7 1; pick 1 7 1; one 7; rcon "summon husk 1 -60 -5 {NoAI:1b}" "summon cow -3 -60 9 {NoAI:1b}"; sleep 1.2; shot 12-visor; f5; f5; shot 12-visor-front; f5
-  rcon "tp Tester 0 -60 0 25 0"; sleep 1; shot 12-visor-cow
-  # back: drone, board
-  wear drone_pack; one 9; pick 2 9 1; sleep 1.5; shot 13-drone; f5; shot 13-drone-back; f5; f5; on
-  strip; wear hoverboard; one 12; pick 2 9 1; sleep 1; shot 14-board; hold w; sleep 1; shot 14-board-ride; f5; shot 14-board-back; f5; sleep 0.2; shot 14-board-front; f5; up w
-  # belts
-  strip; wear holo_projector; one 9; on; pick 4 11 3; tap; sleep 1; shot 18-decoy; pick 5 11 3; tap; sleep 0.35; shot 18-flash; sleep 1; front 18-projector
-  strip; wear medic_belt; one 9; pick 4 11 3; tap; sleep 0.8; shot 19-heal; front 19-medic
-  strip; wear gravity_belt; one 9; pick 5 11 3; tap; sleep 0.8; shot 19-crush; front 19-gravity
-  rcon "kill @e[type=!player]" "tp Tester 27 -60 14 0 10"; sleep 0.5; hold w; sleep 0.8; shot 20-water; up w; rcon "tp Tester -10 -60 30 90 0"; sleep 1.2; shot 20-hills
-  # hands: watch right, drill left, then the others take turns on the right
-  strip; wear drill_gauntlet; wear sonic_cannon; rcon "tp Tester 0 -60 0 0 25" "fill -2 -60 3 2 -58 4 stone" "setblock 0 -59 6 diamond_ore" "setblock 2 -61 5 gold_ore" "setblock -2 -60 5 iron_ore"; sleep 0.5
-  hold v; sleep 0.5; shot 15-drill; up v; hold Alt_L; sleep 0.06; hold v; sleep 0.12; up v; up Alt_L; sleep 0.8; shot 15-ores; f5; hold v; sleep 0.4; shot 15-drill-back; up v; f5; f5
-  rcon "fill -2 -60 3 2 -58 6 air"; one 5; power 0.6; shot 16-sonic; f5; shot 16-sonic-back; up b; f5; f5; alt; unalt; sleep 0.7; shot 16-bass; sleep 1
-  for g in arrow_launcher energy_whip venom_gauntlet; do
-    strip; wear $g; one 6; tap; shot 17-$g-1; sleep 0.1; shot 17-$g-2; sleep 1; alt; unalt; sleep 0.25; shot 17-$g-3; sleep 0.5; shot 17-$g-4; sleep 0.6; front 17-$g; done
+  u() { xdotool key u; }
+  quiet() { rcon "clear Tester" "kill @e[type=!player]" "tp Tester 0 -60 0 0 4"; sleep 0.4; }
+  # mechanical suits: from your eyes, then from the front
+  for g in mech_parts mech_case mech_nano; do
+    quiet; wear $g; quiet; u; for i in 1 2 3 4 5 6; do sleep 0.38; shot 11-$g-eyes-$i; done; sleep 2.5; shot 11-$g-eyes-on
+    u; sleep 4; f5; f5; u; for i in 1 2 3 4 5 6 7 8; do sleep 0.25; shot 12-$g-$i; done; sleep 3; shot 12-$g-on; f5; f5; shot 12-$g-on-back; u; sleep 0.8; shot 12-$g-off; f5; f5; sleep 3; done
+  quiet; wear mech_sentry; quiet; u; for i in 1 2 3 4 5; do sleep 0.3; shot 13-sentry-$i; done; sleep 1.5; shot 13-sentry-open; hold w; sleep 0.42; up w; shot 13-sentry-in; sleep 2; shot 13-sentry-on; on
+  u; sleep 0.4; shot 13-sentry-out-1; sleep 0.9; shot 13-sentry-out-2; sleep 3
+  # catches you in the air, seen from behind
+  f5; rcon "tp Tester 0 -10 0 0 20"; u; for i in 1 2 3; do sleep 0.6; shot 14-catch-$i; done; sleep 2; f5; f5
+  # in it: wheel, face, beam, flight, night, a custom skin
+  quiet; xdotool key r; sleep 0.7; shot 15-wheel; xdotool key Escape; sleep 0.3; pick 8 13 1; f5; f5; sleep 0.5; shot 15-face; f5; pick 8 13 1; one 8; pick 7 13 3; hold b; sleep 1; shot 15-beam; f5; sleep 0.2; shot 15-beam-back; up b; f5; f5
+  quiet; pick 4 13 1; hold space; sleep 0.8; f5; shot 15-fly; hold w; sleep 0.5; shot 15-fly-fast; up w; up space; f5; f5; pick 4 13 1; sleep 2; quiet
+  rcon "time set 18000"; f5; f5; sleep 1; shot 16-night; f5; rcon "time set 2000"
+  xdotool key g; sleep 1; shot 16-gear; xdotool key Escape
+  rcon "setblock 0 -59 2 herovr:heros_bench" "give Tester herovr:mech_parts[herovr:suit={skin:'herovr:ember',name:'Test Pilot'}]"; sleep 1; xdotool click 3; sleep 1; click 814 156; sleep 0.5; shot 17-page; xdotool key Escape
+  rcon "setblock 0 -59 2 air"; f5; f5; sleep 1; u; sleep 5; xdotool click 3; sleep 1; u; sleep 5; shot 17-skin; f5; on
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2

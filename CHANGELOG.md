@@ -2,6 +2,18 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 
+## [0.11.0]
+### Added
+- **Mechanical suits**, worn in the Suit slot. Press U (or pick Suit Up on the wheel) to call yours, and again to send it off. There are four:
+  - **Sentry:** the whole suit flies in, lands in front of you and opens its back; walk into it. If there's no ground under you, it catches you.
+  - **Briefcase:** a case you hold to your chest that unfolds into the suit.
+  - **Scatter:** twelve pieces fly to you and lock on one by one.
+  - **Nanotech:** grows out of your chest, pixel by pixel.
+- They're strong armor with repulsors, boot jets and the visor display built in, plus a **Chest Beam** and a **Faceplate** that opens. Gear you wear or merge in takes the place of the built-in kind.
+- Name, skin and merge them on the Suits page like a Super Suit: any 64x64 skin becomes the plating. Four new built-in skins, with lights that glow in the dark. The bench colors their plates, joints and lights.
+
+The server and all players need this version.
+
 ## [0.10.0]
 ### Added
 - **Holograms:** a radar, a 3D map of the land around you, a target scanner, a visor display and waypoints. In VR the radar and map float over your watch and line up with the real world around you; on a flat screen they sit at the sides of your view. "Hologram size" is in the settings.

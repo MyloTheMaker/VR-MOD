@@ -152,6 +152,14 @@ public final class Abilities {
     public static final Ability VENOM_SPIT = register(new TechAbilities.VenomSpit());
     public static final Ability TOXIC_CLOUD = register(new TechAbilities.ToxicCloud());
 
+    // ---- mechanical suits
+    public static final Ability CHEST_BEAM = register(new MechAbilities.ChestBeam());
+    public static final Ability FACEPLATE = register(new MechAbilities.Faceplate());
+    public static final Ability MECH_SENTRY = register(new MechAbilities.Call("sentry"));
+    public static final Ability MECH_CASE = register(new MechAbilities.Call("case"));
+    public static final Ability MECH_PARTS = register(new MechAbilities.Call("parts"));
+    public static final Ability MECH_NANO = register(new MechAbilities.Call("nano"));
+
     public static synchronized <T extends Ability> T register(T a) {
         if (ALL.putIfAbsent(a.id, a) != null) throw new IllegalStateException("Ability registered twice: " + a.id);
         return a;

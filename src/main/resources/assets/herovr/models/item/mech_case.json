@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/mech_case",
+    "layer1": "herovr:item/mech_case_1",
+    "layer2": "herovr:item/mech_case_2",
+    "layer3": "herovr:item/mech_case_3"
+  }
+}

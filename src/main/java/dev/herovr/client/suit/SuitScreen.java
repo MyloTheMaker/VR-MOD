@@ -164,7 +164,7 @@ public class SuitScreen extends AbstractContainerScreen<SuitMenu> {
             Look l = n < looks.size() ? looks.get(n) : null;
             boolean mine = l != null && now != null && (l.file != null ? SkinFiles.is(l.file, now) : l.skin.equals(now)), hover = l != null && has() && in(mx, my, LIST_X + 1, LIST_Y + i * ROW, LIST_W - 2, ROW);
             g.fill(x + LIST_X + 1, ry, x + LIST_X + LIST_W - 1, ry + ROW, mine ? 0xFF23586C : hover ? 0xFF24323D : PANEL);
-            if (l != null) g.drawString(font, font.plainSubstrByWidth(l.name.getString(), LIST_W - 12), x + LIST_X + 4, ry + 2, !has() ? 0xFF5A6872 : l.file != null ? 0xFFFFC46B : TEXT, false);
+            if (l != null) g.drawString(font, font.plainSubstrByWidth((n == 0 && menu.suit().getItem() instanceof dev.herovr.suit.MechItem ? Component.translatable("suit.herovr.own_plating") : l.name).getString(), LIST_W - 12), x + LIST_X + 4, ry + 2, !has() ? 0xFF5A6872 : l.file != null ? 0xFFFFC46B : TEXT, false);
         }
         if (looks.size() > ROWS) {
             int h = ROWS * ROW, bar = Math.max(6, h * ROWS / looks.size()), at = (h - bar) * scroll / (looks.size() - ROWS);

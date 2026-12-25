@@ -28,7 +28,7 @@ public final class FirstPersonArms {
         for (Side side : Side.values()) {
             int i = side.ordinal();
             LAST[i] = SHOW[i];
-            SHOW[i] += ((l.item(GearSlot.wrist(side)) != null || Anims.moves(p, side) ? 1 : 0) - SHOW[i]) * 0.4f;
+            SHOW[i] += ((l.item(GearSlot.wrist(side)) != null || dev.herovr.client.mech.MechLooks.on(p, side) || Anims.moves(p, side) ? 1 : 0) - SHOW[i]) * 0.4f;
         }
     }
 
@@ -44,8 +44,9 @@ public final class FirstPersonArms {
         float t = e.getPartialTick(), show = Mth.lerp(t, LAST[side.ordinal()], SHOW[side.ordinal()]);
         boolean moves = Anims.moves(p, side);
         // vanilla draws a bare main arm itself, and items in hand stay as they are unless this very arm is doing something
-        if (!moves && (!empty || Loadout.of(p).item(GearSlot.wrist(side)) == null && show < 0.05f)) return;
-        if (!moves && mainHand && Loadout.of(p).item(GearSlot.wrist(side)) == null) return;
+        boolean bare = Loadout.of(p).item(GearSlot.wrist(side)) == null && !dev.herovr.client.mech.MechLooks.on(p, side);
+        if (!moves && (!empty || bare && show < 0.05f)) return;
+        if (!moves && mainHand && bare) return;
         e.setCanceled(true);
         float[] a = Anims.firstPerson(p, side, t);
         float hidden = mainHand && empty ? 0 : 1 - show;

@@ -38,6 +38,7 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer p, float limbSwing, float limbAmount, float partial, float age, float headYaw, float headPitch) {
         Loadout l = SuitLooks.loadout(p);
+        if (!p.isInvisible() && !p.isSpectator()) dev.herovr.client.mech.MechLooks.layer(getParentModel(), pose, buffers, light, p, l, partial);
         if (p.isInvisible() || l.isBare() || !l.showsGear()) return;
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         // your own hands and face are drawn (or left out) separately when you look through your own eyes in VR
@@ -51,7 +52,7 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         for (GearSlot slot : GearSlot.values()) {
             ItemStack stack = l.gear(slot);
             if (slot.side != null || slot == GearSlot.SUIT || !(stack.getItem() instanceof GearItem)) continue;
-            if (slot == GearSlot.HEAD && ownEyes) continue;
+            if (slot == GearSlot.HEAD && ownEyes || l.builtIn(slot)) continue;
             if (stack.is(ModContent.HOVERBOARD.get()) && l.isOn(dev.herovr.ability.Abilities.HOVERBOARD)) continue; // it's under your feet
             pose.pushPose();
             switch (slot.type) {

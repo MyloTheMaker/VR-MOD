@@ -209,6 +209,7 @@ public final class PowerServer {
     public static void forget(ServerPlayer p) {
         TelekinesisAbility.forget(p);
         SetPowers.forget(p);
+        Mechs.forget(p);
         HeroMeter.forget(p);
         HeroAbilities.forget(p);
         STATES.remove(p.getUUID());

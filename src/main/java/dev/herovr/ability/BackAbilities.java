@@ -4,6 +4,7 @@ import dev.herovr.HeroVR;
 import dev.herovr.entity.PowerShot;
 import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.ModContent;
+import dev.herovr.gear.Loadout;
 import dev.herovr.gear.Side;
 import dev.herovr.net.Net;
 import dev.herovr.vr.Aim;
@@ -52,7 +53,8 @@ final class BackAbilities {
             if (p.onGround() || p.isInWater()) return;
             PowerServer.cushion(p, 60);
             boolean hard = SetPowers.velocity(p).y > 0.05 || SetPowers.speed(p) > 0.5;
-            for (int s = -1; s <= 1; s += 2) Fx.fly(p, hard ? ParticleTypes.FLAME : ParticleTypes.SMOKE, shoulder(p, s * 0.27, 0.65, 0.35), new Vec3(0, hard ? -0.25 : -0.08, 0));
+            boolean boots = Loadout.of(p).builtIn(dev.herovr.gear.GearSlot.BACK); // a mechanical suit has them in its boots
+            for (int s = -1; s <= 1; s += 2) Fx.fly(p, hard ? ParticleTypes.FLAME : ParticleTypes.SMOKE, boots ? p.position().add(Vec3.directionFromRotation(0, p.getYRot() + 90).scale(s * 0.13 * p.getScale())) : shoulder(p, s * 0.27, 0.65, 0.35), new Vec3(0, hard ? -0.25 : -0.08, 0));
             if (hard && p.tickCount % 5 == 0) Fx.sound(p, SoundEvents.FIRECHARGE_USE, 0.2f, 0.5f);
         }
     }

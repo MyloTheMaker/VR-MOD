@@ -42,7 +42,7 @@ public final class SuitLooks {
 
     /** A player's loadout for drawing: the real one, or just the suit on the Suits page. */
     public static Loadout loadout(Player p) {
-        return preview != null && p == Minecraft.getInstance().player ? Loadout.EMPTY.withGear(GearSlot.SUIT, preview) : Loadout.of(p);
+        return preview != null && p == Minecraft.getInstance().player ? Loadout.EMPTY.withGear(GearSlot.SUIT, preview).withOn(dev.herovr.ability.Abilities.SUIT_UP, true) : Loadout.of(p);
     }
 
     /** From the skin mixin: the suit's skin, or null to keep their own. */
@@ -50,6 +50,7 @@ public final class SuitLooks {
     public static PlayerSkin skin(AbstractClientPlayer p) {
         Loadout l = loadout(p);
         if (l.isOn(dev.herovr.ability.Abilities.SHADE_FORM)) return of(HeroVR.id("textures/suit/shade.png"), false);
+        if (l.armored()) return null; // that goes over you, see client/mech
         return l.suited() ? resolve(SuitItem.data(l.own(GearSlot.SUIT)).skin()) : null;
     }
 
@@ -59,7 +60,7 @@ public final class SuitLooks {
 
     /** Null while it isn't here yet (or if it's your own). */
     @Nullable
-    static PlayerSkin resolve(String skin) {
+    public static PlayerSkin resolve(String skin) {
         if (skin.startsWith("herovr:")) {
             String name = skin.substring(7);
             return SuitSkins.BUILT_IN.contains(name) ? of(HeroVR.id("textures/suit/" + name + ".png"), false) : null;
