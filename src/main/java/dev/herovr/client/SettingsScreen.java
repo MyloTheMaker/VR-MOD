@@ -14,7 +14,7 @@ import java.util.Locale;
 
 /** HeroVR's settings: click a switch, drag a slider, right-click for the default. A new one is a line in ROWS and two in the language file. */
 public class SettingsScreen extends Screen {
-    private static final int W = 270, H = 214, TOP = 24, ROW = 15, EDGE = 0xFF2B8FB0, PANEL = 0xFF0F1419, LINE = 0xFF2C3A46;
+    private static final int W = 270, H = 226, TOP = 24, ROW = 15, EDGE = 0xFF2B8FB0, PANEL = 0xFF0F1419, LINE = 0xFF2C3A46;
 
     /** value null = a heading. Sliders show their value times "times". */
     private record Row(String key, ModConfigSpec.ConfigValue<?> value, double min, double max, double step, double times, String unit) {
@@ -57,7 +57,7 @@ public class SettingsScreen extends Screen {
     @Override public void onClose() { minecraft.setScreen(back); }
     @Override public void removed() { HeroConfig.SPEC.save(); }
 
-    private int shown() { return (H - TOP - 34) / ROW; }
+    private int shown() { return (H - TOP - 44) / ROW; }
     private boolean in(double mx, double my, int x, int y, int w, int h) { return mx >= left + x && mx < left + x + w && my >= top + y && my < top + y + h; }
 
     private int rowAt(double mx, double my) {
@@ -105,9 +105,9 @@ public class SettingsScreen extends Screen {
             g.fill(x + W - 9, y + TOP, x + W - 6, y + TOP + h, PANEL);
             g.fill(x + W - 9, y + TOP + at, x + W - 6, y + TOP + at + bar, EDGE);
         }
-        g.fill(x, y + H - 32, x + W, y + H - 31, LINE);
+        g.fill(x, y + H - 42, x + W, y + H - 41, LINE);
         Component help = over >= 0 && ROWS.get(over).value != null ? Component.translatable("setting.herovr." + ROWS.get(over).key + ".desc") : Component.translatable("setting.herovr.help");
-        int ty = y + H - 26;
+        int ty = y + H - 36;
         for (var l : font.split(help, W - 18)) { g.drawString(font, l, x + 9, ty, 0xFF9FB0BA, false); ty += 10; }
     }
 

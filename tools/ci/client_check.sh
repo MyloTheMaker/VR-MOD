@@ -62,13 +62,14 @@ if [ "$MODE" = flat ]; then
   mobs; pick 6 9; hold b; sleep 0.1; up b; sleep 1; shot 31-well; sleep 1; pick 2 9; hold b; sleep 0.1; up b; sleep 1; shot 32-starfall; sleep 1.5
   rcon "tp Tester 0 -30 -40 0 0"; pick 3 9 1; xdotool key F5; hold space; sleep 0.3; up space; hold w; hold Control_L; sleep 1.2; shot 33-comet; rcon "data get entity Tester Pos"; up w; up Control_L; sleep 1; shot 34-hover; rcon "data get entity Tester Pos"; xdotool key F5; xdotool key F5
   wear blaze_wings; rcon "clear Tester" "tp Tester 0 0 -80 0 20"; pick 3 9 1; xdotool key F5; hold w; sleep 1.5; shot 35-glide; rcon "data get entity Tester Pos"; sleep 1; hold space; sleep 0.15; shot 36-flap; up space; up w; rcon "data get entity Tester Pos" "data get entity Tester neoforge:attachments"
-  xdotool key F5; xdotool key F5; pick 3 9 1; sleep 1
+  f5() { xdotool key F5; sleep 0.6; }
+  f5; f5; pick 3 9 1; sleep 1; shot 60-first-person
   # shadows
   for g in umbral_gauntlet; do wear $g; done; mobs; hold b; sleep 0.75; shot 61-engulf; sleep 0.5; shot 61-falling; sleep 1.2; up b; rcon "tp Tester 0 -57 1 0 35"; sleep 0.3; shot 62-shadows; rcon "tp Tester 0 -60 1 0 10"; sleep 0.5
   xdotool key r; sleep 0.8; shot 63-wheel; xdotool key Escape; sleep 0.3
   # settings, wall climbing, flips
   xdotool key o; sleep 1; xdotool mousemove 560 280; sleep 0.3; shot 41-settings; click 845 296; shot 42-flips-on; xdotool key Escape; sleep 0.5; grep -A1 -i flips run/config/herovr-client.toml
-  for g in web_shooter web_shooter; do wear $g; done; rcon "clear Tester" "tp Tester 6.6 -60 30 -90 0"; sleep 1; hold w; hold space; sleep 1.6; shot 43-climb; xdotool key F5; sleep 0.4; shot 43-climb-3rd; xdotool key s; rcon "data get entity Tester Pos"; xdotool key F5; xdotool key F5; up w; up space; sleep 2
+  for g in web_shooter web_shooter; do wear $g; done; rcon "clear Tester" "tp Tester 6.6 -60 30 -90 0"; sleep 1; hold w; hold space; sleep 1.6; shot 43-climb; f5; shot 43-climb-3rd; rcon "data get entity Tester Pos"; f5; f5; up w; up space; sleep 2
   xdotool key r; sleep 0.8; shot 44-wheel; xdotool key Escape; sleep 0.4
   for t in 1 2; do
     rcon "tp Tester 0 -40 16 0 -30"; sleep 0.15; hold v; hold b
