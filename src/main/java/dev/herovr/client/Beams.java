@@ -36,6 +36,8 @@ public final class Beams {
 
     public static void add(Vec3 from, Vec3 to, int color, float width, int life) { FLASHES.add(new Flash(from, to, color, width, Math.max(1, life))); }
 
+    private static boolean dark(int c) { return (c >> 16 & 255) + (c >> 8 & 255) + (c & 255) < 90; }
+
     static void tick() { FLASHES.removeIf(f -> ++f.age >= f.life); }
     static void clear() { FLASHES.clear(); }
 
@@ -62,7 +64,7 @@ public final class Beams {
             if (left <= 0) continue;
             int a = (int) ((f.color >>> 24) * left);
             ribbon(vc, m, cam, f.from, f.to, f.width * (0.5f + 0.5f * left), (a << 24) | (f.color & 0xFFFFFF));
-            ribbon(vc, m, cam, f.from, f.to, f.width * 0.4f * left, (a << 24) | 0xFFFFFF);
+            ribbon(vc, m, cam, f.from, f.to, f.width * 0.4f * left, (a << 24) | (dark(f.color) ? 0 : 0xFFFFFF)); // darkness has no bright middle
         }
     }
 

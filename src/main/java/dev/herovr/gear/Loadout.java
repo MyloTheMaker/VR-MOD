@@ -80,8 +80,8 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
     /** Wearing a super suit, and suited up. */
     public boolean suited() { return own(GearSlot.SUIT).getItem() instanceof SuitItem && on.contains(Abilities.SUIT_UP.id); }
 
-    /** Should this gear be drawn? A suit can hide it. */
-    public boolean showsGear() { return !suited() || SuitItem.data(own(GearSlot.SUIT)).showGear(); }
+    /** Should this gear be drawn? A suit can hide it, and a shade is only a shape. */
+    public boolean showsGear() { return !on.contains(Abilities.SHADE_FORM.id) && (!suited() || SuitItem.data(own(GearSlot.SUIT)).showGear()); }
 
     /** What is really in the slot. */
     public ItemStack own(GearSlot slot) {

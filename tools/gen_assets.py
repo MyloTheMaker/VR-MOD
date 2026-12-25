@@ -152,6 +152,9 @@ worn("comet_mantle", DARK, box([3.6, -12, 8], [12.4, 8, 8.5], "a"), box([3, 6.6,
 worn("nebula_glove", DARK, box([5.6, 5.3, 5.6], [10.4, 10, 10.4], "a"), box([5.3, 10, 5.3], [10.7, 11.2, 10.7], "b"), box([5, 7.9, 5], [11, 8.4, 11], "b"), turned(box([6.9, 6.6, 4.3], [9.1, 8.8, 5.6], "c"), "z", 45, (8, 7.7, 5)), box([7, 5, 7], [9, 5.4, 9], "c"),
      *[box([x, 10.3, 5.1], [x + .5, 10.9, 5.5], "c") for x in (6, 7.75, 9.5)])
 
+worn("umbral_gauntlet", (12, 10, 16), box([5.6, 5.2, 5.6], [10.4, 9.4, 10.4], "a"), box([5.2, 9.4, 5.2], [10.8, 12.8, 10.8], "a"), box([5, 11.8, 5], [11, 12.4, 11], "b"), disc(8, 10.4, 3.4, 4.5, 5.3, "b"), disc(8, 10.4, 2, 4.2, 5, "d"),
+     *[turned(box([x, 11.6, z], [x + .8, 14.6, z + .8], "b"), "x", a) for x in (5.6, 7.6, 9.6) for z, a in ((4.6, -22.5), (10.6, 22.5))], *[box([x, 4.6, 5.2], [x + .7, 6.4, 5.9], "c") for x in (5.8, 7, 8.3, 9.5)])
+
 # ---------------------------------------------------------------- inventory icons: layer 0 keeps its colors, 1 to 3 are tinted
 def icon(name, fn):
     none = (0, 0, 0, 0)
@@ -257,7 +260,11 @@ def pack(d, p, s, g, k):
     for x in (1, 11): d.rectangle([x, 3, x + 3, 11], fill=shade(p, .9)); d.rectangle([x, 2, x + 3, 3], fill=s); d.rectangle([x + 1, 12, x + 2, 12], fill=k(DARK)); d.rectangle([x + 1, 13, x + 2, 14], fill=g)
 def circlet(d, p, s, g, k):
     d.arc([0, 4, 15, 14], 0, 360, fill=p); d.arc([0, 5, 15, 15], 20, 160, fill=p); d.polygon([(7, 1), (8, 1), (9, 5), (13, 6), (9, 8), (8, 12), (7, 12), (6, 8), (2, 6), (6, 5)], fill=p); d.rectangle([6, 5, 9, 8], fill=g); d.point([(1, 10), (14, 10)], fill=s)
-SETS = dict(volt_goggles=goggles, dynamo_belt=dynamo, shock_gauntlet=gauntlet("shock"), ember_mask=emask, blaze_wings=wings, flame_gauntlet=gauntlet("flame"), tide_mask=tmask, current_belt=cbelt, tide_gauntlet=gauntlet("tide"),
+def umbral(d, p, s, g, k):
+    d.rectangle([4, 5, 11, 9], fill=p); d.polygon([(3, 9), (12, 9), (13, 14), (2, 14)], fill=p)
+    for x, y in ((4, 2), (6, 1), (8, 1), (10, 2)): d.rectangle([x, y, x + 1, 5], fill=shade(p, 1.1)); d.point((x, y), fill=g)
+    d.line([(3, 10), (12, 10)], fill=s); d.ellipse([5, 9, 10, 14], fill=s); d.ellipse([6, 10, 9, 13], fill=k((6, 4, 10))); d.line([(2, 14), (3, 12)], fill=s); d.line([(13, 14), (12, 12)], fill=s)
+SETS = dict(umbral_gauntlet=umbral, volt_goggles=goggles, dynamo_belt=dynamo, shock_gauntlet=gauntlet("shock"), ember_mask=emask, blaze_wings=wings, flame_gauntlet=gauntlet("flame"), tide_mask=tmask, current_belt=cbelt, tide_gauntlet=gauntlet("tide"),
             dusk_hood=hood, shadow_cape=cape(False), moon_launcher=gauntlet("moon"), bulwark_helm=helm, jump_pack=pack, barrier_gauntlet=gauntlet("barrier"), star_circlet=circlet, comet_mantle=cape(True), nebula_glove=gauntlet("nebula"))
 for n, f in SETS.items(): icon(n, f)
 moon = Image.new("RGBA", (16, 16)); d = ImageDraw.Draw(moon)
@@ -436,6 +443,13 @@ def g_comet(d):
 def g_starfall(d):
     for x, y, q in ((40, 34, 24), (88, 50, 28), (46, 88, 22)): spark(d, x, y, q, W); d.line([(x + q * .5, y - q * .6), (x + q * 1.2, y - q * 1.5)], fill=V, width=6)
     d.line([(14, 118), (114, 118)], fill=B, width=8)
+def g_engulf(d):
+    k = (34, 26, 48, 255); d.ellipse([10, 82, 118, 122], fill=(20, 14, 30, 255), outline=V, width=5); dot(d, 64, 26, 15, W); d.polygon([(46, 44), (82, 44), (88, 84), (76, 102), (52, 102), (40, 84)], fill=W); d.polygon([(41, 78), (87, 78), (84, 104), (44, 104)], fill=k)
+def g_release(d):
+    d.ellipse([10, 96, 118, 124], fill=(20, 14, 30, 255), outline=V, width=5); dot(d, 64, 46, 13, W); d.rounded_rectangle([51, 60, 77, 106], 8, fill=W)
+    for x in (24, 104): arrow(d, (x, 86), (x, 48), V, 9, 20)
+def g_shade(d):
+    dot(d, 64, 38, 25, W); d.rounded_rectangle([26, 66, 102, 122], 18, fill=W); dot(d, 64, 38, 19, (18, 14, 26, 255)); d.rounded_rectangle([33, 73, 95, 122], 13, fill=(18, 14, 26, 255))
 def g_gear(d):
     for i in range(8):
         t = i * math.pi / 4; d.line([(64 + 34 * math.cos(t), 64 + 34 * math.sin(t)), (64 + 54 * math.cos(t), 64 + 54 * math.sin(t))], fill=W, width=18)
@@ -444,7 +458,7 @@ def g_powers(d):
     d.arc([22, 26, 106, 110], -55, 235, fill=W, width=13); d.line([(64, 12), (64, 62)], fill=C, width=13)
 for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_yank, repulsor_blast=g_blast, repulsor_thrust=g_thrust, shield_throw=g_shield,
                  power_punch=g_punch, thunderclap=g_clap, telekinesis=g_tele, cast=g_cast, read_tome=g_read,
-                 suit_up=g_suit,
+                 suit_up=g_suit, engulf=g_engulf, release_shadows=g_release, shade_form=g_shade,
                  chain_lightning=g_chain, volt_dash=g_vdash, super_speed=g_speed, overclock=g_overclock, flame_stream=g_stream, flame_nova=g_nova, blaze_glide=g_glide, flame_aura=g_aura,
                  water_jet=g_jet, tidal_wave=g_wave, torrent=g_torrent, sonar=g_sonar, moon_disc=g_disc, smoke_bomb=g_smoke, shadow_step=g_step, vanish=g_vanish,
                  barrier=g_barrier, fissure=g_fissure, rocket_leap=g_leap, fortify=g_fortify, star_shot=g_sshot, gravity_well=g_well, comet_flight=g_comet, starfall=g_starfall,
@@ -543,6 +557,8 @@ def stardust():  # night blue, scattered stars, silver trim
     s.limbs(ARMS, S2, 7); s.limbs(ARMS, V2, 8, 9, 10, 11); s.limbs(LEGS, S2, 8); s.limbs(LEGS, V2, 9, 10, 11)
     s.save()
 for f in (dusk, voltage, riptide, ember, bulwark, stardust): f()
+# shade form: only a shape
+sh = Skin("shade"); [sh.fill(q, (3, 2, 5)) for q in ("head", "body") + ARMS + LEGS]; sh.save()
 
 # ---------------------------------------------------------------- recipes: the bench on a crafting table, everything else on the bench
 js(f"{D}/recipe/heros_bench.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["IRI", "ICI", "I I"],
@@ -576,6 +592,7 @@ make("barrier_gauntlet", iron_ingot=8, emerald=2, amethyst_shard=4, diamond=1)
 make("star_circlet", gold_ingot=4, amethyst_shard=6, diamond=2, ghast_tear=1)
 make("comet_mantle", wool=6, amethyst_shard=6, phantom_membrane=4, ender_eye=2)
 make("nebula_glove", leather=2, amethyst_shard=8, ender_eye=2, diamond=2)
+make("umbral_gauntlet", obsidian=6, ink_sac=8, echo_shard=1, diamond=2)
 make("super_suit", wool=8, iron_ingot=6, diamond=2, amethyst_shard=4)
 make("spell_tome", book=1, lapis_lazuli=8, amethyst_shard=4, gold_ingot=2)
 
@@ -589,6 +606,7 @@ adv("root", "heros_bench", criteria={"done": {"trigger": "minecraft:inventory_ch
 adv("suit_up", "sense_mask", "root")
 adv("paint", "minecraft:magenta_dye", "root")
 adv("super_suit", "super_suit", "suit_up", "goal")
+adv("shadows", "umbral_gauntlet", "suit_up", "goal")
 adv("full_set", "star_circlet", "suit_up", "goal")
 adv("swing", "web_shooter", "suit_up")
 adv("landing", "minecraft:mace", "swing", "goal")

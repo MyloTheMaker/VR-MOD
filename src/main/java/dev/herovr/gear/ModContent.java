@@ -78,6 +78,9 @@ public final class ModContent {
     public static final DeferredItem<GearItem> TOME = ITEMS.registerItem("spell_tome", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.TOME, new GearColors(0x78323C, 0xD6AA46, 0xBE78FF), Abilities.CAST, Abilities.READ_TOME));
 
+    public static final DeferredItem<GearItem> UMBRAL_GAUNTLET = ITEMS.registerItem("umbral_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.WRIST, new GearColors(0x141218, 0x2C2636, 0x6A5A8C), Abilities.ENGULF, Abilities.RELEASE_SHADOWS, Abilities.SHADE_FORM));
+
     // ---- sets: head, back or belt, wrist. Abilities are in ability/(set)Abilities ----
     public static final DeferredItem<GearItem> VOLT_GOGGLES = ITEMS.registerItem("volt_goggles", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x282A32, 0xF6CE30, 0xFFE94A), Abilities.OVERCLOCK).in(GearSet.VOLTAGE));
@@ -138,6 +141,10 @@ public final class ModContent {
     // ---- the rest ----
     public static final Supplier<AttachmentType<Loadout>> LOADOUT = ATTACHMENTS.register("loadout", () ->
         AttachmentType.builder(() -> Loadout.EMPTY).serialize(Loadout.CODEC).copyOnDeath().sync(Loadout.STREAM_CODEC).build());
+
+    /** On creatures that have been turned into a shadow. */
+    public static final Supplier<AttachmentType<dev.herovr.ability.Shadowed>> SHADOWED = ATTACHMENTS.register("shadowed", () ->
+        AttachmentType.<dev.herovr.ability.Shadowed>builder(() -> new dev.herovr.ability.Shadowed(0, 0, 0, net.minecraft.Util.NIL_UUID)).serialize(dev.herovr.ability.Shadowed.CODEC).sync(dev.herovr.ability.Shadowed.STREAM_CODEC).build());
 
     public static final Supplier<MenuType<GearMenu>> GEAR_MENU = MENUS.register("gear", () ->
         new MenuType<>(GearMenu::new, FeatureFlags.VANILLA_SET));

@@ -69,6 +69,7 @@ public final class SetPowers {
                 return;
             }
             if (l.isOn(Abilities.FLAME_AURA) && e.getSource().getDirectEntity() instanceof LivingEntity by && by != p) by.igniteForSeconds(5);
+            if (UmbralAbilities.dark(p) && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setAmount(e.getAmount() * 0.5f);
             if (GearSet.BULWARK.worn(l) && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setAmount(e.getAmount() * 0.7f);
         }
         if (e.getSource().getEntity() instanceof ServerPlayer p && e.getEntity() != p) {
@@ -84,9 +85,9 @@ public final class SetPowers {
         }
     }
 
-    /** Nobody finds a vanished player. */
+    /** Nobody finds a vanished player, and a shade in the dark only from close by. */
     public static void target(LivingChangeTargetEvent e) {
-        if (e.getNewAboutToBeSetTarget() instanceof ServerPlayer p && Loadout.of(p).isOn(Abilities.VANISH)) e.setCanceled(true);
+        if (e.getNewAboutToBeSetTarget() instanceof ServerPlayer p && (Loadout.of(p).isOn(Abilities.VANISH) || UmbralAbilities.dark(p) && e.getEntity().distanceTo(p) > 8)) e.setCanceled(true);
     }
 
     public static void forget(ServerPlayer p) { MOVED.remove(p.getUUID()); }

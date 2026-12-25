@@ -43,6 +43,10 @@ public final class Abilities {
     public static final Ability SHRINK = register(new SizeAbility(HeroVR.id("shrink"), 0.3f));
     public static final Ability GROW = register(new SizeAbility(HeroVR.id("grow"), 2.5f));
 
+    // umbral gauntlet
+    public static final Ability ENGULF = register(new UmbralAbilities.Engulf());
+    public static final Ability RELEASE_SHADOWS = register(new UmbralAbilities.Release());
+    public static final Ability SHADE_FORM = register(new UmbralAbilities.Shade());
     // ---- the gear sets
     public static final Ability CHAIN_LIGHTNING = register(new VoltageAbilities.Chain());
     public static final Ability VOLT_DASH = register(new VoltageAbilities.Dash());

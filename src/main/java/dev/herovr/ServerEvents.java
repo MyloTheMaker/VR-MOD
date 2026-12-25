@@ -40,12 +40,17 @@ public final class ServerEvents {
     /** The arm shield: hold it up towards whatever is hitting you. */
     @SubscribeEvent
     public static void hurt(LivingIncomingDamageEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p && ShieldBlock.blocks(p, e.getSource())) e.setCanceled(true);
+        if (dev.herovr.ability.Shadowed.spared(e)) e.setCanceled(true);
+        else if (e.getEntity() instanceof ServerPlayer p && ShieldBlock.blocks(p, e.getSource())) e.setCanceled(true);
         else SetPowers.hurt(e);
     }
 
     @SubscribeEvent
     public static void target(LivingChangeTargetEvent e) { SetPowers.target(e); }
+
+    /** On both sides. */
+    @SubscribeEvent
+    public static void shadows(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) { dev.herovr.ability.Shadowed.tick(e); }
 
     @SubscribeEvent
     public static void later(ServerTickEvent.Post e) { Later.tick(); }

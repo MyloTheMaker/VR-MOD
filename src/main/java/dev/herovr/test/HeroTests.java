@@ -9,7 +9,9 @@ import dev.herovr.ability.PowerServer;
 import dev.herovr.ability.Recoil;
 import dev.herovr.ability.SetPowers;
 import dev.herovr.ability.ShieldBlock;
+import dev.herovr.ability.Shadowed;
 import dev.herovr.ability.StrengthAbilities;
+import dev.herovr.ability.UmbralAbilities;
 import dev.herovr.bench.BenchMenu;
 import dev.herovr.bench.BenchRecipe;
 import dev.herovr.entity.ShieldEntity;
@@ -494,6 +496,25 @@ public final class HeroTests {
         });
         h.runAfterDelay(80, () -> {
             h.assertTrue(z.getZ() < from - 0.5, "pulled towards the well, moved " + (z.getZ() - from));
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void peopleBecomeShadowsAndComeBack(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.UMBRAL_GAUNTLET.toStack());
+        LivingEntity z = target(h, p, 5);
+        h.assertTrue(UmbralAbilities.take(p, Side.RIGHT, new dev.herovr.vr.Aim(p.getEyePosition(), AHEAD), z), "taken");
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(Shadowed.of(z) != null && Shadowed.of(z).amount(h.getLevel().getGameTime()) == 1, "flat on the ground by now");
+            z.invulnerableTime = 0;
+            h.assertFalse(z.hurt(p.damageSources().playerAttack(p), 5), "shadows can't be hurt");
+            PowerServer.use(p, Abilities.RELEASE_SHADOWS.id, Side.RIGHT, true, p.getEyePosition(), AHEAD);
+        });
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(Shadowed.of(z) == null && !z.hasData(ModContent.SHADOWED), "and back");
+            h.assertTrue(z.getHealth() == z.getMaxHealth() && z.hurt(p.damageSources().playerAttack(p), 5), "unharmed until now");
             h.succeed();
         });
     }

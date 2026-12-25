@@ -5,6 +5,7 @@ Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 ## [0.5.0]
 ### Added
 - **Six gear sets**, one to go with each built-in suit skin: Voltage, Ember, Riptide, Dusk, Bulwark and Stardust. Each has something for the head, the back or belt, and a wrist: 18 new gadgets with 24 new powers.
+- **Umbral Gauntlet:** sweep your hand over people to turn them into shadows on the ground, let them go again, or go all black yourself.
 - Wearing all three pieces of a set gives its **bonus**. Pieces merged into a Super Suit count.
 - The Hero's Bench has pages: single gadgets first, then one set per row. Hovering shows what a gadget can do.
 - Powers with a longer wait show it on their icon beside the hotbar.

@@ -345,5 +345,16 @@
   "herovr.configuration.vrSwingTilt": "Lean while swinging (VR)",
   "herovr.configuration.vrSwingTiltAmount": "How far you lean (VR)",
   "herovr.configuration.swingFlips": "Flips",
-  "herovr.configuration.vrGripGrabs": "Grip grabs (VR)"
+  "herovr.configuration.vrGripGrabs": "Grip grabs (VR)",
+  "item.herovr.umbral_gauntlet": "Umbral Gauntlet",
+  "ability.herovr.engulf": "Engulf",
+  "ability.herovr.engulf.desc": "Hold out your hand and sweep it over them. They turn into shadows on the ground.",
+  "ability.herovr.release_shadows": "Release Shadows",
+  "ability.herovr.release_shadows.desc": "Everyone you turned into a shadow gets up again.",
+  "ability.herovr.shade_form": "Shade Form",
+  "ability.herovr.shade_form.desc": "Become an all-black shape. In the dark you're hard to notice and take half damage.",
+  "message.herovr.enough_shadows": "You can't hold any more shadows",
+  "message.herovr.released": "Released %s",
+  "advancement.herovr.shadows": "Lights Out",
+  "advancement.herovr.shadows.desc": "Turn someone into a shadow with the Umbral Gauntlet"
 }

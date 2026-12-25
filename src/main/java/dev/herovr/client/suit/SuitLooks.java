@@ -49,6 +49,7 @@ public final class SuitLooks {
     @Nullable
     public static PlayerSkin skin(AbstractClientPlayer p) {
         Loadout l = loadout(p);
+        if (l.isOn(dev.herovr.ability.Abilities.SHADE_FORM)) return of(HeroVR.id("textures/suit/shade.png"), false);
         return l.suited() ? resolve(SuitItem.data(l.own(GearSlot.SUIT)).skin()) : null;
     }
 

@@ -173,6 +173,15 @@ public final class Anims {
                 .key(16).key(23).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
         register(Abilities.COMET_FLIGHT, null,
             Clip.start().key(4).arm(16, 0, 12).other(16, 0, 12).fp(0.06f, -0.18f, 0.08f, 0, 0, -6).fpOther(0.06f, -0.18f, 0.08f, 0, 0, -6).key(9).arm(-174, 0, 0).legs(8, -4).fp(-0.12f, 0.44f, -0.34f, 4, 0, 0).key(15).key(22).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        // ---- shadows: a slow, open hand reaching out; a lift of both; a head bowed into the dark
+        register(Abilities.ENGULF,
+            Clip.start().key(6).arm(-82, -6, 4).other(6, 0, 10).fp(-0.16f, 0.2f, -0.36f, -4, 6, 16).key(18).arm(-86, 4, 2).fp(-0.12f, 0.215f, -0.38f, -7, 2, 10).key(30).arm(-82, -6, 4).fp(-0.16f, 0.2f, -0.36f, -4, 6, 16).loop(6).aims(),
+            Clip.start().arm(-82, -6, 4).fp(-0.16f, 0.2f, -0.36f, -4, 6, 16).key(3).arm(-70, -20, 0).fp(-0.22f, 0.1f, -0.2f, 12, 14, 24).key(14).arm(0, 0, 0).fp(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.RELEASE_SHADOWS, null,
+            Clip.start().key(4).arm(-30, 0, 10).other(-30, 0, 10).fp(0, -0.12f, -0.2f, -14, 0, 0).fpOther(0, -0.12f, -0.2f, -14, 0, 0).key(13).arm(-112, 12, 14).other(-112, 12, 14).fp(0.05f, 0.36f, -0.34f, 16, -4, -6).fpOther(0.05f, 0.36f, -0.34f, 16, -4, -6)
+                .key(18).key(26).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        register(Abilities.SHADE_FORM, null,
+            Clip.start().key(6).arm(-120, -30, 0).other(-120, -30, 0).fp(-0.3f, 0.34f, 0, 14, 20, 16).fpOther(-0.3f, 0.34f, 0, 14, 20, 16).key(12).key(20).arm(8, 0, 14).other(8, 0, 14).fp(0.05f, -0.1f, 0, 0, 0, -6).fpOther(0.05f, -0.1f, 0, 0, 0, -6).key(27).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
         // ---- body gear, on and off
         register(Abilities.LEVITATE, null,
             Clip.start().key(5).arm(-20, -20, 4).other(-20, -20, 4).fp(-0.12f, -0.1f, 0.05f, 0, 0, 0).fpOther(-0.12f, -0.1f, 0.05f, 0, 0, 0)
