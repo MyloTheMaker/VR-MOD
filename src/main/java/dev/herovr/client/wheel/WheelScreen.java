@@ -111,6 +111,9 @@ public class WheelScreen extends Screen {
     }
 
     private void done() {
+        var win = minecraft.getWindow();
+        hover = at(minecraft.mouseHandler.xpos() * win.getGuiScaledWidth() / win.getScreenWidth(),
+            minecraft.mouseHandler.ypos() * win.getGuiScaledHeight() / win.getScreenHeight());
         pick(Side.values());
         onClose();
     }

@@ -63,6 +63,7 @@ public final class Swing {
         for (Line l : LINES) l.pts.clear();
         OTHERS.clear();
         turnRate = 0;
+        zipTo = null;
     }
 
     private static BlockHitResult ray(LocalPlayer p, Vec3 from, Vec3 dir, double range) {
@@ -131,14 +132,34 @@ public final class Swing {
         dev.herovr.client.Beams.add(PowerInput.aim(p, side).pos(), a, 0xFFF2F4FA, 0.03f, 8);
         launch(p, a);
         VRClient.rumble(side, 0.12f, 1f);
-        Flight.coast();
     }
 
+    /** Where a zip is headed (null = not zipping), how fast, and for how long. */
+    private static Vec3 zipTo;
+    private static double zipSpeed;
+    private static int zipTicks;
+
     private static void launch(LocalPlayer p, Vec3 at) {
-        Vec3 to = at.subtract(p.getEyePosition());
-        double d = to.length();
-        p.setDeltaMovement(p.getDeltaMovement().scale(0.35).add(to.normalize().scale(Math.min(HeroConfig.SWING_MAX_SPEED.get(), 0.9 + d * 0.085))).add(0, 0.35, 0));
+        zipTo = at;
+        zipSpeed = Math.min(HeroConfig.SWING_MAX_SPEED.get(), 1.1 + at.distanceTo(p.getEyePosition()) * 0.05);
+        zipTicks = 0;
+        if (p.onGround()) p.setDeltaMovement(p.getDeltaMovement().add(0, 0.42, 0));
         p.playSound(SoundEvents.CROSSBOW_SHOOT, 0.8f, 1.6f);
+    }
+
+    /** Straight at the target, then a little hop with most of the speed gone, so you land there instead of flying past. */
+    private static void zipping(LocalPlayer p) {
+        Vec3 to = zipTo.subtract(p.getEyePosition());
+        double d = to.length();
+        boolean there = d < 1.5 + zipSpeed * 0.8, stuck = zipTicks > 3 && (p.horizontalCollision || p.onGround());
+        if (there || stuck || ++zipTicks > 60) {
+            zipTo = null;
+            Vec3 v = p.getDeltaMovement();
+            p.setDeltaMovement(v.x * 0.25, there || stuck ? 0.45 : v.y * 0.5, v.z * 0.25);
+            return;
+        }
+        p.setDeltaMovement(to.scale(zipSpeed / d));
+        p.fallDistance = 0;
     }
 
     private static double caught(Line l) {
@@ -176,7 +197,12 @@ public final class Swing {
     }
 
     public static void tick(LocalPlayer p) {
-        if (!swinging()) { turnRate *= 0.7f; return; }
+        if (!swinging()) {
+            turnRate *= 0.7f;
+            if (zipTo != null) zipping(p);
+            return;
+        }
+        zipTo = null;
         double momentum = HeroConfig.SWING_MOMENTUM.get(), max = HeroConfig.SWING_MAX_SPEED.get();
         Vec3 eye = p.getEyePosition();
         Vec3 v = p.getDeltaMovement();
@@ -285,7 +311,7 @@ public final class Swing {
             p.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.5f);
         }
         VRClient.rumble(side, 0.05f, 0.5f);
-        Flight.coast();
+        if (zipTo == null) Flight.coast();
         drop(p, l);
     }
 }
