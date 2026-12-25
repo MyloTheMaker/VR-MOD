@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/hoverboard",
+    "layer1": "herovr:item/hoverboard_1",
+    "layer2": "herovr:item/hoverboard_2",
+    "layer3": "herovr:item/hoverboard_3"
+  }
+}

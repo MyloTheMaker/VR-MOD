@@ -59,6 +59,7 @@ public final class HeroVRClient {
                 case Net.Holding h -> { if (someone(h.entityId()) instanceof Player o) Anims.hold(o, h.side(), h.ability().map(Abilities::get).orElse(null)); }
                 case Net.Acted a -> { if (someone(a.entityId()) instanceof Player o && Abilities.get(a.ability()) != null) Anims.act(o, a.side(), Abilities.get(a.ability())); }
                 case Net.Show x -> Shows.receive(x);
+                case Net.Scan x -> dev.herovr.client.holo.Holograms.scan(x.ores());
                 case Net.Rune x -> dev.herovr.client.magic.Runes.add(x);
                 case Net.Meter m -> { dev.herovr.ability.HeroMeter.mine = m.value(); dev.herovr.ability.HeroMeter.left = m.surge(); }
                 case Net.Turn t -> VRClient.turn(t.degrees());
@@ -102,7 +103,7 @@ public final class HeroVRClient {
         game.addListener((ViewportEvent.ComputeCameraAngles e) -> { BodyMotion.camera(e); Shake.camera(e); });
         game.addListener((RenderArmEvent e) -> GearRender.firstPerson(e));
         game.addListener((net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> e) -> ShadowLooks.render(e));
-        game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> clear());
+        game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { clear(); dev.herovr.client.holo.Waypoints.clear(); });
         game.addListener((ClientPlayerNetworkEvent.Clone e) -> clear());
         game.addListener((ComputeFovModifierEvent e) -> {
             // running that fast would stretch the view all the way
@@ -126,6 +127,8 @@ public final class HeroVRClient {
         Hud.clear();
         Cooling.clear();
         Shows.clear();
+        TechLooks.clear();
+        dev.herovr.client.holo.Holograms.clear();
         dev.herovr.client.magic.Runes.clear();
         Comic.clear();
         Trails.clear();
@@ -157,6 +160,8 @@ public final class HeroVRClient {
         Beams.tick();
         Hud.tick();
         Shows.tick();
+        TechLooks.tick();
+        dev.herovr.client.holo.Holograms.tick(mc.player);
         dev.herovr.client.magic.Runes.tick();
         Comic.tick();
         Trails.tick(mc);
@@ -227,6 +232,9 @@ public final class HeroVRClient {
             dev.herovr.client.magic.Runes.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             Shows.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             Comic.render(e.getPoseStack(), buffers, e.getCamera(), partial);
+            TechLooks.render(e.getPoseStack(), buffers, e.getCamera(), partial);
+            buffers.endBatch();
+            dev.herovr.client.holo.Holograms.render(e.getPoseStack(), buffers, e.getCamera(), mc.player, partial);
             Drawing.render(e.getPoseStack(), buffers, e.getCamera(), mc.player, partial);
             GearRender.vrHands(mc.player, e.getPoseStack(), buffers);
             buffers.endBatch();

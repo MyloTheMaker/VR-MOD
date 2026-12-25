@@ -25,6 +25,9 @@ server and the players' games.
 - **Grip in VR:** with a web shooter on, the trigger shoots and the grip holds. Grip while a web is out and you can let go of the trigger. Grab the other hand's web to pull yourself up it, hand over hand. Grip a wall to climb it, and pull hard as you let go to jump off.
 - **Lean and flips** are off by default; turn them on in the settings. Leaning tilts your whole view with a swing in VR. With flips on, enough speed takes you over the top, upside down, and letting go halfway finishes the somersault.
 - **Hero meter:** hits fill the bar beside the hotbar. A surge lasts 15 seconds: more damage, recharging twice as fast, and it heals you a bit to start with.
+- **Holograms:** the Holo Watch has a radar, a 3D map and waypoints (point at a spot to mark it, at a mark to take it away). The Tactical Visor has a display and a target scanner. In VR look at your watch; on a flat screen they're at the sides of your view.
+- **Hoverboard:** walking keys push, jump hops, sneak brakes. It goes over water and up single blocks.
+- **Drill:** digs only where you may dig, and the blocks drop as with a diamond pickaxe.
 - **Umbral Gauntlet:** hold Engulf and sweep your hand over people. In an instant they're nothing but a shadow on the ground, for 45 seconds (players 5), can't act or be hurt, and come back unharmed, or earlier with Release Shadows. Anything with 100 health or more only gets hurt.
 - **Rift Bracer:** the first press opens one end, the second the other, the third moves the first end, and so on. They stay for 5 minutes.
 - **Photon Blade:** in VR it points where your hand points and hurts what it touches. Without VR, hold it and it slashes in front of you.

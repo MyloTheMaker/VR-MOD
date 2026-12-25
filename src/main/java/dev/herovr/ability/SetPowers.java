@@ -101,8 +101,8 @@ public final class SetPowers {
 
     /** Nobody finds a vanished player, and a shade in the dark only from close by. */
     public static void target(LivingChangeTargetEvent e) {
-        if (e.getNewAboutToBeSetTarget() instanceof ServerPlayer p && (Loadout.of(p).isOn(Abilities.VANISH) || UmbralAbilities.dark(p) && e.getEntity().distanceTo(p) > 8)) e.setCanceled(true);
+        if (e.getNewAboutToBeSetTarget() instanceof ServerPlayer p && (Loadout.of(p).isOn(Abilities.VANISH) || UmbralAbilities.dark(p) && e.getEntity().distanceTo(p) > 8 || TechAbilities.faking(e.getEntity(), p))) e.setCanceled(true);
     }
 
-    public static void forget(ServerPlayer p) { ChronoAbilities.forget(p); dev.herovr.entity.Rift.close(p.getUUID()); MOVED.remove(p.getUUID()); }
+    public static void forget(ServerPlayer p) { ChronoAbilities.forget(p); TechAbilities.forget(p); dev.herovr.entity.Rift.close(p.getUUID()); MOVED.remove(p.getUUID()); }
 }

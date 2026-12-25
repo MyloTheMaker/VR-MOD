@@ -847,4 +847,100 @@ public final class HeroTests {
         for (Spell s : Spells.all()) h.assertTrue(Spells.recognize(p, s.pattern().shape) == s, s.id() + " still works");
         h.succeed();
     }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void techHurts(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        LivingEntity z = target(h, p, 5);
+        Object[][] all = {{ModContent.SONIC_CANNON, Abilities.BASS_DROP, 26}, {ModContent.ARROW_LAUNCHER, Abilities.BLAST_ARROW, 12}, {ModContent.ENERGY_WHIP, Abilities.WHIP_CRACK, 6},
+            {ModContent.ENERGY_WHIP, Abilities.WHIP_GRAB, 8}, {ModContent.VENOM_GAUNTLET, Abilities.VENOM_SPIT, 14}, {ModContent.VENOM_GAUNTLET, Abilities.TOXIC_CLOUD, 20}};
+        int at = 1;
+        for (Object[] o : all) {
+            var item = (net.neoforged.neoforge.registries.DeferredItem<?>) o[0];
+            Ability a = (Ability) o[1];
+            h.runAfterDelay(at, () -> { again(p, z, item.toStack(), GearSlot.RIGHT_WRIST); z.invulnerableTime = 0; PowerServer.use(p, a.id, Side.RIGHT, true, p.getEyePosition().add(0, -0.4, 0), AHEAD); });
+            h.runAfterDelay(at += (int) o[2], () -> h.assertTrue(lost(z) >= 2, a.id + " did " + lost(z)));
+            at += 2;
+        }
+        h.runAfterDelay(at, h::succeed);
+    }
+
+    @GameTest(template = "empty")
+    public static void drillDigs(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.DRILL_GAUNTLET.toStack());
+        h.setBlock(new BlockPos(4, 3, 5), Blocks.STONE);
+        h.setBlock(new BlockPos(4, 3, 6), Blocks.BEDROCK);
+        h.setBlock(new BlockPos(5, 2, 7), Blocks.IRON_ORE);
+        h.assertTrue(dev.herovr.ability.TechAbilities.ores(p, 11).contains(h.absolutePos(new BlockPos(5, 2, 7))), "the scan finds the ore");
+        press(p, Side.RIGHT, Abilities.DRILL, true);
+        run(p, 3);
+        h.assertBlockPresent(Blocks.STONE, new BlockPos(4, 3, 5));
+        run(p, 17);
+        h.assertBlockNotPresent(Blocks.STONE, new BlockPos(4, 3, 5));
+        run(p, 40);
+        h.assertBlockPresent(Blocks.BEDROCK, new BlockPos(4, 3, 6));
+        press(p, Side.RIGHT, Abilities.DRILL, false);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void monstersFallForDecoys(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        var z = (net.minecraft.world.entity.Mob) target(h, p, 7);
+        z.setTarget(p);
+        h.assertTrue(z.getTarget() == p, "it's after you");
+        wear(p, GearSlot.BELT, ModContent.HOLO_PROJECTOR.toStack());
+        press(p, Side.RIGHT, Abilities.DECOY, true);
+        h.runAfterDelay(12, () -> {
+            h.assertTrue(z.getTarget() == null, "not any more");
+            z.setTarget(p);
+            h.assertTrue(z.getTarget() == null, "and can't pick you again");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void gravityBeltAndMedic(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        double g = p.getGravity();
+        wear(p, GearSlot.BELT, ModContent.GRAVITY_BELT.toStack());
+        PowerServer.toggle(p, Abilities.LOW_GRAVITY);
+        h.assertTrue(p.getGravity() < g * 0.4, "light");
+        wear(p, GearSlot.BELT, ModContent.MEDIC_BELT.toStack());
+        h.assertTrue(p.getGravity() == g, "taking it off makes you heavy again");
+        p.setHealth(5);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200));
+        press(p, Side.RIGHT, Abilities.ADRENALINE, true);
+        h.assertTrue(p.getHealth() == 9 && !p.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "better");
+        var wolf = h.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(5, 2, 3));
+        wolf.setNoGravity(true);
+        wolf.setOwnerUUID(p.getUUID());
+        wolf.setHealth(2);
+        press(p, Side.RIGHT, Abilities.HEAL_FIELD, true);
+        h.runAfterDelay(30, () -> { h.assertTrue(wolf.getHealth() > 2, "your dog too"); h.succeed(); });
+    }
+
+    @GameTest(template = "empty")
+    public static void holoWatchHasThree(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.LEFT_WRIST, ModContent.HOLO_WATCH.toStack());
+        Loadout l = Loadout.of(p);
+        h.assertTrue(l.selected(Side.LEFT) == Abilities.WAYPOINT && l.selected(Side.LEFT, true) == Abilities.RADAR, "mark and radar");
+        PowerServer.toggle(p, Abilities.RADAR);
+        PowerServer.toggle(p, Abilities.HOLO_MAP);
+        h.assertTrue(Loadout.of(p).isOn(Abilities.RADAR) && Loadout.of(p).isOn(Abilities.HOLO_MAP), "both at once");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void droneShoots(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        LivingEntity z = target(h, p, 6);
+        wear(p, GearSlot.BACK, ModContent.DRONE_PACK.toStack());
+        PowerServer.toggle(p, Abilities.DRONE);
+        for (int i = 0; i < 30; i++) { p.tickCount++; run(p, 1); }
+        h.assertTrue(lost(z) > 0 && z.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "marked and stung");
+        h.succeed();
+    }
 }

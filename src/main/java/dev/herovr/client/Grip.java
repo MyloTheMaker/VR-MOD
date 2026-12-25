@@ -204,6 +204,6 @@ public final class Grip {
         if (p.onGround() || p.isInWater() || p.getAbilities().flying || VR.isVR(p) || !shooter(p, Side.LEFT) && !shooter(p, Side.RIGHT)) return false;
         Loadout l = Loadout.of(p);
         double dy = p.getY() - p.yo;
-        return dy > -0.02 && dy < 0.3 && !l.isOn(Abilities.LEVITATE) && !l.isOn(Abilities.COMET_FLIGHT) && !l.isOn(Abilities.JET_FLIGHT) && !l.isOn(Abilities.HELPER_ARMS) && wallBeside(p) && (dy > 0.1 || p.isCrouching());
+        return dy > -0.02 && dy < 0.3 && !l.isOn(Abilities.LEVITATE) && !l.isOn(Abilities.COMET_FLIGHT) && !l.isOn(Abilities.JET_FLIGHT) && !l.isOn(Abilities.HOVERBOARD) && !l.isOn(Abilities.HELPER_ARMS) && wallBeside(p) && (dy > 0.1 || p.isCrouching());
     }
 }

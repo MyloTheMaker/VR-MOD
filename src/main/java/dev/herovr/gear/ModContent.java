@@ -113,6 +113,30 @@ public final class ModContent {
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x3C414B, 0x20242B, 0xFFB040), Abilities.GRAPPLE, Abilities.STICKY_BOMB));
     /** Only thrown and shot, never held. */
     public static final DeferredItem<Item> SPIRIT_ORB = ITEMS.registerSimpleItem("spirit_orb"), THROWING_STAR = ITEMS.registerSimpleItem("throwing_star"), STICKY_BOMB = ITEMS.registerSimpleItem("sticky_bomb");
+    public static final DeferredItem<GearItem> TACTICAL_VISOR = ITEMS.registerItem("tactical_visor", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.HEAD, new GearColors(0x2B313C, 0x8B97A6, 0x5AD8FF), Abilities.VISOR_HUD, Abilities.TARGET_SCAN));
+    public static final DeferredItem<GearItem> HOLO_WATCH = ITEMS.registerItem("holo_watch", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x23272F, 0xC9A55A, 0x5AD8FF), Abilities.WAYPOINT, Abilities.RADAR, Abilities.HOLO_MAP));
+    public static final DeferredItem<GearItem> DRONE_PACK = ITEMS.registerItem("drone_pack", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0xE3E7EC, 0x3A4250, 0xFF8A3A), Abilities.DRONE, Abilities.DRONE_STRIKE));
+    public static final DeferredItem<GearItem> DRILL_GAUNTLET = ITEMS.registerItem("drill_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0xE0A02E, 0x3B3F47, 0xFFD36A), Abilities.DRILL, Abilities.ORE_SCAN));
+    public static final DeferredItem<GearItem> SONIC_CANNON = ITEMS.registerItem("sonic_cannon", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x2A2438, 0x6E5AA8, 0xFF5AC8), Abilities.SONIC_WAVE, Abilities.BASS_DROP));
+    public static final DeferredItem<GearItem> GRAVITY_BELT = ITEMS.registerItem("gravity_belt", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BELT, new GearColors(0x2B2440, 0xB9A7E8, 0xA06EFF), Abilities.LOW_GRAVITY, Abilities.GRAVITY_CRUSH));
+    public static final DeferredItem<GearItem> ARROW_LAUNCHER = ITEMS.registerItem("arrow_launcher", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x3E5A3A, 0x7A5A38, 0xC8F06A), Abilities.BLAST_ARROW, Abilities.ARROW_RAIN));
+    public static final DeferredItem<GearItem> HOVERBOARD = ITEMS.registerItem("hoverboard", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BACK, new GearColors(0xD8344A, 0xF0F0F0, 0x4AF0E0), Abilities.HOVERBOARD, Abilities.KICKFLIP));
+    public static final DeferredItem<GearItem> MEDIC_BELT = ITEMS.registerItem("medic_belt", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0xF0F2F4, 0x2A9C6C, 0x7DFFB4), Abilities.HEAL_FIELD, Abilities.ADRENALINE));
+    public static final DeferredItem<GearItem> HOLO_PROJECTOR = ITEMS.registerItem("holo_projector", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x2E3A46, 0x9AAAB8, 0x5AD8FF), Abilities.DECOY, Abilities.FLASHBANG));
+    public static final DeferredItem<GearItem> ENERGY_WHIP = ITEMS.registerItem("energy_whip", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x3A2620, 0x9C7A4A, 0xFF6A3A), Abilities.WHIP_CRACK, Abilities.WHIP_GRAB));
+    public static final DeferredItem<GearItem> VENOM_GAUNTLET = ITEMS.registerItem("venom_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x2C3A2A, 0x5E7A3C, 0x8CFF3A), Abilities.VENOM_SPIT, Abilities.TOXIC_CLOUD));
     /** Ice that melts by itself, from the Frost Gauntlet. It has no item. */
     public static final DeferredBlock<dev.herovr.ability.FrostBlock> FROST = BLOCKS.registerBlock("frost", dev.herovr.ability.FrostBlock::new,
         BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.ICE).friction(0.98f).strength(0.2f).sound(SoundType.GLASS).noOcclusion().noLootTable()

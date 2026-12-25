@@ -29,6 +29,8 @@ public final class ClientAbilities {
             @Override public void press(LocalPlayer p, Side side, Ability a) { Swing.zip(p, side); PowerInput.send(p, side, a, true); }
             @Override public void release(LocalPlayer p, Side side, Ability a) { Swing.letGo(p, side); }
         });
+        register(Abilities.WAYPOINT, Moves.instant(dev.herovr.client.holo.Waypoints::press));
+        register(Abilities.KICKFLIP, Moves.instant((p, side) -> Moves.kickflip(p)));
         register(Abilities.POUNCE, Moves.instant((p, side) -> Moves.pounce(p)));
         register(Abilities.SLINGSHOT, new ClientAbility() {
             private int held;

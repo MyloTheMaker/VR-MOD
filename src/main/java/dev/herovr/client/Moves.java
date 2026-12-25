@@ -114,6 +114,45 @@ public final class Moves {
         if (p.input.jumping && p.tickCount % 3 == 0) { VRClient.rumble(Side.LEFT, 0.04f, 0.15f); VRClient.rumble(Side.RIGHT, 0.04f, 0.15f); }
     }
 
+    private static int hop;
+
+    static void kickflip(LocalPlayer p) {
+        Vec3 d = look(p), v = p.getDeltaMovement(), f = new Vec3(d.x, 0, d.z);
+        if (f.lengthSqr() > 1e-4) f = f.normalize();
+        p.setDeltaMovement(v.x + f.x * 0.45, 0.72, v.z + f.z * 0.45);
+        hop = 14;
+        Flight.coast();
+    }
+
+    /** How high the floor (or water) is there, seen from the board. Too high to ride onto counts as nothing. */
+    private static double floor(LocalPlayer p, Vec3 at) {
+        var hit = p.level().clip(new net.minecraft.world.level.ClipContext(at.add(0, 1.2, 0), at.add(0, -3, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.ANY, p));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getLocation().y > at.y + 1.15 ? -1e6 : hit.getLocation().y;
+    }
+
+    /** Hovers a bit over ground and water, up steps too. Walking keys push, jump hops, sneak brakes. */
+    private static void board(LocalPlayer p, boolean jump) {
+        Vec3 v = p.getDeltaMovement(), d = look(p), flat = new Vec3(d.x, 0, d.z), push = Vec3.ZERO;
+        if (flat.lengthSqr() > 1e-4) {
+            flat = flat.normalize();
+            push = flat.scale(p.input.forwardImpulse).add(new Vec3(flat.z, 0, -flat.x).scale(p.input.leftImpulse * 0.5));
+            if (push.length() > 1) push = push.normalize();
+            push = push.scale(p.isSprinting() ? 0.055 : 0.038);
+        }
+        double keep = p.input.shiftKeyDown ? 0.86 : 0.957, friction = p.onGround() ? 1 : Flight.AIR, speed = Math.hypot(v.x, v.z), vy = v.y;
+        double floor = floor(p, p.position());
+        if (speed > 0.05) floor = Math.max(floor, floor(p, p.position().add(v.x / speed * (0.5 + speed), 0, v.z / speed * (0.5 + speed))));
+        double gap = p.getY() - floor;
+        if (hop > 0) { hop--; if (vy < 0 && gap < 0.7) hop = 0; }
+        else if (jump && gap < 1.3) { vy = 0.62; hop = 9; p.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.4f, 1.8f); }
+        else if (p.isInWater()) vy = 0.3;
+        else if (gap < 1.9) vy = Math.clamp((0.55 + 0.05 * Math.sin(p.tickCount * 0.12) - gap) * 0.35, -0.28, 0.42);
+        else vy = Math.max(vy, -0.75);
+        p.setDeltaMovement(v.x / friction * keep + push.x, vy, v.z / friction * keep + push.z);
+        p.fallDistance = 0;
+        if (speed > 0.5 && p.tickCount % 4 == 0) { VRClient.rumble(Side.LEFT, 0.03f, 0.08f); VRClient.rumble(Side.RIGHT, 0.03f, 0.08f); }
+    }
+
     /** Helper arms carry you up whatever you walk into. */
     private static boolean armClimb(LocalPlayer p) {
         if (!p.horizontalCollision || p.input.forwardImpulse < 0.1 || p.isInWater() || p.getAbilities().flying || p.isPassenger()) return false;
@@ -148,6 +187,7 @@ public final class Moves {
         if (l.isOn(Abilities.TORRENT) && p.isInWater() && !p.getAbilities().flying && !p.isPassenger()) swim(p);
         if (l.isOn(Abilities.SUPER_SPEED)) onWater(p);
         if (l.isOn(Abilities.HELPER_ARMS) && !Swing.swinging() && armClimb(p)) return true;
+        if (l.isOn(Abilities.HOVERBOARD) && !Swing.swinging() && !p.isInLava() && !p.isPassenger() && !p.getAbilities().flying && !p.isFallFlying()) { board(p, flap); return true; }
         if (!free || Swing.swinging()) return false;
         if (l.isOn(Abilities.JET_FLIGHT)) { jets(p); return true; }
         if (l.isOn(Abilities.COMET_FLIGHT)) { comet(p); return true; }

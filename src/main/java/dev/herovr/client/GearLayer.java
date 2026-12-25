@@ -52,6 +52,7 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
             ItemStack stack = l.gear(slot);
             if (slot.side != null || slot == GearSlot.SUIT || !(stack.getItem() instanceof GearItem)) continue;
             if (slot == GearSlot.HEAD && ownEyes) continue;
+            if (stack.is(ModContent.HOVERBOARD.get()) && l.isOn(dev.herovr.ability.Abilities.HOVERBOARD)) continue; // it's under your feet
             pose.pushPose();
             switch (slot.type) {
                 case HEAD -> {

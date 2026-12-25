@@ -47,6 +47,7 @@ public final class GearRender {
         e.register(FLYING);
         e.register(ARM);
         e.register(CLAW);
+        for (var m : TechLooks.MODELS) e.register(m);
         e.register(Shows.RUBBER);
         e.register(Shows.RUBBER_FIST);
         e.register(Shows.LIGHT_FIST);

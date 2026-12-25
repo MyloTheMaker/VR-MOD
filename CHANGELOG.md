@@ -2,6 +2,24 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 
+## [0.10.0]
+### Added
+- **Holograms:** a radar, a 3D map of the land around you, a target scanner, a visor display and waypoints. In VR the radar and map float over your watch and line up with the real world around you; on a flat screen they sit at the sides of your view. "Hologram size" is in the settings.
+- **Holo Watch** (wrist): Waypoint, Radar, Holo Map.
+- **Tactical Visor** (head): Visor Display, Target Scan.
+- **Drone Pack** (back): Drone, Drone Strike.
+- **Hoverboard** (back): Hoverboard, Kickflip.
+- **Gravity Belt:** Low Gravity, Gravity Crush.
+- **Medic Belt:** Healing Field, Adrenaline.
+- **Holo Projector** (belt): Hologram Decoy, Flashbang.
+- **Drill Gauntlet:** Drill, Ore Scan.
+- **Sonic Cannon:** Sonic Wave, Bass Drop.
+- **Arrow Launcher:** Blast Arrow, Arrow Rain.
+- **Energy Whip:** Whip Crack, Whip Grab.
+- **Venom Gauntlet:** Venom Spit, Toxic Cloud.
+
+The server and all players need this version.
+
 ## [0.9.0]
 ### Added
 - **20 new spells:** Ice Lance, Meteor, Arcane Missiles, Chain Spark, Fangs, Black Hole, Tornado, Tide, Ice Wall, Sunburst, Drain, Transmute, Growth, Swap, Skybound, Haste, Stone Skin, Gather, Phoenix and Echo.

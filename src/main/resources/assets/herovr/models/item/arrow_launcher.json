@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/arrow_launcher",
+    "layer1": "herovr:item/arrow_launcher_1",
+    "layer2": "herovr:item/arrow_launcher_2",
+    "layer3": "herovr:item/arrow_launcher_3"
+  }
+}

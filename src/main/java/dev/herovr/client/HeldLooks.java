@@ -30,11 +30,12 @@ final class HeldLooks {
         Minecraft mc = Minecraft.getInstance();
         for (Player p : mc.level.players()) for (Side side : Side.values()) {
             Ability a = Anims.held(p, side);
-            if (a != Abilities.BARRIER && a != Abilities.WATER_JET && a != Abilities.ICE_BEAM && a != Abilities.PHOTON_BLADE && a != Abilities.LASER_EYES && a != Abilities.SPIRIT_WAVE) continue;
+            if (a != Abilities.BARRIER && a != Abilities.WATER_JET && a != Abilities.ICE_BEAM && a != Abilities.PHOTON_BLADE && a != Abilities.LASER_EYES && a != Abilities.SPIRIT_WAVE && a != Abilities.DRILL) continue;
             float age = Anims.heldFor(p, side) + partial;
             Aim aim = aim(mc, p, side, partial);
             int color = GearItem.glow(Loadout.of(p), GearSlot.wrist(side), 0x8CF0F0);
-            if (a == Abilities.LASER_EYES) lasers(pose, buffers, camera, mc, p, age, partial);
+            if (a == Abilities.DRILL) TechLooks.drill(pose, buffers, camera, p, side, aim, age);
+            else if (a == Abilities.LASER_EYES) lasers(pose, buffers, camera, mc, p, age, partial);
             else if (a == Abilities.SPIRIT_WAVE) {
                 float k = Mth.clamp(age / dev.herovr.ability.HeroAbilities.CHARGE, 0, 1), r = (0.05f + 0.24f * k) * (1 + 0.08f * Mth.sin(age * 1.9f));
                 Vec3 c = aim.pos().add(aim.dir().scale(0.25 + r));

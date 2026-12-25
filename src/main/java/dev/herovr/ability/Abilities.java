@@ -125,6 +125,32 @@ public final class Abilities {
     public static final Ability HEALING_LIGHT = register(new SecondAbilities.HealingLight());
     public static final Ability DISCHARGE = register(new SecondAbilities.Discharge());
     public static final Ability GEYSER = register(new SecondAbilities.Geyser());
+    // ---- holograms and other tech
+    public static final Ability RADAR = register(new TechAbilities.Screen("radar"));
+    public static final Ability HOLO_MAP = register(new TechAbilities.Screen("holo_map"));
+    public static final Ability TARGET_SCAN = register(new TechAbilities.Screen("target_scan"));
+    public static final Ability VISOR_HUD = register(new TechAbilities.Screen("visor_hud"));
+    public static final Ability WAYPOINT = register(new TechAbilities.Waypoint());
+    public static final Ability DRONE = register(new TechAbilities.Drone());
+    public static final Ability DRONE_STRIKE = register(new TechAbilities.DroneStrike());
+    public static final Ability DRILL = register(new TechAbilities.Drill());
+    public static final Ability ORE_SCAN = register(new TechAbilities.OreScan());
+    public static final Ability SONIC_WAVE = register(new TechAbilities.SonicWave());
+    public static final Ability BASS_DROP = register(new TechAbilities.BassDrop());
+    public static final Ability LOW_GRAVITY = register(new TechAbilities.LowGravity());
+    public static final Ability GRAVITY_CRUSH = register(new TechAbilities.GravityCrush());
+    public static final Ability ARROW_RAIN = register(new TechAbilities.ArrowRain());
+    public static final Ability BLAST_ARROW = register(new TechAbilities.BlastArrow());
+    public static final Ability HOVERBOARD = register(new TechAbilities.Hoverboard());
+    public static final Ability KICKFLIP = register(new TechAbilities.Kickflip());
+    public static final Ability HEAL_FIELD = register(new TechAbilities.HealField());
+    public static final Ability ADRENALINE = register(new TechAbilities.Adrenaline());
+    public static final Ability DECOY = register(new TechAbilities.Decoy());
+    public static final Ability FLASHBANG = register(new TechAbilities.Flashbang());
+    public static final Ability WHIP_CRACK = register(new TechAbilities.WhipCrack());
+    public static final Ability WHIP_GRAB = register(new TechAbilities.WhipGrab());
+    public static final Ability VENOM_SPIT = register(new TechAbilities.VenomSpit());
+    public static final Ability TOXIC_CLOUD = register(new TechAbilities.ToxicCloud());
 
     public static synchronized <T extends Ability> T register(T a) {
         if (ALL.putIfAbsent(a.id, a) != null) throw new IllegalStateException("Ability registered twice: " + a.id);

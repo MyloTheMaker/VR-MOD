@@ -42,6 +42,7 @@ public class SettingsScreen extends Screen {
         Row.head("feel"),
         Row.on("words", HeroConfig.WORDS),
         Row.on("trails", HeroConfig.TRAILS),
+        Row.of("holo_size", HeroConfig.HOLO_SIZE, 0.6, 1.6, 0.1, 100, "%"),
         Row.head("flat"),
         Row.of("shake", HeroConfig.SHAKE, 0, 2, 0.1, 100, "%"),
         Row.of("flat_turn", HeroConfig.SWING_TURN, 0, 0.9, 0.05, 100, "%"),

@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:leather",
+      "count": 3
+    },
+    {
+      "item": "minecraft:golden_carrot",
+      "count": 2
+    },
+    {
+      "item": "minecraft:glistering_melon_slice",
+      "count": 2
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "herovr:medic_belt",
+    "count": 1
+  }
+}

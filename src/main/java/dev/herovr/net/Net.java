@@ -193,13 +193,22 @@ public final class Net {
 
     /** Something short to draw (client/Shows). What the rest means depends on the kind. */
     public record Show(int kind, int id, Vec3 a, Vec3 b, int color, float size) implements CustomPacketPayload {
-        /** WORD: a = where, size = damage. RING: a = middle, b = facing, size. STRETCH: a = to, size = side. FIST: a = from, b = how far, size = side. CLONES: a.x = ticks, size = how many. */
-        public static final int WORD = 0, RING = 1, STRETCH = 2, FIST = 3, CLONES = 4;
+        /** WORD: a = where, size = damage. RING: a = middle, b = facing, size. STRETCH: a = to, size = side. FIST: a = from, b = how far, size = side. CLONES: a.x = ticks, size = how many.
+            WHIP: a = to, size = side. DRONE: a = where it strikes, size = ticks. FLIP: size = ticks. DECOY: a = where, size = ticks. */
+        public static final int WORD = 0, RING = 1, STRETCH = 2, FIST = 3, CLONES = 4,
+            WHIP = 5, DRONE = 6, FLIP = 7, DECOY = 8;
         public static final Type<Show> TYPE = Net.type("show");
         private static final StreamCodec<io.netty.buffer.ByteBuf, Vec3> V = ByteBufCodecs.VECTOR3F.map(Vec3::new, Vec3::toVector3f);
         public static final StreamCodec<RegistryFriendlyByteBuf, Show> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, Show::kind, ByteBufCodecs.VAR_INT, Show::id, V, Show::a, V, Show::b, ByteBufCodecs.INT, Show::color, ByteBufCodecs.FLOAT, Show::size, Show::new);
         @Override public Type<Show> type() { return TYPE; }
+    }
+
+    /** Ores around you. */
+    public record Scan(List<net.minecraft.core.BlockPos> ores) implements CustomPacketPayload {
+        public static final Type<Scan> TYPE = Net.type("scan");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Scan> CODEC = StreamCodec.composite(net.minecraft.core.BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list(64)), Scan::ores, Scan::new);
+        @Override public Type<Scan> type() { return TYPE; }
     }
 
     /** Your hero meter, and how much longer a surge lasts. */
@@ -213,7 +222,7 @@ public final class Net {
     public static Consumer<CustomPacketPayload> toClient = p -> {};
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("8");
+        var r = e.registrar("9");
         r.playToServer(Use.TYPE, Use.CODEC, Net::onUse);
         r.playToServer(Select.TYPE, Select.CODEC, Net::onSelect);
         r.playToServer(Action.TYPE, Action.CODEC, Net::onAction);
@@ -233,6 +242,7 @@ public final class Net {
         r.playToServer(EditSigil.TYPE, EditSigil.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) dev.herovr.magic.Sigils.edit(sp, p.index, p.sigil); });
         r.playToClient(Rune.TYPE, Rune.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Show.TYPE, Show.CODEC, (p, c) -> toClient.accept(p));
+        r.playToClient(Scan.TYPE, Scan.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Meter.TYPE, Meter.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Turn.TYPE, Turn.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Strike.TYPE, Strike.CODEC, (p, c) -> toClient.accept(p));

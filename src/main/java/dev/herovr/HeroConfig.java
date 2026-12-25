@@ -64,6 +64,9 @@ public final class HeroConfig {
     public static final ModConfigSpec.DoubleValue SHAKE = B
         .comment("On a flat screen: how much the camera shakes with big hits. 0 = off. (Never used in VR.)")
         .defineInRange("cameraShake", 1.0, 0.0, 2.0);
+    public static final ModConfigSpec.DoubleValue HOLO_SIZE = B
+        .comment("How big the radar and the 3D map are.")
+        .defineInRange("hologramSize", 1.0, 0.6, 1.6);
 
     public static final ModConfigSpec SPEC = B.build();
 
