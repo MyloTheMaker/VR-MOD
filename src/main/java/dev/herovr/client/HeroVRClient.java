@@ -1,6 +1,8 @@
 package dev.herovr.client;
 
 import dev.herovr.HeroVR;
+import dev.herovr.ability.Abilities;
+import dev.herovr.client.anim.Anims;
 import dev.herovr.client.magic.Drawing;
 import dev.herovr.client.magic.TomeScreen;
 import dev.herovr.client.swing.Swing;
@@ -16,6 +18,7 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -40,7 +43,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Client start-up and event wiring. */
 @Mod(value = HeroVR.ID, dist = Dist.CLIENT)
 public final class HeroVRClient {
-    private static boolean wheelWasDown;
+    private static boolean wheelWasDown, wasReading;
 
     public HeroVRClient(IEventBus bus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
@@ -50,7 +53,8 @@ public final class HeroVRClient {
                 case Net.Line l -> Swing.receive(l);
                 case Net.Beam b -> Beams.add(b.from(), b.to(), b.color(), b.width(), b.life());
                 case Net.Buzz b -> { for (Side s : Side.values()) if (b.hands() == 2 || b.hands() == s.ordinal()) VRClient.rumble(s, b.seconds(), b.strength()); }
-                case Net.Holding h -> BodyMotion.holds(h.entityId(), h.side(), h.ability().map(dev.herovr.ability.Abilities::get).orElse(null));
+                case Net.Holding h -> { if (someone(h.entityId()) instanceof Player o) Anims.hold(o, h.side(), h.ability().map(Abilities::get).orElse(null)); }
+                case Net.Acted a -> { if (someone(a.entityId()) instanceof Player o && Abilities.get(a.ability()) != null) Anims.act(o, a.side(), Abilities.get(a.ability())); }
                 case Net.Danger d -> Hud.danger(d.at());
                 default -> {}
             }
@@ -93,11 +97,14 @@ public final class HeroVRClient {
         });
     }
 
+    private static net.minecraft.world.entity.Entity someone(int id) { return Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(id); }
+
     private static void clear() {
         Swing.clear();
         BodyMotion.clear();
         Beams.clear();
         Drawing.clear();
+        Anims.clear();
         Hud.clear();
         VrWheel.close(false);
     }
@@ -115,6 +122,7 @@ public final class HeroVRClient {
         BodyMotion.tick(mc);
         Gestures.tick(mc.player);
         HandButtons.feel(mc.player);
+        Anims.tick(mc);
         FirstPersonArms.tick(mc.player);
         WindSound.tick(mc.player);
         Beams.tick();
@@ -122,6 +130,10 @@ public final class HeroVRClient {
     }
 
     private static void keys(Minecraft mc) {
+        // others see you reading
+        boolean reading = mc.screen instanceof TomeScreen;
+        if (reading != wasReading) PacketDistributor.sendToServer(new Net.Action(reading ? 3 : 4));
+        wasReading = reading;
         while (Keys.GEAR.consumeClick()) PacketDistributor.sendToServer(new Net.Action(0));
         while (Keys.TOME.consumeClick()) {
             if (Loadout.of(mc.player).item(GearSlot.TOME) != null || mc.player.isHolding(ModContent.TOME.get())) mc.setScreen(new TomeScreen());
@@ -132,7 +144,9 @@ public final class HeroVRClient {
             PacketDistributor.sendToServer(new Net.Action(on ? 1 : 2));
             mc.player.displayClientMessage(Component.translatable(on ? "message.herovr.powers_on" : "message.herovr.powers_off"), true);
         }
-        boolean down = Keys.WHEEL.isDown() && mc.screen == null;
+        boolean tapped = false; // quicker than a tick
+        while (Keys.WHEEL.consumeClick()) tapped = true;
+        boolean down = (tapped || Keys.WHEEL.isDown()) && mc.screen == null;
         if (down && !wheelWasDown) {
             if (Loadout.of(mc.player).isBare()) mc.player.displayClientMessage(Component.translatable("message.herovr.no_gear"), true);
             else if (VRClient.standing()) {

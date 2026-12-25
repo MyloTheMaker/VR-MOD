@@ -132,7 +132,6 @@ public final class Swing {
         p.playSound(SoundEvents.FISHING_BOBBER_THROW, 1f, 1.7f);
         p.playSound(SoundEvents.SLIME_BLOCK_PLACE, 0.5f, 1.6f);
         VRClient.rumble(side, 0.08f, 0.9f);
-        dev.herovr.client.FirstPersonArms.kick(side);
         splat(p, a);
         sync(l);
     }

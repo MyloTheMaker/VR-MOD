@@ -54,7 +54,7 @@ public final class Net {
         @Override public Type<Select> type() { return TYPE; }
     }
 
-    /** 0 = open the gear screen, 1 = powers on, 2 = powers off. */
+    /** 0 = open the gear screen, 1 = powers on, 2 = powers off, 3 = reading the tome, 4 = done reading. */
     public record Action(int what) implements CustomPacketPayload {
         public static final Type<Action> TYPE = Net.type("action");
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Action::what, Action::new);
@@ -115,6 +115,14 @@ public final class Net {
         @Override public Type<Holding> type() { return TYPE; }
     }
 
+    /** A player used a tap or toggle ability, for the animation. */
+    public record Acted(int entityId, Side side, ResourceLocation ability) implements CustomPacketPayload {
+        public static final Type<Acted> TYPE = Net.type("acted");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Acted> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Acted::entityId, SIDE, Acted::side, ResourceLocation.STREAM_CODEC, Acted::ability, Acted::new);
+        @Override public Type<Acted> type() { return TYPE; }
+    }
+
     /** Rumble a hand (0 left, 1 right, 2 both). */
     public record Buzz(int hands, float seconds, float strength) implements CustomPacketPayload {
         public static final Type<Buzz> TYPE = Net.type("buzz");
@@ -139,6 +147,7 @@ public final class Net {
         r.playToServer(Cast.TYPE, Cast.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) Spells.cast(sp, p.spell, p.side, p.pos, p.dir); });
         r.playToServer(Gesture.TYPE, Gesture.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) StrengthAbilities.gesture(sp, p.kind, p.side, p.pos, p.dir, p.strength); });
         r.playToClient(Holding.TYPE, Holding.CODEC, (p, c) -> toClient.accept(p));
+        r.playToClient(Acted.TYPE, Acted.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Buzz.TYPE, Buzz.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Danger.TYPE, Danger.CODEC, (p, c) -> toClient.accept(p));
     }
@@ -161,6 +170,8 @@ public final class Net {
                 if (sp.isAlive() && !sp.isSpectator())
                     sp.openMenu(new SimpleMenuProvider((id, inv, pl) -> new GearMenu(id, inv), Component.translatable("container.herovr.gear")));
             }
+            case 3 -> holding(sp, Side.RIGHT, Abilities.READ_TOME);
+            case 4 -> holding(sp, Side.RIGHT, null);
             case 1, 2 -> Loadout.set(sp, Loadout.of(sp).withPowers(p.what == 1));
             default -> {}
         }
@@ -178,6 +189,12 @@ public final class Net {
 
     public static void holding(ServerPlayer p, Side side, Ability a) {
         PacketDistributor.sendToPlayersTrackingEntity(p, new Holding(p.getId(), side, java.util.Optional.ofNullable(a).map(x -> x.id)));
+    }
+
+    /** you too: toggles are switched from the wheel, so your own client waits for the server's yes. */
+    public static void acted(ServerPlayer p, Side side, Ability a, boolean you) {
+        Acted msg = new Acted(p.getId(), side, a.id);
+        if (you) PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, msg); else PacketDistributor.sendToPlayersTrackingEntity(p, msg);
     }
 
     public static void buzz(ServerPlayer to, int hands, float seconds, float strength) {

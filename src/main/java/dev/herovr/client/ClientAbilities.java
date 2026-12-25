@@ -18,17 +18,17 @@ public final class ClientAbilities {
 
     static {
         register(Abilities.WEB_SWING, new ClientAbility() {
-            @Override public void press(LocalPlayer p, Side side, Ability a) { Swing.fire(p, side); }
-            @Override public void release(LocalPlayer p, Side side, Ability a) { Swing.letGo(p, side); }
+            @Override public void press(LocalPlayer p, Side side, Ability a) { Swing.fire(p, side); PowerInput.send(p, side, a, true); }
+            @Override public void release(LocalPlayer p, Side side, Ability a) { Swing.letGo(p, side); PowerInput.send(p, side, a, false); }
         });
         register(Abilities.WEB_ZIP, new ClientAbility() {
-            @Override public void press(LocalPlayer p, Side side, Ability a) { Swing.zip(p, side); }
+            @Override public void press(LocalPlayer p, Side side, Ability a) { Swing.zip(p, side); PowerInput.send(p, side, a, true); }
             @Override public void release(LocalPlayer p, Side side, Ability a) { Swing.letGo(p, side); }
         });
         register(Abilities.CAST, new ClientAbility() {
-            @Override public void press(LocalPlayer p, Side side, Ability a) { Drawing.start(p, side); }
+            @Override public void press(LocalPlayer p, Side side, Ability a) { Drawing.start(p, side); PowerInput.send(p, side, a, true); }
             @Override public void tick(LocalPlayer p, Side side, Ability a) { Drawing.tick(p, side); }
-            @Override public void release(LocalPlayer p, Side side, Ability a) { Drawing.finish(p, side); }
+            @Override public void release(LocalPlayer p, Side side, Ability a) { Drawing.finish(p, side); PowerInput.send(p, side, a, false); }
         });
         register(Abilities.REPULSOR_THRUST, new ClientAbility() {
             @Override public void tick(LocalPlayer p, Side side, Ability a) { Flight.thrust(p, side); }

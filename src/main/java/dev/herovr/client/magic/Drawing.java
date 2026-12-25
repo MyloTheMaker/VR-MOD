@@ -128,6 +128,12 @@ public final class Drawing {
 
     /** Is the mouse drawing right now? */
     public static boolean steady() { return STROKES[0].on && !STROKES[0].hand || STROKES[1].on && !STROKES[1].hand; }
+    /** Where the drawing has got to, for the hand that draws it: {right, up}. */
+    public static double[] tip(Side side) {
+        Stroke s = STROKES[side.ordinal()];
+        return s.on ? new double[]{Mth.clamp(s.turned / 40, -1.4, 1.4), Mth.clamp(-s.tilted / 40, -1.2, 1.2)} : new double[2];
+    }
+
     public static float yaw() { return yaw; }
     public static float pitch() { return pitch; }
 
