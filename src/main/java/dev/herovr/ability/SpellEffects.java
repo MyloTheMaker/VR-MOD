@@ -341,6 +341,11 @@ public final class SpellEffects {
         if (!(e instanceof Chicken c) || !(c.level() instanceof ServerLevel l) || !c.isAlive() || !c.getPersistentData().contains(WAS) || l.getGameTime() < c.getPersistentData().getLong(UNTIL)) return;
         Entity old = EntityType.loadEntityRecursive(c.getPersistentData().getCompound(WAS), l, x -> { x.moveTo(c.getX(), c.getY(), c.getZ(), c.getYRot(), 0); return x; });
         c.getPersistentData().remove(WAS);
+        // most things are wider than a chicken: not into the wall beside it
+        if (old != null && !l.noCollision(old)) spot: for (double r : new double[]{0.3, 0.6, 1, 1.5}) for (int i = 0; i < 8; i++) {
+            old.setPos(c.getX() + Math.cos(i * Math.PI / 4) * r, c.getY(), c.getZ() + Math.sin(i * Math.PI / 4) * r);
+            if (l.noCollision(old)) break spot;
+        }
         if (old == null || !l.addFreshEntity(old)) return; // then it's a chicken for good
         c.discard();
         l.sendParticles(ParticleTypes.POOF, c.getX(), c.getY() + 0.6, c.getZ(), 24, 0.3, 0.4, 0.3, 0.05);

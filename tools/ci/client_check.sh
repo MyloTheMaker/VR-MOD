@@ -52,18 +52,27 @@ if [ "$MODE" = flat ]; then
   one() { rcon "clear Tester" "kill @e[type=!player]" "tp Tester 0 -60 0 0 6" "summon husk 0 -60 ${1:-6} {Health:200f,Attributes:[{Name:\"generic.movement_speed\",Base:0.0},{Name:\"generic.max_health\",Base:200.0}],Rotation:[180f,0f]}"; sleep 0.6; }
   at() { xdotool mousemove $(( (176 + $1) * 2 )) $(( (87 + $2) * 2 )); sleep 0.15; }   # a spot in the book
   tap_at() { at $1 $2; xdotool click 1; sleep 0.25; }
-  wear spell_tome; strip
-  # Ice Lance + Black Hole on a triangle, then Meteor + Chain Spark + Fangs on a castle
-  xdotool key j; sleep 0.8; tap_at 215 172; tap_at 56 172; sleep 0.3; shot 12-list
-  tap_at 60 34; tap_at 60 114; at 215 40; xdotool mousedown 1; for q in "245 95" "185 95" "215 40"; do at $q; done; xdotool mouseup 1; sleep 0.4; shot 13-drawn
-  tap_at 215 16; xdotool type "Cold Star"; sleep 0.3; shot 13-named; tap_at 235 172; sleep 0.8; shot 14-saved
-  tap_at 60 146; sleep 0.3; tap_at 56 172; tap_at 60 50; tap_at 60 82; tap_at 60 98; at 178 95; xdotool mousedown 1; for q in "178 45" "215 45" "215 70" "252 70" "252 45" "252 95"; do at $q; done; xdotool mouseup 1; sleep 0.4; shot 15-second; tap_at 235 172; sleep 0.8; shot 15-both
-  xdotool key Escape; sleep 0.4
-  # draw it: Z and an arrow and the new one, with the mouse. draw "dx dy" ...
-  draw() { hold b; sleep 0.15; for q in "$@"; do set -- $q; for i in 1 2 3 4 5 6 7 8; do xdotool mousemove_relative -- $(($1 / 8)) $(($2 / 8)); sleep 0.02; done; done; sleep 0.15; [ -n "$SHOW" ] && shot $SHOW; up b; }
-  one 10; SHOW=21-draw draw "120 240" "-240 0" "120 -240"; SHOW=; for i in 1 2 3 4; do sleep 0.1; shot 21-merged-$i; done; sleep 1.2; shot 21-merged-5; sleep 2
-  one 8; SHOW=22-draw draw "0 -200" "160 0" "0 100" "160 0" "0 -100" "0 200"; SHOW=; for i in 1 2 3 4 5 6 7; do sleep 0.12; shot 22-merged-$i; done; sleep 1
-  rcon "data get entity Tester neoforge:attachments.herovr:sigils"
+  # some land to look at
+  rcon "fill -40 -60 20 -14 -56 60 grass_block" "fill -34 -55 26 -20 -51 50 stone" "fill 14 -61 10 40 -61 50 water" "fill 20 -60 60 40 -48 70 oak_log" "summon cow -6 -60 3 {NoAI:1b}"
+  # watch: waypoint, radar, map (one wrist: right). wheel: 3 powers, powers off, gear
+  wear holo_watch; one 9; rcon "summon cow 4 -60 12 {NoAI:1b}" "summon husk -4 -60 14 {NoAI:1b}"; tap; sleep 0.3
+  pick 1 5 1; pick 2 5 1; sleep 1; shot 11-watch; xdotool mousemove_relative -- 300 0; sleep 0.6; shot 11-watch-turned; xdotool mousemove_relative -- 0 160; sleep 0.6; shot 11-watch-down
+  # visor: display, scan
+  strip; wear tactical_visor; pick 0 7 1; pick 1 7 1; one 7; rcon "summon husk 1 -60 -5 {NoAI:1b}" "summon cow -3 -60 9 {NoAI:1b}"; sleep 1.2; shot 12-visor; f5; f5; shot 12-visor-front; f5
+  rcon "tp Tester 0 -60 0 25 0"; sleep 1; shot 12-visor-cow
+  # back: drone, board
+  wear drone_pack; one 9; pick 2 9 1; sleep 1.5; shot 13-drone; f5; shot 13-drone-back; f5; f5; on
+  strip; wear hoverboard; one 12; pick 2 9 1; sleep 1; shot 14-board; hold w; sleep 1; shot 14-board-ride; f5; shot 14-board-back; f5; sleep 0.2; shot 14-board-front; f5; up w
+  # hands: watch right, drill left, then the others take turns on the right
+  strip; wear drill_gauntlet; wear sonic_cannon; rcon "tp Tester 0 -60 0 0 25" "fill -2 -60 3 2 -58 4 stone" "setblock 0 -59 6 diamond_ore" "setblock 2 -61 5 gold_ore" "setblock -2 -60 5 iron_ore"; sleep 0.5
+  hold v; sleep 0.5; shot 15-drill; up v; hold Alt_L; sleep 0.06; hold v; sleep 0.12; up v; up Alt_L; sleep 0.8; shot 15-ores; f5; hold v; sleep 0.4; shot 15-drill-back; up v; f5; f5
+  rcon "fill -2 -60 3 2 -58 6 air"; one 5; power 0.6; shot 16-sonic; f5; shot 16-sonic-back; up b; f5; f5; alt; unalt; sleep 0.7; shot 16-bass; sleep 1
+  for g in arrow_launcher energy_whip venom_gauntlet; do
+    strip; wear $g; one 6; tap; shot 17-$g-1; sleep 0.1; shot 17-$g-2; sleep 1; alt; unalt; sleep 0.25; shot 17-$g-3; sleep 0.5; shot 17-$g-4; sleep 0.6; front 17-$g; done
+  # belts
+  strip; wear holo_projector; one 9; on; pick 4 11 3; tap; sleep 1; shot 18-decoy; pick 5 11 3; tap; sleep 0.35; shot 18-flash; sleep 1; front 18-projector
+  strip; wear medic_belt; one 9; pick 4 11 3; tap; sleep 0.8; shot 19-heal; front 19-medic
+  strip; wear gravity_belt; one 9; pick 5 11 3; tap; sleep 0.8; shot 19-crush; front 19-gravity
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2

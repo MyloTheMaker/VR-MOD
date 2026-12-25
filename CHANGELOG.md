@@ -17,6 +17,8 @@ Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 - **Arrow Launcher:** Blast Arrow, Arrow Rain.
 - **Energy Whip:** Whip Crack, Whip Grab.
 - **Venom Gauntlet:** Venom Spit, Toxic Cloud.
+### Fixed
+- Transmute: creatures that turn back beside a wall no longer get stuck in it.
 
 The server and all players need this version.
 
