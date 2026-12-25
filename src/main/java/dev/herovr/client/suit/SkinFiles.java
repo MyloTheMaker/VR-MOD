@@ -31,6 +31,20 @@ final class SkinFiles {
         }
     }
 
+    /** How a file is written as a suit skin (without wide or slim), to tell which one a suit is wearing. */
+    private static final java.util.Map<Path, String> HASHES = new java.util.HashMap<>();
+    static void forget() { HASHES.clear(); }
+
+    static boolean is(Path f, String skin) {
+        return skin.startsWith("file:") && skin.startsWith("file:" + HASHES.computeIfAbsent(f, k -> {
+            try { return hash(Files.size(f) > 2_000_000 ? new byte[0] : Files.readAllBytes(f)); } catch (Exception e) { return "-"; }
+        }));
+    }
+
+    private static String hash(byte[] b) throws java.security.NoSuchAlgorithmException {
+        return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-1").digest(b));
+    }
+
     static String name(Path f) { return f.getFileName().toString().replaceFirst("(?i)\\.png$", ""); }
 
     /** Copies dropped files in. Returns how many were pictures. */
@@ -53,6 +67,7 @@ final class SkinFiles {
                 // some editors stuff extra data into the file: then only the picture itself goes
                 byte[] png = SuitSkins.looksRight(raw) ? raw : im.asByteArray();
                 if (!SuitSkins.looksRight(png)) return "suit.herovr.too_big";
+                HASHES.put(f, hash(png));
                 PacketDistributor.sendToServer(new Net.UploadSkin(png, SuitLooks.slim(im)));
                 return null;
             }

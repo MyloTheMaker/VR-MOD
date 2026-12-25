@@ -46,7 +46,7 @@ if [ "$MODE" = flat ]; then
   click 516 356; sleep 0.8; shot 03-merged
   click 760 198; xdotool type --delay 60 "Nova Nine"; xdotool key Return; sleep 0.6
   click 760 290; shot 04-builtin; click 760 334; shot 05-voltage
-  xdotool mousemove 760 310; for i in 1 2 3; do xdotool click 5; sleep 0.2; done; click 760 356; sleep 1; shot 06-own-file
+  xdotool mousemove 760 310; for i in 1 2 3; do xdotool click 5; sleep 0.2; done; click 740 382; xdotool type --delay 60 jeb_; xdotool key Return; sleep 6; shot 06-account; click 760 356; sleep 1; xdotool mousemove 400 300; sleep 0.3; shot 06-own-file
   click 382 188; xdotool mousemove 490 546; sleep 0.2; xdotool click 1; sleep 0.5; xdotool key Escape; sleep 0.8
   rcon "data get entity Tester Inventory" "setblock 0 -59 2 air"
   xdotool key 1; sleep 0.4; xdotool click 3; sleep 0.3; shot 07-suiting; sleep 1.5; shot 08-suited-hands
@@ -55,6 +55,7 @@ if [ "$MODE" = flat ]; then
   rcon "data get entity Tester neoforge:attachments" "list"
   xdotool key u; sleep 0.35; shot 12-down-anim; sleep 1.5; shot 13-down; xdotool key t; sleep 0.5; xdotool type --delay 40 "just me"; xdotool key Return; sleep 0.8; shot 14-chat-own
   xdotool key F5; xdotool key u; sleep 1.5; xdotool key r; sleep 0.8; shot 15-wheel; xdotool key Escape; sleep 0.5; xdotool key g; sleep 1; shot 16-gear; xdotool key Escape
+  rcon "gamerule keepInventory true" "gamerule doImmediateRespawn true" "kill Tester"; sleep 3; rcon "data get entity Tester Health"; xdotool key F5; xdotool key F5; sleep 0.4; xdotool key t; sleep 0.5; xdotool type --delay 40 "back again"; xdotool key Return; sleep 0.8; shot 17-respawned
   ls -la /tmp/srv/run/world/herovr_skins; grep -E "\[Server thread.*(<|joined)" server.log | tail -4
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done

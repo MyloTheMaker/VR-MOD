@@ -34,7 +34,8 @@ public final class SuitLooks {
     private static final Map<String, Picture> FILES = new HashMap<>();
     private static final Map<String, Long> ASKED = new HashMap<>();
     private static final Map<String, CompletableFuture<PlayerSkin>> PLAYERS = new HashMap<>();
-    private static final Map<Integer, String> NAMES = new HashMap<>();
+    /** By the player itself, not its number: after respawning you're a new one with the same number. */
+    private static final Map<Player, String> NAMES = new java.util.IdentityHashMap<>();
 
     /** While the Suits page draws you: the suit being worked on. */
     @Nullable static ItemStack preview;
@@ -109,12 +110,9 @@ public final class SuitLooks {
     public static void tick(Minecraft mc) {
         for (Player p : mc.level.players()) {
             String now = Suits.heroName(p);
-            if (!now.equals(NAMES.getOrDefault(p.getId(), ""))) {
-                NAMES.put(p.getId(), now);
-                p.refreshDisplayName();
-            }
+            if (!now.equals(NAMES.put(p, now))) p.refreshDisplayName();
         }
-        if (NAMES.size() > 200) NAMES.keySet().removeIf(id -> mc.level.getEntity(id) == null);
+        NAMES.keySet().removeIf(p -> p.isRemoved() || p.level() != mc.level);
     }
 
     public static void clear() { NAMES.clear(); ASKED.clear(); }

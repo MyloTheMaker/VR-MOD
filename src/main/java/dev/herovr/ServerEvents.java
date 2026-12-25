@@ -51,6 +51,10 @@ public final class ServerEvents {
         p.refreshDisplayName();
     }
 
+    /** A respawned player is a new one to the game: don't let it hold on to the old name. */
+    @SubscribeEvent
+    public static void respawn(PlayerEvent.PlayerRespawnEvent e) { e.getEntity().refreshDisplayName(); }
+
     @SubscribeEvent
     public static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {

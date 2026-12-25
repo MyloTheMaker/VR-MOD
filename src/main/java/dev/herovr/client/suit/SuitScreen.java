@@ -59,6 +59,7 @@ public class SuitScreen extends AbstractContainerScreen<SuitMenu> {
         addRenderableWidget(name);
         addRenderableWidget(account);
         hadSuit = false;
+        SkinFiles.forget();
         refresh();
     }
 
@@ -86,6 +87,7 @@ public class SuitScreen extends AbstractContainerScreen<SuitMenu> {
             boolean now = has();
             hadSuit = false; // filling in the box isn't typing
             name.setValue(now ? data().name() : "");
+            account.setValue(now && data().skin().startsWith("player:") ? data().skin().substring(7) : "");
             name.setEditable(now);
             account.setEditable(now);
             hadSuit = now;
@@ -114,8 +116,8 @@ public class SuitScreen extends AbstractContainerScreen<SuitMenu> {
         renderTooltip(g, mx, my);
         if (hoveredSlot != null && hoveredSlot.index <= SuitMenu.PIECES && !hoveredSlot.hasItem() && menu.getCarried().isEmpty())
             g.renderTooltip(font, hoveredSlot.index == 0 ? Component.translatable("slot.herovr.suit") : SuitMenu.slot(hoveredSlot.index).label(), mx, my);
-        else if (in(mx, my, 8, 104, 138, 13) && has()) g.renderTooltip(font, Component.translatable("suit.herovr.merge.tip"), mx, my);
-        else if (in(mx, my, 224, 5, 46, 13)) g.renderTooltip(font, Component.translatable("suit.herovr.folder.tip"), mx, my);
+        else if (in(mx, my, 8, 104, 138, 13) && has()) g.renderTooltip(font, font.split(Component.translatable("suit.herovr.merge.tip"), 150), mx, my);
+        else if (in(mx, my, 224, 5, 46, 13)) g.renderTooltip(font, font.split(Component.translatable("suit.herovr.folder.tip"), 150), mx, my);
     }
 
     @Override
@@ -146,7 +148,6 @@ public class SuitScreen extends AbstractContainerScreen<SuitMenu> {
         button(g, mx, my, 174, 5, 46, "suit.herovr.bench", true);
         button(g, mx, my, 224, 5, 46, "suit.herovr.folder", true);
         // name
-        g.drawString(font, Component.translatable("suit.herovr.name"), x + LIST_X, y + 20 - 3, DIM, false);
         g.fill(x + LIST_X, y + 26, x + LIST_X + LIST_W, y + 39, name.isFocused() ? EDGE : LINE);
         g.fill(x + LIST_X + 1, y + 27, x + LIST_X + LIST_W - 1, y + 38, PANEL);
         // shown or hidden gear
@@ -161,7 +162,7 @@ public class SuitScreen extends AbstractContainerScreen<SuitMenu> {
         for (int i = 0; i < ROWS; i++) {
             int n = i + scroll, ry = y + LIST_Y + i * ROW;
             Look l = n < looks.size() ? looks.get(n) : null;
-            boolean mine = l != null && l.skin != null && l.skin.equals(now), hover = l != null && has() && in(mx, my, LIST_X + 1, LIST_Y + i * ROW, LIST_W - 2, ROW);
+            boolean mine = l != null && now != null && (l.file != null ? SkinFiles.is(l.file, now) : l.skin.equals(now)), hover = l != null && has() && in(mx, my, LIST_X + 1, LIST_Y + i * ROW, LIST_W - 2, ROW);
             g.fill(x + LIST_X + 1, ry, x + LIST_X + LIST_W - 1, ry + ROW, mine ? 0xFF23586C : hover ? 0xFF24323D : PANEL);
             if (l != null) g.drawString(font, font.plainSubstrByWidth(l.name.getString(), LIST_W - 12), x + LIST_X + 4, ry + 2, !has() ? 0xFF5A6872 : l.file != null ? 0xFFFFC46B : TEXT, false);
         }
@@ -235,6 +236,7 @@ public class SuitScreen extends AbstractContainerScreen<SuitMenu> {
     @Override
     public void onFilesDrop(List<Path> files) {
         int n = SkinFiles.add(files);
+        SkinFiles.forget();
         refresh();
         note = Component.translatable(n > 0 ? "suit.herovr.dropped" : "suit.herovr.unreadable", n);
         if (n == 0) return;
