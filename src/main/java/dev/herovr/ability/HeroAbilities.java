@@ -96,7 +96,7 @@ public final class HeroAbilities {
         public void release(ServerPlayer p, Side side, Aim aim, int ticks) {
             float k = Math.clamp(ticks / (float) CHARGE, 0.15f, 1);
             int color = Fx.color(p, side, 0x6FC8FF), last = 5 + (int) (15 * k);
-            Vec3 from = aim.pos().add(aim.dir().scale(0.4)), to = end(p, from, aim.dir(), 20 + 30 * k);
+            Vec3 to = end(p, aim.pos(), aim.dir(), 20 + 30 * k), from = aim.pos().add(aim.dir().scale(Math.min(aim.pos().distanceTo(to) / 2, dev.herovr.vr.VR.isVR(p) ? 0.4 : 1.5)));
             Fx.sound(p, SoundEvents.WARDEN_SONIC_BOOM, 0.4f + 0.8f * k, 1.2f - 0.3f * k);
             Net.show(p, new Net.Show(Net.Show.RING, p.getId(), from, aim.dir(), color, 1 + 2 * k));
             Net.show(p, new Net.Show(Net.Show.RING, p.getId(), to.subtract(aim.dir().scale(0.2)), aim.dir(), color, 2 + 3 * k));

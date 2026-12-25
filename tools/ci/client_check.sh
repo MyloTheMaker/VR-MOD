@@ -50,11 +50,9 @@ if [ "$MODE" = flat ]; then
   alt() { hold Alt_L; sleep 0.06; hold b; sleep ${1:-0.12}; }
   unalt() { up b; up Alt_L; }
   one() { rcon "clear Tester" "kill @e[type=!player]" "tp Tester 0 -60 0 0 6" "summon husk 0 -60 ${1:-6} {Health:200f,Attributes:[{Name:\"generic.movement_speed\",Base:0.0},{Name:\"generic.max_health\",Base:200.0}],Rotation:[180f,0f]}"; sleep 0.6; }
-  wear spirit_gauntlet; strip; one 9; hold b; sleep 1.2; shot 21-charge; sleep 1; up b; sleep 0.12; for i in 1 2 3 4; do shot 21-wave-$i; done; sleep 1; alt 0.5; shot 21-flurry; sleep 0.2; shot 21-flurry-2; unalt; sleep 1
-  wear beast_claws; one 6; pick 0 6 3; rcon "tp Tester 0 -60 0 0 6"; pick 3 6; tap; for i in 1 2 3 4; do sleep 0.06; shot 23-pounce-$i; done; rcon "data get entity @e[type=husk,limit=1] Health"; sleep 1
-  wear light_ring; one 9; tap; for i in 1 2 3; do shot 25-fist-$i; done; f5; sleep 1.5; tap; for i in 1 2; do shot 25-fist-3rd-$i; done; f5; f5
-  wear laser_visor; one 8; pick 2 8; hold b; sleep 0.6; shot 27-lasers; f5; shot 27-lasers-3rd; f5; f5; up b; pick 3 8; tap; shot 27-optic; sleep 0.3; xdotool key r; sleep 0.8; shot 27-wheel; xdotool key Escape
-  wear jet_pack; strip; pick 5 10; rcon "tp Tester 0 -20 -60 0 0"; f5; tap; for i in 1 2 3 4 5; do sleep 0.08; shot 32-trail-$i; done; rcon "data get entity Tester Pos"; sleep 3; f5; f5
+  wear beast_claws; strip; one 6; alt; for i in 1 2 3 4; do shot 23-pounce-$i; done; unalt; rcon "data get entity @e[type=husk,limit=1] Health" "data get entity Tester Pos"; sleep 1
+  wear light_ring; one 9; hold v; sleep 0.1; up v; for i in 1 2 3; do shot 25-fist-$i; done; sleep 1.5; rcon "tp Tester 0 -60 0 40 -10"; hold v; sleep 0.1; up v; for i in 1 2; do shot 25-fist-side-$i; done
+  wear spirit_gauntlet; one 9; hold b; sleep 2.2; up b; sleep 0.3; for i in 1 2 3 4; do shot 21-wave-$i; done
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2

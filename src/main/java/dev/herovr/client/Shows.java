@@ -81,7 +81,7 @@ final class Shows {
                 else {
                     Vec3 dir = r.s.b().normalize(), at = r.s.a().add(dir.scale(Math.min(r.s.b().length(), t * HeroAbilities.FIST_SPEED)));
                     float grow = Math.min(1, t / 2.5f);
-                    piece(pose, buffers, stack, LIGHT_FIST, at, dir, camera.getPosition(), LightTexture.FULL_BRIGHT, 3.4f * grow, 3.4f * grow);
+                    fist(pose, buffers, stack, at.subtract(camera.getPosition()), dir, 3.2f * grow);
                     sphere(pose, buffers, camera, at, 0.95 * grow, r.s.color(), 40, t * 3, false);
                     for (int i = 0; i < 6; i++) { // rushing past it
                         Vec3 o = around(dir, i * Math.PI / 3 + t * 0.2, 0.75);
@@ -92,6 +92,18 @@ final class Shows {
         }
         for (Player p : mc.level.players()) dome(pose, buffers, camera, p, partial);
         clones(mc, pose, buffers, camera, partial);
+    }
+
+    /** Raised, with the fingers towards whoever sent it: from straight behind, a fist is only a box. */
+    private static void fist(PoseStack pose, MultiBufferSource buffers, ItemStack stack, Vec3 at, Vec3 dir, float size) {
+        float up = (float) Math.asin(Mth.clamp(dir.y, -1, 1));
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        pose.mulPose(com.mojang.math.Axis.YP.rotation((float) Math.atan2(dir.x, dir.z)));
+        pose.mulPose(com.mojang.math.Axis.XP.rotation((float) Math.toRadians(38) - up));
+        pose.scale(size, size, size);
+        GearRender.draw(stack, LIGHT_FIST, pose, buffers, LightTexture.FULL_BRIGHT);
+        pose.popPose();
     }
 
     private static Vec3 around(Vec3 n, double a, double d) {

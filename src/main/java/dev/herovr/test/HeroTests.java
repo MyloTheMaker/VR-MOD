@@ -739,4 +739,13 @@ public final class HeroTests {
         z.setPos(p.getX(), p.getY(), p.getZ() + 6);
         z.clearFire();
     }
+
+    @GameTest(template = "empty")
+    public static void pounceLandsOnThem(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.BEAST_CLAWS.toStack());
+        LivingEntity z = target(h, p, 1.5);
+        press(p, Side.RIGHT, Abilities.POUNCE, true);
+        h.runAfterDelay(4, () -> { h.assertTrue(lost(z) > 6, "hit hard"); h.succeed(); });
+    }
 }
