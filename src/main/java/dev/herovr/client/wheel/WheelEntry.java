@@ -22,7 +22,10 @@ import java.util.List;
 public record WheelEntry(@Nullable Ability ability) {
     private static final ResourceLocation POWERS = HeroVR.id("textures/ability/powers.png");
 
-    /** Everything the given sides can use, each once, and the powers switch last. */
+    /** Not a power: opens the gear screen, which has the settings too. */
+    private static final Ability GEAR = new Ability(HeroVR.id("gear"), Ability.Kind.TOGGLE, 0);
+
+    /** Everything the given sides can use, each once, and the powers switch and the gear screen last. */
     public static List<WheelEntry> list(LocalPlayer p, Side... sides) {
         List<WheelEntry> out = new ArrayList<>();
         Loadout l = Loadout.of(p);
@@ -31,6 +34,7 @@ public record WheelEntry(@Nullable Ability ability) {
             if (!out.contains(e)) out.add(e);
         }
         out.add(new WheelEntry(null));
+        out.add(new WheelEntry(GEAR));
         return out;
     }
 
@@ -55,6 +59,8 @@ public record WheelEntry(@Nullable Ability ability) {
         Loadout l = Loadout.of(p);
         if (ability == null) {
             PacketDistributor.sendToServer(new Net.Action(l.powers() ? 2 : 1));
+        } else if (ability == GEAR) {
+            Minecraft.getInstance().tell(() -> PacketDistributor.sendToServer(new Net.Action(0)));
         } else if (ability == Abilities.READ_TOME) {
             // after the wheel itself has closed
             Minecraft mc = Minecraft.getInstance();

@@ -8,7 +8,16 @@ Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 - Wearing all three pieces of a set gives its **bonus**. Pieces merged into a Super Suit count.
 - The Hero's Bench has pages: single gadgets first, then one set per row. Hovering shows what a gadget can do.
 - Powers with a longer wait show it on their icon beside the hotbar.
+- **Settings page:** press O, or use the Settings button on the gear screen, which is now the last icon on the wheel.
+- **Lean while swinging** (VR) and **flips** (enough speed takes you upside down), both off by default.
+- **Holding on in VR:** the grip holds your web, the other hand's web or a wall, so you can climb both.
+- Web shooters stick to walls without VR too: keep jumping against one to climb it, sneak to hang on.
+### Fixed
+- VR: the wheel opened above your head when you grabbed your chest or wrist, so it looked like nothing happened.
+- VR: spells were drawn high up in the air instead of at your hand.
 ### Changed
+- VR: with a web shooter on, only the trigger shoots webs. The old way is in the settings.
+- The spots to grab for the wheel are a bit bigger.
 - A hand only starts with a power from its own wrist, or spells. Powers from your head, back or belt are picked on the wheel, so wearing just a cape no longer takes over your clicks.
 - Everything worn on the back protects from falls, not only the Levitation Cloak.
 

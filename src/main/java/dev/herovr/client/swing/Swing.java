@@ -43,8 +43,13 @@ public final class Swing {
         boolean zip;
         /** It has really carried you (pulled tight or launched you), so letting go may fling you. */
         boolean used;
+        /** Its own hand's grip is on it, and the other hand, if that has grabbed it. */
+        public boolean held;
+        public Side helper;
+        double hauled;
         Line(Side side) { this.side = side; }
         public boolean on() { return !pts.isEmpty(); }
+        public Vec3 pivotPoint() { return pivot(); }
         Vec3 pivot() { return pts.get(pts.size() - 1); }
     }
 
@@ -72,7 +77,8 @@ public final class Swing {
     }
 
     public static void clear() {
-        for (Line l : LINES) l.pts.clear();
+        for (Line l : LINES) { l.pts.clear(); l.helper = null; l.held = false; }
+        Tumble.clear();
         OTHERS.clear();
         turnRate = 0;
         zipTo = null;
@@ -231,6 +237,7 @@ public final class Swing {
         if (!swinging()) {
             turnRate *= 0.7f;
             if (zipTo != null) zipping(p);
+            Tumble.tick(p, null);
             return;
         }
         zipTo = null;
@@ -244,7 +251,7 @@ public final class Swing {
             double keep = Mth.lerp(Math.min(1, momentum), Flight.AIR, 0.995 - 0.012 * Math.max(0, flat / max - 0.6));
             v = Flight.drag(v, keep);
         }
-        boolean launched = false;
+        boolean launched = false, hauling = false;
         int count = 0;
         double tension = 0;
         Vec3 pull = Vec3.ZERO;
@@ -273,7 +280,12 @@ public final class Swing {
                 }
                 v = v.add(dir.scale(Math.min(0.5, (dist - free) * 0.25)));
             }
-            double yank = yank(l, dir);
+            double haul = haul(l, dir);
+            if (haul > 0) {
+                l.length = Math.max(fixed + 1.4, Math.min(l.length, dist + fixed) - haul * 1.8);
+                hauling = l.used = true;
+            }
+            double yank = Math.max(yank(l, dir), helperYank(l, haul));
             if (yank > 0) {
                 p.playSound(SoundEvents.CROSSBOW_SHOOT, 0.6f, 1.8f);
                 VRClient.rumble(l.side, 0.15f, 1f);
@@ -293,20 +305,24 @@ public final class Swing {
             pull = pull.add(dir);
             count++;
         }
-        if (count == 0) return;
+        if (count == 0) { Tumble.tick(p, null); return; }
         // standing around with a loose web: it does nothing until you pull
-        if (pullMode && p.onGround() && !launched && !p.input.shiftKeyDown) {
+        if (pullMode && p.onGround() && !launched && !hauling && !p.input.shiftKeyDown) {
             lastDir = Vec3.ZERO;
             turnRate *= 0.7f;
+            Tumble.tick(p, null);
             return;
         }
         Vec3 up = pull.lengthSqr() > 1e-6 ? pull.normalize() : new Vec3(0, 1, 0);
         if (p.onGround() && !launched) v = v.add(up.scale(0.2)).add(0, 0.25, 0);
         // steer with your head; the bottom of the arc, straight under the anchor, is where a push counts most
         Aim head = VRClient.head();
-        Vec3 look = head != null ? head.dir() : p.getLookAngle();
+        Vec3 look = head != null ? head.dir() : Tumble.look(p);
         Vec3 steer = new Vec3(look.x, 0, look.z);
-        if (steer.lengthSqr() > 1e-4) {
+        if (HeroConfig.FLIPPING.get() && up.y < 0.35 && v.length() > 1) {
+            // over the top: mostly carried by your speed
+            v = v.add(v.normalize().scale(0.05)).add(0, 0.05, 0);
+        } else if (steer.lengthSqr() > 1e-4) {
             double push = 0.045 + (up.y > 0.7 ? 0.03 : 0);
             if (up.y > 0.6 && v.y < 0.1) push += 0.035 * momentum;
             v = v.add(steer.normalize().scale(push));
@@ -315,7 +331,10 @@ public final class Swing {
         if (sp > max) v = v.scale(max / sp);
         p.setDeltaMovement(v);
         p.fallDistance = 0;
-        turn(v);
+        if (Tumble.wild()) turnRate *= 0.7f; else turn(v);
+        boolean carried = false;
+        for (Line l : LINES) carried |= l.on() && (l.used || !pullMode);
+        Tumble.tick(p, carried ? up : null);
         if (tension > 0.15 && p.tickCount % 3 == 0) for (Line l : LINES) if (l.on()) VRClient.rumble(l.side, 0.05f, (float) Math.min(0.7, tension));
     }
 
@@ -332,6 +351,33 @@ public final class Swing {
         if (l.pulled < HeroConfig.VR_PULL_DISTANCE.get() || pull < 0.03) return 0;
         l.yankWait = 8;
         l.pulled = 0;
+        return pull;
+    }
+
+    /** How fast a gripping hand is pulling the web in, in blocks per tick. Slow counts too: that's climbing it. */
+    private static double haul(Line l, Vec3 dir) {
+        if (!VRClient.standing() || l.age < 3) return 0;
+        double most = 0;
+        for (Side s : Side.values()) {
+            if (s == l.side ? !l.held : s != l.helper) continue;
+            double pull = -VRClient.handVelocity(s).dot(dir);
+            if (pull > 0.008 * VRClient.worldScale()) most = Math.max(most, pull);
+        }
+        if (most > 0) {
+            if (l.held) VRClient.rumble(l.side, 0.03f, 0.25f);
+            if (l.helper != null) VRClient.rumble(l.helper, 0.03f, 0.25f);
+        }
+        return most;
+    }
+
+    /** The other hand on the web can throw you along it as well, if it pulls hard. */
+    private static double helperYank(Line l, double haul) {
+        double pull = haul / VRClient.worldScale();
+        if (l.helper == null || l.yankWait > 0 || pull < 0.05) { l.hauled = 0; return 0; }
+        l.hauled += pull;
+        if (l.hauled < HeroConfig.VR_PULL_DISTANCE.get() * 1.2) return 0;
+        l.hauled = 0;
+        l.yankWait = 8;
         return pull;
     }
 
@@ -352,6 +398,8 @@ public final class Swing {
 
     private static void drop(LocalPlayer p, Line l) {
         l.pts.clear();
+        l.helper = null;
+        l.held = false;
         sync(l);
     }
 

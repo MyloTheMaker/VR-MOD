@@ -69,6 +69,11 @@ final class ModernClientBridge implements VRClientBridge {
     }
 
     @Override
+    public void pressed(java.util.function.LongConsumer each) {
+        for (var a : ClientDataHolderVR.getInstance().vr.getInputActions()) for (var d : a.digitalData) if (d.state && d.activeOrigin != 0) each.accept(d.activeOrigin);
+    }
+
+    @Override
     public void testPress(boolean down) {
         var key = VivecraftVRMod.INSTANCE.keyVRInteract;
         for (ControllerType t : ControllerType.values()) if (down) key.pressKey(t); else key.unpressKey(t);

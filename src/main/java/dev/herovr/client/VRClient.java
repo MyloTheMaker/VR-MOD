@@ -98,6 +98,37 @@ public final class VRClient {
         try { return bridge.velocity(side); } catch (Throwable t) { fail(t); return Vec3.ZERO; }
     }
 
+    /** Fills in, by side, what is pressed: 1 = trigger, 2 = grip, 3 = both, 0 = neither or no way to tell. */
+    static void buttons(int[] out) {
+        out[0] = out[1] = 0;
+        if (!active()) return;
+        try {
+            bridge.pressed(origin -> {
+                var b = PhysicalButtons.of(origin);
+                if (b != null) out[b.side().ordinal()] |= b.kind() == PhysicalButtons.Kind.GRIP ? 2 : b.kind() == PhysicalButtons.Kind.TRIGGER ? 1 : 0;
+            });
+        } catch (Throwable t) {
+            if (!noButtons) HeroVR.LOG.error("Can't tell the trigger and the grip apart; both shoot", t);
+            noButtons = true;
+            out[0] = out[1] = 0;
+        }
+    }
+
+    private static boolean noButtons;
+
+    private static Vec3 feetLast = Vec3.ZERO, feetNow = Vec3.ZERO;
+
+    static void tickEnd() {
+        var p = net.minecraft.client.Minecraft.getInstance().player;
+        if (p == null) return;
+        feetLast = feetNow;
+        feetNow = p.position();
+        if (feetLast.distanceToSqr(feetNow) > 64) feetLast = feetNow;
+    }
+
+    /** Where you stand this frame. Don't ask the player while drawing in VR: Vivecraft moves it up to the eye it's drawing. */
+    public static Vec3 feet(net.minecraft.client.player.LocalPlayer p, float partial) { return active() ? feetLast.lerp(feetNow, partial) : p.getPosition(partial); }
+
     public static float worldScale() {
         if (!active()) return 1;
         try { return bridge.worldScale(); } catch (Throwable t) { fail(t); return 1; }

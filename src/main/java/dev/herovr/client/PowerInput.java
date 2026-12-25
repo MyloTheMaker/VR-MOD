@@ -116,6 +116,7 @@ public final class PowerInput {
         Aim a = VRClient.hand(side);
         if (a != null) return a;
         a = VR.aim(p, side);
+        if (dev.herovr.client.swing.Tumble.active()) return new Aim(a.pos(), dev.herovr.client.swing.Tumble.look(p)); // upside down, maybe
         // from beside your eyes to what the crosshair is on
         Vec3 eye = p.getEyePosition();
         var hit = p.pick(64, 1f, false);

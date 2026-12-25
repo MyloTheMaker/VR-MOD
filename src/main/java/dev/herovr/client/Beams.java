@@ -50,7 +50,11 @@ public final class Beams {
             if (pts == null) continue;
             int web = 0xF0000000 | GearItem.glow(Loadout.of(p), GearSlot.wrist(side), WEB);
             float age = p == mc.player ? Swing.LINES[side.ordinal()].age + partial : 20;
-            strand(vc, m, cam, wrist(mc, p, side, camera, partial), pts.get(pts.size() - 1), age, web);
+            Vec3 from = wrist(mc, p, side, camera, partial);
+            Side helper = p == mc.player ? Swing.LINES[side.ordinal()].helper : null;
+            Aim grab = helper == null ? null : VRClient.renderHand(helper);
+            if (grab != null) { strand(vc, m, cam, from, grab.pos(), 99, web); from = grab.pos(); } // through your other hand
+            strand(vc, m, cam, from, pts.get(pts.size() - 1), age, web);
             for (int i = pts.size() - 1; i > 0; i--) strand(vc, m, cam, pts.get(i), pts.get(i - 1), 99, web);
         }
         for (Flash f : FLASHES) {

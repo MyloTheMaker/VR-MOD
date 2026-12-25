@@ -165,7 +165,7 @@ public final class VrWheel {
         float in = Math.min(1, (age + partial) / 5f);
         in = 1 - (1 - in) * (1 - in) * (1 - in);
         float s = VRClient.worldScale() * in;
-        Vec3 at = p.getPosition(partial).add(center).subtract(camera.getPosition());
+        Vec3 at = VRClient.feet(p, partial).add(center).subtract(camera.getPosition());
         Vec3 back = right.cross(up);
         // x = right, y = down, z = towards you: the same way round as text on a sign
         Matrix4f m = new Matrix4f(

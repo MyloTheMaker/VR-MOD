@@ -36,11 +36,11 @@ wear() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep
 rcon "tp Tester 0 -60 0 0 0"
 if [ "$MODE" = flat ]; then
   click() { xdotool mousemove $1 $2; sleep 0.25; xdotool click ${3:-1}; sleep 0.7; }
-  rcon "setblock 0 -59 2 herovr:heros_bench"; sleep 1; xdotool click 3; sleep 1.2; shot 01-bench; click 478 361; click 640 660; shot 02-bench-sets; xdotool key Escape; rcon "setblock 0 -59 2 air"; sleep 0.5
+  rcon "setblock 0 -59 2 herovr:heros_bench"; sleep 1; xdotool click 3; sleep 1.2; shot 01-bench; click 512 364; xdotool mousemove 418 200; sleep 0.4; shot 02-bench-sets; xdotool key Escape; rcon "setblock 0 -59 2 air"; sleep 0.5
   mobs() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0"; for z in 5 8 11; do rcon "summon husk $(( z % 3 - 1 )) -60 $z {NoAI:1b,Rotation:[180f,0f]}"; done; sleep 0.8; }
   power() { hold b; sleep ${1:-0.1}; }
   # pick slice $1 of $2 on the wheel for the right hand (3) or as a toggle (1); slices go round from the top
-  pick() { xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$2;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; xdotool click ${3:-3}; sleep 0.5; xdotool key Escape; sleep 0.3; xdotool mousemove 646 364; sleep 0.3; }
+  pick() { xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$2;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; xdotool click ${3:-3}; sleep 0.8; }
   front() { rcon "clear Tester"; xdotool key F5; xdotool key F5; sleep 0.7; shot $1-front; xdotool key F5; sleep 0.2; xdotool key F5; sleep 0.6; shot $1-back; xdotool key F5; sleep 0.1; xdotool key F5; sleep 0.3; }
   S=0
   for set in "shock_gauntlet volt_goggles dynamo_belt" "tide_gauntlet tide_mask current_belt" "flame_gauntlet ember_mask blaze_wings" "moon_launcher dusk_hood shadow_cape" "barrier_gauntlet bulwark_helm jump_pack" "nebula_glove star_circlet comet_mantle"; do
@@ -59,10 +59,19 @@ if [ "$MODE" = flat ]; then
     rcon "data get entity Tester neoforge:attachments"
   done
   # comet flight: slices are shock x2, circlet, mantle, belt (still on), glove x2, powers = 8
-  mobs; pick 6 8; xdotool mousemove 646 364; hold b; sleep 0.1; up b; sleep 1; shot 31-well; sleep 1; pick 2 8; hold b; sleep 0.1; up b; sleep 1; shot 32-starfall; sleep 1.5
-  rcon "tp Tester 0 -30 -40 0 0"; pick 3 8 1; xdotool key F5; hold w; hold Control_L; sleep 1.2; shot 33-comet; rcon "data get entity Tester Pos"; up w; up Control_L; sleep 1; shot 34-hover; rcon "data get entity Tester Pos"; xdotool key F5; xdotool key F5
-  wear blaze_wings; rcon "clear Tester" "tp Tester 0 0 -80 0 20"; pick 3 8 1; xdotool key F5; hold w; sleep 1.5; shot 35-glide; rcon "data get entity Tester Pos"; sleep 1; hold space; sleep 0.15; shot 36-flap; up space; up w; rcon "data get entity Tester Pos" "data get entity Tester neoforge:attachments"
+  mobs; pick 6 9; hold b; sleep 0.1; up b; sleep 1; shot 31-well; sleep 1; pick 2 9; hold b; sleep 0.1; up b; sleep 1; shot 32-starfall; sleep 1.5
+  rcon "tp Tester 0 -30 -40 0 0"; pick 3 9 1; xdotool key F5; hold space; sleep 0.3; up space; hold w; hold Control_L; sleep 1.2; shot 33-comet; rcon "data get entity Tester Pos"; up w; up Control_L; sleep 1; shot 34-hover; rcon "data get entity Tester Pos"; xdotool key F5; xdotool key F5
+  wear blaze_wings; rcon "clear Tester" "tp Tester 0 0 -80 0 20"; pick 3 9 1; xdotool key F5; hold w; sleep 1.5; shot 35-glide; rcon "data get entity Tester Pos"; sleep 1; hold space; sleep 0.15; shot 36-flap; up space; up w; rcon "data get entity Tester Pos" "data get entity Tester neoforge:attachments"
   xdotool key F5; sleep 2
+  # settings, wall climbing, flips
+  xdotool key o; sleep 1; xdotool mousemove 560 280; sleep 0.3; shot 41-settings; click 818 257; shot 42-flips-on; xdotool key Escape; sleep 0.5; grep -A1 -i flips run/config/herovr-client.toml
+  for g in web_shooter web_shooter; do wear $g; done; rcon "clear Tester" "tp Tester 6.6 -60 30 -90 0"; sleep 1; hold w; hold space; sleep 1.6; shot 43-climb; xdotool key F5; sleep 0.4; shot 43-climb-3rd; rcon "data get entity Tester Pos"; xdotool key F5; xdotool key F5; up w; up space; sleep 2
+  xdotool key r; sleep 0.8; shot 44-wheel; xdotool key Escape; sleep 0.4
+  for t in 1 2; do
+    rcon "tp Tester 0 -40 16 0 -30"; sleep 0.15; hold v; hold b
+    for i in $(seq 1 12); do sleep 0.12; shot 5$t-swing-$(printf %02d $i); [ $((i % 3)) = 0 ] && rcon "data get entity Tester Pos"; done
+    up v; up b; for i in 1 2 3; do sleep 0.25; shot 5$t-swing-let-$i; done; sleep 3
+  done
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2

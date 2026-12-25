@@ -436,6 +436,10 @@ def g_comet(d):
 def g_starfall(d):
     for x, y, q in ((40, 34, 24), (88, 50, 28), (46, 88, 22)): spark(d, x, y, q, W); d.line([(x + q * .5, y - q * .6), (x + q * 1.2, y - q * 1.5)], fill=V, width=6)
     d.line([(14, 118), (114, 118)], fill=B, width=8)
+def g_gear(d):
+    for i in range(8):
+        t = i * math.pi / 4; d.line([(64 + 34 * math.cos(t), 64 + 34 * math.sin(t)), (64 + 54 * math.cos(t), 64 + 54 * math.sin(t))], fill=W, width=18)
+    dot(d, 64, 64, 40, W); dot(d, 64, 64, 19, (30, 38, 48, 255)); dot(d, 64, 64, 9, C)
 def g_powers(d):
     d.arc([22, 26, 106, 110], -55, 235, fill=W, width=13); d.line([(64, 12), (64, 62)], fill=C, width=13)
 for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_yank, repulsor_blast=g_blast, repulsor_thrust=g_thrust, shield_throw=g_shield,
@@ -444,7 +448,7 @@ for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_y
                  chain_lightning=g_chain, volt_dash=g_vdash, super_speed=g_speed, overclock=g_overclock, flame_stream=g_stream, flame_nova=g_nova, blaze_glide=g_glide, flame_aura=g_aura,
                  water_jet=g_jet, tidal_wave=g_wave, torrent=g_torrent, sonar=g_sonar, moon_disc=g_disc, smoke_bomb=g_smoke, shadow_step=g_step, vanish=g_vanish,
                  barrier=g_barrier, fissure=g_fissure, rocket_leap=g_leap, fortify=g_fortify, star_shot=g_sshot, gravity_well=g_well, comet_flight=g_comet, starfall=g_starfall,
-                 levitate=g_levitate, hero_vision=g_vision, shrink=g_shrink, grow=g_grow, powers=g_powers).items(): glyph(n, f)
+                 levitate=g_levitate, hero_vision=g_vision, shrink=g_shrink, grow=g_grow, powers=g_powers, gear=g_gear).items(): glyph(n, f)
 
 # ---------------------------------------------------------------- suit skins: 64x64, wide arms, all our own designs
 PARTS = dict(head=(0, 0, 8, 8, 8), hat=(32, 0, 8, 8, 8), body=(16, 16, 8, 12, 4), jacket=(16, 32, 8, 12, 4), rarm=(40, 16, 4, 12, 4), rsleeve=(40, 32, 4, 12, 4),

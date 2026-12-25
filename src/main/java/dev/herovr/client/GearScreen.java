@@ -30,6 +30,9 @@ public class GearScreen extends AbstractContainerScreen<GearMenu> {
         g.fill(x - 1, y - 1, x + imageWidth + 1, y + imageHeight + 1, 0xFF2B8FB0);
         g.fill(x, y, x + imageWidth, y + imageHeight, 0xF0181E26);
         g.fill(x, y + 82, x + imageWidth, y + 83, 0xFF2C3A46);
+        boolean over = settings(mx, my);
+        g.fill(x + 122, y + 4, x + 170, y + 17, over ? 0xFF2B8FB0 : 0xFF2C3A46);
+        g.drawCenteredString(font, Component.translatable("setting.herovr.button"), x + 146, y + 7, 0xFFD0DCE2);
         // a figure to hang the slots on
         int cx = x + 88, c = 0xFF26323D;
         g.fill(cx - 7, y + 38, cx + 7, y + 58, c);
@@ -43,6 +46,18 @@ public class GearScreen extends AbstractContainerScreen<GearMenu> {
                 g.drawCenteredString(font, letter, x + s.x + 8, y + s.y + 4, 0xFF3D5261);
             }
         }
+    }
+
+    private boolean settings(double mx, double my) { return mx >= leftPos + 122 && mx < leftPos + 170 && my >= topPos + 4 && my < topPos + 17; }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (settings(mx, my)) {
+            onClose();
+            minecraft.setScreen(new SettingsScreen(null));
+            return true;
+        }
+        return super.mouseClicked(mx, my, button);
     }
 
     @Override

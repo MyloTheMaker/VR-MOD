@@ -84,6 +84,7 @@ public final class HeroVRClient {
         IEventBus game = NeoForge.EVENT_BUS;
         game.addListener(HeroVRClient::tick);
         game.addListener(HeroVRClient::draw);
+        game.addListener((ClientTickEvent.Post e) -> VRClient.tickEnd());
         game.addListener(HeroVRClient::clicks);
         game.addListener((RenderFrameEvent.Pre e) -> {
             Minecraft mc = Minecraft.getInstance();
@@ -108,6 +109,7 @@ public final class HeroVRClient {
 
     private static void clear() {
         Swing.clear();
+        Grip.clear();
         BodyMotion.clear();
         Beams.clear();
         Drawing.clear();
@@ -122,12 +124,15 @@ public final class HeroVRClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) { PowerInput.tick(mc); return; }
         if (mc.isPaused()) return;
+        dev.herovr.client.swing.Tumble.tickStart();
         VRClient.tick();
         keys(mc);
         VrWheel.tick();
+        Grip.tick(mc.player);
         PowerInput.tick(mc);
         Swing.tick(mc.player);
         Flight.tick(mc.player);
+        Grip.move(mc.player);
         BodyMotion.tick(mc);
         Gestures.tick(mc.player);
         HandButtons.feel(mc.player);
@@ -145,6 +150,7 @@ public final class HeroVRClient {
         if (reading != wasReading) PacketDistributor.sendToServer(new Net.Action(reading ? 3 : 4));
         wasReading = reading;
         while (Keys.GEAR.consumeClick()) PacketDistributor.sendToServer(new Net.Action(0));
+        while (Keys.SETTINGS.consumeClick()) mc.setScreen(new SettingsScreen(null));
         while (Keys.SUIT.consumeClick()) {
             if (Loadout.of(mc.player).item(GearSlot.SUIT) != null) new dev.herovr.client.wheel.WheelEntry(Abilities.SUIT_UP).choose(mc.player);
             else mc.player.displayClientMessage(Component.translatable("message.herovr.no_suit"), true);

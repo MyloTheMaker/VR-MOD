@@ -54,7 +54,7 @@ public final class Net {
         @Override public Type<Select> type() { return TYPE; }
     }
 
-    /** 0 = open the gear screen, 1 = powers on, 2 = powers off, 3 = reading the tome, 4 = done reading. */
+    /** 0 = open the gear screen, 1 = powers on, 2 = powers off, 3 = reading the tome, 4 = done reading, 5 = holding on to a wall. */
     public record Action(int what) implements CustomPacketPayload {
         public static final Type<Action> TYPE = Net.type("action");
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Action::what, Action::new);
@@ -206,6 +206,7 @@ public final class Net {
             }
             case 3 -> holding(sp, Side.RIGHT, Abilities.READ_TOME);
             case 4 -> holding(sp, Side.RIGHT, null);
+            case 5 -> { if (Loadout.of(sp).wears(dev.herovr.gear.ModContent.WEB_SHOOTER.get())) PowerServer.cushion(sp, 40); }
             case 1, 2 -> Loadout.set(sp, Loadout.of(sp).withPowers(p.what == 1));
             default -> {}
         }

@@ -11,6 +11,9 @@ description = '''Superhero gadgets for VR (and flat screen): web shooters on eac
 [[mixins]]
 config = "herovr.mixins.json"
 
+[[mixins]]
+config = "herovr.vive.mixins.json"
+
 [[dependencies.herovr]]
 modId = "neoforge"
 type = "required"

@@ -26,7 +26,7 @@ public enum HandButtons {
             Aim other = VRClient.hand(side.opposite());
             if (other == null) return false;
             float s = VRClient.worldScale();
-            return other.pos().subtract(other.dir().scale(0.12 * s)).distanceTo(at) < 0.13 * s;
+            return other.pos().subtract(other.dir().scale(0.12 * s)).distanceTo(at) < 0.17 * s;
         }
 
         @Override public boolean press(LocalPlayer p, Side side) { return VrWheel.open(side, side.opposite()); }
@@ -43,7 +43,8 @@ public enum HandButtons {
             fwd = fwd.lengthSqr() < 1e-4 ? Vec3.ZERO : fwd.normalize();
             Vec3 chest = head.pos().add(fwd.scale(0.04 * s)).add(0, -0.42 * s, 0), off = at.subtract(chest).scale(1 / s);
             // about as wide as your chest, and close to it
-            return Math.abs(off.y) < 0.16 && Math.abs(off.dot(fwd)) < 0.17 && off.subtract(fwd.scale(off.dot(fwd))).multiply(1, 0, 1).length() < 0.17;
+            double ahead = off.dot(fwd);
+            return off.y > -0.2 && off.y < 0.18 && ahead > -0.2 && ahead < 0.2 && off.subtract(fwd.scale(ahead)).multiply(1, 0, 1).length() < 0.18;
         }
 
         @Override public boolean press(LocalPlayer p, Side side) { return VrWheel.openFront(); }
@@ -56,8 +57,8 @@ public enum HandButtons {
             return l.powers() && empty(p, side) && l.selected(side) != null && !p.isSpectator();
         }
 
-        @Override public boolean press(LocalPlayer p, Side side) { PowerInput.vrPress(side, null); return true; }
-        @Override public void release(Side side) { PowerInput.vrRelease(side); }
+        @Override public boolean press(LocalPlayer p, Side side) { if (!Grip.press(p, side)) PowerInput.vrPress(side, null); return true; }
+        @Override public void release(Side side) { if (Grip.armed(side)) Grip.release(side); else PowerInput.vrRelease(side); }
     };
 
     public abstract boolean wants(LocalPlayer p, Side side, Vec3 handPos);

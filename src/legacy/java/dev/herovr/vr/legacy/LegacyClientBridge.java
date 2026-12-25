@@ -63,7 +63,8 @@ public final class LegacyClientBridge implements VRClientBridge {
     public Vec3 velocity(Side side) {
         Vec3 room = dh().vr.controllerHistory[controller(side)].netMovement(0.15); // 3 ticks, in your real room
         VRData d = tickData();
-        return room.scale(d.worldScale / 3).yRot((float) Math.toRadians(dh().vrSettings.worldRotation));
+        Vec3 v = room.scale(d.worldScale / 3).yRot((float) Math.toRadians(dh().vrSettings.worldRotation));
+        return dev.herovr.client.swing.Tumble.active() ? dev.herovr.client.swing.Tumble.turn(dev.herovr.client.swing.Tumble.at(1), v) : v;
     }
 
     @Override
@@ -84,6 +85,11 @@ public final class LegacyClientBridge implements VRClientBridge {
     }
 
     @Override public void toHand(Side side, PoseStack pose) { RenderHelper.setupRenderingAtController(controller(side), pose.last().pose()); }
+
+    @Override
+    public void pressed(java.util.function.LongConsumer each) {
+        for (var a : dh().vr.getInputActions()) for (var d : a.digitalData) if (d.state && d.activeOrigin != 0) each.accept(d.activeOrigin);
+    }
 
     @Override
     public void testPress(boolean down) {

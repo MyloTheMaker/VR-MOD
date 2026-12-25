@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "package": "dev.herovr.mixin.vive",
+  "plugin": "dev.herovr.mixin.VivePlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["LegacyTiltMixin", "ModernTiltMixin"],
+  "injectors": {"defaultRequire": 0}
+}

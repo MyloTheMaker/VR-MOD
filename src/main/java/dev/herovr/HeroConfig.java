@@ -42,6 +42,19 @@ public final class HeroConfig {
         .comment("Controller rumble in VR.")
         .define("haptics", true);
 
+    public static final ModConfigSpec.BooleanValue VR_TILT = B
+        .comment("In VR: your whole view leans towards the web while you swing. Can make you queasy, so it's off by default.")
+        .define("vrSwingTilt", false);
+    public static final ModConfigSpec.DoubleValue VR_TILT_AMOUNT = B
+        .comment("In VR: how far the view may lean, in degrees.")
+        .defineInRange("vrSwingTiltAmount", 25.0, 5.0, 60.0);
+    public static final ModConfigSpec.BooleanValue FLIPPING = B
+        .comment("With enough speed a swing takes you over the top, upside down. In VR and on a flat screen. Off by default.")
+        .define("swingFlips", false);
+    public static final ModConfigSpec.BooleanValue VR_GRIP = B
+        .comment("In VR, with a web shooter on: only the trigger shoots, and the grip holds webs and walls. Off = both shoot.")
+        .define("vrGripGrabs", true);
+
     public static final ModConfigSpec SPEC = B.build();
 
     // ---- the server's say (world/serverconfig/herovr-server.toml)

@@ -63,7 +63,7 @@ public final class BodyMotion {
                 TILTS.put(p.getId(), t = new Tilt());
             }
             Vec3 want = new Vec3(0, 1, 0);
-            if (on) want = pull.normalize().add(0, 0.35, 0); // never quite flat
+            if (on) want = pull.normalize().y < 0 ? pull.normalize() : pull.normalize().add(0, 0.35, 0); // never quite flat, unless you're going over the top
             else if (fly != null) want = fly;
             t.last = t.now;
             Vec3 next = t.now.lerp(want.normalize(), 0.25);
@@ -113,6 +113,7 @@ public final class BodyMotion {
             e.setYaw(dev.herovr.client.magic.Drawing.yaw());
             e.setPitch(dev.herovr.client.magic.Drawing.pitch());
         }
+        if (dev.herovr.client.swing.Tumble.active()) { dev.herovr.client.swing.Tumble.camera(e); return; }
         float l = Mth.lerp((float) e.getPartialTick(), lastLean, lean) * HeroConfig.CAMERA_LEAN.get().floatValue();
         if (Math.abs(l) > 0.02f) e.setRoll(e.getRoll() + l);
     }

@@ -9,6 +9,7 @@ base { archivesName = mod_id }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
+    mavenCentral()
     exclusiveContent {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
@@ -53,6 +54,8 @@ neoForge {
 configurations { runtimeClasspath.extendsFrom localRuntime }
 
 dependencies {
+    // Vivecraft brings it along; this is only to compile against
+    compileOnly('org.lwjgl:lwjgl-openvr:3.3.3') { transitive = false }
     // Optional at runtime: everything that touches it lives in dev.herovr.vr
     compileOnly "maven.modrinth:vivecraft:${vivecraft_version}"
     legacyCompileOnly "maven.modrinth:vivecraft:${vivecraft_legacy_version}"

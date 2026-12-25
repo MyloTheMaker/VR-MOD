@@ -296,6 +296,15 @@ public final class Anims {
             m.rightLeg.xRot = Mth.lerp(0.85f, m.rightLeg.xRot, rad(-2 - 3 * s));
             any = true;
         }
+        if (dev.herovr.client.Grip.clinging(p)) { // hand over hand
+            double at = p.getPosition(time - p.tickCount).y * 3.4;
+            for (Side side : Side.values()) {
+                float s = (float) Math.sin(at + side.ordinal() * Math.PI);
+                turn(arm(m, side), side, -150 - 22 * s, -8, 0, 0.95f, 0, 0);
+                (side == Side.LEFT ? m.leftLeg : m.rightLeg).xRot = rad(-28 + 24 * s);
+            }
+            any = true;
+        }
         Loadout l = Loadout.of(p);
         if (l.isOn(Abilities.COMET_FLIGHT) && !p.onGround() && !p.isInWater()) {
             boolean fast = Math.abs(p.getX() - p.xo) + Math.abs(p.getY() - p.yo) + Math.abs(p.getZ() - p.zo) > 0.5;
@@ -367,6 +376,10 @@ public final class Anims {
             double[] at = Drawing.tip(side);
             out[0] += (float) (at[0] * 0.32) * (side == Side.RIGHT ? 1 : -1);
             out[1] += (float) (at[1] * 0.3);
+        }
+        if (own == null && dev.herovr.client.Grip.clinging(p)) {
+            float s = (float) Math.sin(p.getPosition(partial).y * 3.4 + side.ordinal() * Math.PI);
+            out[0] -= 0.08f; out[1] += 0.3f + 0.14f * s; out[2] -= 0.28f + 0.06f * s; out[3] += 14 - 8 * s;
         }
         if (side == Side.LEFT) { out[0] = -out[0]; out[4] = -out[4]; out[5] = -out[5]; }
         return out;

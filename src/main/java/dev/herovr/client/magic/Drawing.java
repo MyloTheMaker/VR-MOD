@@ -181,7 +181,7 @@ public final class Drawing {
             Stroke s = STROKES[side.ordinal()];
             if (!s.on || !s.hand || s.trail.size() < 2) continue;
             if (glow == 0) glow = GearItem.glow(Loadout.of(p), GearSlot.TOME, 0xBE78FF);
-            Vec3 at = p.getPosition(partial);
+            Vec3 at = VRClient.feet(p, partial);
             float width = s.hand ? 0.007f * VRClient.worldScale() : 0.012f;
             boolean known = s.looksLike != null;
             Aim live = VRClient.renderHand(side); // right up to your hand, between ticks
