@@ -32,6 +32,7 @@ server and the players' games.
 - **Repulsor launch:** a blast aimed down, behind you or to the side throws you the other way. Charge it for more, or fire both at once.
 - **Shield:** it's on your arm while you have it. Hold, throw, let go. In VR, raise that arm towards an attack to block; on a flat screen, hold the throw button.
 - **Magic:** wear a Spell Tome and pick Cast Spells for a hand. Hold the button, draw the pattern, let go. Your hand buzzes and the trail turns white once it looks like a spell. On a flat screen, hold the button and draw with the mouse; your view stays still.
+- **Sigils:** in the tome, open **My sigils** or press **Merge / own sigil** on a spell. Pick one to three spells, draw a pattern in one stroke (in VR: point and hold the trigger), save. From then on you cast it like any other spell. It recharges as long as its slowest spell plus half of the others.
 - **Strength Bracer in VR:** no buttons. Punch, slam the ground with your fist, or clap.
 - **Gravity Glove:** hold to grab, reach out or pull in to change the distance, flick and let go to throw.
 - Doors, chests and creatures you reach into still work in VR with powers on.
@@ -76,7 +77,7 @@ Suits' looks and names are in `suit/` and `client/suit/`; a new built-in skin is
 4. **Recipe:** a file in `data/herovr/recipe/bench/`, type `herovr:hero_bench`.
 5. **Animation** (for flat screens): an entry in `client/anim/Anims.java`. Without one it gets a plain raise and push.
 
-A new **spell** is one line in `magic/Spells.java` (its pattern, cooldown and effect) plus its name and description. The tome draws its page by itself.
+A new **spell** is one line in `magic/Spells.java` (its pattern, cooldown, effect and what kind it is, for merging) plus its name, description and two name parts. The tome draws its page by itself.
 
 The slots, wheel, saving, syncing, HUD and VR buttons pick it up by themselves. A new slot is one line at the end of
 `gear/GearSlot.java`, plus a place on the gear screen in `GearMenu`.

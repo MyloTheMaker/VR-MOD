@@ -89,7 +89,7 @@ public final class Drawing {
         int before = s.pts.size();
         add(p, side, s);
         if (s.pts.size() == before) return;
-        Spell now = match(s);
+        Spell now = match(p, s);
         if (now != s.looksLike) {
             s.looksLike = now;
             if (now != null) {
@@ -99,16 +99,16 @@ public final class Drawing {
         } else VRClient.rumble(side, 0.03f, 0.12f);
     }
 
-    private static Spell match(Stroke s) {
+    private static Spell match(LocalPlayer p, Stroke s) {
         double[][] d = s.pts.toArray(new double[0][]);
-        return d.length < 4 || Pattern.length(d) < 0.25 ? null : Spells.recognize(d);
+        return d.length < 4 || Pattern.length(d) < 0.25 ? null : Spells.recognize(p, d);
     }
 
     public static void finish(LocalPlayer p, Side side) {
         Stroke s = STROKES[side.ordinal()];
         if (!s.on) return;
         s.on = false;
-        Spell spell = match(s);
+        Spell spell = match(p, s);
         if (spell == null) {
             if (s.pts.size() > 4) {
                 p.displayClientMessage(Component.translatable("message.herovr.no_spell"), true);

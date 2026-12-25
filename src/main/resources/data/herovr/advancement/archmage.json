@@ -38,6 +38,66 @@
     },
     "slow": {
       "trigger": "minecraft:impossible"
+    },
+    "ice_lance": {
+      "trigger": "minecraft:impossible"
+    },
+    "meteor": {
+      "trigger": "minecraft:impossible"
+    },
+    "arcane_missiles": {
+      "trigger": "minecraft:impossible"
+    },
+    "chain_spark": {
+      "trigger": "minecraft:impossible"
+    },
+    "fangs": {
+      "trigger": "minecraft:impossible"
+    },
+    "black_hole": {
+      "trigger": "minecraft:impossible"
+    },
+    "tornado": {
+      "trigger": "minecraft:impossible"
+    },
+    "tide": {
+      "trigger": "minecraft:impossible"
+    },
+    "ice_wall": {
+      "trigger": "minecraft:impossible"
+    },
+    "sunburst": {
+      "trigger": "minecraft:impossible"
+    },
+    "drain": {
+      "trigger": "minecraft:impossible"
+    },
+    "transmute": {
+      "trigger": "minecraft:impossible"
+    },
+    "growth": {
+      "trigger": "minecraft:impossible"
+    },
+    "swap": {
+      "trigger": "minecraft:impossible"
+    },
+    "skybound": {
+      "trigger": "minecraft:impossible"
+    },
+    "haste": {
+      "trigger": "minecraft:impossible"
+    },
+    "stone_skin": {
+      "trigger": "minecraft:impossible"
+    },
+    "gather": {
+      "trigger": "minecraft:impossible"
+    },
+    "phoenix": {
+      "trigger": "minecraft:impossible"
+    },
+    "echo": {
+      "trigger": "minecraft:impossible"
     }
   },
   "parent": "herovr:cast"

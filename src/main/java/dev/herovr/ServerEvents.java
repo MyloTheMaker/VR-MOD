@@ -53,6 +53,15 @@ public final class ServerEvents {
     public static void shadows(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) { dev.herovr.ability.Shadowed.tick(e); dev.herovr.ability.ChronoAbilities.tick(e); }
 
     @SubscribeEvent
+    public static void chickens(net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) { dev.herovr.ability.SpellEffects.unchicken(e.getEntity()); }
+
+    /** The Phoenix spell. */
+    @SubscribeEvent
+    public static void death(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p && !e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && dev.herovr.ability.SpellEffects.rise(p)) e.setCanceled(true);
+    }
+
+    @SubscribeEvent
     public static void later(ServerTickEvent.Post e) { Later.tick(); }
 
     @SubscribeEvent

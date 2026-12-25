@@ -2,6 +2,16 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 
+## [0.9.0]
+### Added
+- **20 new spells:** Ice Lance, Meteor, Arcane Missiles, Chain Spark, Fangs, Black Hole, Tornado, Tide, Ice Wall, Sunburst, Drain, Transmute, Growth, Swap, Skybound, Haste, Stone Skin, Gather, Phoenix and Echo.
+- **Merging:** put two or three spells into one. If one of them flies, the others go off where it lands.
+- **Your own sigils:** draw any pattern in the tome, name it, and cast with it. It tells you if it's too much like another one. Up to 16.
+- The pattern of a spell lights up in the air when you cast it, and everyone sees it.
+- The tome has two bookmarks and scrolls.
+
+The server and all players need this version.
+
 ## [0.8.0]
 ### Added
 - **Hero meter:** fighting fills it. When it's full, press **H**, hold both hands over your head in VR, or pick it on the wheel: for 15 seconds you hit half again as hard and everything recharges twice as fast.

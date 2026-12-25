@@ -800,7 +800,8 @@ adv("block", "minecraft:shield", "catch")
 adv("punch", "strength_bracer", "suit_up")
 adv("throw", "gravity_glove", "suit_up")
 adv("cast", "spell_tome", "suit_up")
-adv("archmage", "minecraft:enchanted_book", "cast", "challenge", {n: {"trigger": "minecraft:impossible"} for n in ("fire_bolt", "lightning", "ward", "gust", "lift", "quake", "mend", "blink", "slow")})
+adv("archmage", "minecraft:enchanted_book", "cast", "challenge", {n: {"trigger": "minecraft:impossible"} for n in ("fire_bolt", "lightning", "ward", "gust", "lift", "quake", "mend", "blink", "slow", "ice_lance", "meteor", "arcane_missiles", "chain_spark", "fangs", "black_hole", "tornado", "tide", "ice_wall", "sunburst", "drain", "transmute", "growth", "swap", "skybound", "haste", "stone_skin", "gather", "phoenix", "echo")})
+adv("sigil", "minecraft:feather", "cast", "goal")
 
 # ---------------------------------------------------------------- an empty 9x7x24 room for the automated tests
 def nbt_str(s): b = s.encode(); return struct.pack(">H", len(b)) + b

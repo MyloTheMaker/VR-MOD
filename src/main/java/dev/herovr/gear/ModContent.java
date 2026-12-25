@@ -180,6 +180,10 @@ public final class ModContent {
     public static final Supplier<AttachmentType<Loadout>> LOADOUT = ATTACHMENTS.register("loadout", () ->
         AttachmentType.builder(() -> Loadout.EMPTY).serialize(Loadout.CODEC).copyOnDeath().sync(Loadout.STREAM_CODEC).build());
 
+    /** The sigils a player drew. Only they need to know. */
+    public static final Supplier<AttachmentType<dev.herovr.magic.Sigils>> SIGILS = ATTACHMENTS.register("sigils", () ->
+        AttachmentType.builder(() -> dev.herovr.magic.Sigils.EMPTY).serialize(dev.herovr.magic.Sigils.CODEC).copyOnDeath().sync((holder, to) -> holder == to, dev.herovr.magic.Sigils.STREAM_CODEC).build());
+
     /** On creatures that have been turned into a shadow. */
     public static final Supplier<AttachmentType<dev.herovr.ability.Shadowed>> SHADOWED = ATTACHMENTS.register("shadowed", () ->
         AttachmentType.<dev.herovr.ability.Shadowed>builder(() -> new dev.herovr.ability.Shadowed(0, 0, 0, net.minecraft.Util.NIL_UUID)).serialize(dev.herovr.ability.Shadowed.CODEC).sync(dev.herovr.ability.Shadowed.STREAM_CODEC).build());

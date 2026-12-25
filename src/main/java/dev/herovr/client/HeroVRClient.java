@@ -59,6 +59,7 @@ public final class HeroVRClient {
                 case Net.Holding h -> { if (someone(h.entityId()) instanceof Player o) Anims.hold(o, h.side(), h.ability().map(Abilities::get).orElse(null)); }
                 case Net.Acted a -> { if (someone(a.entityId()) instanceof Player o && Abilities.get(a.ability()) != null) Anims.act(o, a.side(), Abilities.get(a.ability())); }
                 case Net.Show x -> Shows.receive(x);
+                case Net.Rune x -> dev.herovr.client.magic.Runes.add(x);
                 case Net.Meter m -> { dev.herovr.ability.HeroMeter.mine = m.value(); dev.herovr.ability.HeroMeter.left = m.surge(); }
                 case Net.Turn t -> VRClient.turn(t.degrees());
                 case Net.Strike s -> ArmLooks.strike(s.player(), s.arm(), s.at());
@@ -125,6 +126,7 @@ public final class HeroVRClient {
         Hud.clear();
         Cooling.clear();
         Shows.clear();
+        dev.herovr.client.magic.Runes.clear();
         Comic.clear();
         Trails.clear();
         Shake.clear();
@@ -155,6 +157,7 @@ public final class HeroVRClient {
         Beams.tick();
         Hud.tick();
         Shows.tick();
+        dev.herovr.client.magic.Runes.tick();
         Comic.tick();
         Trails.tick(mc);
         Shake.tick();
@@ -221,6 +224,7 @@ public final class HeroVRClient {
             ArmLooks.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             HeldLooks.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             Trails.render(e.getPoseStack(), buffers, e.getCamera(), partial);
+            dev.herovr.client.magic.Runes.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             Shows.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             Comic.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             Drawing.render(e.getPoseStack(), buffers, e.getCamera(), mc.player, partial);

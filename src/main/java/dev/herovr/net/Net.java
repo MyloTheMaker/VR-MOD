@@ -99,6 +99,21 @@ public final class Net {
         @Override public Type<Cast> type() { return TYPE; }
     }
 
+    /** Make, change (index) or throw away (empty shape) a sigil. */
+    public record EditSigil(int index, dev.herovr.magic.Sigil sigil) implements CustomPacketPayload {
+        public static final Type<EditSigil> TYPE = Net.type("edit_sigil");
+        public static final StreamCodec<RegistryFriendlyByteBuf, EditSigil> CODEC = StreamCodec.composite(ByteBufCodecs.INT, EditSigil::index, dev.herovr.magic.Sigil.STREAM_CODEC, EditSigil::sigil, EditSigil::new);
+        @Override public Type<EditSigil> type() { return TYPE; }
+    }
+
+    /** Someone cast something: its pattern, to hang in the air. */
+    public record Rune(Vec3 at, Vec3 facing, int color, float size, byte[] shape) implements CustomPacketPayload {
+        public static final Type<Rune> TYPE = Net.type("rune");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Rune> CODEC = StreamCodec.composite(
+            VEC, Rune::at, VEC, Rune::facing, ByteBufCodecs.INT, Rune::color, ByteBufCodecs.FLOAT, Rune::size, ByteBufCodecs.byteArray(dev.herovr.magic.Pattern.PACKED), Rune::shape, Rune::new);
+        @Override public Type<Rune> type() { return TYPE; }
+    }
+
     /** A real punch (0), ground slam (1) or clap (2) in VR, with how hard it was (0 to 1). */
     public record Gesture(int kind, Side side, Vec3 pos, Vec3 dir, float strength) implements CustomPacketPayload {
         public static final Type<Gesture> TYPE = Net.type("gesture");
@@ -198,7 +213,7 @@ public final class Net {
     public static Consumer<CustomPacketPayload> toClient = p -> {};
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("7");
+        var r = e.registrar("8");
         r.playToServer(Use.TYPE, Use.CODEC, Net::onUse);
         r.playToServer(Select.TYPE, Select.CODEC, Net::onSelect);
         r.playToServer(Action.TYPE, Action.CODEC, Net::onAction);
@@ -215,6 +230,8 @@ public final class Net {
         r.playToServer(UploadSkin.TYPE, UploadSkin.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) dev.herovr.suit.Suits.upload(sp, p.png, p.slim); });
         r.playToServer(AskSkin.TYPE, AskSkin.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) dev.herovr.suit.Suits.wantsSkin(sp, p.hash); });
         r.playToClient(SkinData.TYPE, SkinData.CODEC, (p, c) -> toClient.accept(p));
+        r.playToServer(EditSigil.TYPE, EditSigil.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) dev.herovr.magic.Sigils.edit(sp, p.index, p.sigil); });
+        r.playToClient(Rune.TYPE, Rune.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Show.TYPE, Show.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Meter.TYPE, Meter.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Turn.TYPE, Turn.CODEC, (p, c) -> toClient.accept(p));
@@ -273,6 +290,8 @@ public final class Net {
     public static void buzz(ServerPlayer to, int hands, float seconds, float strength) {
         PacketDistributor.sendToPlayer(to, new Buzz(hands, seconds, strength));
     }
+
+    public static void rune(ServerPlayer p, Rune r) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, r); }
 
     /** For everyone who can see this entity. */
     public static void show(net.minecraft.world.entity.Entity near, Show s) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(near, s); }

@@ -26,6 +26,8 @@ import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.Loadout;
 import dev.herovr.gear.ModContent;
 import dev.herovr.gear.Side;
+import dev.herovr.magic.Sigil;
+import dev.herovr.magic.Sigils;
 import dev.herovr.magic.Spell;
 import dev.herovr.magic.Spells;
 import dev.herovr.suit.SuitData;
@@ -747,5 +749,86 @@ public final class HeroTests {
         LivingEntity z = target(h, p, 1.5);
         press(p, Side.RIGHT, Abilities.POUNCE, true);
         h.runAfterDelay(4, () -> { h.assertTrue(lost(z) > 6, "hit hard"); h.succeed(); });
+    }
+
+    private static byte[] zigzag() { return dev.herovr.magic.Pattern.pack(new double[][]{{-1, 0}, {-1, 1}, {0, 1}, {0, 0}, {1, 0}, {1, 1}, {1, -1}}); }
+
+    @GameTest(template = "empty")
+    public static void sigilsMergeSpells(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.TOME, ModContent.TOME.toStack());
+        var both = java.util.List.of(HeroVR.id("mend"), HeroVR.id("quake"));
+        var circle = dev.herovr.magic.Pattern.pack(Spells.get(HeroVR.id("ward")).pattern().shape);
+        h.assertTrue(!Sigils.edit(p, -1, new Sigil("Copy", both, circle)), "that's Ward's pattern");
+        h.assertTrue(!Sigils.edit(p, -1, new Sigil("None", java.util.List.of(HeroVR.id("nope")), zigzag())), "no such spell");
+        h.assertTrue(Sigils.edit(p, -1, new Sigil("Second Wind", both, zigzag())), "a new pattern is fine");
+        h.assertTrue(!Sigils.edit(p, -1, new Sigil("Again", both, zigzag())), "but not twice");
+        Spell s = Spells.recognize(p, dev.herovr.magic.Pattern.unpack(zigzag()));
+        h.assertTrue(s != null && s.displayName().getString().equals("Second Wind"), "drawing it finds it");
+        LivingEntity z = target(h, p, 3);
+        p.setHealth(4);
+        Spells.cast(p, s.id(), Side.RIGHT, p.getEyePosition(), AHEAD);
+        h.assertTrue(p.getHealth() == 10 && lost(z) > 0, "both happen");
+        var ops = h.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        Sigils back = Sigils.CODEC.parse(ops, Sigils.CODEC.encodeStart(ops, Sigils.of(p)).getOrThrow()).getOrThrow();
+        h.assertTrue(back.list.size() == 1 && java.util.Arrays.equals(back.list.get(0).shape(), zigzag()), "saved");
+        h.assertTrue(Sigils.edit(p, 0, new Sigil("", java.util.List.of(), new byte[0])) && Sigils.of(p).list.isEmpty(), "thrown away");
+        h.succeed();
+    }
+
+    /** A bolt takes the other spell along. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void boltsCarrySpells(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.TOME, ModContent.TOME.toStack());
+        LivingEntity z = target(h, p, 8);
+        Sigils.edit(p, -1, new Sigil("", java.util.List.of(HeroVR.id("ice_lance"), HeroVR.id("lift")), zigzag()));
+        Spells.cast(p, HeroVR.id("sigil/0"), Side.RIGHT, p.getEyePosition(), AHEAD);
+        h.assertTrue(!z.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION), "not before it lands");
+        h.succeedWhen(() -> h.assertTrue(z.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION) && lost(z) > 0, "frozen and floating"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 260)
+    public static void chickensTurnBack(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.TOME, ModContent.TOME.toStack());
+        LivingEntity z = target(h, p, 4);
+        var id = z.getUUID();
+        z.setHealth(13);
+        Spells.cast(p, HeroVR.id("transmute"), Side.RIGHT, p.getEyePosition(), AHEAD);
+        h.assertTrue(z.isRemoved(), "gone");
+        h.assertEntityPresent(EntityType.CHICKEN);
+        h.runAfterDelay(210, () -> {
+            h.assertTrue(h.getLevel().getEntity(id) instanceof LivingEntity back && back.getType() == z.getType() && back.getHealth() == 13, "the same one is back");
+            h.assertEntityNotPresent(EntityType.CHICKEN);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void newSpellsHurt(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.TOME, ModContent.TOME.toStack());
+        LivingEntity z = target(h, p, 4);
+        String[] all = {"chain_spark", "drain", "sunburst", "fangs", "tide", "tornado", "arcane_missiles", "meteor"};
+        for (int i = 0; i < all.length; i++) {
+            String s = all[i];
+            h.runAfterDelay(1 + i * 20, () -> { again(p, z, ModContent.TOME.toStack(), GearSlot.TOME); z.setPos(p.getX(), p.getY(), p.getZ() + 4); z.invulnerableTime = 0; Spells.cast(p, HeroVR.id(s), Side.RIGHT, p.getEyePosition(), AHEAD); });
+            h.runAfterDelay(20 + i * 20, () -> h.assertTrue(lost(z) > 0, s + " should hurt"));
+        }
+        h.runAfterDelay(165, h::succeed);
+    }
+
+    @GameTest(template = "empty")
+    public static void phoenixRises(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.TOME, ModContent.TOME.toStack());
+        var e = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(p, p.damageSources().generic());
+        dev.herovr.ServerEvents.death(e);
+        h.assertTrue(!e.isCanceled(), "not without the spell");
+        Spells.cast(p, HeroVR.id("phoenix"), Side.RIGHT, p.getEyePosition(), AHEAD);
+        dev.herovr.ServerEvents.death(e);
+        h.assertTrue(e.isCanceled() && p.getHealth() == 10, "back with 5 hearts");
+        h.succeed();
     }
 }

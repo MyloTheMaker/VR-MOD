@@ -21,8 +21,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Things powers throw. The item it carries is how it looks; the kind is what it does. */
 public class PowerShot extends ThrowableItemProjectile {
-    /** DISC flies on through three creatures, STAR follows one, FALLING bursts where it lands, MISSILE goes for its target and explodes, ORB and BLADE just hit, BOMB sticks and goes off later. */
-    public enum Kind { DISC, STAR, FALLING, MISSILE, ORB, BLADE, BOMB }
+    /** DISC flies on through three creatures, STAR follows one, FALLING bursts where it lands, MISSILE goes for its target and explodes, ORB and BLADE just hit, BOMB sticks and goes off later, SPELL does what it was told where it lands. */
+    public enum Kind { DISC, STAR, FALLING, MISSILE, ORB, BLADE, BOMB, SPELL }
 
     private Kind kind = Kind.STAR;
     private final java.util.Set<Integer> hit = new java.util.HashSet<>();
@@ -37,6 +37,20 @@ public class PowerShot extends ThrowableItemProjectile {
         s.setPos(from);
         s.shoot(dir.x, dir.y, dir.z, speed, 0);
         p.level().addFreshEntity(s);
+    }
+
+    private java.util.function.Consumer<Vec3> landed = at -> {};
+
+    public static PowerShot spell(ServerPlayer p, ItemStack look, Vec3 from, Vec3 dir, float speed, java.util.function.Consumer<Vec3> landed) {
+        PowerShot s = new PowerShot(ModContent.POWER_SHOT.get(), p.level());
+        s.kind = Kind.SPELL;
+        s.landed = landed;
+        s.setOwner(p);
+        s.setItem(look);
+        s.setPos(from);
+        s.shoot(dir.x, dir.y, dir.z, speed, 0);
+        p.level().addFreshEntity(s);
+        return s;
     }
 
     private LivingEntity target;
@@ -139,7 +153,7 @@ public class PowerShot extends ThrowableItemProjectile {
     @Override
     protected void onHitEntity(EntityHitResult h) {
         super.onHitEntity(h);
-        if (!(getOwner() instanceof ServerPlayer p) || kind == Kind.FALLING || kind == Kind.MISSILE) return;
+        if (!(getOwner() instanceof ServerPlayer p) || kind == Kind.FALLING || kind == Kind.MISSILE || kind == Kind.SPELL) return;
         if (kind == Kind.BOMB) { on = h.getEntity(); return; }
         hit.add(h.getEntity().getId());
         Shock.hurt(p, h.getEntity(), kind == Kind.ORB ? 2.5f : kind == Kind.BLADE ? 4 : 6);
@@ -151,6 +165,11 @@ public class PowerShot extends ThrowableItemProjectile {
     protected void onHit(HitResult h) {
         super.onHit(h);
         if (level().isClientSide || isRemoved()) return;
+        if (kind == Kind.SPELL) {
+            discard();
+            landed.accept(h.getLocation());
+            return;
+        }
         if (kind == Kind.BOMB) {
             stuck = 1;
             setPos(h.getLocation());

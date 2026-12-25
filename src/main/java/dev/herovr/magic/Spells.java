@@ -3,7 +3,9 @@ package dev.herovr.magic;
 import dev.herovr.HeroVR;
 import dev.herovr.ability.Abilities;
 import dev.herovr.ability.PowerServer;
+import dev.herovr.ability.HeroMeter;
 import dev.herovr.ability.Shock;
+import dev.herovr.ability.SpellEffects;
 import dev.herovr.entity.FireBoltEntity;
 import dev.herovr.gear.GearItem;
 import dev.herovr.gear.GearSlot;
@@ -24,6 +26,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -37,26 +40,49 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
-/** Every spell. A new one is a line here plus its name and description in the language file; the tome shows it by itself. */
+/** Every spell. A new one is a line here plus its name, description and two name parts (for merging) in the language file; the tome shows it by itself. */
 public final class Spells {
     private Spells() {}
 
     private static final List<Spell> ALL = new ArrayList<>();
 
     static {
-        add("fire_bolt", Pattern.strokes(true, -1, 0, 0, 1.5, 1, 0), 20, Spells::fireBolt);
+        add("fire_bolt", Pattern.strokes(true, -1, 0, 0, 1.5, 1, 0), 20, Spells::fireBolt, Spell.Kind.BOLT);
         add("lightning", Pattern.strokes(true, -1, 1, 1, 1, -1, -1, 1, -1).forgiving(0.21), 80, Spells::lightning);
-        add("ward", Pattern.circle(), 300, Spells::ward);
+        add("ward", Pattern.circle(), 300, Spells::ward, Spell.Kind.SELF);
         add("gust", Pattern.strokes(true, -1, 0, 1, 0), 30, Spells::gust);
         add("lift", Pattern.strokes(false, 0, -1, 0, 1), 80, Spells::lift);
         add("quake", Pattern.strokes(false, 0, 1, 0, -1), 80, Spells::quake);
-        add("mend", Pattern.strokes(true, -1, 1.5, 0, 0, 1, 1.5), 240, Spells::mend);
-        add("blink", Pattern.spiral(), 60, Spells::blink);
+        add("mend", Pattern.strokes(true, -1, 1.5, 0, 0, 1, 1.5), 240, Spells::mend, Spell.Kind.SELF);
+        add("blink", Pattern.spiral(), 60, Spells::blink, Spell.Kind.MOVE);
         add("slow", Pattern.infinity(), 240, Spells::slow);
+        // what these do is in ability/SpellEffects
+        add("ice_lance", Pattern.strokes(true, -1, 0, 1, 0, 0.3, 0.6, 1, 0, 0.3, -0.6), 40, SpellEffects::iceLance, Spell.Kind.BOLT);
+        add("meteor", Pattern.strokes(true, 0, 1, 0, -1, -0.6, -0.3, 0, -1, 0.6, -0.3), 260, SpellEffects::meteor, Spell.Kind.BOLT);
+        add("arcane_missiles", Pattern.star().forgiving(0.17), 120, SpellEffects::missiles, Spell.Kind.PLACE);
+        add("chain_spark", Pattern.strokes(true, -1, -1, -1, 1, 1, -1, 1, 1).forgiving(0.17), 80, SpellEffects::chainSpark, Spell.Kind.PLACE);
+        add("fangs", Pattern.strokes(true, -1, 1, -0.5, -1, 0, 0.6, 0.5, -1, 1, 1), 100, SpellEffects::fangs, Spell.Kind.PLACE);
+        add("black_hole", Pattern.loop(-1, 1, 1, 1, -1, -1, 1, -1).forgiving(0.17), 360, SpellEffects::blackHole, Spell.Kind.PLACE);
+        add("tornado", Pattern.strokes(true, 0.4, -1, 0.4, 1, -0.6, -0.2, 0.8, -0.2), 300, SpellEffects::tornado, Spell.Kind.PLACE);
+        add("tide", Pattern.strokes(true, 1, 1, 1, -1, -1, -1), 140, SpellEffects::tide, Spell.Kind.PLACE);
+        add("ice_wall", Pattern.strokes(true, -1, 1, 1, 1, 1, -1), 120, SpellEffects::iceWall, Spell.Kind.PLACE);
+        add("sunburst", Pattern.strokes(true, -1, 1, 1, 1, 0, 1, 0, -1), 240, SpellEffects::sunburst, Spell.Kind.PLACE);
+        add("drain", Pattern.strokes(true, 1, 1, -1, 0, 1, -1), 100, SpellEffects::drain, Spell.Kind.PLACE);
+        add("transmute", Pattern.strokes(true, -0.5, -1, -0.5, 1, 0.5, 1, 0.5, 0, -0.5, 0), 200, SpellEffects::transmute, Spell.Kind.PLACE);
+        add("growth", Pattern.strokes(true, -1, 1, -1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1, 0, 1, 1), 100, SpellEffects::growth, Spell.Kind.PLACE);
+        add("swap", Pattern.strokes(true, 1, 1, -1, 1, -1, 0, 1, 0, 1, -1, -1, -1).forgiving(0.17), 80, SpellEffects::swap, Spell.Kind.MOVE);
+        add("skybound", Pattern.strokes(true, 0, -1, 0, 1, -0.6, 0.3, 0, 1, 0.6, 0.3), 100, SpellEffects::skybound, Spell.Kind.MOVE);
+        add("haste", Pattern.strokes(true, -1, 1, 1, 0, -1, -1), 400, SpellEffects::haste, Spell.Kind.SELF);
+        add("stone_skin", Pattern.strokes(true, 1, 1, -1, 1, -1, -1), 400, SpellEffects::stoneSkin, Spell.Kind.SELF);
+        add("gather", Pattern.strokes(true, -1, 1, -1, -1, 1, -1), 60, SpellEffects::gather, Spell.Kind.SELF);
+        add("phoenix", Pattern.strokes(true, -1, -1, -0.5, 1, 0, -0.6, 0.5, 1, 1, -1), 3600, SpellEffects::phoenix, Spell.Kind.SELF);
+        add("echo", Pattern.strokes(true, -1, 1, 1, 1, 0, 0, 1, -1, -1, -1), 200, Spells::echo, Spell.Kind.SELF);
     }
 
-    private static void add(String name, Pattern pattern, int cooldown, Spell.Effect effect) { register(new Spell(HeroVR.id(name), pattern, cooldown, effect)); }
+    private static void add(String name, Pattern pattern, int cooldown, Spell.Effect effect) { add(name, pattern, cooldown, effect, Spell.Kind.PLACE); }
+    private static void add(String name, Pattern pattern, int cooldown, Spell.Effect effect, Spell.Kind kind) { register(new Spell(HeroVR.id(name), pattern, cooldown, effect, kind)); }
 
     /** Other mods can add theirs too (from their constructor). */
     public static synchronized void register(Spell s) { ALL.add(s); }
@@ -66,7 +92,28 @@ public final class Spells {
     @Nullable
     public static Spell get(ResourceLocation id) { return ALL.stream().filter(s -> s.id().equals(id)).findFirst().orElse(null); }
 
-    /** The spell a drawing looks most like, or null if it isn't close to any. */
+    /** One of these or one of the player's own sigils. */
+    @Nullable
+    public static Spell get(Player p, ResourceLocation id) {
+        Spell s = get(id);
+        if (s != null) return s;
+        for (Spell own : Sigils.of(p).spells()) if (own != null && own.id().equals(id)) return own;
+        return null;
+    }
+
+    /** The spell a drawing looks most like, the player's own sigils included, or null if it isn't close to any. */
+    @Nullable
+    public static Spell recognize(Player p, double[][] drawing) {
+        Spell best = recognize(drawing);
+        double bad = best == null ? 1 : best.pattern().badness(drawing);
+        for (Spell s : Sigils.of(p).spells()) {
+            if (s == null) continue;
+            double b = s.pattern().badness(drawing);
+            if (b < bad) { bad = b; best = s; }
+        }
+        return best;
+    }
+
     @Nullable
     public static Spell recognize(double[][] drawing) {
         Spell best = null;
@@ -80,9 +127,12 @@ public final class Spells {
 
     /** From the network. */
     public static void cast(ServerPlayer p, ResourceLocation id, Side side, Vec3 pos, Vec3 dir) {
-        Spell s = get(id);
+        Spell s = get(p, id);
         if (s == null || !p.isAlive() || p.isSpectator() || !Loadout.of(p).provides(Abilities.CAST, side)) return;
-        ResourceLocation key = id.withPrefix("spell/");
+        // a sigil recharges by what's in it, so drawing the same thing twice doesn't help
+        List<Spell> parts = s.parts().isEmpty() ? List.of(s) : s.parts();
+        ResourceLocation key = parts.size() == 1 ? parts.get(0).id().withPrefix("spell/")
+            : HeroVR.id("spell/" + String.join(".", parts.stream().map(x -> x.id().getPath()).sorted().toList()));
         int wait = PowerServer.waitLeft(p, key);
         if (wait > 0) {
             p.displayClientMessage(Component.translatable("message.herovr.spell_wait", s.displayName(), (wait + 19) / 20), true);
@@ -94,15 +144,76 @@ public final class Spells {
             sound(p, SoundEvents.FIRE_EXTINGUISH, 0.4f, 1.5f);
             return;
         }
-        PowerServer.ready(p, key, s.cooldown());
+        PowerServer.ready(p, key, HeroMeter.surging(p) ? s.cooldown() / 2 : s.cooldown());
+        if (parts.stream().noneMatch(x -> x.id().equals(ECHO)) && ECHOES.getOrDefault(p.getUUID(), 0L) > p.level().getGameTime()) {
+            ECHOES.remove(p.getUUID());
+            SpellEffects.again(p, () -> { s.effect().cast(p, side, new Aim(p.getEyePosition().add(0, -0.2, 0), aim.dir())); rune(p, s, aim); });
+        }
+        rune(p, s, aim);
         dev.herovr.gear.Awards.give(p, "cast");
-        dev.herovr.gear.Awards.give(p, "archmage", id.getPath());
+        for (Spell x : parts) dev.herovr.gear.Awards.give(p, "archmage", x.id().getPath());
         p.displayClientMessage(s.displayName(), true);
         // around a real hand; without one, far enough ahead not to fill the screen
         boolean hand = dev.herovr.vr.VR.isVR(p);
         Vec3 puff = hand ? aim.pos() : aim.pos().add(aim.dir().scale(2));
         p.serverLevel().sendParticles(dust(p, hand ? 0.5f : 0.8f), puff.x, puff.y, puff.z, 12, 0.15, 0.15, 0.15, 0);
         Net.buzz(p, side.ordinal(), 0.2f, 1f);
+    }
+
+    /** Its pattern lights up in the air. */
+    private static void rune(ServerPlayer p, Spell s, Aim aim) {
+        boolean hand = dev.herovr.vr.VR.isVR(p);
+        Net.rune(p, new Net.Rune(aim.pos().add(aim.dir().scale(hand ? 0.4 : 2.4)), aim.dir(), color(p), hand ? 0.45f : 1.1f, Pattern.pack(s.pattern().shape)));
+    }
+
+    // ---------------------------------------------------------------- merging
+
+    /** Set while a spell goes off where another one landed. */
+    private static boolean landed;
+    @Nullable private static Consumer<Vec3> landing;
+
+    public static boolean landed() { return landed; }
+
+    /** For spells that fly: what to do on landing, if they carry anything. Ask once, when cast. */
+    @Nullable
+    public static Consumer<Vec3> takeLanding() { Consumer<Vec3> l = landing; landing = null; return l; }
+
+    /** The middle of a spell that happens around you, or around where it landed. */
+    public static Vec3 spot(ServerPlayer p, Aim aim) { return landed ? aim.pos().add(aim.dir().scale(0.8)) : p.position(); }
+
+    /**
+     * Several spells at once. If one of them flies, those that happen somewhere happen where it lands; otherwise they
+     * all happen where you aim. What moves you comes last.
+     */
+    static boolean merged(ServerPlayer p, Side side, Aim aim, List<Spell> parts) {
+        boolean any = false, carried = false;
+        List<Spell> places = parts.stream().filter(s -> s.kind() == Spell.Kind.PLACE).toList();
+        for (Spell s : parts) if (s.kind() == Spell.Kind.SELF) any |= s.effect().cast(p, side, aim);
+        for (Spell s : parts) if (s.kind() == Spell.Kind.BOLT) {
+            if (!carried && !places.isEmpty()) landing = at -> {
+                if (!p.isAlive() || p.hasDisconnected()) return;
+                Aim there = new Aim(at.subtract(aim.dir().scale(0.8)), aim.dir());
+                landed = true;
+                try { for (Spell x : places) x.effect().cast(p, side, there); } finally { landed = false; }
+            };
+            boolean flew = s.effect().cast(p, side, aim);
+            landing = null;
+            carried |= flew;
+            any |= flew;
+        }
+        if (!carried) for (Spell s : places) any |= s.effect().cast(p, side, aim);
+        for (Spell s : parts) if (s.kind() == Spell.Kind.MOVE) any |= s.effect().cast(p, side, aim);
+        return any;
+    }
+
+    private static final ResourceLocation ECHO = HeroVR.id("echo");
+    private static final Map<UUID, Long> ECHOES = new HashMap<>();
+
+    /** The next spell happens twice. */
+    private static boolean echo(ServerPlayer p, Side side, Aim aim) {
+        ECHOES.put(p.getUUID(), p.level().getGameTime() + 600);
+        sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.3f);
+        return true;
     }
 
     // ---------------------------------------------------------------- bits
@@ -132,6 +243,7 @@ public final class Spells {
 
     private static boolean fireBolt(ServerPlayer p, Side side, Aim aim) {
         FireBoltEntity e = new FireBoltEntity(p, p.serverLevel());
+        e.landed = takeLanding();
         e.setPos(aim.pos());
         e.shoot(aim.dir().x, aim.dir().y, aim.dir().z, 1.9f, 0f);
         p.serverLevel().addFreshEntity(e);
@@ -179,7 +291,7 @@ public final class Spells {
     }
 
     private static boolean quake(ServerPlayer p, Side side, Aim aim) {
-        Shock.ring(p, p.position(), 7, 6, 0.8);
+        Shock.ring(p, spot(p, aim), 7, 6, 0.8);
         sound(p, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1f, 0.7f);
         return true;
     }
@@ -217,11 +329,12 @@ public final class Spells {
     }
 
     private static boolean slow(ServerPlayer p, Side side, Aim aim) {
-        for (LivingEntity e : living(p, p.position(), 12)) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 4), p);
-        for (Entity e : Shock.near(p, p.position(), 12)) if (e instanceof Projectile) { e.setDeltaMovement(e.getDeltaMovement().scale(0.1)); e.hurtMarked = true; }
+        Vec3 c = spot(p, aim);
+        for (LivingEntity e : living(p, c, 12)) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 120, 4), p);
+        for (Entity e : Shock.near(p, c, 12)) if (e instanceof Projectile) { e.setDeltaMovement(e.getDeltaMovement().scale(0.1)); e.hurtMarked = true; }
         for (int i = 0; i < 60; i++) {
             double a = i * Math.PI / 30;
-            p.serverLevel().sendParticles(dust(p, 1.5f), p.getX() + Math.cos(a) * 6, p.getY() + 0.3, p.getZ() + Math.sin(a) * 6, 1, 0, 0.1, 0, 0);
+            p.serverLevel().sendParticles(dust(p, 1.5f), c.x + Math.cos(a) * 6, c.y + 0.3, c.z + Math.sin(a) * 6, 1, 0, 0.1, 0, 0);
         }
         sound(p, SoundEvents.BELL_RESONATE, 1f, 0.6f);
         return true;
@@ -246,5 +359,5 @@ public final class Spells {
         }
     }
 
-    public static void forget(ServerPlayer p) { WARDS.remove(p.getUUID()); }
+    public static void forget(ServerPlayer p) { WARDS.remove(p.getUUID()); ECHOES.remove(p.getUUID()); SpellEffects.forget(p); }
 }

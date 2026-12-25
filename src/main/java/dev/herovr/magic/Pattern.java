@@ -57,6 +57,54 @@ public final class Pattern {
         return out;
     }
 
+    /** A closed shape, from any corner, either way round. Don't repeat the first corner. */
+    public static Pattern loop(double... xy) {
+        int n = xy.length / 2;
+        Pattern out = null;
+        for (int from = 0; from < n; from++) {
+            double[][] p = new double[n + 1][];
+            for (int i = 0; i <= n; i++) { int k = (from + i) % n; p[i] = new double[]{xy[k * 2], xy[k * 2 + 1]}; }
+            if (out == null) out = new Pattern(p); else out.way(p);
+            out.way(reversed(p));
+        }
+        return out;
+    }
+
+    /** A five-pointed star in one go. */
+    public static Pattern star() {
+        double[] xy = new double[10];
+        for (int i = 0; i < 5; i++) { xy[i * 2] = Math.sin(TAU * i * 2 / 5); xy[i * 2 + 1] = Math.cos(TAU * i * 2 / 5); }
+        return loop(xy);
+    }
+
+    /** Something a player drew. From either end. */
+    public static Pattern own(double[][] shape) {
+        Pattern out = new Pattern(shape);
+        out.way(reversed(shape));
+        return out;
+    }
+
+    /** How many bytes a packed drawing has. */
+    public static final int PACKED = 96;
+
+    /** A drawing made small enough to save and send: 48 evenly spaced points, the longest side 2 long and the middle at 0. */
+    public static byte[] pack(double[][] raw) {
+        double[][] p = resample(raw, PACKED / 2);
+        double x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        for (double[] q : p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+        double k = 240 / Math.max(1e-9, Math.max(x1 - x0, y1 - y0));
+        byte[] out = new byte[PACKED];
+        for (int i = 0; i < p.length; i++) { out[i * 2] = (byte) Math.round((p[i][0] - (x0 + x1) / 2) * k); out[i * 2 + 1] = (byte) Math.round((p[i][1] - (y0 + y1) / 2) * k); }
+        return out;
+    }
+
+    /** x and y from -0.6 to 0.6. */
+    public static double[][] unpack(byte[] b) {
+        double[][] p = new double[b.length / 2][];
+        for (int i = 0; i < p.length; i++) p[i] = new double[]{b[i * 2] / 200.0, b[i * 2 + 1] / 200.0};
+        return p;
+    }
+
     /** From the middle outwards, about two turns, either way round. */
     public static Pattern spiral() {
         Pattern out = new Pattern(curve(0.05, 1, t -> new double[]{t * Math.sin(t * 2 * TAU), t * Math.cos(t * 2 * TAU)}));

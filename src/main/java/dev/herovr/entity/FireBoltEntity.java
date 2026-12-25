@@ -16,6 +16,9 @@ public class FireBoltEntity extends ThrowableItemProjectile {
     public FireBoltEntity(EntityType<? extends FireBoltEntity> type, Level level) { super(type, level); }
     public FireBoltEntity(LivingEntity owner, Level level) { super(ModContent.FIRE_BOLT.get(), owner, level); }
 
+    /** What else goes off where it lands. */
+    @javax.annotation.Nullable public java.util.function.Consumer<net.minecraft.world.phys.Vec3> landed;
+
     @Override protected Item getDefaultItem() { return Items.FIRE_CHARGE; }
     @Override protected double getDefaultGravity() { return 0; }
 
@@ -39,6 +42,7 @@ public class FireBoltEntity extends ThrowableItemProjectile {
         super.onHit(hit);
         if (level().isClientSide) return;
         level().explode(this, getX(), getY(), getZ(), 1.4f, false, Level.ExplosionInteraction.NONE);
+        if (landed != null) landed.accept(hit.getLocation());
         discard();
     }
 }
