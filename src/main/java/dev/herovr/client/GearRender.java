@@ -37,7 +37,11 @@ public final class GearRender {
         return ModelResourceLocation.standalone(BuiltInRegistries.ITEM.getKey(item).withPrefix("worn/"));
     }
 
+    /** The shield without its arm straps. */
+    private static final ModelResourceLocation FLYING = ModelResourceLocation.standalone(dev.herovr.HeroVR.id("worn/ricochet_shield_flying"));
+
     static void models(ModelEvent.RegisterAdditional e) {
+        e.register(FLYING);
         for (Item i : BuiltInRegistries.ITEM) if (i instanceof GearItem) e.register(worn(i));
     }
 
@@ -47,10 +51,14 @@ public final class GearRender {
             e.register((stack, tint) -> tint < 1 || tint > GearColors.PARTS ? -1 : 0xFF000000 | GearItem.colors(stack).get(tint - 1), i);
     }
 
-    public static void draw(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) {
+    static void drawFlying(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) { draw(stack, FLYING, pose, buffers, light); }
+
+    public static void draw(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) { draw(stack, worn(stack.getItem()), pose, buffers, light); }
+
+    private static void draw(ItemStack stack, ModelResourceLocation model, PoseStack pose, MultiBufferSource buffers, int light) {
         Minecraft mc = Minecraft.getInstance();
         mc.getItemRenderer().render(stack, ItemDisplayContext.NONE, false, pose, buffers, light, OverlayTexture.NO_OVERLAY,
-            mc.getModelManager().getModel(worn(stack.getItem())));
+            mc.getModelManager().getModel(model));
     }
 
     /** pose: at the shoulder with +Y down the arm, as in the player model. */

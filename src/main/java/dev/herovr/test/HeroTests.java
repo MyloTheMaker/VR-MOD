@@ -76,6 +76,8 @@ public final class HeroTests {
         h.assertTrue(l.selected(Side.RIGHT) == null, "right wrist has nothing");
         h.assertTrue(PowerServer.line(p, Side.LEFT, true) && !PowerServer.line(p, Side.RIGHT, true), "only the left can fire a web");
         wear(p, GearSlot.BACK, ModContent.CLOAK.toStack());
+        wear(p, GearSlot.LEFT_WRIST, ModContent.REPULSOR.toStack());
+        h.assertTrue(Loadout.of(p).selected(Side.LEFT) == Abilities.REPULSOR_BLAST, "a new gadget should be picked");
         PowerServer.toggle(p, Abilities.LEVITATE);
         h.assertTrue(Loadout.of(p).isOn(Abilities.LEVITATE), "levitate on");
         wear(p, GearSlot.BACK, ItemStack.EMPTY);

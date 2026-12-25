@@ -70,7 +70,9 @@ public final class Beams {
             if (mc.options.getCameraType().isFirstPerson()) {
                 Vec3 f = Vec3.directionFromRotation(camera.getXRot(), camera.getYRot());
                 Vec3 r = f.cross(new Vec3(0, 1, 0)).normalize(), u = r.cross(f).normalize();
-                return camera.getPosition().add(f.scale(0.5)).add(r.scale(side == Side.RIGHT ? 0.28 : -0.28)).add(u.scale(-0.2));
+                // from the wrist of the arm you see, which goes up in the first ticks (client/anim, WEB_SWING)
+                double up = Mth.clamp((Swing.LINES[side.ordinal()].age + partial - 2) / 5.0, 0, 1);
+                return camera.getPosition().add(f.scale(0.62)).add(r.scale(side == Side.RIGHT ? 0.32 : -0.32)).add(u.scale(-0.2 + 0.36 * up));
             }
         } else {
             Aim a = VR.hand(p, side);
@@ -92,8 +94,10 @@ public final class Beams {
         int n = 14;
         for (int i = 1; i <= n; i++) {
             double t = i / (double) n;
+            t = t * t * 0.5 + t * 0.5; // shorter pieces near the hand
             Vec3 cur = a.lerp(end, t).add(0, -Math.sin(t * Math.PI) * (1 - out) * 0.6, 0);
-            ribbon(vc, m, cam, prev, cur, 0.03f, color);
+            // thinner right in front of your eyes
+            ribbon(vc, m, cam, prev, cur, (float) Mth.clamp(cur.distanceTo(cam) * 0.008, 0.006, 0.03), color);
             prev = cur;
         }
     }

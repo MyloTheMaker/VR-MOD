@@ -108,7 +108,11 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
     public Loadout withGear(GearSlot slot, ItemStack stack) {
         List<ItemStack> g = new ArrayList<>();
         for (GearSlot s : GearSlot.values()) g.add(s == slot ? stack.copy() : gear(s));
-        return new Loadout(List.copyOf(g), left, right, powers, on);
+        Loadout next = new Loadout(List.copyOf(g), left, right, powers, on);
+        // a new gadget on a wrist is what you want to use
+        if (slot.side != null && stack.getItem() instanceof GearItem item && !gear(slot).is(item))
+            for (Ability a : item.abilities) if (a.handed) return next.withSelected(slot.side, a);
+        return next;
     }
 
     public Loadout withSelected(Side side, Ability a) {

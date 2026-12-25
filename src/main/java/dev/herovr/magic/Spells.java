@@ -98,7 +98,10 @@ public final class Spells {
         dev.herovr.gear.Awards.give(p, "cast");
         dev.herovr.gear.Awards.give(p, "archmage", id.getPath());
         p.displayClientMessage(s.displayName(), true);
-        p.serverLevel().sendParticles(dust(p, 1f), aim.pos().x, aim.pos().y, aim.pos().z, 14, 0.12, 0.12, 0.12, 0);
+        // around a real hand; without one, far enough ahead not to fill the screen
+        boolean hand = dev.herovr.vr.VR.isVR(p);
+        Vec3 puff = hand ? aim.pos() : aim.pos().add(aim.dir().scale(2));
+        p.serverLevel().sendParticles(dust(p, hand ? 0.5f : 0.8f), puff.x, puff.y, puff.z, 12, 0.15, 0.15, 0.15, 0);
         Net.buzz(p, side.ordinal(), 0.2f, 1f);
     }
 

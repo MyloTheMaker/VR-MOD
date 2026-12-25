@@ -20,7 +20,7 @@ public class ShieldRenderer extends EntityRenderer<ShieldEntity> {
         pose.mulPose(Axis.YP.rotationDegrees((e.tickCount + partial) * 48));
         pose.mulPose(Axis.XP.rotationDegrees(90));
         pose.translate(0, -2 / 16f, 3.6f / 16f); // its middle, see models/worn/ricochet_shield.json
-        GearRender.draw(e.getItem(), pose, buffers, light);
+        GearRender.drawFlying(e.getItem(), pose, buffers, light);
         pose.popPose();
         super.render(e, yaw, partial, pose, buffers, light);
     }

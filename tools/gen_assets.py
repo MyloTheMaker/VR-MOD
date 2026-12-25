@@ -59,10 +59,11 @@ def disc(cx, cy, d, z0, z1, s):
             out.append(b)
     return out
 
-def worn(name, neutral, *els):
+def worn(name, neutral, *els, texture=None):
     els = [e for x in els for e in (x if isinstance(x, list) else [x])]
-    material(name, neutral)
-    js(f"{A}/models/worn/{name}.json", {"textures": {"m": f"herovr:item/worn/{name}", "particle": f"herovr:item/worn/{name}"}, "elements": list(els)})
+    if not texture: material(name, neutral)
+    texture = texture or name
+    js(f"{A}/models/worn/{name}.json", {"textures": {"m": f"herovr:item/worn/{texture}", "particle": f"herovr:item/worn/{texture}"}, "elements": list(els)})
 
 # lower y is towards the hand; -z is the back of the hand, +z the palm side
 worn("web_shooter", DARK, box([5.6, 6.6, 5.6], [10.4, 7.8, 10.4], "d"), box([5.6, 8.8, 5.6], [10.4, 10, 10.4], "d"),
@@ -74,7 +75,9 @@ worn("repulsor_gauntlet", DARK, box([5.6, 5.3, 5.6], [10.4, 9, 10.4], "a"), box(
      box([5.1, 11.6, 5.1], [10.9, 12.6, 10.9], "d"), box([6.6, 5, 6.6], [9.4, 5.4, 9.4], "d"), box([7.1, 4.8, 7.1], [8.9, 5.2, 8.9], "c"),
      disc(8, 10.6, 2, 5, 5.5, "c"), disc(8, 7, 3.2, 10.3, 10.6, "d"), disc(8, 7, 2.2, 10.3, 10.8, "c"))
 # strapped to the forearm; its middle is (8, 10, 4.4)
-worn("ricochet_shield", WHITE, disc(8, 10, 15, 4, 4.8, "a"), disc(8, 10, 11.8, 3.6, 4.4, "b"), disc(8, 10, 8.4, 3.2, 4.2, "a"), disc(8, 10, 5.4, 2.8, 4, "d"), disc(8, 10, 3.4, 2.4, 3.8, "c"),
+PLATE = [disc(8, 10, 15, 4, 4.8, "a"), disc(8, 10, 11.8, 3.6, 4.4, "b"), disc(8, 10, 8.4, 3.2, 4.2, "a"), disc(8, 10, 5.4, 2.8, 4, "d"), disc(8, 10, 3.4, 2.4, 3.8, "c")]
+worn("ricochet_shield_flying", WHITE, *PLATE, texture="ricochet_shield")
+worn("ricochet_shield", WHITE, *PLATE,
      box([5.6, 7.4, 4.7], [6.4, 8.4, 10.4], "b"), box([9.6, 7.4, 4.7], [10.4, 8.4, 10.4], "b"), box([5.6, 7.4, 10], [10.4, 8.4, 10.6], "b"))
 worn("levitation_cloak", DARK, box([3.6, -11, 8], [12.4, 8, 8.5], "a"), box([3.2, 6.8, 7.4], [12.8, 9.2, 9], "b"),
      box([3.4, -11.4, 7.9], [12.6, -10.4, 8.6], "c"), box([3.4, 6.6, 5], [5, 9, 8], "b"), box([11, 6.6, 5], [12.6, 9, 8], "b"),
