@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:heros_bench"
+    },
+    "title": {
+      "translate": "advancement.herovr.root"
+    },
+    "description": {
+      "translate": "advancement.herovr.root.desc"
+    },
+    "frame": "task",
+    "background": "herovr:textures/block/heros_bench_side.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "herovr:heros_bench"
+          }
+        ]
+      }
+    }
+  }
+}

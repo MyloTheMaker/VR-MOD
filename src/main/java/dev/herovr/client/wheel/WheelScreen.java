@@ -27,6 +27,8 @@ public class WheelScreen extends Screen {
     private static final float INNER = 38, OUTER = 92;
     private List<WheelEntry> entries = List.of();
     private int hover = -1;
+    private final long opened = net.minecraft.Util.getMillis();
+    private float[] grow = new float[0];
 
     public WheelScreen() { super(Component.translatable("wheel.herovr.title")); }
 
@@ -49,23 +51,33 @@ public class WheelScreen extends Screen {
         if (now != hover && now >= 0) minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.12f, 1.8f);
         hover = now;
         int cx = width / 2, cy = height / 2, n = entries.size();
+        if (grow.length != n) grow = new float[n];
+        for (int i = 0; i < n; i++) grow[i] += ((i == hover ? 1 : 0) - grow[i]) * Math.min(1, 0.5f * minecraft.getTimer().getRealtimeDeltaTicks());
+        float in = Math.min(1, (net.minecraft.Util.getMillis() - opened) / 160f);
+        in = 1 - (1 - in) * (1 - in);
+        g.pose().pushPose();
+        g.pose().translate(cx, cy, 0);
+        g.pose().scale(0.75f + 0.25f * in, 0.75f + 0.25f * in, 1);
+        g.pose().translate(-cx, -cy, 0);
         g.flush();
         for (int i = 0; i < n; i++) {
             WheelEntry e = entries.get(i);
             boolean lit = e.lit(l, Side.LEFT) || e.lit(l, Side.RIGHT);
-            wedge(g, cx, cy, i, n, i == hover ? OUTER + 5 : OUTER, i == hover ? 0xD02B8FB0 : lit ? 0xB0265468 : 0xA0141A22);
+            wedge(g, cx, cy, i, n, OUTER + 7 * grow[i], i == hover ? 0xD02B8FB0 : lit ? 0xB0265468 : 0xA0141A22);
         }
         for (int i = 0; i < n; i++) {
             WheelEntry e = entries.get(i);
             double a = i * Math.PI * 2 / n;
             int x = cx + (int) (Math.sin(a) * 66), y = cy - (int) (Math.cos(a) * 66);
             RenderSystem.enableBlend();
-            g.blit(e.icon(), x - 12, y - 14, 24, 24, 0, 0, 16, 16, 16, 16);
+            int size = 24 + Math.round(5 * grow[i]);
+            g.blit(e.icon(), x - size / 2, y - 2 - size / 2, size, size, 0, 0, 16, 16, 16, 16);
             if (e.ability() != null && e.ability().handed) {
                 if (e.lit(l, Side.LEFT)) g.drawCenteredString(font, "L", x - 7, y + 10, 0xFF7FE9FF);
                 if (e.lit(l, Side.RIGHT)) g.drawCenteredString(font, "R", x + 7, y + 10, 0xFFFFC46B);
             } else if (e.lit(l, Side.LEFT)) g.drawCenteredString(font, Component.translatable("wheel.herovr.on"), x, y + 10, 0xFF8CF07A);
         }
+        g.pose().popPose();
         if (hover >= 0) {
             WheelEntry e = entries.get(hover);
             g.drawCenteredString(font, e.name(l), cx, cy - (int) OUTER - 34, 0xFFFFFFFF);
@@ -111,6 +123,7 @@ public class WheelScreen extends Screen {
     }
 
     private void done() {
+        if (net.minecraft.Util.getMillis() - opened < 220) return; // just a tap: it stays, click to pick
         var win = minecraft.getWindow();
         hover = at(minecraft.mouseHandler.xpos() * win.getGuiScaledWidth() / win.getScreenWidth(),
             minecraft.mouseHandler.ypos() * win.getGuiScaledHeight() / win.getScreenHeight());

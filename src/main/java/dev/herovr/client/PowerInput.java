@@ -92,11 +92,13 @@ public final class PowerInput {
             Ability now = ACTIVE[i];
             if (now != null && (!down || !l.provides(now, side))) {
                 ClientAbilities.of(now).release(p, side, now);
+                if (now.kind == Ability.Kind.HOLD) FirstPersonArms.kick(side);
                 ACTIVE[i] = now = null;
             }
             if (down && !WAS[i] && want != null) {
                 ACTIVE[i] = now = want;
                 ClientAbilities.of(want).press(p, side, want);
+                if (want.kind == Ability.Kind.TAP) FirstPersonArms.kick(side);
             }
             WAS[i] = down;
             if (now != null) {

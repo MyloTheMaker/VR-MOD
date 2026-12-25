@@ -21,7 +21,7 @@ final class Gestures {
     static void tick(LocalPlayer p) {
         for (int i = 0; i < 2; i++) if (WAIT[i] > 0) WAIT[i]--;
         if (clapWait > 0) clapWait--;
-        if (!VRClient.standing() || p.isSpectator() || net.minecraft.client.Minecraft.getInstance().screen != null) return;
+        if (!VRClient.standing() || p.isSpectator() || net.minecraft.client.Minecraft.getInstance().screen != null || dev.herovr.client.wheel.VrWheel.isOpen()) return;
         Loadout l = Loadout.of(p);
         if (!l.powers()) return;
         boolean left = l.provides(Abilities.POWER_PUNCH, Side.LEFT), right = l.provides(Abilities.POWER_PUNCH, Side.RIGHT);

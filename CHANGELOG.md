@@ -2,6 +2,19 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 
+## [0.3.0]
+### Added
+- **VR:** grab your chest to open the ability wheel. It stays open without holding: point at an icon (or reach for it) and squeeze. Squeezing an empty spot closes it. The quick hold on your other wrist still works.
+- **Flat screen:** you see both of your arms when they wear gear, and they move: up along a web, forward when you fire, across you with the shield.
+- **Flat screen:** drawing a spell keeps your view still. The mouse draws on the screen instead. A quick tap on the wheel key keeps the wheel open.
+- Other players see your arms aim, guard and fly.
+- Hero landings: drop from high up with a power catching you and you hit the ground with a shockwave.
+- Advancements that lead through the mod, and a tip with the controls when you first suit up. Hold Shift on a gadget to see what its powers do.
+### Changed
+- The Ricochet Shield is properly round, and so are the lights and gems on the other gear.
+- The shield comes back to the arm it belongs on.
+- The wind follows your speed smoothly. Webs leave a splat where they stick. The wheels open and highlight smoothly, and spell trails follow your hand without steps.
+
 ## [0.2.0]
 ### Added
 - **Hero's Bench** (iron, redstone and a crafting table): makes all the gear, and recolors it. Every gadget has three parts to color, and webs, beams and magic use the glow color.

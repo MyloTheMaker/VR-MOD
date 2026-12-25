@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:ricochet_shield"
+    },
+    "title": {
+      "translate": "advancement.herovr.catch"
+    },
+    "description": {
+      "translate": "advancement.herovr.catch.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:suit_up"
+}

@@ -3,6 +3,6 @@
   "package": "dev.herovr.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["ServerConnectionAccessor"],
-  "client": ["MinecraftMixin", "PlayerRendererMixin", "PlayerModelMixin"],
+  "client": ["ArmRenderer", "MinecraftMixin", "PlayerRendererMixin", "PlayerModelMixin"],
   "injectors": {"defaultRequire": 1}
 }

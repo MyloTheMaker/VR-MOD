@@ -10,7 +10,7 @@ server and the players' games.
 |---|---|---|
 | Put gear on | use the item | use the item, or **G** for the gear screen |
 | Fire a wrist | that hand's trigger or grip, hand empty | **left / right mouse** with an empty main hand, or **V / B** any time |
-| Ability wheel | touch your other wrist, squeeze, move to an icon, let go | hold **R**; let go = both wrists, click = that side |
+| Ability wheel | **grab your chest** (squeeze once), then point at an icon and squeeze. Quick way: hold a squeeze on your other wrist, move to an icon, let go | hold **R** and let go = both wrists; tap **R** and click = that side |
 | Read the spell tome | on the wheel | **J**, or on the wheel |
 | Powers on/off | on the wheel | **N**, or on the wheel |
 | Normal click | turn powers off, or hold something | sneak + click |
@@ -19,7 +19,7 @@ server and the players' games.
 - **Swinging in VR:** a web only sticks and holds you. Pull your arm back to launch yourself along it; a harder pull goes further. Web Zip works the same way, but takes you all the way there. Both the pull distance and going back to automatic webs are in the config.
 - **Repulsor launch:** a blast aimed down, behind you or to the side throws you the other way. Charge it for more, or fire both at once.
 - **Shield:** it's on your arm while you have it. Hold, throw, let go. In VR, raise that arm towards an attack to block; on a flat screen, hold the throw button.
-- **Magic:** wear a Spell Tome and pick Cast Spells for a hand. Hold the button, draw the pattern, let go. Your hand buzzes and the trail turns white once it looks like a spell. On a flat screen, hold the button and draw by looking around.
+- **Magic:** wear a Spell Tome and pick Cast Spells for a hand. Hold the button, draw the pattern, let go. Your hand buzzes and the trail turns white once it looks like a spell. On a flat screen, hold the button and draw with the mouse; your view stays still.
 - **Strength Bracer in VR:** no buttons. Punch, slam the ground with your fist, or clap.
 - **Gravity Glove:** hold to grab, reach out or pull in to change the distance, flick and let go to throw.
 - Doors, chests and creatures you reach into still work in VR with powers on.

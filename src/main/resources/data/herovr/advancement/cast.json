@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:spell_tome"
+    },
+    "title": {
+      "translate": "advancement.herovr.cast"
+    },
+    "description": {
+      "translate": "advancement.herovr.cast.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:suit_up"
+}

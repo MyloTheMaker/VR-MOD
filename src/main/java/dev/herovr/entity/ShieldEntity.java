@@ -43,9 +43,13 @@ public class ShieldEntity extends ThrowableItemProjectile {
             }
             if (tickCount > 24) returning = true;
             if (returning) {
-                Vec3 to = p.getEyePosition().add(0, -0.4 * p.getScale(), 0).subtract(position());
+                // to the arm it lives on, wherever that is
+                dev.herovr.gear.Side side = dev.herovr.gear.Loadout.of(p).shieldSide();
+                Vec3 to = dev.herovr.vr.VR.aim(p, side == null ? dev.herovr.gear.Side.RIGHT : side).pos().subtract(position());
                 if (to.length() < 1.8) {
                     ShieldReturn.to(p);
+                    dev.herovr.gear.Awards.give(p, "catch");
+                    if (side != null) dev.herovr.net.Net.buzz(p, side.ordinal(), 0.2f, 1f);
                     p.level().playSound(null, p.blockPosition(), SoundEvents.SHIELD_BLOCK, p.getSoundSource(), 0.7f, 1.5f);
                     discard();
                     return;

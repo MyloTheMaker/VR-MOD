@@ -57,6 +57,7 @@ public final class StrengthAbilities {
         Ray hit = Ray.cast(p, from, 2.6 * Math.max(1, p.getScale()), 0.35);
         if (!(hit.entity() instanceof LivingEntity e)) return;
         Shock.hurt(p, e, 4 + 8 * s);
+        dev.herovr.gear.Awards.give(p, "punch");
         Shock.shove(e, aim.dir().multiply(1, 0.4, 1).normalize().scale(0.7 + 1.9 * s).add(0, 0.3 + 0.2 * s, 0));
         Vec3 at = e.getBoundingBox().getCenter();
         p.serverLevel().sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);

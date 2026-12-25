@@ -1,12 +1,16 @@
 package dev.herovr.ability;
 
+import dev.herovr.gear.Awards;
 import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.Loadout;
 import dev.herovr.gear.Side;
 import dev.herovr.mixin.ServerConnectionAccessor;
+import dev.herovr.net.Net;
 import dev.herovr.vr.Aim;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -21,6 +25,9 @@ public final class PowerServer {
         final Ability[] held = new Ability[2];
         final long[] since = new long[2];
         final boolean[] line = new boolean[2];
+        /** Highest point since the ground, and whether a power has been breaking the fall. */
+        double top = -1e9;
+        boolean powered;
         final Map<ResourceLocation, Long> ready = new HashMap<>();
         final Aim[] aim = new Aim[2];
         final long[] aimAt = new long[2];
@@ -42,6 +49,7 @@ public final class PowerServer {
         if (!press) {
             if (s.held[i] == a) {
                 s.held[i] = null;
+                Net.holding(p, side, null);
                 a.release(p, side, aim, (int) Math.max(0, now - s.since[i]));
             }
             return;
@@ -56,6 +64,7 @@ public final class PowerServer {
         s.ready.put(cooldownKey(a, side), now + a.cooldown);
         if (a.kind == Ability.Kind.HOLD) {
             s.held[i] = a;
+            Net.holding(p, side, a);
             s.since[i] = now;
         }
         a.start(p, side, aim);
@@ -118,6 +127,7 @@ public final class PowerServer {
             Ability a = s.held[side.ordinal()];
             if (a != null && !l.provides(a, side)) {
                 s.held[side.ordinal()] = null;
+                Net.holding(p, side, null);
                 if (a == Abilities.TELEKINESIS) TelekinesisAbility.drop(p, side);
             }
         }
@@ -127,6 +137,7 @@ public final class PowerServer {
     public static boolean line(ServerPlayer p, Side side, boolean on) {
         if (on && !Loadout.of(p).provides(Abilities.WEB_SWING, side)) return false;
         state(p).line[side.ordinal()] = on;
+        if (on) Awards.give(p, "swing");
         cushion(p, 100);
         return true;
     }
@@ -157,9 +168,29 @@ public final class PowerServer {
             if (a != null) a.onTick(p);
         }
         SizeAbility.tick(p);
+        landing(p, s);
         if (now <= s.safeUntil) {
             p.fallDistance = 0;
             if (p.connection != null) ((ServerConnectionAccessor) p.connection).herovr$setAboveGroundTicks(0);
+        }
+    }
+
+    /** Coming down hard with a power catching you: a hero landing. */
+    private static void landing(ServerPlayer p, State s) {
+        if (p.onGround() || p.isInWater() || p.isPassenger()) {
+            double fell = s.top - p.getY();
+            if (p.onGround() && s.powered && fell > 9 * p.getScale()) {
+                float hard = (float) Math.min(1, fell / 40);
+                Shock.ring(p, p.position(), 2.5 + 2 * hard, 2 + 4 * hard, 0.35 + 0.3 * hard);
+                p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 0.6f + 0.4f * hard, 0.9f);
+                Net.buzz(p, 2, 0.25f, 0.5f + 0.5f * hard);
+                Awards.give(p, "landing");
+            }
+            s.top = p.getY();
+            s.powered = false;
+        } else {
+            s.top = Math.max(s.top, p.getY());
+            s.powered = cushioned(p);
         }
     }
 

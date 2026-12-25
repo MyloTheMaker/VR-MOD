@@ -56,13 +56,19 @@ public final class Swing {
     public static float turnRate;
     private static Vec3 lastDir = Vec3.ZERO;
 
+    public static boolean zipping() { return zipTo != null; }
     public static boolean swinging() { return LINES[0].on() || LINES[1].on(); }
 
     public static void receive(Net.Line l) {
         if (l.points().isEmpty()) {
             var m = OTHERS.get(l.entityId());
             if (m != null) { m.remove(l.side()); if (m.isEmpty()) OTHERS.remove(l.entityId()); }
-        } else OTHERS.computeIfAbsent(l.entityId(), k -> new HashMap<>()).put(l.side(), l.points());
+        } else {
+            var me = net.minecraft.client.Minecraft.getInstance().player;
+            var old = OTHERS.get(l.entityId());
+            if (me != null && (old == null || !old.containsKey(l.side()))) splat(me, l.points().get(0));
+            OTHERS.computeIfAbsent(l.entityId(), k -> new HashMap<>()).put(l.side(), l.points());
+        }
     }
 
     public static void clear() {
@@ -126,7 +132,15 @@ public final class Swing {
         p.playSound(SoundEvents.FISHING_BOBBER_THROW, 1f, 1.7f);
         p.playSound(SoundEvents.SLIME_BLOCK_PLACE, 0.5f, 1.6f);
         VRClient.rumble(side, 0.08f, 0.9f);
+        dev.herovr.client.FirstPersonArms.kick(side);
+        splat(p, a);
         sync(l);
+    }
+
+    /** Web sticking to whatever it hit. */
+    private static void splat(LocalPlayer near, Vec3 at) {
+        var web = new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.COBWEB.defaultBlockState());
+        for (int i = 0; i < 10; i++) near.level().addParticle(web, true, at.x, at.y, at.z, near.getRandom().nextGaussian() * 0.1, near.getRandom().nextGaussian() * 0.1, near.getRandom().nextGaussian() * 0.1);
     }
 
     private static void sync(Line l) {
@@ -304,7 +318,6 @@ public final class Swing {
         p.fallDistance = 0;
         turn(v);
         if (tension > 0.15 && p.tickCount % 3 == 0) for (Line l : LINES) if (l.on()) VRClient.rumble(l.side, 0.05f, (float) Math.min(0.7, tension));
-        if (p.tickCount % 4 == 0 && sp > 0.9) p.playSound(SoundEvents.ELYTRA_FLYING, (float) Math.min(0.25, sp * 0.08), 1.4f);
     }
 
     /**

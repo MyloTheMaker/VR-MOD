@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:sense_mask"
+    },
+    "title": {
+      "translate": "advancement.herovr.suit_up"
+    },
+    "description": {
+      "translate": "advancement.herovr.suit_up.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:root"
+}

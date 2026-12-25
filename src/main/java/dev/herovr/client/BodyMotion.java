@@ -73,6 +73,18 @@ public final class BodyMotion {
         }
     }
 
+    /** What other players are holding down, from the server: entity id * 2 + side. */
+    private static final Map<Integer, dev.herovr.ability.Ability> HOLDS = new HashMap<>();
+
+    static void holds(int entity, Side side, dev.herovr.ability.Ability a) {
+        if (a == null) HOLDS.remove(entity * 2 + side.ordinal()); else HOLDS.put(entity * 2 + side.ordinal(), a);
+    }
+
+    /** The power a player is holding with that arm, or null. */
+    public static dev.herovr.ability.Ability holding(Player p, Side side) {
+        return p == Minecraft.getInstance().player ? PowerInput.active(side) : HOLDS.get(p.getId() * 2 + side.ordinal());
+    }
+
     /** Which way is up for this player's body right now, or null for just up. */
     public static Quaternionf tilt(Player p, float partial) {
         Tilt t = TILTS.get(p.getId());
@@ -84,7 +96,7 @@ public final class BodyMotion {
     /** Flat screen: turn the view a little every frame, so it's smooth. */
     static void frame(Minecraft mc, float ticks) {
         LocalPlayer p = mc.player;
-        if (p == null || mc.isPaused() || mc.screen != null || VRClient.active()) return;
+        if (p == null || mc.isPaused() || mc.screen != null || VRClient.active() || dev.herovr.client.magic.Drawing.steady()) return;
         float d = Swing.turnRate * HeroConfig.SWING_TURN.get().floatValue() * Math.min(ticks, 2);
         if (Math.abs(d) < 1e-3) return;
         p.setYRot(p.getYRot() + d);
@@ -95,9 +107,13 @@ public final class BodyMotion {
 
     static void camera(ViewportEvent.ComputeCameraAngles e) {
         if (VRClient.active() || Minecraft.getInstance().player == null || e.getCamera().getEntity() != Minecraft.getInstance().player) return;
+        if (dev.herovr.client.magic.Drawing.steady() && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+            e.setYaw(dev.herovr.client.magic.Drawing.yaw());
+            e.setPitch(dev.herovr.client.magic.Drawing.pitch());
+        }
         float l = Mth.lerp((float) e.getPartialTick(), lastLean, lean) * HeroConfig.CAMERA_LEAN.get().floatValue();
         if (Math.abs(l) > 0.02f) e.setRoll(e.getRoll() + l);
     }
 
-    static void clear() { TILTS.clear(); lean = lastLean = 0; }
+    static void clear() { TILTS.clear(); HOLDS.clear(); lean = lastLean = 0; }
 }

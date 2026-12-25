@@ -29,6 +29,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -49,6 +50,7 @@ public final class HeroVRClient {
                 case Net.Line l -> Swing.receive(l);
                 case Net.Beam b -> Beams.add(b.from(), b.to(), b.color(), b.width(), b.life());
                 case Net.Buzz b -> { for (Side s : Side.values()) if (b.hands() == 2 || b.hands() == s.ordinal()) VRClient.rumble(s, b.seconds(), b.strength()); }
+                case Net.Holding h -> BodyMotion.holds(h.entityId(), h.side(), h.ability().map(dev.herovr.ability.Abilities::get).orElse(null));
                 case Net.Danger d -> Hud.danger(d.at());
                 default -> {}
             }
@@ -74,7 +76,12 @@ public final class HeroVRClient {
         game.addListener(HeroVRClient::tick);
         game.addListener(HeroVRClient::draw);
         game.addListener(HeroVRClient::clicks);
-        game.addListener((RenderFrameEvent.Pre e) -> BodyMotion.frame(Minecraft.getInstance(), e.getPartialTick().getRealtimeDeltaTicks()));
+        game.addListener((RenderFrameEvent.Pre e) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) Drawing.frame(mc.player);
+            BodyMotion.frame(mc, e.getPartialTick().getRealtimeDeltaTicks());
+        });
+        game.addListener((RenderHandEvent e) -> FirstPersonArms.render(e));
         game.addListener((ViewportEvent.ComputeCameraAngles e) -> BodyMotion.camera(e));
         game.addListener((RenderArmEvent e) -> GearRender.firstPerson(e));
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> clear());
@@ -107,6 +114,9 @@ public final class HeroVRClient {
         Flight.tick(mc.player);
         BodyMotion.tick(mc);
         Gestures.tick(mc.player);
+        HandButtons.feel(mc.player);
+        FirstPersonArms.tick(mc.player);
+        WindSound.tick(mc.player);
         Beams.tick();
         Hud.tick();
     }

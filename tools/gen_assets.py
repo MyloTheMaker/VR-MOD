@@ -45,7 +45,19 @@ def box(f, t, s):
         "north": face(size[0], size[1]), "south": face(size[0], size[1]), "east": face(size[2], size[1]),
         "west": face(size[2], size[1]), "up": face(size[0], size[2]), "down": face(size[0], size[2])}}
 
+def disc(cx, cy, d, z0, z1, s):
+    """A round plate (16 sides) facing z, from crossed bars, each a hair thinner so faces never fight."""
+    w, out = d * math.tan(math.pi / 16), []
+    for i, angle in enumerate((0, 22.5, -22.5, 45)):
+        for j, (bw, bh) in enumerate(((d, w), (w, d))):
+            e = 0.012 * (i * 2 + j)
+            b = box([round(cx - bw / 2, 3), round(cy - bh / 2, 3), round(z0 + e, 3)], [round(cx + bw / 2, 3), round(cy + bh / 2, 3), round(z1 - e, 3)], s)
+            if angle: b["rotation"] = {"origin": [cx, cy, (z0 + z1) / 2], "axis": "z", "angle": angle}
+            out.append(b)
+    return out
+
 def worn(name, neutral, *els):
+    els = [e for x in els for e in (x if isinstance(x, list) else [x])]
     material(name, neutral)
     js(f"{A}/models/worn/{name}.json", {"textures": {"m": f"herovr:item/worn/{name}", "particle": f"herovr:item/worn/{name}"}, "elements": list(els)})
 
@@ -57,10 +69,9 @@ worn("web_shooter", DARK, box([5.6, 6.6, 5.6], [10.4, 7.8, 10.4], "d"), box([5.6
      box([7.5, 5.2, 10.3], [8.5, 6.6, 11.1], "d"))
 worn("repulsor_gauntlet", DARK, box([5.6, 5.3, 5.6], [10.4, 9, 10.4], "a"), box([5.3, 9, 5.3], [10.7, 12.4, 10.7], "b"),
      box([5.1, 11.6, 5.1], [10.9, 12.6, 10.9], "d"), box([6.6, 5, 6.6], [9.4, 5.4, 9.4], "d"), box([7.1, 4.8, 7.1], [8.9, 5.2, 8.9], "c"),
-     box([7, 9.6, 5], [9, 11, 5.4], "c"), box([7, 6, 10.3], [9, 8, 10.7], "c"))
+     disc(8, 10.6, 2, 5, 5.5, "c"), disc(8, 7, 3.2, 10.3, 10.6, "d"), disc(8, 7, 2.2, 10.3, 10.8, "c"))
 # strapped to the forearm; its middle is (8, 10, 4.4)
-worn("ricochet_shield", WHITE, box([3, 5, 4], [13, 15, 4.8], "a"), box([1, 7, 4], [15, 13, 4.8], "a"), box([5, 3, 4], [11, 17, 4.8], "a"),
-     box([4, 6, 3.6], [12, 14, 4.1], "b"), box([5.6, 7.6, 3.2], [10.4, 12.4, 3.7], "d"), box([6.8, 8.8, 2.8], [9.2, 11.2, 3.3], "c"),
+worn("ricochet_shield", WHITE, disc(8, 10, 15, 4, 4.8, "a"), disc(8, 10, 11.8, 3.6, 4.4, "b"), disc(8, 10, 8.4, 3.2, 4.2, "a"), disc(8, 10, 5.4, 2.8, 4, "d"), disc(8, 10, 3.4, 2.4, 3.8, "c"),
      box([5.6, 7.4, 4.7], [6.4, 8.4, 10.4], "b"), box([9.6, 7.4, 4.7], [10.4, 8.4, 10.4], "b"), box([5.6, 7.4, 10], [10.4, 8.4, 10.6], "b"))
 worn("levitation_cloak", DARK, box([3.6, -11, 8], [12.4, 8, 8.5], "a"), box([3.2, 6.8, 7.4], [12.8, 9.2, 9], "b"),
      box([3.4, -11.4, 7.9], [12.6, -10.4, 8.6], "c"), box([3.4, 6.6, 5], [5, 9, 8], "b"), box([11, 6.6, 5], [12.6, 9, 8], "b"),
@@ -68,17 +79,17 @@ worn("levitation_cloak", DARK, box([3.6, -11, 8], [12.4, 8, 8.5], "a"), box([3.2
 worn("sense_mask", (30, 34, 42), box([3.6, 6.2, 3.6], [12.4, 9.8, 12.4], "a"), box([3.8, 5.8, 3.3], [12.2, 10, 3.7], "d"),
      box([4.6, 6.9, 3.1], [7.2, 8.9, 3.4], "c"), box([8.8, 6.9, 3.1], [11.4, 8.9, 3.4], "c"),
      box([3.3, 6.8, 7], [3.7, 9.2, 9.4], "b"), box([12.3, 6.8, 7], [12.7, 9.2, 9.4], "b"))
-worn("size_belt", DARK, box([3.6, 7, 5.6], [12.4, 9, 10.4], "a"), box([6.4, 6.4, 5], [9.6, 9.6, 5.8], "b"), box([7.1, 7.1, 4.8], [8.9, 8.9, 5.2], "c"),
+worn("size_belt", DARK, box([3.6, 7, 5.6], [12.4, 9, 10.4], "a"), box([6.4, 6.4, 5], [9.6, 9.6, 5.8], "b"), disc(8, 8, 2.4, 4.8, 5.4, "c"),
      box([4.4, 7.4, 5.3], [5.6, 8.6, 5.7], "c"), box([10.4, 7.4, 5.3], [11.6, 8.6, 5.7], "c"))
 worn("strength_bracer", DARK, box([5.5, 6.4, 5.5], [10.5, 12, 10.5], "b"), box([5.2, 6.8, 5.2], [10.8, 8, 10.8], "a"), box([5.2, 10.4, 5.2], [10.8, 11.6, 10.8], "a"),
-     box([6.4, 7.6, 4.9], [9.6, 10.8, 5.6], "a"), box([7.2, 8.4, 4.7], [8.8, 10, 5], "c"), box([5.4, 5.2, 5], [10.6, 6.4, 6.6], "a"),
+     box([6.4, 7.6, 4.9], [9.6, 10.8, 5.6], "a"), disc(8, 9.2, 2, 4.6, 5.2, "c"), box([5.4, 5.2, 5], [10.6, 6.4, 6.6], "a"),
      box([5.8, 5, 4.7], [6.8, 6.2, 5.1], "c"), box([7.5, 5, 4.7], [8.5, 6.2, 5.1], "c"), box([9.2, 5, 4.7], [10.2, 6.2, 5.1], "c"))
 worn("gravity_glove", DARK, box([5.6, 5.3, 5.6], [10.4, 9.6, 10.4], "a"), box([5.3, 9.6, 5.3], [10.7, 10.8, 10.7], "b"),
-     box([6.2, 6, 4.8], [9.8, 9, 5.6], "b"), box([7, 6.7, 4.5], [9, 8.3, 4.9], "c"), box([5.2, 6.6, 7.2], [5.6, 8.4, 8.8], "c"), box([10.4, 6.6, 7.2], [10.8, 8.4, 8.8], "c"),
+     box([6.2, 6, 4.8], [9.8, 9, 5.6], "b"), disc(8, 7.5, 2.4, 4.4, 5, "c"), box([5.2, 6.6, 7.2], [5.6, 8.4, 8.8], "c"), box([10.4, 6.6, 7.2], [10.8, 8.4, 8.8], "c"),
      box([7, 5, 7], [9, 5.4, 9], "c"))
 worn("spell_tome", (236, 224, 196), box([5, 4.5, 7.2], [11, 12, 7.7], "a"), box([5, 4.5, 9], [11, 12, 9.5], "a"), box([4.7, 4.5, 7.2], [5.3, 12, 9.5], "a"),
      box([5.3, 4.8, 7.6], [10.7, 11.7, 9.1], "d"), box([10, 11, 7], [11.2, 12.2, 9.7], "b"), box([10, 4.3, 7], [11.2, 5.5, 9.7], "b"),
-     box([7, 7.2, 9.4], [9.2, 9.4, 9.8], "c"), box([10.8, 7.6, 7.4], [11.3, 8.9, 9.3], "b"))
+     disc(8.1, 8.3, 2.8, 9.4, 9.8, "c"), box([10.8, 7.6, 7.4], [11.3, 8.9, 9.3], "b"))
 
 # ---------------------------------------------------------------- inventory icons: layer 0 keeps its colors, 1 to 3 are tinted
 def icon(name, fn):
@@ -109,9 +120,8 @@ def repulsor(d, p, s, g, k):
     for x, y in ((6, 1), (9, 1), (12, 2), (3, 2)): d.line([(x, y), (x, y + 2)], fill=p)
     d.rectangle([6, 4, 9, 7], fill=g); d.rectangle([7, 5, 8, 6], fill=k((255, 255, 255, 255))); d.line([(5, 11), (10, 11)], fill=g)
 def shield(d, p, s, g, k):
-    d.polygon([(5, 1), (10, 1), (14, 5), (14, 10), (10, 14), (5, 14), (1, 10), (1, 5)], fill=shade(p, .9))
-    d.polygon([(6, 3), (9, 3), (12, 6), (12, 9), (9, 12), (6, 12), (3, 9), (3, 6)], fill=s)
-    d.rectangle([5, 5, 10, 10], fill=k(WHITE)); d.rectangle([6, 6, 9, 9], fill=shade(g, .85)); d.rectangle([6, 6, 7, 7], fill=g); d.line([(5, 1), (1, 5)], fill=shade(p, 1.1))
+    d.ellipse([1, 1, 14, 14], fill=shade(p, .9)); d.ellipse([2, 2, 13, 13], fill=s); d.ellipse([4, 4, 11, 11], fill=shade(p, 1.05)); d.ellipse([5, 5, 10, 10], fill=k(WHITE)); d.ellipse([6, 6, 9, 9], fill=g)
+    d.arc([1, 1, 14, 14], 180, 270, fill=shade(p, 1.1))
 def cloak(d, p, s, g, k):
     d.polygon([(4, 2), (11, 2), (13, 14), (2, 14)], fill=shade(p, .9)); d.rectangle([4, 1, 11, 3], fill=s); d.rectangle([7, 2, 8, 3], fill=g)
     d.line([(6, 5), (5, 12)], fill=shade(p, 1.1)); d.line([(9, 5), (10, 12)], fill=shade(p, .7)); d.line([(2, 14), (13, 14)], fill=g)
@@ -247,6 +257,24 @@ make("size_belt", leather=3, redstone=6, diamond=1, brown_mushroom=1)
 make("strength_bracer", iron_ingot=6, leather=2, blaze_powder=2)
 make("gravity_glove", leather=2, ender_pearl=2, amethyst_shard=6, diamond=1)
 make("spell_tome", book=1, lapis_lazuli=8, amethyst_shard=4, gold_ingot=2)
+
+# ---------------------------------------------------------------- advancements: most are given by the code (gear/Awards), so their trigger is "impossible"
+def adv(name, icon, parent=None, frame="task", criteria=None, **extra):
+    o = {"display": {"icon": {"id": icon if ":" in icon else "herovr:" + icon}, "title": {"translate": f"advancement.herovr.{name}"}, "description": {"translate": f"advancement.herovr.{name}.desc"}, "frame": frame} | extra,
+        "criteria": criteria or {"done": {"trigger": "minecraft:impossible"}}}
+    if parent: o["parent"] = "herovr:" + parent
+    js(f"{D}/advancement/{name}.json", o)
+adv("root", "heros_bench", criteria={"done": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "herovr:heros_bench"}]}}}, background="herovr:textures/block/heros_bench_side.png")
+adv("suit_up", "sense_mask", "root")
+adv("paint", "minecraft:magenta_dye", "root")
+adv("swing", "web_shooter", "suit_up")
+adv("landing", "minecraft:mace", "swing", "goal")
+adv("catch", "ricochet_shield", "suit_up")
+adv("block", "minecraft:shield", "catch")
+adv("punch", "strength_bracer", "suit_up")
+adv("throw", "gravity_glove", "suit_up")
+adv("cast", "spell_tome", "suit_up")
+adv("archmage", "minecraft:enchanted_book", "cast", "challenge", {n: {"trigger": "minecraft:impossible"} for n in ("fire_bolt", "lightning", "ward", "gust", "lift", "quake", "mend", "blink", "slow")})
 
 # ---------------------------------------------------------------- an empty 9x7x24 room for the automated tests
 def nbt_str(s): b = s.encode(); return struct.pack(">H", len(b)) + b

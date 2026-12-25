@@ -54,6 +54,8 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
         for (ResourceLocation id : before.on) if (!after.on.contains(id)) toggled(p, id, false);
         for (ResourceLocation id : after.on) if (!before.on.contains(id)) toggled(p, id, true);
         PowerServer.gearChanged(p, after);
+        if (!after.isBare() && Awards.give(p, "suit_up"))
+            p.sendSystemMessage(net.minecraft.network.chat.Component.translatable(dev.herovr.vr.VR.isVR(p) ? "tip.herovr.vr" : "tip.herovr.flat"));
     }
 
     private static void toggled(ServerPlayer p, ResourceLocation id, boolean on) {

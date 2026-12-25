@@ -107,6 +107,14 @@ public final class Net {
         @Override public Type<Gesture> type() { return TYPE; }
     }
 
+    /** Which power a player's arm is holding, for the poses others see. */
+    public record Holding(int entityId, Side side, java.util.Optional<ResourceLocation> ability) implements CustomPacketPayload {
+        public static final Type<Holding> TYPE = Net.type("holding");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Holding> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Holding::entityId, SIDE, Holding::side, ByteBufCodecs.optional(ResourceLocation.STREAM_CODEC), Holding::ability, Holding::new);
+        @Override public Type<Holding> type() { return TYPE; }
+    }
+
     /** Rumble a hand (0 left, 1 right, 2 both). */
     public record Buzz(int hands, float seconds, float strength) implements CustomPacketPayload {
         public static final Type<Buzz> TYPE = Net.type("buzz");
@@ -119,7 +127,7 @@ public final class Net {
     public static Consumer<CustomPacketPayload> toClient = p -> {};
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("2");
+        var r = e.registrar("3");
         r.playToServer(Use.TYPE, Use.CODEC, Net::onUse);
         r.playToServer(Select.TYPE, Select.CODEC, Net::onSelect);
         r.playToServer(Action.TYPE, Action.CODEC, Net::onAction);
@@ -130,6 +138,7 @@ public final class Net {
         r.playToServer(Track.TYPE, Track.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) PowerServer.track(sp, p.side, p.pos, p.dir); });
         r.playToServer(Cast.TYPE, Cast.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) Spells.cast(sp, p.spell, p.side, p.pos, p.dir); });
         r.playToServer(Gesture.TYPE, Gesture.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) StrengthAbilities.gesture(sp, p.kind, p.side, p.pos, p.dir, p.strength); });
+        r.playToClient(Holding.TYPE, Holding.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Buzz.TYPE, Buzz.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Danger.TYPE, Danger.CODEC, (p, c) -> toClient.accept(p));
     }
@@ -165,6 +174,10 @@ public final class Net {
 
     public static void beam(ServerPlayer from, Vec3 a, Vec3 b, int color, float width, int life) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(from, new Beam(a, b, color, width, life));
+    }
+
+    public static void holding(ServerPlayer p, Side side, Ability a) {
+        PacketDistributor.sendToPlayersTrackingEntity(p, new Holding(p.getId(), side, java.util.Optional.ofNullable(a).map(x -> x.id)));
     }
 
     public static void buzz(ServerPlayer to, int hands, float seconds, float strength) {

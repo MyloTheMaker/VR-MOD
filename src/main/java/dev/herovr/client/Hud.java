@@ -64,6 +64,7 @@ public final class Hud {
             g.blit(a.icon(), x, y, 0, 0, 16, 16, 16, 16);
             g.setColor(1, 1, 1, 1);
         }
+        dev.herovr.client.magic.Drawing.overlay(g, mc.player);
         float partial = delta.getGameTimeDeltaPartialTick(false);
         for (Mark m : MARKS) {
             float alpha = Math.min(1, (m.left - partial) / 12f);

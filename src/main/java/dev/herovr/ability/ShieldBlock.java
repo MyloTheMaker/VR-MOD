@@ -30,6 +30,7 @@ public final class ShieldBlock {
         boolean ready = PowerServer.holding(p, side, Abilities.SHIELD_THROW) && flat(p.getLookAngle()).dot(to) > 0.2;
         if (!up && !ready) return false;
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1f, 1.2f);
+        dev.herovr.gear.Awards.give(p, "block");
         Net.buzz(p, side.ordinal(), 0.2f, 1f);
         if (src.getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity e && e == src.getEntity()) e.knockback(0.6, to.x * -1, to.z * -1);
         return true;

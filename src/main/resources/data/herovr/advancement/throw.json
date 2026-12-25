@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:gravity_glove"
+    },
+    "title": {
+      "translate": "advancement.herovr.throw"
+    },
+    "description": {
+      "translate": "advancement.herovr.throw.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:suit_up"
+}

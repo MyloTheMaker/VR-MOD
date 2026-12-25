@@ -1,0 +1,44 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "translate": "advancement.herovr.archmage"
+    },
+    "description": {
+      "translate": "advancement.herovr.archmage.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "fire_bolt": {
+      "trigger": "minecraft:impossible"
+    },
+    "lightning": {
+      "trigger": "minecraft:impossible"
+    },
+    "ward": {
+      "trigger": "minecraft:impossible"
+    },
+    "gust": {
+      "trigger": "minecraft:impossible"
+    },
+    "lift": {
+      "trigger": "minecraft:impossible"
+    },
+    "quake": {
+      "trigger": "minecraft:impossible"
+    },
+    "mend": {
+      "trigger": "minecraft:impossible"
+    },
+    "blink": {
+      "trigger": "minecraft:impossible"
+    },
+    "slow": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:cast"
+}

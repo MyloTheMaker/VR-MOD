@@ -72,6 +72,10 @@ public class GearItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable("tooltip.herovr.type." + type.name().toLowerCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.GRAY));
-        for (Ability a : abilities) tip.add(Component.literal("- ").append(a.displayName()).withStyle(ChatFormatting.AQUA));
+        for (Ability a : abilities) {
+            tip.add(Component.literal("- ").append(a.displayName()).withStyle(ChatFormatting.AQUA));
+            if (flag.hasShiftDown()) tip.add(Component.literal("  ").append(a.description()).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (!flag.hasShiftDown()) tip.add(Component.translatable("tooltip.herovr.shift").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

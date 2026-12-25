@@ -95,6 +95,8 @@ public final class Spells {
             return;
         }
         PowerServer.ready(p, key, s.cooldown());
+        dev.herovr.gear.Awards.give(p, "cast");
+        dev.herovr.gear.Awards.give(p, "archmage", id.getPath());
         p.displayClientMessage(s.displayName(), true);
         p.serverLevel().sendParticles(dust(p, 1f), aim.pos().x, aim.pos().y, aim.pos().z, 14, 0.12, 0.12, 0.12, 0);
         Net.buzz(p, side.ordinal(), 0.2f, 1f);

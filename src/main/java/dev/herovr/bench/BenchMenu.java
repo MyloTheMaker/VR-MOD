@@ -46,6 +46,7 @@ public class BenchMenu extends AbstractContainerMenu {
                 s.set(ModContent.COLORS.get(), GearItem.colors(s).with(part, GearColors.palette(color)));
             }
             box.setChanged();
+            if (p instanceof net.minecraft.server.level.ServerPlayer sp) dev.herovr.gear.Awards.give(sp, "paint");
             access.execute((l, pos) -> l.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 0.7f, 1.2f));
             return true;
         }

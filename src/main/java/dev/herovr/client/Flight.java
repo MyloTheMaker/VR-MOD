@@ -18,9 +18,12 @@ public final class Flight {
     public static final double AIR = 0.91;
     private static int coasting, coastAge;
     private static boolean thrusting;
+    private static int flew;
 
     /** Keep momentum until landing. */
     public static void coast() { coasting = 200; coastAge = 0; }
+    /** Repulsors or cloak, just now. */
+    public static boolean flying() { return flew > 0; }
     public static boolean coasting() { return coasting > 0; }
 
     public static Vec3 drag(Vec3 v, double keep) { return new Vec3(v.x * keep / AIR, v.y, v.z * keep / AIR); }
@@ -66,6 +69,7 @@ public final class Flight {
         boolean free = !p.onGround() && !p.isInWater() && !p.isInLava() && !p.isPassenger() && !p.getAbilities().flying && !p.isFallFlying();
         if (thrusting && free) p.setDeltaMovement(drag(p.getDeltaMovement(), 0.965));
         if (thrusting) p.fallDistance = 0;
+        flew = thrusting || Loadout.of(p).isOn(Abilities.LEVITATE) && free ? 5 : Math.max(0, flew - 1);
         if (Loadout.of(p).isOn(Abilities.LEVITATE) && free && !thrusting && !Swing.swinging()) {
             coasting = 0;
             levitate(p);

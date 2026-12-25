@@ -85,6 +85,7 @@ final class TelekinesisAbility extends Ability {
         Vec3 v = g.speed.scale(1.7);
         if (v.length() > 3.2) v = v.normalize().scale(3.2);
         if (v.length() < 0.25) return;
+        dev.herovr.gear.Awards.give(p, "throw");
         g.e.setDeltaMovement(v.add(0, 0.1, 0));
         g.e.hurtMarked = true;
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.4f, 1.5f);

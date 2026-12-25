@@ -133,10 +133,9 @@ public final class LegacyClientBridge implements VRClientBridge {
                 Vec3 at = dh.vrPlayer.vrdata_world_pre.getController(c).getPosition();
                 HandButtons found = null;
                 for (HandButtons b : HandButtons.values()) {
-                    if (dh.interactTracker.isInteractActive(c) && b != HandButtons.WRIST_WHEEL) break;
+                    if (dh.interactTracker.isInteractActive(c) && b == HandButtons.POWER) break;
                     if (b.wants(p, side(c), at)) { found = b; break; }
                 }
-                if (found != null && found != job[c] && found != HandButtons.POWER) dh.vr.triggerHapticPulse(c, 250);
                 job[c] = found;
                 if (found != null) {
                     action.setEnabled(type, true);
