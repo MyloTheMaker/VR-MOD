@@ -1,0 +1,103 @@
+package dev.herovr.client;
+
+import dev.herovr.HeroConfig;
+import dev.herovr.client.swing.Swing;
+import dev.herovr.gear.Side;
+import dev.herovr.vr.VR;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import org.joml.Quaternionf;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Turning the player with a swing. Everyone's body hangs from their web (feet swinging out), your view turns along the
+ * curve, and on a flat screen the camera leans into it. In VR the camera is never tilted, only turned.
+ */
+public final class BodyMotion {
+    private BodyMotion() {}
+
+    private static final class Tilt { Vec3 last = new Vec3(0, 1, 0), now = last; }
+
+    private static final Map<Integer, Tilt> TILTS = new HashMap<>();
+    private static float lean, lastLean;
+
+    /** The points a player's web goes through, for that side, or null. */
+    public static List<Vec3> line(Player p, Side side) {
+        if (p == Minecraft.getInstance().player) return Swing.LINES[side.ordinal()].on() ? Swing.LINES[side.ordinal()].pts : null;
+        var m = Swing.OTHERS.get(p.getId());
+        return m == null ? null : m.get(side);
+    }
+
+    static void tick(Minecraft mc) {
+        for (Player p : mc.level.players()) {
+            Vec3 pull = Vec3.ZERO;
+            for (Side s : Side.values()) {
+                var pts = line(p, s);
+                if (pts != null) pull = pull.add(pts.get(pts.size() - 1).subtract(p.getEyePosition()).normalize());
+            }
+            Tilt t = TILTS.get(p.getId());
+            boolean on = pull.lengthSqr() > 0.01 && !p.onGround();
+            if (t == null) {
+                if (!on) continue;
+                TILTS.put(p.getId(), t = new Tilt());
+            }
+            Vec3 want = new Vec3(0, 1, 0);
+            if (on) want = pull.normalize().add(0, 0.35, 0); // never quite flat
+            t.last = t.now;
+            Vec3 next = t.now.lerp(want.normalize(), 0.25);
+            t.now = next.lengthSqr() < 1e-3 ? new Vec3(0, 1, 0) : next.normalize();
+        }
+        for (Iterator<Map.Entry<Integer, Tilt>> it = TILTS.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            if (!(mc.level.getEntity(e.getKey()) instanceof Player) || (e.getValue().now.y > 0.9999 && e.getValue().last.y > 0.9999)) it.remove();
+        }
+
+        LocalPlayer me = mc.player;
+        lastLean = lean;
+        Tilt mine = TILTS.get(me.getId());
+        double side = 0;
+        if (mine != null) side = mine.now.dot(Vec3.directionFromRotation(0, me.getYRot() + 90));
+        lean += ((float) side * 16f + Swing.turnRate * 1.2f - lean) * 0.3f;
+
+        if (VRClient.active()) {
+            float t = Swing.turnRate * HeroConfig.VR_SWING_TURN.get().floatValue();
+            if (Math.abs(t) > 0.05f) VRClient.turn(t);
+        }
+    }
+
+    /** Which way is up for this player's body right now, or null for just up. */
+    public static Quaternionf tilt(Player p, float partial) {
+        Tilt t = TILTS.get(p.getId());
+        if (t == null || VR.isVR(p)) return null; // a VR player's body follows their real one
+        Vec3 up = t.last.lerp(t.now, partial);
+        return new Quaternionf().rotationTo(0, 1, 0, (float) up.x, (float) up.y, (float) up.z);
+    }
+
+    /** Flat screen: turn the view a little every frame, so it's smooth. */
+    static void frame(Minecraft mc, float ticks) {
+        LocalPlayer p = mc.player;
+        if (p == null || mc.isPaused() || mc.screen != null || VRClient.active()) return;
+        float d = Swing.turnRate * HeroConfig.SWING_TURN.get().floatValue() * Math.min(ticks, 2);
+        if (Math.abs(d) < 1e-3) return;
+        p.setYRot(p.getYRot() + d);
+        p.yRotO += d;
+        p.yHeadRot += d;
+        p.yHeadRotO += d;
+    }
+
+    static void camera(ViewportEvent.ComputeCameraAngles e) {
+        if (VRClient.active() || Minecraft.getInstance().player == null || e.getCamera().getEntity() != Minecraft.getInstance().player) return;
+        float l = Mth.lerp((float) e.getPartialTick(), lastLean, lean) * HeroConfig.CAMERA_LEAN.get().floatValue();
+        if (Math.abs(l) > 0.02f) e.setRoll(e.getRoll() + l);
+    }
+
+    static void clear() { TILTS.clear(); lean = lastLean = 0; }
+}

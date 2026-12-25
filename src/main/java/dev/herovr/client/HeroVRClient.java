@@ -1,0 +1,141 @@
+package dev.herovr.client;
+
+import dev.herovr.HeroVR;
+import dev.herovr.client.swing.Swing;
+import dev.herovr.client.wheel.VrWheel;
+import dev.herovr.client.wheel.WheelScreen;
+import dev.herovr.gear.Loadout;
+import dev.herovr.gear.ModContent;
+import dev.herovr.gear.Side;
+import dev.herovr.net.Net;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RenderArmEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Client start-up and event wiring. */
+@Mod(value = HeroVR.ID, dist = Dist.CLIENT)
+public final class HeroVRClient {
+    private static boolean wheelWasDown;
+
+    public HeroVRClient(IEventBus bus, ModContainer container) {
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        VRClient.init();
+        Net.toClient = p -> {
+            switch (p) {
+                case Net.Line l -> Swing.receive(l);
+                case Net.Beam b -> Beams.add(b.from(), b.to(), b.color(), b.width(), b.life());
+                case Net.Danger d -> Hud.danger(d.at());
+                default -> {}
+            }
+        };
+        bus.addListener(Keys::register);
+        bus.addListener(GearRender::models);
+        bus.addListener((RegisterMenuScreensEvent e) -> e.register(ModContent.GEAR_MENU.get(), GearScreen::new));
+        bus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(HeroVR.id("hud"), Hud::render));
+        bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
+            e.registerEntityRenderer(ModContent.WEB_SHOT.get(), ThrownItemRenderer::new);
+            e.registerEntityRenderer(ModContent.THROWN_SHIELD.get(), ShieldRenderer::new);
+        });
+        bus.addListener((EntityRenderersEvent.AddLayers e) -> {
+            for (var skin : e.getSkins()) if (e.getSkin(skin) instanceof PlayerRenderer r) r.addLayer(new GearLayer(r));
+        });
+
+        IEventBus game = NeoForge.EVENT_BUS;
+        game.addListener(HeroVRClient::tick);
+        game.addListener(HeroVRClient::draw);
+        game.addListener(HeroVRClient::clicks);
+        game.addListener((RenderFrameEvent.Pre e) -> BodyMotion.frame(Minecraft.getInstance(), e.getPartialTick().getRealtimeDeltaTicks()));
+        game.addListener((ViewportEvent.ComputeCameraAngles e) -> BodyMotion.camera(e));
+        game.addListener((RenderArmEvent e) -> GearRender.firstPerson(e));
+        game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> clear());
+        game.addListener((ClientPlayerNetworkEvent.Clone e) -> clear());
+        game.addListener((ComputeFovModifierEvent e) -> {
+            // a little speed stretch while swinging (flat screen only; VR ignores it)
+            if (Swing.swinging() || Flight.coasting())
+                e.setNewFovModifier(e.getNewFovModifier() * (float) (1 + Math.min(0.18, Math.max(0, e.getPlayer().getDeltaMovement().length() - 0.8) * 0.08)));
+        });
+    }
+
+    private static void clear() {
+        Swing.clear();
+        BodyMotion.clear();
+        Beams.clear();
+        Hud.clear();
+        VrWheel.close(false);
+    }
+
+    private static void tick(ClientTickEvent.Pre e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) { PowerInput.tick(mc); return; }
+        if (mc.isPaused()) return;
+        keys(mc);
+        VrWheel.tick();
+        PowerInput.tick(mc);
+        Swing.tick(mc.player);
+        Flight.tick(mc.player);
+        BodyMotion.tick(mc);
+        Beams.tick();
+        Hud.tick();
+    }
+
+    private static void keys(Minecraft mc) {
+        while (Keys.GEAR.consumeClick()) PacketDistributor.sendToServer(new Net.Action(0));
+        while (Keys.POWERS.consumeClick()) {
+            boolean on = !Loadout.of(mc.player).powers();
+            PacketDistributor.sendToServer(new Net.Action(on ? 1 : 2));
+            mc.player.displayClientMessage(Component.translatable(on ? "message.herovr.powers_on" : "message.herovr.powers_off"), true);
+        }
+        boolean down = Keys.WHEEL.isDown() && mc.screen == null;
+        if (down && !wheelWasDown) {
+            if (Loadout.of(mc.player).isBare()) mc.player.displayClientMessage(Component.translatable("message.herovr.no_gear"), true);
+            else if (VRClient.standing()) {
+                // bound to a controller button: your main hand points and gets the ability
+                Side main = dev.herovr.vr.VR.sideOf(mc.player, InteractionHand.MAIN_HAND);
+                VrWheel.open(main, main);
+            } else mc.setScreen(new WheelScreen());
+        } else if (!down && wheelWasDown && VRClient.standing()) VrWheel.close(true);
+        wheelWasDown = down;
+    }
+
+    private static void clicks(InputEvent.InteractionKeyMappingTriggered e) {
+        if ((e.isUseItem() && PowerInput.mouseDrives(Side.RIGHT)) || (e.isAttack() && PowerInput.mouseDrives(Side.LEFT))) {
+            e.setSwingHand(false);
+            e.setCanceled(true);
+        }
+    }
+
+    private static void draw(RenderLevelStageEvent e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+        var buffers = mc.renderBuffers().bufferSource();
+        float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
+        if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            Beams.render(e.getPoseStack(), buffers, e.getCamera(), partial);
+            GearRender.vrHands(mc.player, e.getPoseStack(), buffers);
+            buffers.endBatch();
+        } else if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            VrWheel.render(buffers, e.getCamera(), partial);
+        }
+    }
+}

@@ -1,0 +1,131 @@
+package dev.herovr.ability;
+
+import dev.herovr.gear.GearSlot;
+import dev.herovr.gear.Loadout;
+import dev.herovr.gear.Side;
+import dev.herovr.mixin.ServerConnectionAccessor;
+import dev.herovr.vr.Aim;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Runs abilities on the server: checks you wear the gear, keeps cooldowns, and tracks what each hand is holding down. */
+public final class PowerServer {
+    private PowerServer() {}
+
+    private static final class State {
+        final Ability[] held = new Ability[2];
+        final long[] since = new long[2];
+        final boolean[] line = new boolean[2];
+        final Map<ResourceLocation, Long> ready = new HashMap<>();
+        long safeUntil;
+    }
+
+    private static final Map<UUID, State> STATES = new HashMap<>();
+
+    private static State state(ServerPlayer p) { return STATES.computeIfAbsent(p.getUUID(), k -> new State()); }
+
+    /** From the network. Everything in here is a request, not a fact. */
+    public static void use(ServerPlayer p, ResourceLocation id, Side side, boolean press, Vec3 pos, Vec3 dir) {
+        Ability a = Abilities.get(id);
+        if (a == null) return;
+        State s = state(p);
+        int i = side.ordinal();
+        long now = p.level().getGameTime();
+        Aim aim = checked(p, pos, dir);
+        if (!press) {
+            if (s.held[i] == a) {
+                s.held[i] = null;
+                a.release(p, side, aim, (int) Math.max(0, now - s.since[i]));
+            }
+            return;
+        }
+        Loadout l = Loadout.of(p);
+        if (!p.isAlive() || p.isSpectator() || !l.provides(a, side)) return;
+        if (a.kind == Ability.Kind.TOGGLE) {
+            toggle(p, a);
+            return;
+        }
+        if (now < s.ready.getOrDefault(cooldownKey(a, side), 0L)) return;
+        s.ready.put(cooldownKey(a, side), now + a.cooldown);
+        if (a.kind == Ability.Kind.HOLD) {
+            s.held[i] = a;
+            s.since[i] = now;
+        }
+        a.start(p, side, aim);
+    }
+
+    public static void toggle(ServerPlayer p, Ability a) {
+        Loadout l = Loadout.of(p);
+        boolean on = !l.isOn(a);
+        if (a.canToggle(p, on)) Loadout.set(p, l.withOn(a, on));
+    }
+
+    private static ResourceLocation cooldownKey(Ability a, Side side) { return a.id.withSuffix("/" + side.ordinal()); }
+
+    private static Aim checked(ServerPlayer p, Vec3 pos, Vec3 dir) {
+        boolean ok = finite(pos) && finite(dir) && dir.lengthSqr() > 1e-6;
+        double reach = 4 + 3 * p.getScale();
+        if (!ok || pos.distanceToSqr(p.getEyePosition()) > reach * reach) return new Aim(p.getEyePosition(), p.getLookAngle());
+        return new Aim(pos, dir.normalize());
+    }
+
+    public static boolean finite(Vec3 v) {
+        return Double.isFinite(v.x) && Double.isFinite(v.y) && Double.isFinite(v.z);
+    }
+
+    /** Called on every loadout change: let go of anything the gear no longer gives. */
+    public static void gearChanged(ServerPlayer p, Loadout l) {
+        State s = state(p);
+        for (Side side : Side.values()) {
+            Ability a = s.held[side.ordinal()];
+            if (a != null && !l.provides(a, side)) s.held[side.ordinal()] = null;
+        }
+    }
+
+    /** A web line went up or down. Returns false if this player has nothing to fire it with. */
+    public static boolean line(ServerPlayer p, Side side, boolean on) {
+        if (on && !Loadout.of(p).provides(Abilities.WEB_SWING, side)) return false;
+        state(p).line[side.ordinal()] = on;
+        cushion(p, 100);
+        return true;
+    }
+
+    /** No fall damage, and no "flying is not enabled" kick, for this many ticks. */
+    public static void cushion(ServerPlayer p, int ticks) {
+        State s = state(p);
+        s.safeUntil = Math.max(s.safeUntil, p.level().getGameTime() + ticks);
+    }
+
+    public static boolean cushioned(ServerPlayer p) {
+        return p.level().getGameTime() <= state(p).safeUntil;
+    }
+
+    public static void tick(ServerPlayer p) {
+        State s = state(p);
+        long now = p.level().getGameTime();
+        for (Side side : Side.values()) {
+            int i = side.ordinal();
+            if (s.held[i] != null) s.held[i].hold(p, side, (int) (now - s.since[i]));
+            if (s.line[i]) {
+                if (Loadout.of(p).item(GearSlot.wrist(side)) == null) s.line[i] = false;
+                else cushion(p, 100);
+            }
+        }
+        for (ResourceLocation id : Loadout.of(p).on()) {
+            Ability a = Abilities.get(id);
+            if (a != null) a.onTick(p);
+        }
+        SizeAbility.tick(p);
+        if (now <= s.safeUntil) {
+            p.fallDistance = 0;
+            if (p.connection != null) ((ServerConnectionAccessor) p.connection).herovr$setAboveGroundTicks(0);
+        }
+    }
+
+    public static void forget(ServerPlayer p) { STATES.remove(p.getUUID()); }
+}

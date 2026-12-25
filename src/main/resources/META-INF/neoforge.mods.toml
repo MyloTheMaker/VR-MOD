@@ -1,0 +1,33 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "herovr"
+version = "${version}"
+displayName = "HeroVR"
+description = '''Superhero gadgets for VR (and flat screen): web shooters on each wrist, repulsors, a ricochet shield, a cloak and more, on gear slots with an ability wheel. Made for Vivecraft, works without it.'''
+
+[[mixins]]
+config = "herovr.mixins.json"
+
+[[dependencies.herovr]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.150,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.herovr]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.herovr]]
+modId = "vivecraft"
+type = "optional"
+versionRange = "[1.21.1-1.3.5,)"
+ordering = "AFTER"
+side = "BOTH"

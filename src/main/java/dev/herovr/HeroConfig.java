@@ -1,0 +1,40 @@
+package dev.herovr;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** Client settings (config/herovr-client.toml, or Mods > HeroVR > Config in game). */
+public final class HeroConfig {
+    private HeroConfig() {}
+
+    private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
+
+    public static final ModConfigSpec.DoubleValue SWING_MOMENTUM = B
+        .comment("How much speed swinging gives. 1 = default, 0 = plain rope.")
+        .defineInRange("swingMomentum", 1.0, 0.0, 2.0);
+    public static final ModConfigSpec.DoubleValue SWING_MAX_SPEED = B
+        .comment("Top swing speed in blocks per tick (1 = 20 blocks a second).")
+        .defineInRange("swingMaxSpeed", 3.4, 1.0, 5.0);
+    public static final ModConfigSpec.DoubleValue SWING_TURN = B
+        .comment("On a flat screen: how much your view turns with the curve of a swing. 0 = off.")
+        .defineInRange("swingTurn", 0.5, 0.0, 0.9);
+    public static final ModConfigSpec.DoubleValue VR_SWING_TURN = B
+        .comment("In VR: how much you are turned with the curve of a swing. Set to 0 if it makes you queasy.")
+        .defineInRange("vrSwingTurn", 0.5, 0.0, 0.9);
+    public static final ModConfigSpec.DoubleValue CAMERA_LEAN = B
+        .comment("On a flat screen: how far the camera leans into a swing. 0 = off. (Never used in VR.)")
+        .defineInRange("cameraLean", 1.0, 0.0, 2.0);
+    public static final ModConfigSpec.BooleanValue AIM_ASSIST = B
+        .comment("Webs find a good anchor above your aim when you miss.")
+        .define("webAimAssist", true);
+    public static final ModConfigSpec.BooleanValue VR_YANK = B
+        .comment("In VR: pull your hand back while on a web to launch yourself along it.")
+        .define("vrYankBoost", true);
+    public static final ModConfigSpec.BooleanValue MOUSE_POWERS = B
+        .comment("On a flat screen: with an empty main hand and powers on, left/right mouse fire the left/right wrist.")
+        .define("mousePowers", true);
+    public static final ModConfigSpec.BooleanValue HAPTICS = B
+        .comment("Controller rumble in VR.")
+        .define("haptics", true);
+
+    public static final ModConfigSpec SPEC = B.build();
+}

@@ -1,0 +1,76 @@
+package dev.herovr.client;
+
+import dev.herovr.ability.Abilities;
+import dev.herovr.client.swing.Swing;
+import dev.herovr.gear.Loadout;
+import dev.herovr.gear.Side;
+import dev.herovr.vr.Aim;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
+
+/** Movement for the flying powers, and keeping your speed after a swing instead of losing it to air drag. */
+public final class Flight {
+    private Flight() {}
+
+    /** Vanilla air drag per tick, which we partly undo. */
+    public static final double AIR = 0.91;
+    private static int coasting;
+    private static boolean thrusting;
+
+    /** Keep momentum until landing. */
+    public static void coast() { coasting = 200; }
+    public static boolean coasting() { return coasting > 0; }
+
+    public static Vec3 drag(Vec3 v, double keep) { return new Vec3(v.x * keep / AIR, v.y, v.z * keep / AIR); }
+
+    /** What vertical speed would be if gravity hadn't pulled last tick. */
+    private static double undoGravity(LocalPlayer p, double vy) { return vy / 0.98 + p.getGravity(); }
+
+    public static void thrust(LocalPlayer p, Side side) {
+        Aim hand = VRClient.standing() ? VRClient.hand(side) : null;
+        Vec3 push;
+        if (hand != null) {
+            push = hand.dir().scale(-0.125); // away from where the hand points, so palms down = up
+        } else {
+            Vec3 look = p.getLookAngle();
+            push = new Vec3(look.x * 0.055, 0.105 + Math.max(0, look.y) * 0.04, look.z * 0.055);
+        }
+        Vec3 v = p.getDeltaMovement().add(push);
+        if (p.onGround() && push.y > 0.03) v = v.add(0, 0.12, 0);
+        double max = 1.7;
+        if (v.length() > max) v = v.scale(max / v.length());
+        p.setDeltaMovement(v);
+        thrusting = true;
+        VRClient.rumble(side, 0.05f, 0.35f);
+    }
+
+    /** After the abilities ran for this tick. */
+    static void tick(LocalPlayer p) {
+        boolean free = !p.onGround() && !p.isInWater() && !p.isInLava() && !p.isPassenger() && !p.getAbilities().flying && !p.isFallFlying();
+        if (thrusting && free) p.setDeltaMovement(drag(p.getDeltaMovement(), 0.965));
+        if (thrusting) p.fallDistance = 0;
+        if (Loadout.of(p).isOn(Abilities.LEVITATE) && free && !thrusting && !Swing.swinging()) {
+            coasting = 0;
+            levitate(p);
+        } else if (!free) {
+            coasting = 0;
+        } else if (coasting > 0 && !Swing.swinging() && !thrusting) {
+            coasting--;
+            p.setDeltaMovement(drag(p.getDeltaMovement(), 0.982));
+        }
+        thrusting = false;
+    }
+
+    private static void levitate(LocalPlayer p) {
+        Vec3 v = p.getDeltaMovement();
+        double want = p.input.jumping ? 0.45 : p.input.shiftKeyDown ? -0.45 : 0;
+        double vy = undoGravity(p, v.y);
+        vy += (want - vy) * 0.25;
+        Vec3 fwd = Vec3.directionFromRotation(0, p.getYRot()), left = Vec3.directionFromRotation(0, p.getYRot() - 90);
+        Vec3 push = fwd.scale(p.input.forwardImpulse).add(left.scale(p.input.leftImpulse));
+        if (push.lengthSqr() > 1) push = push.normalize();
+        v = drag(v, 0.93).add(push.scale(p.isSprinting() ? 0.075 : 0.045));
+        p.setDeltaMovement(v.x, vy, v.z);
+        p.fallDistance = 0;
+    }
+}

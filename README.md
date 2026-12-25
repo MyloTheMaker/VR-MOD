@@ -1,0 +1,35 @@
+# HeroVR
+
+Superhero gadgets for Minecraft 1.21.1 on NeoForge, made for VR with [Vivecraft](https://modrinth.com/mod/vivecraft)
+(1.3.5 or newer). Vivecraft is optional: everything also works on a flat screen. On a server, the mod goes on both the
+server and the players' games.
+
+## Controls
+
+| | VR (standing) | Flat screen |
+|---|---|---|
+| Put gear on | use the item | use the item, or **G** for the gear screen |
+| Fire a wrist | that hand's trigger or grip, hand empty | **left / right mouse** with an empty main hand, or **V / B** any time |
+| Ability wheel | touch your other wrist, squeeze, move to an icon, let go | hold **R**; let go = both wrists, click = that side |
+| Powers on/off | on the wheel | **N**, or on the wheel |
+| Normal click | turn powers off, or hold something | sneak + click |
+
+- **Swinging:** hold to swing, let go at the front of the arc to fling, quick tap to zip, sneak to reel in. In VR, pull your hand back sharply to yank yourself along the web.
+- **Shield in VR:** reach over your shoulder, squeeze to grab it, throw, let go.
+- Doors, chests and creatures you reach into still work in VR with powers on.
+- Swinging turns you with the curve. If that's uncomfortable in VR, set "Turn with swings (VR)" to 0 in Mods > HeroVR > Config.
+
+## Adding a gadget
+
+1. **Ability:** make a class that extends `Ability` and register it in `ability/Abilities.java`. Override `start`, `hold`, `release` or `toggled`. If it moves the player, give it a client half in `client/ClientAbilities.java`.
+2. **Item:** one line in `gear/ModContent.java`: `new GearItem(props, GearSlot.Type.WRIST, Abilities.MY_ABILITY)`.
+3. **Looks:** `textures/ability/<ability>.png` (wheel icon), `models/item/<item>.json` (inventory) and `models/worn/<item>.json` (on the body), plus names in `lang/en_us.json`.
+
+The slots, wheel, saving, syncing, HUD and VR buttons pick it up by themselves. A new slot is one line at the end of
+`gear/GearSlot.java`, plus a place on the gear screen in `GearMenu`.
+
+## Building
+
+`./gradlew build` puts the jar in `build/libs`. Every push also builds it on GitHub: open the run under **Actions** and
+download it from **Artifacts**. `./gradlew runClient -PwithVivecraft` starts a test game with Vivecraft in it.
+`tools/gen_assets.py` draws the textures and models.

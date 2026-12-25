@@ -1,0 +1,134 @@
+package dev.herovr.net;
+
+import dev.herovr.HeroVR;
+import dev.herovr.ability.Ability;
+import dev.herovr.ability.Abilities;
+import dev.herovr.ability.PowerServer;
+import dev.herovr.gear.GearMenu;
+import dev.herovr.gear.Loadout;
+import dev.herovr.gear.Side;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+/** Every packet. Client ones hand over to {@link #toClient}, which the client half sets, so servers never load client code. */
+public final class Net {
+    private Net() {}
+
+    static final StreamCodec<ByteBuf, Vec3> VEC = StreamCodec.composite(
+        ByteBufCodecs.DOUBLE, Vec3::x, ByteBufCodecs.DOUBLE, Vec3::y, ByteBufCodecs.DOUBLE, Vec3::z, Vec3::new);
+    static final StreamCodec<ByteBuf, Side> SIDE = ByteBufCodecs.VAR_INT.map(Side::of, Side::ordinal);
+
+    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> type(String name) {
+        return new CustomPacketPayload.Type<>(HeroVR.id(name));
+    }
+
+    /** A power button went down or up. */
+    public record Use(ResourceLocation ability, Side side, boolean press, Vec3 pos, Vec3 dir) implements CustomPacketPayload {
+        public static final Type<Use> TYPE = Net.type("use");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Use> CODEC = StreamCodec.composite(
+            ResourceLocation.STREAM_CODEC, Use::ability, SIDE, Use::side, ByteBufCodecs.BOOL, Use::press, VEC, Use::pos, VEC, Use::dir, Use::new);
+        @Override public Type<Use> type() { return TYPE; }
+    }
+
+    /** Picked on the wheel. */
+    public record Select(ResourceLocation ability, Side side) implements CustomPacketPayload {
+        public static final Type<Select> TYPE = Net.type("select");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Select> CODEC = StreamCodec.composite(
+            ResourceLocation.STREAM_CODEC, Select::ability, SIDE, Select::side, Select::new);
+        @Override public Type<Select> type() { return TYPE; }
+    }
+
+    /** 0 = open the gear screen, 1 = powers on, 2 = powers off. */
+    public record Action(int what) implements CustomPacketPayload {
+        public static final Type<Action> TYPE = Net.type("action");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Action::what, Action::new);
+        @Override public Type<Action> type() { return TYPE; }
+    }
+
+    /** A web line. points: the anchor first, then every corner it has caught on. Empty = let go. Goes both ways. */
+    public record Line(int entityId, Side side, List<Vec3> points) implements CustomPacketPayload {
+        public static final Type<Line> TYPE = Net.type("line");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Line> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Line::entityId, SIDE, Line::side, VEC.apply(ByteBufCodecs.list(24)), Line::points, Line::new);
+        @Override public Type<Line> type() { return TYPE; }
+    }
+
+    /** A flash of light or web between two points. */
+    public record Beam(Vec3 from, Vec3 to, int color, float width, int life) implements CustomPacketPayload {
+        public static final Type<Beam> TYPE = Net.type("beam");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Beam> CODEC = StreamCodec.composite(
+            VEC, Beam::from, VEC, Beam::to, ByteBufCodecs.INT, Beam::color, ByteBufCodecs.FLOAT, Beam::width, ByteBufCodecs.VAR_INT, Beam::life, Beam::new);
+        @Override public Type<Beam> type() { return TYPE; }
+    }
+
+    /** Something over there is about to hurt you. */
+    public record Danger(Vec3 at) implements CustomPacketPayload {
+        public static final Type<Danger> TYPE = Net.type("danger");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Danger> CODEC = StreamCodec.composite(VEC, Danger::at, Danger::new);
+        @Override public Type<Danger> type() { return TYPE; }
+    }
+
+    /** Set by the client half. */
+    public static Consumer<CustomPacketPayload> toClient = p -> {};
+
+    public static void register(RegisterPayloadHandlersEvent e) {
+        var r = e.registrar("1");
+        r.playToServer(Use.TYPE, Use.CODEC, Net::onUse);
+        r.playToServer(Select.TYPE, Select.CODEC, Net::onSelect);
+        r.playToServer(Action.TYPE, Action.CODEC, Net::onAction);
+        r.playBidirectional(Line.TYPE, Line.CODEC, (p, c) -> {
+            if (c.player() instanceof ServerPlayer sp) onLine(p, sp); else toClient.accept(p);
+        });
+        r.playToClient(Beam.TYPE, Beam.CODEC, (p, c) -> toClient.accept(p));
+        r.playToClient(Danger.TYPE, Danger.CODEC, (p, c) -> toClient.accept(p));
+    }
+
+    private static void onUse(Use p, IPayloadContext c) {
+        if (c.player() instanceof ServerPlayer sp) PowerServer.use(sp, p.ability, p.side, p.press, p.pos, p.dir);
+    }
+
+    private static void onSelect(Select p, IPayloadContext c) {
+        if (!(c.player() instanceof ServerPlayer sp)) return;
+        Ability a = Abilities.get(p.ability);
+        Loadout l = Loadout.of(sp);
+        if (a != null && a.handed && l.provides(a, p.side)) Loadout.set(sp, l.withSelected(p.side, a));
+    }
+
+    private static void onAction(Action p, IPayloadContext c) {
+        if (!(c.player() instanceof ServerPlayer sp)) return;
+        switch (p.what) {
+            case 0 -> {
+                if (sp.isAlive() && !sp.isSpectator())
+                    sp.openMenu(new SimpleMenuProvider((id, inv, pl) -> new GearMenu(id, inv), Component.translatable("container.herovr.gear")));
+            }
+            case 1, 2 -> Loadout.set(sp, Loadout.of(sp).withPowers(p.what == 1));
+            default -> {}
+        }
+    }
+
+    private static void onLine(Line p, ServerPlayer sp) {
+        for (Vec3 v : p.points) if (!PowerServer.finite(v) || v.distanceToSqr(sp.position()) > 160 * 160) return;
+        if (!PowerServer.line(sp, p.side, !p.points.isEmpty())) return;
+        PacketDistributor.sendToPlayersTrackingEntity(sp, new Line(sp.getId(), p.side, p.points));
+    }
+
+    public static void beam(ServerPlayer from, Vec3 a, Vec3 b, int color, float width, int life) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(from, new Beam(a, b, color, width, life));
+    }
+
+    public static void danger(ServerPlayer to, Vec3 at) { PacketDistributor.sendToPlayer(to, new Danger(at)); }
+}

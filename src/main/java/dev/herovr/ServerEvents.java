@@ -1,0 +1,49 @@
+package dev.herovr;
+
+import dev.herovr.ability.Ability;
+import dev.herovr.ability.Abilities;
+import dev.herovr.ability.PowerServer;
+import dev.herovr.gear.DangerSense;
+import dev.herovr.gear.Loadout;
+import dev.herovr.gear.ModContent;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+public final class ServerEvents {
+    private ServerEvents() {}
+
+    @SubscribeEvent
+    public static void tick(PlayerTickEvent.Post e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || !p.isAlive()) return;
+        PowerServer.tick(p);
+        DangerSense.tick(p);
+    }
+
+    @SubscribeEvent
+    public static void fall(LivingFallEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p && (PowerServer.cushioned(p) || Loadout.of(p).wears(ModContent.CLOAK.get()))) e.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void login(PlayerEvent.PlayerLoggedInEvent e) {
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        Loadout l = Loadout.of(p), clean = l;
+        // things that were mid-flight when they left
+        for (var id : l.on()) {
+            Ability a = Abilities.get(id);
+            if (a != null && a.kind != Ability.Kind.TOGGLE) clean = clean.withOn(a, false);
+        }
+        if (clean != l) Loadout.set(p, clean);
+    }
+
+    @SubscribeEvent
+    public static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p) {
+            PowerServer.forget(p);
+            DangerSense.forget(p);
+        }
+    }
+}
