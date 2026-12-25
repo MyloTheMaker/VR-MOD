@@ -13,6 +13,10 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew build --no-daemon --stacktrace
+      - name: Both Vivecraft bridges are in the jar
+        run: |
+          unzip -l build/libs/herovr-*.jar > jar.txt
+          for c in vr/ModernBridge client/ModernClientBridge vr/legacy/LegacyBridge vr/legacy/LegacyClientBridge; do grep "dev/herovr/$c.class" jar.txt; done
       - uses: actions/upload-artifact@v4
         with:
           name: herovr
