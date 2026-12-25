@@ -503,7 +503,7 @@ public final class HeroTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 200)
+    @GameTest(batch = "alone", template = "empty", timeoutTicks = 200)
     public static void peopleBecomeShadowsAndComeBack(GameTestHelper h) {
         ServerPlayer p = player(h);
         wear(p, GearSlot.RIGHT_WRIST, ModContent.UMBRAL_GAUNTLET.toStack());
@@ -517,7 +517,7 @@ public final class HeroTests {
         });
         h.runAfterDelay(40, () -> {
             h.assertTrue(Shadowed.of(z) == null && !z.hasData(ModContent.SHADOWED), "and back");
-            h.assertTrue(z.getHealth() == z.getMaxHealth() && z.hurt(p.damageSources().playerAttack(p), 5), "unharmed until now");
+            h.assertTrue(z.getHealth() == z.getMaxHealth() && z.hurt(p.damageSources().playerAttack(p), 5), "unharmed until now, but " + z.getHealth());
             h.succeed();
         });
     }

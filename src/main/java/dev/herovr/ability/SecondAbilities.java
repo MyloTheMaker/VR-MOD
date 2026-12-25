@@ -293,7 +293,7 @@ final class SecondAbilities {
             Fx.sound(p, SoundEvents.ENDER_DRAGON_SHOOT, 0.4f, 1.5f);
             Later.repeat(p, 1, n -> {
                 Aim m = eyes(p);
-                for (int i = 0; i < 7; i++) Fx.fly(p, i == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.FLAME, m.pos().add(m.dir().scale(0.3)), m.dir().add(Fx.jitter(p.getRandom(), 0.13)).scale(0.35 + p.getRandom().nextDouble() * 0.25));
+                for (int i = 0; i < 7; i++) Fx.fly(p, i == 0 ? ParticleTypes.SMOKE : ParticleTypes.FLAME, Fx.nozzle(p, m).add(0, -0.15, 0), m.dir().add(Fx.jitter(p.getRandom(), 0.13)).scale(0.35 + p.getRandom().nextDouble() * 0.25));
                 if (n % 4 == 0) {
                     Fx.sound(p, SoundEvents.FIRECHARGE_USE, 0.4f, 0.8f);
                     for (LivingEntity e : Fx.living(p, m.pos(), 7)) {

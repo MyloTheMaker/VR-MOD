@@ -49,26 +49,16 @@ if [ "$MODE" = flat ]; then
   on() { rcon "data get entity Tester neoforge:attachments"; }
   alt() { hold Alt_L; sleep 0.06; hold b; sleep ${1:-0.12}; }
   unalt() { up b; up Alt_L; }
-  # two buttons on one hand: blast, flight, and both
-  wear repulsor_gauntlet; strip; shot 11-hud; hold b; sleep 0.6; shot 11-first; up b; sleep 0.5; alt 1; shot 11-second; rcon "data get entity Tester Pos"; hold v; sleep 0.1; unalt; up v; sleep 1.5
-  strip; alt 0.8; up b; up Alt_L; sleep 1.5
-  xdotool key r; sleep 0.7; hold Alt_L; sleep 0.2; shot 12-wheel; up Alt_L; xdotool key Escape; sleep 0.3
-  # the new seconds: gadget, what to press
-  one() { strip; wear $1; mobs; sleep 0.4; }
-  one ricochet_shield; hold Alt_L; sleep 0.06; hold v; sleep 0.2; shot 21-charge; rcon "data get entity Tester Pos"; up v; up Alt_L; sleep 1
-  one gravity_glove; alt; sleep 0.1; shot 22-push; unalt; sleep 0.6
-  wear levitation_cloak; mobs   # wheel: shield, body gear, glove
-  pick 3 8; tap; sleep 0.1; f5; shot 23-sweep; f5; f5
-  wear helper_arms; mobs; pick 3 8; tap; sleep 0.5; shot 24-grab; sleep 0.35; shot 24-toss; sleep 0.5; shot 24-tossed
-  wear blaze_wings; mobs; pick 3 8; tap; shot 25-feathers; wear shadow_cape; mobs; pick 3 8; tap; sleep 0.3; shot 26-bind
-  wear jump_pack; mobs; pick 3 8; rcon "tp Tester 0 -48 3 0 30"; sleep 0.1; tap; sleep 0.5; shot 27-pound; rcon "data get entity Tester Pos" "data get entity Tester Health"
-  wear comet_mantle; mobs; pick 3 8; tap; sleep 0.6; f5; shot 28-nova; f5; f5
-  strip; H=10   # head comes before the back in the list
-  wear volt_goggles; mobs; pick 3 $H; tap; shot 31-gaze; wear ember_mask; mobs; pick 3 $H; tap; sleep 0.5; shot 32-breath
-  wear tide_mask; mobs; pick 3 $H; tap; sleep 0.9; shot 33-bubble; wear dusk_hood; mobs; pick 3 $H; tap; sleep 0.4; shot 34-dread; wear bulwark_helm; mobs; pick 3 $H; tap; sleep 0.3; f5; shot 35-cry; f5; f5
-  wear star_circlet; mobs; pick 3 $H; tap; sleep 0.4; f5; shot 36-heal; f5; f5; wear sense_mask; mobs; pick 3 $H; rcon "data get entity Tester Pos"; tap; shot 37-dodge; sleep 0.6; rcon "data get entity Tester Pos"
-  wear dynamo_belt; mobs; pick 7 12; tap; shot 38-discharge; wear current_belt; mobs; pick 7 12; tap; sleep 0.4; shot 39-geyser
-  xdotool key r; sleep 0.7; shot 40-wheel; xdotool key Escape; on
+  # one target straight ahead; the glove is on the right hand, the wheel has the body gear first
+  one() { rcon "clear Tester" "kill @e[type=!player]" "tp Tester 0 -60 0 0 6" "summon husk 0 -60 6 {NoAI:0b,Rotation:[180f,0f],Attributes:[{Name:\"generic.movement_speed\",Base:0.0}]}"; sleep 0.6; }
+  wear repulsor_gauntlet; strip
+  # flight goes on after a blast in between: Alt+B held, B's click via the mouse on the same hand
+  hold Alt_L; sleep 0.06; hold b; sleep 0.3; up Alt_L; sleep 0.6; rcon "data get entity Tester Pos"; xdotool mousedown 3; sleep 0.4; shot 11-blast-between; xdotool mouseup 3; sleep 0.5; shot 11-flying-on; rcon "data get entity Tester Pos"; up b; sleep 2
+  wear helper_arms; one; pick 1 6; tap; for i in 1 2 3 4 5 6; do sleep 0.12; shot 24-grab-$i; done
+  wear shadow_cape; one; pick 1 6; tap; sleep 0.5; shot 26-bind
+  wear ember_mask; one; pick 1 8; tap; sleep 0.5; shot 32-breath; sleep 0.3; f5; f5; shot 32-breath-front; f5
+  wear tide_mask; one; pick 1 8; tap; sleep 0.9; shot 33-bubble; wear volt_goggles; one; pick 1 8; tap; sleep 0.05; shot 31-gaze
+  wear current_belt; one; pick 5 10; tap; sleep 0.35; shot 39-geyser; sleep 0.3; shot 39-geyser-2
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2
