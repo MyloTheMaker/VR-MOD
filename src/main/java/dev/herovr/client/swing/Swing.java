@@ -41,6 +41,8 @@ public final class Swing {
         double pulled;
         /** A zip web: pulling launches you all the way to it. */
         boolean zip;
+        /** It has really carried you (pulled tight or launched you), so letting go may fling you. */
+        boolean used;
         Line(Side side) { this.side = side; }
         public boolean on() { return !pts.isEmpty(); }
         Vec3 pivot() { return pts.get(pts.size() - 1); }
@@ -120,6 +122,7 @@ public final class Swing {
         l.yankWait = 3;
         l.pulled = 0;
         l.zip = zip;
+        l.used = false;
         p.playSound(SoundEvents.FISHING_BOBBER_THROW, 1f, 1.7f);
         p.playSound(SoundEvents.SLIME_BLOCK_PLACE, 0.5f, 1.6f);
         VRClient.rumble(side, 0.08f, 0.9f);
@@ -253,6 +256,7 @@ public final class Swing {
                         v = along.normalize().scale(kept);
                     } else v = along;
                     tension = Math.max(tension, -out);
+                    if (-out > 0.05) l.used = true;
                 }
                 v = v.add(dir.scale(Math.min(0.5, (dist - free) * 0.25)));
             }
@@ -271,7 +275,7 @@ public final class Swing {
                 // a pull that's going up cancels your fall first, so it always feels like it did something
                 if (dir.y > 0 && v.y < 0) v = new Vec3(v.x, v.y * 0.3, v.z);
                 v = v.add(dir.scale(Math.min(1.7, 0.6 + yank * 6))).add(0, p.onGround() ? 0.4 : 0.12, 0);
-                launched = true;
+                launched = l.used = true;
             }
             pull = pull.add(dir);
             count++;
@@ -345,8 +349,9 @@ public final class Swing {
         if (l.zip) { drop(p, l); return; } // changed your mind
         Vec3 pivot = l.pivot();
         boolean other = LINES[1 - side.ordinal()].on();
-        if (l.age < 5 && !pullMode()) launch(p, pivot);
-        else if (!other && !p.onGround() && p.getDeltaMovement().length() > 0.4) {
+        boolean pullMode = pullMode();
+        if (l.age < 5 && !pullMode) launch(p, pivot);
+        else if (!other && (l.used || !pullMode) && !p.onGround() && p.getDeltaMovement().length() > 0.4) {
             // the fling: forward and up, more the faster you were going
             Vec3 v = p.getDeltaMovement(), flat = new Vec3(v.x, 0, v.z);
             double m = HeroConfig.SWING_MOMENTUM.get();
