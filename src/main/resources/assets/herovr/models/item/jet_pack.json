@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/jet_pack",
+    "layer1": "herovr:item/jet_pack_1",
+    "layer2": "herovr:item/jet_pack_2",
+    "layer3": "herovr:item/jet_pack_3"
+  }
+}

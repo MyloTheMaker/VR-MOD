@@ -40,6 +40,10 @@ public final class BodyMotion {
     private static Vec3 flying(Player p) {
         dev.herovr.gear.Loadout l = dev.herovr.gear.Loadout.of(p);
         boolean comet = l.isOn(dev.herovr.ability.Abilities.COMET_FLIGHT);
+        if (l.isOn(dev.herovr.ability.Abilities.JET_FLIGHT) && !p.onGround() && !p.isInWater()) { // leaning into it
+            Vec3 go = new Vec3(p.getX() - p.xo, 0, p.getZ() - p.zo);
+            return go.length() < 0.12 ? null : go.scale(Math.min(1.2, 0.75 / go.length())).scale(Math.min(1, go.length() * 1.6)).add(0, 1, 0);
+        }
         if (p.onGround() || p.isInWater() || p.getAbilities().flying || !comet && !l.isOn(dev.herovr.ability.Abilities.BLAZE_GLIDE)) return null;
         Vec3 v = new Vec3(p.getX() - p.xo, p.getY() - p.yo, p.getZ() - p.zo);
         if (v.length() < 0.35) return null;

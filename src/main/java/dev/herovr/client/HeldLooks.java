@@ -22,7 +22,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
-/** Things that are there as long as a button is held, drawn fresh every frame so they stick to the hand: barrier and water jet. */
+/** Things that are there as long as a button is held, drawn fresh every frame so they stick to the hand: barrier, blade, water jet and ice beam. */
 final class HeldLooks {
     private HeldLooks() {}
 
@@ -30,11 +30,13 @@ final class HeldLooks {
         Minecraft mc = Minecraft.getInstance();
         for (Player p : mc.level.players()) for (Side side : Side.values()) {
             Ability a = Anims.held(p, side);
-            if (a != Abilities.BARRIER && a != Abilities.WATER_JET) continue;
+            if (a != Abilities.BARRIER && a != Abilities.WATER_JET && a != Abilities.ICE_BEAM && a != Abilities.PHOTON_BLADE) continue;
             float age = Anims.heldFor(p, side) + partial;
             Aim aim = aim(mc, p, side, partial);
             int color = GearItem.glow(Loadout.of(p), GearSlot.wrist(side), 0x8CF0F0);
-            if (a == Abilities.BARRIER) barrier(pose, buffers, camera, aim, color, age); else jet(pose, buffers, camera, p, aim, side, color, age);
+            if (a == Abilities.BARRIER) barrier(pose, buffers, camera, aim, color, age);
+            else if (a == Abilities.PHOTON_BLADE) blade(pose, buffers, camera, p, aim, side, color, age, partial);
+            else jet(pose, buffers, camera, p, aim, color, age, a == Abilities.ICE_BEAM ? dev.herovr.ability.FrostAbilities.REACH : RiptideAbilities.reach(p));
         }
     }
 
@@ -72,13 +74,31 @@ final class HeldLooks {
         }
     }
 
+    /** A blade of light. In a real hand it points where the hand points; on a flat screen it slashes from side to side. */
+    private static void blade(PoseStack pose, MultiBufferSource buffers, Camera camera, Player p, Aim aim, Side side, int color, float age, float partial) {
+        float grow = Mth.clamp(age / 3, 0, 1);
+        Vec3 from = aim.pos(), dir = aim.dir();
+        if (!VR.isVR(p) && !(p == Minecraft.getInstance().player && VRClient.active())) {
+            Vec3 f = p.getViewVector(partial), r = Vec3.directionFromRotation(0, p.getViewYRot(partial) + 90), u = r.cross(f);
+            double s = p.getScale(), out = side == Side.RIGHT ? 1 : -1, a = Math.sin(age * Math.PI / 9);
+            boolean own = p == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+            from = p.getEyePosition(partial).add(r.scale(out * (0.34 - 0.12 * a) * s)).add(u.scale((own ? -0.2 : -0.35) * s)).add(f.scale((own ? 0.75 : 0.65) * s));
+            dir = f.scale(0.75).add(u.scale(0.55 - 0.25 * Math.abs(a))).add(r.scale(-out * a * 0.95)).normalize();
+        }
+        Vec3 to = from.add(dir.scale(dev.herovr.ability.PhotonAbilities.BLADE * grow * p.getScale()));
+        float hum = 1 + 0.12f * Mth.sin(age * 2.3f);
+        Beams.ribbon(buffers, pose, camera, from, to, 0.075f * hum, 0x50000000 | color);
+        Beams.ribbon(buffers, pose, camera, from, to, 0.042f * hum, 0xA0000000 | color);
+        Beams.ribbon(buffers, pose, camera, from, to, 0.02f, 0xF8FFFFFF);
+    }
+
     private static void quad(VertexConsumer vc, Matrix4f m, Vec3 cam, int color, Vec3... v) {
         for (Vec3 p : v) vc.addVertex(m, (float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z)).setColor(color);
     }
 
     /** Three strands twisting round each other, getting wider. */
-    private static void jet(PoseStack pose, MultiBufferSource buffers, Camera camera, Player p, Aim aim, Side side, int color, float age) {
-        double reach = RiptideAbilities.reach(p) * Mth.clamp(age / 4, 0, 1);
+    private static void jet(PoseStack pose, MultiBufferSource buffers, Camera camera, Player p, Aim aim, int color, float age, double far) {
+        double reach = far * Mth.clamp(age / 4, 0, 1);
         Vec3 from = aim.pos(), f = aim.dir();
         reach = p.level().clip(new ClipContext(from, from.add(f.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation().distanceTo(from);
         Vec3 r = f.cross(Math.abs(f.y) > 0.98 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), u = r.cross(f);

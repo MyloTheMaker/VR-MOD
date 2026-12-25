@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:rift_bracer"
+    },
+    "title": {
+      "translate": "advancement.herovr.rift"
+    },
+    "description": {
+      "translate": "advancement.herovr.rift.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:suit_up"
+}

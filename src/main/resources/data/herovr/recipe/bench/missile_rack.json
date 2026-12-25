@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 10
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 8
+    },
+    {
+      "item": "minecraft:dispenser",
+      "count": 1
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "herovr:missile_rack",
+    "count": 1
+  }
+}

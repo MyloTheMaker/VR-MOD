@@ -57,6 +57,8 @@ public final class HeroVRClient {
                 case Net.Buzz b -> { for (Side s : Side.values()) if (b.hands() == 2 || b.hands() == s.ordinal()) VRClient.rumble(s, b.seconds(), b.strength()); }
                 case Net.Holding h -> { if (someone(h.entityId()) instanceof Player o) Anims.hold(o, h.side(), h.ability().map(Abilities::get).orElse(null)); }
                 case Net.Acted a -> { if (someone(a.entityId()) instanceof Player o && Abilities.get(a.ability()) != null) Anims.act(o, a.side(), Abilities.get(a.ability())); }
+                case Net.Turn t -> VRClient.turn(t.degrees());
+                case Net.Strike s -> ArmLooks.strike(s.player(), s.arm(), s.at());
                 case Net.SkinData s -> SuitLooks.receive(s.hash(), s.png());
                 case Net.Danger d -> Hud.danger(d.at());
                 default -> {}
@@ -74,6 +76,7 @@ public final class HeroVRClient {
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModContent.WEB_SHOT.get(), ThrownItemRenderer::new);
             e.registerEntityRenderer(ModContent.FIRE_BOLT.get(), c -> new ThrownItemRenderer<>(c, 1.2f, true));
+            e.registerEntityRenderer(ModContent.RIFT.get(), RiftRenderer::new);
             e.registerEntityRenderer(ModContent.POWER_SHOT.get(), c -> new ThrownItemRenderer<>(c, 1f, true));
             e.registerEntityRenderer(ModContent.THROWN_SHIELD.get(), ShieldRenderer::new);
         });
@@ -194,6 +197,7 @@ public final class HeroVRClient {
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             Beams.render(e.getPoseStack(), buffers, e.getCamera(), partial);
+            ArmLooks.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             HeldLooks.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             Drawing.render(e.getPoseStack(), buffers, e.getCamera(), mc.player, partial);
             GearRender.vrHands(mc.player, e.getPoseStack(), buffers);

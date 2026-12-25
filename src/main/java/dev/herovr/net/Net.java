@@ -153,6 +153,21 @@ public final class Net {
         @Override public Type<SkinData> type() { return TYPE; }
     }
 
+    /** A rift turned you round. In VR only your own side can do that. */
+    public record Turn(float degrees) implements CustomPacketPayload {
+        public static final Type<Turn> TYPE = Net.type("turn");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Turn> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Turn::degrees, Turn::new);
+        @Override public Type<Turn> type() { return TYPE; }
+    }
+
+    /** One of somebody's helper arms (0 to 3) reaches for this spot. */
+    public record Strike(int player, int arm, Vec3 at) implements CustomPacketPayload {
+        public static final Type<Strike> TYPE = Net.type("strike");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Strike> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Strike::player, ByteBufCodecs.VAR_INT, Strike::arm, ByteBufCodecs.VECTOR3F.map(Vec3::new, Vec3::toVector3f), Strike::at, Strike::new);
+        @Override public Type<Strike> type() { return TYPE; }
+    }
+
     /** Rumble a hand (0 left, 1 right, 2 both). */
     public record Buzz(int hands, float seconds, float strength) implements CustomPacketPayload {
         public static final Type<Buzz> TYPE = Net.type("buzz");
@@ -165,7 +180,7 @@ public final class Net {
     public static Consumer<CustomPacketPayload> toClient = p -> {};
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("4");
+        var r = e.registrar("5");
         r.playToServer(Use.TYPE, Use.CODEC, Net::onUse);
         r.playToServer(Select.TYPE, Select.CODEC, Net::onSelect);
         r.playToServer(Action.TYPE, Action.CODEC, Net::onAction);
@@ -182,6 +197,8 @@ public final class Net {
         r.playToServer(UploadSkin.TYPE, UploadSkin.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) dev.herovr.suit.Suits.upload(sp, p.png, p.slim); });
         r.playToServer(AskSkin.TYPE, AskSkin.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) dev.herovr.suit.Suits.wantsSkin(sp, p.hash); });
         r.playToClient(SkinData.TYPE, SkinData.CODEC, (p, c) -> toClient.accept(p));
+        r.playToClient(Turn.TYPE, Turn.CODEC, (p, c) -> toClient.accept(p));
+        r.playToClient(Strike.TYPE, Strike.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Buzz.TYPE, Buzz.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Danger.TYPE, Danger.CODEC, (p, c) -> toClient.accept(p));
     }

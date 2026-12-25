@@ -182,6 +182,51 @@ public final class Anims {
                 .key(18).key(26).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
         register(Abilities.SHADE_FORM, null,
             Clip.start().key(6).arm(-120, -30, 0).other(-120, -30, 0).fp(-0.3f, 0.34f, 0, 14, 20, 16).fpOther(-0.3f, 0.34f, 0, 14, 20, 16).key(12).key(20).arm(8, 0, 14).other(8, 0, 14).fp(0.05f, -0.1f, 0, 0, 0, -6).fpOther(0.05f, -0.1f, 0, 0, 0, -6).key(27).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        // ---- Frost: a stiff palm; both hands shoved out; a sweep along the floor
+        register(Abilities.ICE_BEAM,
+            Clip.start().key(3).arm(-90, -4, 0).other(-20, -30, 0).fp(-0.15f, 0.19f, -0.34f, -12, 4, -10).key(12).arm(-88, -4, 0).fp(-0.147f, 0.195f, -0.33f, -11, 4, -9).key(21).arm(-90, -4, 0).fp(-0.15f, 0.19f, -0.34f, -12, 4, -10).loop(3).aims(),
+            Clip.start().arm(-90, -4, 0).other(-20, -30, 0).fp(-0.15f, 0.19f, -0.34f, -12, 4, -10).key(8).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.FROST_BURST, null,
+            Clip.start().key(3).arm(-50, -20, 0).other(-50, -20, 0).fp(-0.12f, 0.08f, 0.22f, 10, 8, 0).fpOther(-0.12f, 0.08f, 0.22f, 10, 8, 0).key(5).arm(-92, 8, 0).other(-92, 8, 0).legs(-14, 14).fp(-0.06f, 0.22f, -0.54f, -22, 0, 0).fpOther(-0.06f, 0.22f, -0.54f, -22, 0, 0)
+                .key(10).key(17).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.FROST_PATH, null,
+            Clip.start().key(4).arm(-40, -40, 10).fp(-0.34f, -0.02f, -0.2f, -24, 24, 0).key(9).arm(-36, 40, 20).fp(0.24f, -0.04f, -0.26f, -26, -20, 0).key(16).arm(0, 0, 0).fp(0, 0, 0, 0, 0, 0));
+        // ---- Photon: slashing back and forth; a fencer's thrust
+        register(Abilities.PHOTON_BLADE,
+            Clip.start().key(2).arm(-90, 30, 0).fp(0.08f, 0.14f, -0.3f, -8, -14, -16).key(6.5f).arm(-84, -46, 0).fp(-0.3f, 0.12f, -0.34f, -8, 24, 18).key(11).arm(-96, 34, 0).fp(0.1f, 0.18f, -0.3f, -8, -16, -18).loop(2),
+            Clip.start().arm(-90, 30, 0).fp(0.08f, 0.14f, -0.3f, -8, -14, -16).key(8).arm(0, 0, 0).fp(0, 0, 0, 0, 0, 0));
+        register(Abilities.PHOTON_LANCE, null,
+            Clip.start().key(2).arm(-66, 26, 10).other(10, 0, 20).fp(0.16f, 0.08f, 0.26f, 4, -10, 0).key(3.5f).arm(-93, -4, 0).other(30, 0, 24).legs(-18, 18).fp(-0.16f, 0.2f, -0.6f, -10, 5, 0).key(7).key(14).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).aims());
+        // ---- Rift: drawing a circle; wiping it away
+        register(Abilities.RIFT, null,
+            Clip.start().key(2).arm(-120, 0, 0).fp(-0.06f, 0.38f, -0.36f, 6, 0, 0).key(4).arm(-90, 30, 0).fp(0.12f, 0.2f, -0.42f, -4, -12, -12).key(6).arm(-62, 0, 0).fp(-0.06f, 0.02f, -0.42f, -14, 0, 0).key(8).arm(-90, -34, 0).fp(-0.28f, 0.2f, -0.42f, -4, 16, 12)
+                .key(10).arm(-116, -6, 0).fp(-0.1f, 0.36f, -0.4f, 4, 4, 0).key(17).arm(0, 0, 0).fp(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.CLOSE_RIFTS, null,
+            Clip.start().key(3).arm(-84, 36, 0).fp(0.14f, 0.18f, -0.36f, -4, -16, 0).key(6).arm(-80, -50, 0).fp(-0.4f, 0.14f, -0.32f, -4, 28, 14).key(13).arm(0, 0, 0).fp(0, 0, 0, 0, 0, 0).aims());
+        // ---- Chrono: a raised palm that stops; the hand winding back
+        register(Abilities.TIME_LOCK, null,
+            Clip.start().key(2).arm(-96, 0, 0).fp(-0.12f, 0.28f, -0.44f, -26, 4, 0).key(9).key(15).arm(0, 0, 0).fp(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.REWIND, null,
+            Clip.start().key(3).arm(-86, -40, 0).other(-70, -46, 0).fp(-0.3f, 0.2f, -0.2f, 0, 20, 30).fpOther(-0.36f, 0.06f, -0.12f, 0, 26, 0).key(6).arm(-82, -44, 0).fp(-0.32f, 0.16f, -0.16f, 0, 22, -30).key(9).arm(-86, -40, 0).fp(-0.3f, 0.2f, -0.2f, 0, 20, 40).key(12).arm(-60, 20, 20).other(-60, 20, 20)
+                .key(20).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        // ---- backs: thumbs on the straps; thrown back by the burn; bracing for the launch; a shrug; arms up; calling it down
+        register(Abilities.JET_FLIGHT, null,
+            Clip.start().key(4).arm(-46, -30, 0).other(-46, -30, 0).fp(-0.18f, 0, 0.06f, 14, 14, 0).fpOther(-0.18f, 0, 0.06f, 14, 14, 0).key(9).key(16).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        register(Abilities.AFTERBURNER, null,
+            Clip.start().key(2).arm(-60, -10, 0).other(-60, -10, 0).fp(-0.1f, 0.12f, -0.2f, 0, 6, 0).fpOther(-0.1f, 0.12f, -0.2f, 0, 6, 0).key(5).arm(58, 0, 12).other(58, 0, 12).legs(20, 28).fp(0.18f, -0.18f, 0.24f, -20, 0, -8).fpOther(0.18f, -0.18f, 0.24f, -20, 0, -8)
+                .key(14).key(22).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        register(Abilities.MISSILE_SWARM, null,
+            Clip.start().key(3).arm(-80, 0, 0).other(18, 0, 26).legs(-16, 16).fp(-0.12f, 0.2f, -0.44f, -8, 4, 0).key(18).key(25).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).aims());
+        register(Abilities.AUTO_TURRET, null,
+            Clip.start().key(4).arm(-150, 20, 0).fp(0.1f, 0.44f, 0.1f, 26, -14, 0).key(8).key(14).arm(0, 0, 0).fp(0, 0, 0, 0, 0, 0));
+        register(Abilities.HELPER_ARMS, null,
+            Clip.start().key(4).arm(16, 0, 10).other(16, 0, 10).fp(0.05f, -0.16f, 0.06f, 0, 0, 0).fpOther(0.05f, -0.16f, 0.06f, 0, 0, 0).key(9).arm(-24, 24, 44).other(-24, 24, 44).fp(0.22f, 0.04f, -0.16f, 0, -10, -16).fpOther(0.22f, 0.04f, -0.16f, 0, -10, -16)
+                .key(14).key(21).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        register(Abilities.UPDRAFT, null,
+            Clip.start().key(3).arm(20, 0, 24).other(20, 0, 24).fp(0.1f, -0.22f, 0.04f, 0, 0, 0).fpOther(0.1f, -0.22f, 0.04f, 0, 0, 0).key(6).arm(-168, 0, 18).other(-168, 0, 18).legs(10, -6).fp(0.06f, 0.5f, -0.26f, 10, 0, -8).fpOther(0.06f, 0.5f, -0.26f, 10, 0, -8)
+                .key(13).key(21).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        register(Abilities.TEMPEST, null,
+            Clip.start().key(6).arm(-170, 6, 8).other(-30, 0, 34).fp(0, 0.56f, -0.14f, 16, 0, 0).key(12).key(15).arm(-78, -4, 0).other(-10, 0, 30).fp(-0.14f, 0.12f, -0.5f, -24, 4, 0).key(20).key(27).arm(0, 0, 0).other(0, 0, 0).fp(0, 0, 0, 0, 0, 0));
         // ---- body gear, on and off
         register(Abilities.LEVITATE, null,
             Clip.start().key(5).arm(-20, -20, 4).other(-20, -20, 4).fp(-0.12f, -0.1f, 0.05f, 0, 0, 0).fpOther(-0.12f, -0.1f, 0.05f, 0, 0, 0)
@@ -325,6 +370,17 @@ public final class Anims {
             } else for (Side side : Side.values()) turn(arm(m, side), side, 4 + 3 * s, 0, 22 + 4 * s, 0.8f, 0, 0);
             m.leftLeg.xRot = rad(fast ? 4 + 2 * s : 12 + 4 * s);
             m.rightLeg.xRot = rad(fast ? -2 - 2 * s : -4 - 3 * s);
+            any = true;
+        }
+        if (l.isOn(Abilities.JET_FLIGHT) && !p.onGround() && !p.isInWater()) { // arms down and out for balance, legs trailing
+            float s = Mth.sin(time * 0.35f);
+            for (Side side : Side.values()) turn(arm(m, side), side, 14 + 3 * s, 0, 26 + 3 * s, 0.85f, 0, 0);
+            m.leftLeg.xRot = rad(16 + 3 * s);
+            m.rightLeg.xRot = rad(6 - 3 * s);
+            any = true;
+        }
+        if (l.isOn(Abilities.HELPER_ARMS) && !p.onGround() && p.horizontalCollision) { // carried: your own arms have nothing to do
+            for (Side side : Side.values()) turn(arm(m, side), side, -34, -34, 0, 0.85f, 0, 0);
             any = true;
         }
         if (l.isOn(Abilities.BLAZE_GLIDE) && !p.onGround() && !p.isInWater()) {

@@ -50,13 +50,13 @@ public final class ServerEvents {
 
     /** On both sides. */
     @SubscribeEvent
-    public static void shadows(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) { dev.herovr.ability.Shadowed.tick(e); }
+    public static void shadows(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) { dev.herovr.ability.Shadowed.tick(e); dev.herovr.ability.ChronoAbilities.tick(e); }
 
     @SubscribeEvent
     public static void later(ServerTickEvent.Post e) { Later.tick(); }
 
     @SubscribeEvent
-    public static void stopped(ServerStoppedEvent e) { Later.clear(); }
+    public static void stopped(ServerStoppedEvent e) { Later.clear(); dev.herovr.ability.ChronoAbilities.clear(); }
 
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent e) {

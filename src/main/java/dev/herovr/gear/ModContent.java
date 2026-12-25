@@ -81,6 +81,28 @@ public final class ModContent {
     public static final DeferredItem<GearItem> UMBRAL_GAUNTLET = ITEMS.registerItem("umbral_gauntlet", p ->
         new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.WRIST, new GearColors(0x141218, 0x2C2636, 0x6A5A8C), Abilities.ENGULF, Abilities.RELEASE_SHADOWS, Abilities.SHADE_FORM));
 
+    public static final DeferredItem<GearItem> FROST_GAUNTLET = ITEMS.registerItem("frost_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0xDCEBF5, 0x4A7FB5, 0x9DE6FF), Abilities.ICE_BEAM, Abilities.FROST_BURST, Abilities.FROST_PATH));
+    public static final DeferredItem<GearItem> PHOTON_BRACER = ITEMS.registerItem("photon_bracer", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x3A3F4C, 0xC9CED8, 0x9BE8FF), Abilities.PHOTON_BLADE, Abilities.PHOTON_LANCE));
+    public static final DeferredItem<GearItem> RIFT_BRACER = ITEMS.registerItem("rift_bracer", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.WRIST, new GearColors(0x3C2F2A, 0xC79A4B, 0xFF9C3C), Abilities.RIFT, Abilities.CLOSE_RIFTS));
+    public static final DeferredItem<GearItem> CHRONO_GAUNTLET = ITEMS.registerItem("chrono_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.WRIST, new GearColors(0xB08A3E, 0x2B3A36, 0x7CF5C4), Abilities.TIME_LOCK, Abilities.REWIND));
+    public static final DeferredItem<GearItem> JET_PACK = ITEMS.registerItem("jet_pack", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0xB8452F, 0x3B3F47, 0xFFC24A), Abilities.JET_FLIGHT, Abilities.AFTERBURNER));
+    public static final DeferredItem<GearItem> MISSILE_RACK = ITEMS.registerItem("missile_rack", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0x4C5B45, 0x2A2E2A, 0xFF5040), Abilities.MISSILE_SWARM, Abilities.AUTO_TURRET));
+    public static final DeferredItem<GearItem> HELPER_ARMS = ITEMS.registerItem("helper_arms", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BACK, new GearColors(0x8E99A6, 0x353B44, 0xFFB23C), Abilities.HELPER_ARMS));
+    public static final DeferredItem<GearItem> STORM_CAPE = ITEMS.registerItem("storm_cape", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BACK, new GearColors(0x5B6B80, 0x27303D, 0xD8ECFF), Abilities.UPDRAFT, Abilities.TEMPEST));
+    /** Ice that melts by itself, from the Frost Gauntlet. It has no item. */
+    public static final DeferredBlock<dev.herovr.ability.FrostBlock> FROST = BLOCKS.registerBlock("frost", dev.herovr.ability.FrostBlock::new,
+        BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.ICE).friction(0.98f).strength(0.2f).sound(SoundType.GLASS).noOcclusion().noLootTable()
+            .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).isValidSpawn((s, l, at, t) -> false));
+    public static final DeferredItem<Item> MISSILE = ITEMS.registerSimpleItem("missile");
+
     // ---- sets: head, back or belt, wrist. Abilities are in ability/(set)Abilities ----
     public static final DeferredItem<GearItem> VOLT_GOGGLES = ITEMS.registerItem("volt_goggles", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x282A32, 0xF6CE30, 0xFFE94A), Abilities.OVERCLOCK).in(GearSet.VOLTAGE));
@@ -163,11 +185,15 @@ public final class ModContent {
         EntityType.Builder.<PowerShot>of(PowerShot::new, MobCategory.MISC).sized(0.35f, 0.35f)
             .clientTrackingRange(6).updateInterval(2).noSave().build("power_shot"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.herovr.entity.Rift>> RIFT = ENTITIES.register("rift", () ->
+        EntityType.Builder.<dev.herovr.entity.Rift>of(dev.herovr.entity.Rift::new, MobCategory.MISC).sized(2, 2).fireImmune()
+            .clientTrackingRange(10).updateInterval(20).noSave().build("rift"));
+
     static {
         TABS.register("gear", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.herovr"))
             .icon(() -> WEB_SHOOTER.get().getDefaultInstance())
-            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (e.get() != MOON_DISC.get()) out.accept((Item) e.get()); }))
+            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (e.get() != MOON_DISC.get() && e.get() != MISSILE.get()) out.accept((Item) e.get()); }))
             .build());
     }
 

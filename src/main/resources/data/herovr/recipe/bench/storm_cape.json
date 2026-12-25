@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "tag": "minecraft:wool",
+      "count": 8
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 2
+    },
+    {
+      "item": "minecraft:lightning_rod",
+      "count": 1
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "herovr:storm_cape",
+    "count": 1
+  }
+}

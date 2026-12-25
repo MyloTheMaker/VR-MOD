@@ -2,6 +2,19 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 
+## [0.6.0]
+### Added
+- **Frost Gauntlet:** Ice Beam, Frost Burst, and Frost Path, which lays ice under your feet wherever you go.
+- **Photon Bracer:** a blade of light to swing in VR (it slashes by itself without), and a beam that goes through everyone.
+- **Rift Bracer:** opens two connected holes in space. You, creatures and shots go through and keep their speed.
+- **Chrono Gauntlet:** stop someone in time, or go back to where you were 5 seconds ago.
+- **Jet Pack:** jet flight and an afterburner.
+- **Missile Rack:** a swarm of homing missiles and a turret that shoots by itself.
+- **Helper Arms:** four mechanical arms that fight, catch shots and climb walls.
+- **Storm Cape:** ride the wind up, or call a thunderstorm.
+
+The server and all players need this version.
+
 ## [0.5.0]
 ### Added
 - **Six gear sets**, one to go with each built-in suit skin: Voltage, Ember, Riptide, Dusk, Bulwark and Stardust. Each has something for the head, the back or belt, and a wrist: 18 new gadgets with 24 new powers.

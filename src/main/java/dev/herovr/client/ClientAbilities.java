@@ -32,6 +32,8 @@ public final class ClientAbilities {
         });
         register(Abilities.VOLT_DASH, Moves.instant(Moves::dash));
         register(Abilities.ROCKET_LEAP, Moves.instant((p, side) -> Moves.leap(p)));
+        register(Abilities.AFTERBURNER, Moves.instant((p, side) -> Moves.burn(p)));
+        register(Abilities.UPDRAFT, Moves.instant((p, side) -> Moves.updraft(p)));
         register(Abilities.WATER_JET, new ClientAbility() {
             @Override public void tick(LocalPlayer p, Side side, Ability a) { Moves.jet(p, side); }
         });

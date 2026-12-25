@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import dev.herovr.HeroVR;
 import dev.herovr.ability.Abilities;
 import dev.herovr.ability.Ability;
+import dev.herovr.ability.ChronoAbilities;
 import dev.herovr.ability.DuskAbilities;
 import dev.herovr.ability.PowerServer;
 import dev.herovr.ability.Recoil;
@@ -14,6 +15,8 @@ import dev.herovr.ability.StrengthAbilities;
 import dev.herovr.ability.UmbralAbilities;
 import dev.herovr.bench.BenchMenu;
 import dev.herovr.bench.BenchRecipe;
+import dev.herovr.entity.PowerShot;
+import dev.herovr.entity.Rift;
 import dev.herovr.entity.ShieldEntity;
 import dev.herovr.gear.GearColors;
 import dev.herovr.gear.GearItem;
@@ -517,5 +520,88 @@ public final class HeroTests {
             h.assertTrue(z.getHealth() == z.getMaxHealth() && z.hurt(p.damageSources().playerAttack(p), 5), "unharmed until now");
             h.succeed();
         });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void frostPathMeltsAgain(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.FROST_GAUNTLET.toStack());
+        h.setBlock(new BlockPos(4, 1, 2), Blocks.AIR);
+        h.setBlock(new BlockPos(5, 1, 2), Blocks.GOLD_BLOCK);
+        PowerServer.toggle(p, Abilities.FROST_PATH);
+        run(p, 1);
+        h.assertBlockPresent(ModContent.FROST.get(), new BlockPos(4, 1, 2));
+        h.assertBlockPresent(Blocks.GOLD_BLOCK, new BlockPos(5, 1, 2));
+        LivingEntity z = target(h, p, 4);
+        press(p, Side.RIGHT, Abilities.FROST_BURST, true);
+        h.assertTrue(z.isFullyFrozen() && lost(z) > 0, "frozen by the burst");
+        h.runAfterDelay(125, () -> { h.assertBlockPresent(Blocks.AIR, new BlockPos(4, 1, 2)); h.succeed(); });
+    }
+
+    @GameTest(template = "empty")
+    public static void photonBladeCutsWhatsClose(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.PHOTON_BRACER.toStack());
+        LivingEntity near = target(h, p, 2), far = target(h, p, 9);
+        press(p, Side.RIGHT, Abilities.PHOTON_BLADE, true);
+        run(p, 1);
+        h.assertTrue(lost(near) > 0 && lost(far) == 0, "only what's in reach");
+        press(p, Side.RIGHT, Abilities.PHOTON_BLADE, false);
+        press(p, Side.RIGHT, Abilities.PHOTON_LANCE, true);
+        h.assertTrue(lost(far) > 0, "the lance goes on through");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void riftsConnect(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Vec3 c = p.position().add(0, 1, 0);
+        Rift a = Rift.open(p, c.add(0, 0, 4), new Vec3(0, 0, -1), 0xFF9C3C), b = Rift.open(p, c.add(3, 0, 0), new Vec3(-1, 0, 0), 0xFF9C3C);
+        LivingEntity z = target(h, p, 3.6);
+        z.setDeltaMovement(0, 0, 0.8);
+        h.assertTrue(a.through(z, b), "there's room");
+        h.assertTrue(z.position().distanceTo(b.position()) < 1.5, "comes out at the other end");
+        h.assertTrue(z.getDeltaMovement().x < -0.7 && Math.abs(z.getDeltaMovement().z) < 0.05, "as fast, but out of that one: " + z.getDeltaMovement());
+        h.assertTrue(z.isOnPortalCooldown(), "and doesn't fall straight back in");
+        Rift c2 = Rift.open(p, c.add(0, 0, 6), new Vec3(0, 0, -1), 0xFF9C3C);
+        h.assertTrue(a.isRemoved() && !b.isRemoved(), "a third moves the first");
+        h.assertTrue(Rift.close(p.getUUID()) && b.isRemoved() && c2.isRemoved(), "and all can be closed");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void timeStopsAndGoesOn(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        LivingEntity z = target(h, p, 4);
+        z.setNoGravity(false);
+        double y = z.getY();
+        ChronoAbilities.lock(z, 30);
+        h.runAfterDelay(20, () -> h.assertTrue(z.getY() == y && ChronoAbilities.locked(z), "should hang there"));
+        h.runAfterDelay(50, () -> { h.assertTrue(z.getY() < y && !ChronoAbilities.locked(z), "and fall after"); h.succeed(); });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void missilesFindTheirTarget(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        LivingEntity z = target(h, p, 8);
+        PowerShot.missile(p, p.getEyePosition(), new Vec3(0, 1, 0), z, z.position());
+        h.succeedWhen(() -> h.assertTrue(lost(z) > 0, "should have hit"));
+    }
+
+    @GameTest(template = "empty")
+    public static void helperArmsHitAndCatch(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.BACK, ModContent.HELPER_ARMS.toStack());
+        PowerServer.toggle(p, Abilities.HELPER_ARMS);
+        LivingEntity z = target(h, p, 2.5);
+        var arrow = new net.minecraft.world.entity.projectile.Arrow(EntityType.ARROW, h.getLevel());
+        arrow.setPos(p.getX(), p.getY() + 1.2, p.getZ() + 2);
+        arrow.setDeltaMovement(0, 0, -1);
+        h.getLevel().addFreshEntity(arrow);
+        p.tickCount = 9;
+        run(p, 1);
+        h.assertTrue(lost(z) > 0, "hits who's close");
+        h.assertTrue(arrow.isRemoved(), "catches the arrow");
+        h.succeed();
     }
 }

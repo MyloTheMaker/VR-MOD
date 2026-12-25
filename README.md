@@ -23,6 +23,9 @@ server and the players' games.
 - **Grip in VR:** with a web shooter on, the trigger shoots and the grip holds. Grip while a web is out and you can let go of the trigger. Grab the other hand's web to pull yourself up it, hand over hand. Grip a wall to climb it, and pull hard as you let go to jump off.
 - **Lean and flips** are off by default; turn them on in the settings. Leaning tilts your whole view with a swing in VR. With flips on, enough speed takes you over the top, upside down, and letting go halfway finishes the somersault.
 - **Umbral Gauntlet:** hold Engulf and sweep your hand over people. They lie on the ground as shadows for 45 seconds (players 5), can't act or be hurt, and come back unharmed, or earlier with Release Shadows. Anything with 100 health or more only gets hurt.
+- **Rift Bracer:** the first press opens one end, the second the other, the third moves the first end, and so on. They stay for 5 minutes.
+- **Photon Blade:** in VR it points where your hand points and hurts what it touches. Without VR, hold it and it slashes in front of you.
+- **Frost Path** and Ice Beam only put ice in air and water, only where you may build, and it melts after a few seconds.
 - **Repulsor launch:** a blast aimed down, behind you or to the side throws you the other way. Charge it for more, or fire both at once.
 - **Shield:** it's on your arm while you have it. Hold, throw, let go. In VR, raise that arm towards an attack to block; on a flat screen, hold the throw button.
 - **Magic:** wear a Spell Tome and pick Cast Spells for a hand. Hold the button, draw the pattern, let go. Your hand buzzes and the trail turns white once it looks like a spell. On a flat screen, hold the button and draw with the mouse; your view stays still.

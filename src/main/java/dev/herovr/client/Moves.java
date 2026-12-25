@@ -42,6 +42,51 @@ public final class Moves {
         VRClient.rumble(Side.RIGHT, 0.3f, 0.8f);
     }
 
+    /** Afterburner: that way, hard, on top of what you had. */
+    static void burn(LocalPlayer p) {
+        Vec3 d = look(p);
+        if (p.onGround()) d = new Vec3(d.x, Math.max(0.25, d.y), d.z).normalize();
+        Vec3 v = p.getDeltaMovement(), on = d.scale(Math.max(0, v.dot(d))).add(d.scale(1.7));
+        p.setDeltaMovement(on.length() > 3 ? on.normalize().scale(3) : on);
+        Flight.coast();
+        VRClient.rumble(Side.LEFT, 0.3f, 0.9f);
+        VRClient.rumble(Side.RIGHT, 0.3f, 0.9f);
+    }
+
+    static void updraft(LocalPlayer p) {
+        Vec3 v = p.getDeltaMovement();
+        p.setDeltaMovement(v.x, Math.max(v.y, 0) * 0.5 + 1.55, v.z);
+        Flight.coast();
+    }
+
+    /** Jet pack: jump goes up, walking keys push, sneak hovers, and otherwise you sink gently on low flames. */
+    private static void jets(LocalPlayer p) {
+        Vec3 v = p.getDeltaMovement(), d = look(p);
+        double vy = Flight.undoGravity(p, v.y);
+        Vec3 flat = new Vec3(d.x, 0, d.z), push = Vec3.ZERO;
+        if (flat.lengthSqr() > 1e-4) {
+            flat = flat.normalize();
+            push = flat.scale(p.input.forwardImpulse).add(new Vec3(flat.z, 0, -flat.x).scale(p.input.leftImpulse));
+            if (push.length() > 1) push = push.normalize();
+            push = push.scale(p.isSprinting() ? 0.062 : 0.042);
+        }
+        double want = p.input.jumping ? 0.72 : p.input.shiftKeyDown ? 0 : -0.16;
+        vy += Math.clamp(want - vy, -0.09, 0.12);
+        p.setDeltaMovement(v.x / Flight.AIR * 0.955 + push.x, vy, v.z / Flight.AIR * 0.955 + push.z);
+        p.fallDistance = 0;
+        if (p.input.jumping && p.tickCount % 3 == 0) { VRClient.rumble(Side.LEFT, 0.04f, 0.15f); VRClient.rumble(Side.RIGHT, 0.04f, 0.15f); }
+    }
+
+    /** Helper arms carry you up whatever you walk into. */
+    private static boolean armClimb(LocalPlayer p) {
+        if (!p.horizontalCollision || p.input.forwardImpulse < 0.1 || p.isInWater() || p.getAbilities().flying || p.isPassenger()) return false;
+        Vec3 v = p.getDeltaMovement();
+        p.setDeltaMovement(v.x, p.input.shiftKeyDown ? 0 : 0.27, v.z);
+        p.fallDistance = 0;
+        if (p.tickCount % 7 == 0) p.playSound(SoundEvents.IRON_GOLEM_STEP, 0.35f, 1.5f);
+        return true;
+    }
+
     /** The water jet pushes back; pointed down it holds you up. */
     static void jet(LocalPlayer p, Side side) {
         Aim hand = VRClient.standing() ? VRClient.hand(side) : null;
@@ -65,7 +110,9 @@ public final class Moves {
         if (flapWait > 0) flapWait--;
         if (l.isOn(Abilities.TORRENT) && p.isInWater() && !p.getAbilities().flying && !p.isPassenger()) swim(p);
         if (l.isOn(Abilities.SUPER_SPEED)) onWater(p);
+        if (l.isOn(Abilities.HELPER_ARMS) && !Swing.swinging() && armClimb(p)) return true;
         if (!free || Swing.swinging()) return false;
+        if (l.isOn(Abilities.JET_FLIGHT)) { jets(p); return true; }
         if (l.isOn(Abilities.COMET_FLIGHT)) { comet(p); return true; }
         if (l.isOn(Abilities.BLAZE_GLIDE)) return glide(p, flap);
         return false;

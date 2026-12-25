@@ -25,20 +25,30 @@ import java.util.UUID;
 public final class SetPowers {
     private SetPowers() {}
 
-    private record Went(Vec3 at, double speed) {}
+    private record Went(Vec3 at, Vec3 v) {}
 
     private static final Map<UUID, Went> MOVED = new HashMap<>();
 
     /** Blocks per tick, measured: the server doesn't know a player's own speed otherwise. */
     static double speed(ServerPlayer p) {
         Went w = MOVED.get(p.getUUID());
-        return w == null ? 0 : w.speed;
+        return w == null ? 0 : w.v.length();
     }
+
+    /** The same with a direction. */
+    public static Vec3 velocity(ServerPlayer p) {
+        Went w = MOVED.get(p.getUUID());
+        return w == null ? Vec3.ZERO : w.v;
+    }
+
+    /** Teleported: that wasn't speed. */
+    public static void jumped(ServerPlayer p) { MOVED.remove(p.getUUID()); }
 
     public static void tick(ServerPlayer p) {
         Went last = MOVED.get(p.getUUID());
-        double d = last == null ? 0 : p.position().distanceTo(last.at);
-        MOVED.put(p.getUUID(), new Went(p.position(), d > 8 ? 0 : d));
+        Vec3 v = last == null ? Vec3.ZERO : p.position().subtract(last.at);
+        MOVED.put(p.getUUID(), new Went(p.position(), v.length() > 8 ? Vec3.ZERO : v));
+        ChronoAbilities.remember(p);
         Loadout l = Loadout.of(p);
         if (l.gear(GearSlot.HEAD).is(ModContent.EMBER_MASK.get())) p.clearFire();
         if (l.gear(GearSlot.HEAD).is(ModContent.TIDE_MASK.get()) && p.isUnderWater()) {
@@ -90,5 +100,5 @@ public final class SetPowers {
         if (e.getNewAboutToBeSetTarget() instanceof ServerPlayer p && (Loadout.of(p).isOn(Abilities.VANISH) || UmbralAbilities.dark(p) && e.getEntity().distanceTo(p) > 8)) e.setCanceled(true);
     }
 
-    public static void forget(ServerPlayer p) { MOVED.remove(p.getUUID()); }
+    public static void forget(ServerPlayer p) { ChronoAbilities.forget(p); dev.herovr.entity.Rift.close(p.getUUID()); MOVED.remove(p.getUUID()); }
 }

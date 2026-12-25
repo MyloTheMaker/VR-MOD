@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/photon_bracer",
+    "layer1": "herovr:item/photon_bracer_1",
+    "layer2": "herovr:item/photon_bracer_2",
+    "layer3": "herovr:item/photon_bracer_3"
+  }
+}

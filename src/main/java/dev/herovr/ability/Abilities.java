@@ -47,6 +47,24 @@ public final class Abilities {
     public static final Ability ENGULF = register(new UmbralAbilities.Engulf());
     public static final Ability RELEASE_SHADOWS = register(new UmbralAbilities.Release());
     public static final Ability SHADE_FORM = register(new UmbralAbilities.Shade());
+    // frost gauntlet, photon bracer, rift bracer, chrono gauntlet
+    public static final Ability ICE_BEAM = register(new FrostAbilities.Beam());
+    public static final Ability FROST_BURST = register(new FrostAbilities.Burst());
+    public static final Ability FROST_PATH = register(new FrostAbilities.Path());
+    public static final Ability PHOTON_BLADE = register(new PhotonAbilities.Blade());
+    public static final Ability PHOTON_LANCE = register(new PhotonAbilities.Lance());
+    public static final Ability RIFT = register(new RiftAbilities.Open());
+    public static final Ability CLOSE_RIFTS = register(new RiftAbilities.Close());
+    public static final Ability TIME_LOCK = register(new ChronoAbilities.Lock());
+    public static final Ability REWIND = register(new ChronoAbilities.Rewind());
+    // jet pack, missile rack, helper arms, storm cape
+    public static final Ability JET_FLIGHT = register(new BackAbilities.Jet());
+    public static final Ability AFTERBURNER = register(new BackAbilities.Afterburner());
+    public static final Ability MISSILE_SWARM = register(new BackAbilities.Swarm());
+    public static final Ability AUTO_TURRET = register(new BackAbilities.Turret());
+    public static final Ability HELPER_ARMS = register(new BackAbilities.Arms());
+    public static final Ability UPDRAFT = register(new BackAbilities.Updraft());
+    public static final Ability TEMPEST = register(new BackAbilities.Tempest());
     // ---- the gear sets
     public static final Ability CHAIN_LIGHTNING = register(new VoltageAbilities.Chain());
     public static final Ability VOLT_DASH = register(new VoltageAbilities.Dash());

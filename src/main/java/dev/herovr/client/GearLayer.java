@@ -73,7 +73,7 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                     if (stack.is(ModContent.BLAZE_WINGS.get())) {
                         pose.translate(0, 2 / 16f, 0);
                         pose.scale(spread(p, partial), 1, 1);
-                    } else if (stack.is(ModContent.CLOAK.get()) || stack.is(ModContent.SHADOW_CAPE.get()) || stack.is(ModContent.COMET_MANTLE.get())) {
+                    } else if (stack.is(ModContent.CLOAK.get()) || stack.is(ModContent.SHADOW_CAPE.get()) || stack.is(ModContent.COMET_MANTLE.get()) || stack.is(ModContent.STORM_CAPE.get())) {
                         double dx = p.getX() - p.xo, dy = p.getY() - p.yo, dz = p.getZ() - p.zo;
                         float speed = (float) Math.sqrt(dx * dx + dz * dz), wave = Mth.sin((p.tickCount + partial) * 0.15f) * 3;
                         pose.mulPose(Axis.XP.rotationDegrees(Mth.clamp(6 + speed * 70 - (float) dy * 40 + wave * (1 + speed * 2), 3, 95)));
