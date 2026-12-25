@@ -138,13 +138,13 @@ public class MechEntity extends Entity {
         if (mode() == ARRIVING) arrive(l);
         else {
             Vec3 d = owner.position().subtract(position());
-            if (since > 8 && d.horizontalDistance() < 0.6 && Math.abs(d.y) < 1.3) enter();
+            if (since > 8 && d.horizontalDistance() < 0.95 && Math.abs(d.y) < 1.3) enter();
             else if (since > PATIENCE || d.length() > 48) leave();
         }
     }
 
     private void arrive(ServerLevel l) {
-        double k = Math.min(1, since / (double) FLIGHT);
+        double k = Math.min(1, since / (double) (catching ? 28 : FLIGHT));
         if (catching) goal = owner.position();
         Vec3 off = from.subtract(goal);
         Vec3 way = new Vec3(getX(), getY(), getZ());

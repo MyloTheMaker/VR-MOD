@@ -1016,11 +1016,12 @@ public final class HeroTests {
         wear(p, GearSlot.SUIT, ModContent.MECH_NANO.toStack());
         Loadout.set(p, Loadout.of(p).withOn(Abilities.SUIT_UP, true));
         press(p, Side.RIGHT, Abilities.CHEST_BEAM, true);
-        run(p, 8);
-        h.assertTrue(lost(z) == 0, "still charging");
-        run(p, 14);
-        h.assertTrue(lost(z) > 3, "did " + lost(z));
-        press(p, Side.RIGHT, Abilities.CHEST_BEAM, false);
-        h.succeed();
+        h.onEachTick(() -> run(p, 1));
+        h.runAfterDelay(8, () -> h.assertTrue(lost(z) == 0, "still charging"));
+        h.runAfterDelay(26, () -> {
+            h.assertTrue(lost(z) > 3, "did " + lost(z));
+            press(p, Side.RIGHT, Abilities.CHEST_BEAM, false);
+            h.succeed();
+        });
     }
 }

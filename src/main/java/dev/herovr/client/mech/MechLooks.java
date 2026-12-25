@@ -271,7 +271,7 @@ public final class MechLooks {
         }
         for (var e : mc.level.entitiesForRendering()) if (e instanceof MechEntity m && m.mode() != MechEntity.WAITING && (m.mode() == MechEntity.ARRIVING || m.getPosition(partial).distanceTo(m.position()) > 0.02)) {
             Vec3 at = m.getPosition(partial), v = m.position().subtract(new Vec3(m.xo, m.yo, m.zo)), r = Vec3.directionFromRotation(0, m.getYRot() + 90);
-            Vec3 down = v.scale(-0.6).add(0, -0.35, 0);
+            Vec3 down = v.scale(-Math.min(0.6, 1 / Math.max(0.1, v.length()))).add(0, -0.35, 0);
             for (int s = -1; s <= 1; s += 2) flame(pose, buffers, camera, at.add(r.scale(s * 0.13)), down, GearItem.colors(m.stack()).glow(), m.tickCount + partial);
         }
     }
