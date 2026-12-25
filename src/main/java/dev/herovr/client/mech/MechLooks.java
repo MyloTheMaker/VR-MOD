@@ -53,8 +53,8 @@ public final class MechLooks {
 
     private static ModelResourceLocation model(String n) { return ModelResourceLocation.standalone(HeroVR.id("worn/" + n)); }
     private static final ModelResourceLocation HELMET = model("mech_part_helmet"), CHEST = model("mech_part_chest"), BACK = model("mech_part_back"), SHOULDER = model("mech_part_shoulder"),
-        GAUNTLET = model("mech_part_gauntlet"), BOOT = model("mech_part_boot"), CASE = model("mech_part_case");
-    public static final List<ModelResourceLocation> MODELS = List.of(HELMET, CHEST, BACK, SHOULDER, GAUNTLET, BOOT, CASE);
+        GAUNTLET = model("mech_part_gauntlet"), BOOT = model("mech_part_boot"), CASE = model("mech_part_case"), LIGHT = model("mech_part_light");
+    public static final List<ModelResourceLocation> MODELS = List.of(HELMET, CHEST, BACK, SHOULDER, GAUNTLET, BOOT, CASE, LIGHT);
     /** Skins with a second picture of what glows. */
     private static final Set<String> GLOWING = Set.of("vanguard", "courier", "scatter", "swarm");
 
@@ -130,6 +130,7 @@ public final class MechLooks {
         if (left) pose.mulPose(Axis.YP.rotationDegrees(180));
         pose.scale(grow, grow, grow);
         GearRender.draw(stack, m, pose, buffers, light);
+        if (q == Piece.CHEST) GearRender.draw(stack, LIGHT, pose, buffers, LightTexture.FULL_BRIGHT);
         pose.popPose();
     }
 

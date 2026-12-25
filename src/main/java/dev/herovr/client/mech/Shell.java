@@ -138,7 +138,7 @@ final class Shell {
             }
         }
         if (glow != null && all) {
-            VertexConsumer g = buffers.getBuffer(RenderType.eyes(glow));
+            VertexConsumer g = buffers.getBuffer(RenderType.entityTranslucentEmissive(glow));
             for (Face f : faces) quad(g, at, f, 0, 0, f.w, f.h, LightTexture.FULL_BRIGHT);
         }
     }

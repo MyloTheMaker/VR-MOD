@@ -68,7 +68,7 @@ if [ "$MODE" = flat ]; then
   rcon "time set 18000"; f5; f5; sleep 1; shot 16-night; f5; rcon "time set 2000"
   xdotool key g; sleep 1; shot 16-gear; xdotool key Escape
   rcon "setblock 0 -59 2 herovr:heros_bench" "give Tester herovr:mech_parts[herovr:suit={skin:'herovr:ember',name:'Test Pilot'}]"; sleep 1; xdotool click 3; sleep 1; click 814 156; sleep 0.5; hold Shift_L; click 490 555; up Shift_L; sleep 0.8; shot 17-page; hold Shift_L; click 395 195; up Shift_L; sleep 0.5; xdotool key Escape
-  rcon "setblock 0 -59 2 air"; f5; f5; sleep 1; xdotool click 3; sleep 1; on; u; sleep 6; shot 17-skin; f5; on
+  rcon "setblock 0 -59 2 air"; f5; f5; sleep 1; xdotool key 9; sleep 0.4; xdotool click 3; sleep 1; on; u; sleep 6; shot 17-skin; f5; on
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2
