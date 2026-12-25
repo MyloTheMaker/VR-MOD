@@ -67,10 +67,17 @@ final class HeldLooks {
         boolean own = p == mc.player && (head != null || mc.options.getCameraType().isFirstPerson());
         for (int i = -1; i <= 1; i += 2) {
             Vec3 from = eye.add(r.scale(i * (own ? 0.16 : 0.09) * s)).add(u.scale((own ? -0.12 : 0) * s)).add(look.scale((own ? 0.45 : 0.24) * s));
-            float w = 0.03f + 0.006f * Mth.sin(age * 2.7f);
-            Beams.ribbon(buffers, pose, camera, from, to, w * 2, 0x48000000 | color);
-            Beams.ribbon(buffers, pose, camera, from, to, w, 0xD0000000 | color);
-            Beams.ribbon(buffers, pose, camera, from, to, w * 0.4f, 0xF0FFFFFF);
+            double all = from.distanceTo(to);
+            Vec3 last = from;
+            for (double t = 0.04; ; t = Math.min(1, t * 1.7)) { // thin near the eyes, in pieces that get longer
+                Vec3 now = from.lerp(to, t);
+                float w = (float) Mth.clamp(0.006 + t * all * 0.006, 0.006, 0.032) * (1 + 0.2f * Mth.sin(age * 2.7f));
+                Beams.ribbon(buffers, pose, camera, last, now, w * 2.2f, 0x48000000 | color);
+                Beams.ribbon(buffers, pose, camera, last, now, w, 0xD0000000 | color);
+                Beams.ribbon(buffers, pose, camera, last, now, w * 0.4f, 0xF0FFFFFF);
+                last = now;
+                if (t >= 1) break;
+            }
         }
     }
 

@@ -44,7 +44,7 @@ public final class Moves {
 
     static void pounce(LocalPlayer p) {
         Vec3 d = look(p);
-        p.setDeltaMovement(d.x * 1.6, Math.max(0.38, d.y * 1.3 + 0.2), d.z * 1.6);
+        p.setDeltaMovement(d.x * 1.6, Math.max(0.26, d.y * 1.3 + 0.2), d.z * 1.6);
         Flight.coast();
     }
 

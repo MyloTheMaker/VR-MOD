@@ -82,6 +82,7 @@ final class Shows {
                     Vec3 dir = r.s.b().normalize(), at = r.s.a().add(dir.scale(Math.min(r.s.b().length(), t * HeroAbilities.FIST_SPEED)));
                     float grow = Math.min(1, t / 2.5f);
                     piece(pose, buffers, stack, LIGHT_FIST, at, dir, camera.getPosition(), LightTexture.FULL_BRIGHT, 3.4f * grow, 3.4f * grow);
+                    sphere(pose, buffers, camera, at, 0.95 * grow, r.s.color(), 40, t * 3, false);
                     for (int i = 0; i < 6; i++) { // rushing past it
                         Vec3 o = around(dir, i * Math.PI / 3 + t * 0.2, 0.75);
                         Beams.ribbon(buffers, pose, camera, at.add(o), at.add(o).subtract(dir.scale(1.6 * grow)), 0.03f, 0x90000000 | r.s.color());

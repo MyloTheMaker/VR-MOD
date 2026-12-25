@@ -65,7 +65,7 @@ public final class HeroAbilities {
             Aim eyes = SecondAbilities.eyes(p);
             Vec3 to = end(p, eyes.pos(), eyes.dir(), 18);
             int color = Fx.color(p, GearSlot.HEAD, 0xFF3A30);
-            Net.beam(p, eyes.pos().add(eyes.dir().scale(0.5)), to, 0xE0000000 | color, 0.32f, 9);
+            Net.beam(p, eyes.pos().add(eyes.dir().scale(Math.min(1.6, eyes.pos().distanceTo(to) / 2))).add(0, -0.12, 0), to, 0xE0000000 | color, 0.2f, 9);
             for (LivingEntity e : Fx.living(p, eyes.pos(), 19)) if (along(e, eyes.pos(), to, 0.9)) { Shock.hurt(p, e, 8); Shock.shove(e, eyes.dir().scale(2).add(0, 0.3, 0)); }
             Net.show(p, new Net.Show(Net.Show.RING, p.getId(), to.subtract(eyes.dir().scale(0.1)), eyes.dir(), color, 2.5f));
             Fx.sound(p, SoundEvents.WARDEN_SONIC_BOOM, 0.6f, 1.5f);
@@ -87,7 +87,7 @@ public final class HeroAbilities {
         public void hold(ServerPlayer p, Side side, int ticks) {
             float k = Math.min(1, ticks / (float) CHARGE);
             Vec3 at = PowerServer.aim(p, side).pos();
-            if (ticks % 2 == 0) { Vec3 o = Fx.jitter(p.getRandom(), 1).normalize().scale(1 + k); Fx.fly(p, ParticleTypes.END_ROD, at.add(o), o.scale(-0.1)); }
+            if (ticks % 5 == 0) { Vec3 o = Fx.jitter(p.getRandom(), 1).normalize().scale(1 + k); Fx.fly(p, ParticleTypes.END_ROD, at.add(o), o.scale(-0.1)); }
             if (ticks % 5 == 0 && ticks <= CHARGE) { Fx.sound(p, SoundEvents.BEACON_AMBIENT, 0.7f, 0.8f + k); Net.buzz(p, side.ordinal(), 0.2f, 0.15f + 0.4f * k); }
             if (ticks == CHARGE) Fx.sound(p, SoundEvents.BEACON_POWER_SELECT, 0.7f, 1.9f);
         }
@@ -210,7 +210,7 @@ public final class HeroAbilities {
             PowerServer.cushion(p, 120);
             Fx.sound(p, SoundEvents.RAVAGER_ROAR, 0.35f, 1.7f);
             Later.repeat(p, 1, n -> {
-                for (LivingEntity e : Fx.living(p, p.position().add(0, 0.9, 0), 1.5)) {
+                for (LivingEntity e : Fx.living(p, p.position().add(0, 0.7, 0), 1.9)) {
                     Shock.hurt(p, e, 10);
                     Shock.shove(e, ShieldBlock.flat(p.getLookAngle()).scale(0.9).add(0, 0.25, 0));
                     Fx.puff(p, ParticleTypes.CRIT, middle(e), 16, 0.3, 0.3);
