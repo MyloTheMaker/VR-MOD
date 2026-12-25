@@ -1,5 +1,6 @@
 package dev.herovr.test;
 
+import com.mojang.authlib.GameProfile;
 import dev.herovr.HeroVR;
 import dev.herovr.ability.Abilities;
 import dev.herovr.ability.Ability;
@@ -21,8 +22,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.UUID;
 
 /** Server-side checks, run by the build (gradlew runGameTestServer). They do nothing in a normal game. */
 @GameTestHolder(HeroVR.ID)
@@ -33,7 +37,7 @@ public final class HeroTests {
     private static final Vec3 AHEAD = new Vec3(0, 0, 1);
 
     private static ServerPlayer player(GameTestHelper h) {
-        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "hero")); // swallows packets
         p.setGameMode(GameType.SURVIVAL);
         Vec3 at = h.absoluteVec(new Vec3(4.5, 2, 2.5));
         p.moveTo(at.x, at.y, at.z, 0, 0);
