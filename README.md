@@ -1,7 +1,7 @@
 # HeroVR
 
 Superhero gadgets for Minecraft 1.21.1 on NeoForge, made for VR with [Vivecraft](https://modrinth.com/mod/vivecraft)
-(1.3.5 or newer). Vivecraft is optional: everything also works on a flat screen. On a server, the mod goes on both the
+(1.1.14, or 1.3 and newer). Vivecraft is optional: everything also works on a flat screen. On a server, the mod goes on both the
 server and the players' games.
 
 ## Controls
@@ -28,8 +28,14 @@ server and the players' games.
 The slots, wheel, saving, syncing, HUD and VR buttons pick it up by themselves. A new slot is one line at the end of
 `gear/GearSlot.java`, plus a place on the gear screen in `GearMenu`.
 
+## VR code
+
+The mod only ever asks `vr/VR.java` and `client/VRClient.java` about VR. Behind them are two bridges: one for Vivecraft 1.3+
+and its API (`ModernBridge`, `ModernClientBridge`), and one for 1.1.14, which has no API (`src/legacy`). Test both after
+changing either: **Actions > client-check > Run workflow** plays the mod flat, on the new and on the old Vivecraft.
+
 ## Building
 
 `./gradlew build` puts the jar in `build/libs`. Every push also builds it on GitHub: open the run under **Actions** and
-download it from **Artifacts**. `./gradlew runClient -PwithVivecraft` starts a test game with Vivecraft in it.
+download it from **Artifacts**. `./gradlew runClient -PwithVivecraft=1.21.1-1.1.14-b2-neoforge` starts a test game with Vivecraft in it.
 `tools/gen_assets.py` draws the textures and models.

@@ -15,6 +15,9 @@ repositories {
     }
 }
 
+// The VR bridge for Vivecraft before 1.3, which has no modding API, compiled against that version
+sourceSets { legacy { compileClasspath += main.output } }
+
 neoForge {
     version = project.neo_version
     parchment {
@@ -25,6 +28,7 @@ neoForge {
         client {
             client()
             // used by the in-game check (tools/ci)
+            if (project.hasProperty('vrTest')) systemProperty 'herovr.vrtest', 'true'
             if (project.hasProperty('joinServer')) programArguments.addAll '--username', 'Tester', '--quickPlayMultiplayer', project.joinServer.toString(), '--width', '1280', '--height', '720'
         }
         server {
@@ -38,8 +42,12 @@ neoForge {
         }
     }
     mods {
-        herovr { sourceSet(sourceSets.main) }
+        herovr {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.legacy)
+        }
     }
+    addModdingDependenciesTo(sourceSets.legacy)
 }
 
 configurations { runtimeClasspath.extendsFrom localRuntime }
@@ -47,9 +55,12 @@ configurations { runtimeClasspath.extendsFrom localRuntime }
 dependencies {
     // Optional at runtime: everything that touches it lives in dev.herovr.vr
     compileOnly "maven.modrinth:vivecraft:${vivecraft_version}"
-    // -PwithVivecraft puts it into the dev client
-    if (project.hasProperty('withVivecraft')) localRuntime "maven.modrinth:vivecraft:${vivecraft_version}"
+    legacyCompileOnly "maven.modrinth:vivecraft:${vivecraft_legacy_version}"
+    // -PwithVivecraft=1.21.1-1.1.14-b2-neoforge (or any other version) puts it into the dev client
+    if (project.hasProperty('withVivecraft')) localRuntime "maven.modrinth:vivecraft:${project.withVivecraft}"
 }
+
+jar { from sourceSets.legacy.output }
 
 processResources {
     inputs.property 'version', mod_version

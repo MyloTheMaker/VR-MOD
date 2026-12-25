@@ -16,30 +16,48 @@ import javax.annotation.Nullable;
 public final class VR {
     private VR() {}
 
-    private static boolean available = ModList.get().isLoaded("vivecraft") && hasApi();
+    @Nullable
+    private static final VRBridge BRIDGE = find();
+    private static boolean available = BRIDGE != null;
 
-    private static boolean hasApi() {
+    @Nullable
+    private static VRBridge find() {
+        if (!ModList.get().isLoaded("vivecraft")) return null;
         try {
-            Class.forName("org.vivecraft.api.VRAPI", false, VR.class.getClassLoader());
+            if (exists("org.vivecraft.api.VRAPI")) return new ModernBridge();
+            // compiled separately (src/legacy), so by name
+            if (exists("org.vivecraft.server.ServerVivePlayer")) return (VRBridge) Class.forName("dev.herovr.vr.legacy.LegacyBridge").getConstructor().newInstance();
+        } catch (Throwable t) {
+            HeroVR.LOG.error("Couldn't connect to Vivecraft", t);
+        }
+        HeroVR.LOG.warn("HeroVR doesn't know this version of Vivecraft; VR features are off");
+        return null;
+    }
+
+    private static boolean exists(String name) {
+        try {
+            Class.forName(name, false, VR.class.getClassLoader());
             return true;
         } catch (Throwable t) {
-            HeroVR.LOG.warn("This Vivecraft is too old for HeroVR (needs 1.3.5 or newer); VR features are off");
             return false;
         }
     }
+
+    /** Vivecraft 1.3 or newer, the ones with an API. */
+    public static boolean modern() { return BRIDGE instanceof ModernBridge; }
 
     /** Vivecraft is installed (says nothing about whether anyone is in VR). */
     public static boolean available() { return available; }
 
     static void broken(Throwable t) {
-        if (available) HeroVR.LOG.error("Vivecraft's API didn't work as expected; VR features are off", t);
+        if (available) HeroVR.LOG.error("Vivecraft didn't work as expected; VR features are off", t);
         available = false;
     }
 
     public static boolean isVR(Player p) {
         if (!available) return false;
         try {
-            return VivecraftBridge.isVR(p);
+            return BRIDGE.isVR(p);
         } catch (Throwable t) {
             broken(t);
             return false;
@@ -51,7 +69,7 @@ public final class VR {
     public static Aim hand(Player p, Side side) {
         if (!available) return null;
         try {
-            return VivecraftBridge.hand(p, side);
+            return BRIDGE.hand(p, side);
         } catch (Throwable t) {
             broken(t);
             return null;
@@ -73,7 +91,7 @@ public final class VR {
         Side main = Side.of(p.getMainArm());
         if (available) {
             try {
-                Boolean left = VivecraftBridge.leftHanded(p);
+                Boolean left = BRIDGE.leftHanded(p);
                 if (left != null) main = left ? Side.LEFT : Side.RIGHT;
             } catch (Throwable t) {
                 broken(t);

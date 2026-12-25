@@ -1,6 +1,6 @@
 #!/bin/bash
 # Starts a server and a real client without a screen, plays a few seconds with every gadget and takes pictures (shots/).
-# client_check.sh flat|vr   (vr = Vivecraft's pretend headset)
+# client_check.sh flat|vr|vr-old   (vr = Vivecraft's pretend headset)
 MODE=$1; ROOT=$PWD; mkdir -p shots
 export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
 Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 & sleep 2
@@ -22,14 +22,15 @@ rcon "gamerule doDaylightCycle false" "gamerule doMobSpawning false" "gamerule d
 mkdir -p run/config
 printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\nrenderDistance:8\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\nmaxFps:60\n' > run/options.txt
 EXTRA=
-if [ "$MODE" = vr ]; then
-  EXTRA=-PwithVivecraft
+if [ "$MODE" != flat ]; then
+  V=$(grep "^vivecraft_version" gradle.properties | cut -d= -f2); [ "$MODE" = vr-old ] && V=$(grep "^vivecraft_legacy" gradle.properties | cut -d= -f2)
+  EXTRA="-PwithVivecraft=$V -PvrTest"
   echo '{"stereoProviderPluginID":"NULLVR","vrEnabled":"true","displayMirrorMode":"SINGLE","seated":"false"}' > run/config/vivecraft-client-config.json
 fi
 (./gradlew runClient $EXTRA -PjoinServer=localhost --no-daemon > client.log 2>&1) &
 for i in $(seq 200); do grep -q "Tester joined the game" server.log && break; sleep 2; done
 grep -q "Tester joined the game" server.log || { shot nojoin; tail -80 client.log; exit 1; }
-sleep 25; xdotool mousemove 640 360; shot 00-joined
+sleep 25; xdotool mousemove 646 364; shot 00-joined
 
 wear() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep 1.5; xdotool click 3; sleep 1.5; }
 rcon "tp Tester 0 -60 0 0 0"
@@ -38,7 +39,7 @@ if [ "$MODE" = flat ]; then
   rcon "data get entity Tester neoforge:attachments"
   shot 01-first-person
   xdotool key g; sleep 2; shot 02-gear-screen; xdotool key Escape; sleep 1
-  hold r; sleep 1; xdotool mousemove 700 300; sleep 1; shot 03-wheel; xdotool mousemove 640 360; sleep 0.3; up r; sleep 1
+  hold r; sleep 1; xdotool mousemove 700 300; sleep 1; shot 03-wheel; xdotool mousemove 646 364; sleep 0.3; up r; sleep 1
   xdotool key F5; sleep 1; shot 04-back; xdotool key F5; sleep 1; shot 05-front; xdotool key F5; sleep 1
   # swinging down the street: first in first person, then from behind; the last one has its anchor off to the side, for a curve
   swing() { # name, start, anchor beam to aim at (facing)
@@ -51,8 +52,8 @@ if [ "$MODE" = flat ]; then
   swing curve "0 -44 20 -55 -25"
   xdotool key F5; xdotool key F5; sleep 0.5
   # zip, with the wheel click for just the right wrist
-  hold r; sleep 0.7; xdotool mousemove 700 300; sleep 0.5; xdotool click 3; up r; xdotool mousemove 640 360; sleep 0.5
-  rcon "tp Tester 0 -50 20 0 -40"; sleep 0.3; xdotool key b
+  hold r; sleep 0.7; xdotool mousemove 700 300; sleep 0.5; xdotool click 3; up r; xdotool mousemove 646 364; sleep 0.5
+  rcon "tp Tester 0 -50 20 0 -40"; sleep 0.3; hold b; sleep 0.02; up b
   for i in 1 2 3; do sleep 0.3; rcon "data get entity Tester Pos"; done; shot 08-zip; sleep 2; rcon "data get entity Tester Pos"
   rcon "data get entity Tester Health" "tp Tester 0 -60 0 0 0" "summon husk 0 -60 9 {NoAI:1b}"; sleep 1
   for g in repulsor_gauntlet; do wear $g; done
@@ -63,16 +64,11 @@ else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2
   shot 01-hands
-  # the pretend headset: right ctrl + numpad 5 picks what to move (head -> hands), numpad moves or (with right alt) turns it
-  hold Control_R; sleep 0.5; xdotool key 84; sleep 0.5; up Control_R; sleep 1; shot 02-selected
-  hold Alt_R; sleep 0.3; for i in 1 2 3; do xdotool key 80; sleep 0.3; xdotool key 88; sleep 0.3; done; for i in 1 2 3; do xdotool key 88; sleep 0.3; done; up Alt_R; sleep 1; shot 02-hands-turned
-  rcon "tp Tester 0 -44 14 0 0"; sleep 0.2; hold Control_R; hold 86
-  for i in 1 2 3 4 5 6; do sleep 0.3; shot 03-swing-$i; rcon "data get entity Tester Pos"; done
-  up 86; up Control_R; sleep 3; rcon "data get entity Tester Pos" "tp Tester 0 -60 0 0 0"; sleep 2
-  # hands together, squeeze, and move to an icon
-  for i in $(seq 27); do xdotool key 83; sleep 0.12; done; sleep 2; shot 04-hands-together
-  hold Control_R; hold 86; sleep 2; shot 05-wheel
-  for i in $(seq 11); do xdotool key 81; sleep 0.15; done; sleep 2; shot 06-wheel-hover; up 86; up Control_R; sleep 2
+  # U = both triggers, I = right hand moved right (VRClient.test)
+  rcon "tp Tester 0 -44 14 0 0"; sleep 0.2; hold u
+  for i in 1 2 3 4; do sleep 0.5; shot 03-swing-$i; rcon "data get entity Tester Pos" "data get entity Tester Rotation"; done
+  up u; sleep 0.7; shot 04-fling; rcon "data get entity Tester Pos"; sleep 3; rcon "data get entity Tester Pos" "data get entity Tester Health" "tp Tester 0 -60 0 0 0"; sleep 2
+  hold r; sleep 2; shot 05-wheel; hold i; sleep 2; shot 06-wheel-hover; up r; sleep 0.5; up i; sleep 1.5
   rcon "data get entity Tester neoforge:attachments"; shot 07-after
 fi
 rcon "list"

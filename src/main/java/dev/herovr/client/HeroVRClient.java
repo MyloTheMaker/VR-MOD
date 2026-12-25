@@ -89,6 +89,7 @@ public final class HeroVRClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) { PowerInput.tick(mc); return; }
         if (mc.isPaused()) return;
+        VRClient.tick();
         keys(mc);
         VrWheel.tick();
         PowerInput.tick(mc);
@@ -120,6 +121,7 @@ public final class HeroVRClient {
 
     private static void clicks(InputEvent.InteractionKeyMappingTriggered e) {
         if ((e.isUseItem() && PowerInput.mouseDrives(Side.RIGHT)) || (e.isAttack() && PowerInput.mouseDrives(Side.LEFT))) {
+            PowerInput.clicked(e.isUseItem() ? Side.RIGHT : Side.LEFT);
             e.setSwingHand(false);
             e.setCanceled(true);
         }

@@ -13,4 +13,4 @@ The first build.
 - **Levitation Cloak:** hover flight, and no fall damage while you wear it.
 - **Danger Sense Mask:** warns you which way trouble is coming from, plus Hero Vision.
 - **Size Belt:** shrink to bug size or grow into a giant.
-- **Vivecraft support:** each hand's own trigger or grip fires that wrist, real aiming, rumble, yanking on webs, and a shield you grab off your back.
+- **Vivecraft support** (1.1.14, and 1.3 or newer)**:** each hand's own trigger or grip fires that wrist, real aiming, rumble, yanking on webs, and a shield you grab off your back.

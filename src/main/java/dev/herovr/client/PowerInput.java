@@ -26,6 +26,8 @@ public final class PowerInput {
     private static final boolean[] MOUSE = new boolean[2];
     private static final boolean[] VR_DOWN = new boolean[2];
     private static final Ability[] VR_ABILITY = new Ability[2];
+    /** Mouse clicks shorter than a tick, so they still count. */
+    private static final boolean[] CLICKED = new boolean[2];
     private static final boolean[] WAS = new boolean[2];
 
     /** From the controllers. ability = null means "whatever that hand has picked". */
@@ -49,6 +51,8 @@ public final class PowerInput {
         return l.powers() && l.selected(side) != null && p.getMainHandItem().isEmpty() && !p.isShiftKeyDown() && !p.isSpectator();
     }
 
+    static void clicked(Side side) { CLICKED[side.ordinal()] = true; }
+
     static void tick(Minecraft mc) {
         LocalPlayer p = mc.player;
         if (p == null || mc.level == null) {
@@ -60,8 +64,11 @@ public final class PowerInput {
             int i = side.ordinal();
             boolean free = mc.screen == null && p.isAlive();
             var button = side == Side.RIGHT ? mc.options.keyUse : mc.options.keyAttack;
-            MOUSE[i] = free && button.isDown() && mouseDrives(side);
-            boolean key = free && Keys.power(side).isDown();
+            MOUSE[i] = free && (button.isDown() || CLICKED[i]) && mouseDrives(side);
+            CLICKED[i] = false;
+            boolean tapped = false;
+            while (Keys.power(side).consumeClick()) tapped = true;
+            boolean key = free && (tapped || Keys.power(side).isDown());
             boolean down = free && (key || MOUSE[i] || VR_DOWN[i]);
             Ability want = VR_DOWN[i] && VR_ABILITY[i] != null ? VR_ABILITY[i] : l.selected(side);
             Ability now = ACTIVE[i];
