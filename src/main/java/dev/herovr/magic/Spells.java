@@ -225,6 +225,7 @@ public final class Spells {
     /** What the aim hits: a creature's middle or a block. Null if it's only sky. */
     @Nullable
     private static Vec3 target(ServerPlayer p, Aim aim, double range) {
+        if (landed) return spot(p, aim);
         Vec3 from = aim.pos(), to = from.add(aim.dir().scale(range));
         HitResult h = p.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         Vec3 end = h.getLocation();

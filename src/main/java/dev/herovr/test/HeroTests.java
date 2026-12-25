@@ -810,6 +810,7 @@ public final class HeroTests {
         ServerPlayer p = player(h);
         wear(p, GearSlot.TOME, ModContent.TOME.toStack());
         LivingEntity z = target(h, p, 4);
+        for (int x = 1; x < 8; x++) for (int y = 1; y < 13; y++) h.setBlock(new BlockPos(x, 1, y), Blocks.STONE); // fangs need a floor
         String[] all = {"chain_spark", "drain", "sunburst", "fangs", "tide", "tornado", "arcane_missiles", "meteor"};
         for (int i = 0; i < all.length; i++) {
             String s = all[i];

@@ -59,12 +59,15 @@ public final class SpellEffects {
     /** Who the aim is on. For a spell that landed somewhere, whoever is nearest to there. */
     @Nullable
     private static LivingEntity who(ServerPlayer p, Aim aim, double range) {
-        if (Ray.cast(p, aim, range, 0.8).entity() instanceof LivingEntity e) return e;
-        if (!Spells.landed()) return null;
+        if (!Spells.landed()) return Ray.cast(p, aim, range, 0.8).entity() instanceof LivingEntity e ? e : null;
+        Vec3 at = Spells.spot(p, aim);
         LivingEntity best = null;
-        for (LivingEntity e : Fx.living(p, aim.pos(), 4)) if (best == null || e.distanceToSqr(aim.pos()) < best.distanceToSqr(aim.pos())) best = e;
+        for (LivingEntity e : Fx.living(p, at, 4)) if (best == null || middle(e).distanceToSqr(at) < middle(best).distanceToSqr(at)) best = e;
         return best;
     }
+
+    /** Where the aim ends, or where the spell landed. */
+    private static Vec3 point(ServerPlayer p, Aim aim, double range, double wide) { return Spells.landed() ? Spells.spot(p, aim) : Ray.cast(p, aim, range, wide).at(); }
 
     private static void effect(LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> what, int ticks, int level, ServerPlayer by) { e.addEffect(new MobEffectInstance(what, ticks, level, false, false, true), by); }
 
@@ -126,7 +129,7 @@ public final class SpellEffects {
     // ---------------------------------------------------------------- where you aim
 
     public static boolean blackHole(ServerPlayer p, Side side, Aim aim) {
-        Vec3 c = Ray.cast(p, aim, 24, 0.8).at().subtract(aim.dir().scale(0.8)).add(0, 1, 0);
+        Vec3 c = point(p, aim, 24, 0.8).subtract(aim.dir().scale(0.8)).add(0, 1, 0);
         Fx.sound(p, c, SoundEvents.END_PORTAL_SPAWN, 0.5f, 1.8f);
         var dust = Fx.dust(color(p), 1.1f);
         var dark = Fx.dust(0x08040F, 3.2f);
@@ -270,7 +273,7 @@ public final class SpellEffects {
     }
 
     public static boolean iceWall(ServerPlayer p, Side side, Aim aim) {
-        Vec3 g = ground(p, Ray.cast(p, aim, 20, 0.3).at().subtract(aim.dir().scale(0.2)), 12);
+        Vec3 g = ground(p, point(p, aim, 20, 0.3).subtract(aim.dir().scale(0.2)), 12);
         if (g == null) return false;
         Vec3 way = ShieldBlock.flat(aim.dir()), along = new Vec3(-way.z, 0, way.x);
         Set<BlockPos> done = new HashSet<>();
@@ -345,7 +348,7 @@ public final class SpellEffects {
     }
 
     public static boolean growth(ServerPlayer p, Side side, Aim aim) {
-        Vec3 at = Ray.cast(p, aim, 24, 0.1).at();
+        Vec3 at = point(p, aim, 24, 0.1);
         ServerLevel l = p.serverLevel();
         boolean any = false;
         for (BlockPos b : BlockPos.betweenClosed(BlockPos.containing(at).offset(-3, -1, -3), BlockPos.containing(at).offset(3, 2, 3))) {
