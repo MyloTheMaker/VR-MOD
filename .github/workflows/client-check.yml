@@ -3,7 +3,7 @@
 name: client-check
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -18,7 +18,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri >/dev/null
       - run: ./gradlew build --no-daemon
-      - run: tools/ci/client_check.sh ${{ matrix.mode }}
+      - run: tools/ci/client_check.sh ${{ matrix.mode }} 2>&1 | tee check.log
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -27,3 +27,10 @@ jobs:
             shots/
             client.log
             server.log
+      - name: Put the pictures on a throwaway branch
+        if: always()
+        run: |
+          mkdir out && cp -r shots check.log client.log server.log out/ || true
+          cd out && git init -q -b shots-${{ matrix.mode }} && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "In-game check"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD
