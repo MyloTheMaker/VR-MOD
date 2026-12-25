@@ -147,7 +147,7 @@ public final class Swing {
         // tells the server a web went out (fall safety) and shows it to everyone for a moment
         PacketDistributor.sendToServer(new Net.Line(0, side, List.of(a)));
         PacketDistributor.sendToServer(new Net.Line(0, side, List.of()));
-        dev.herovr.client.Beams.add(PowerInput.aim(p, side).pos(), a, 0xFFF2F4FA, 0.03f, 8);
+        dev.herovr.client.Beams.add(PowerInput.aim(p, side).pos(), a, 0xFF000000 | dev.herovr.gear.GearItem.glow(dev.herovr.gear.Loadout.of(p), dev.herovr.gear.GearSlot.wrist(side), 0xF5F5FA), 0.03f, 8);
         launch(p, a);
         VRClient.rumble(side, 0.12f, 1f);
     }

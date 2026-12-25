@@ -122,6 +122,26 @@ public record Loadout(List<ItemStack> gear, Optional<ResourceLocation> left, Opt
         return new Loadout(gear, left, right, powers, List.copyOf(s));
     }
 
+    /** Hands back anything sitting in a slot it no longer belongs in (the shield used to go on your back). */
+    public static void fixSlots(ServerPlayer p) {
+        Loadout l = of(p), fixed = l;
+        for (GearSlot s : GearSlot.values()) {
+            GearItem g = l.item(s);
+            if (g == null || g.type == s.type) continue;
+            fixed = fixed.withGear(s, ItemStack.EMPTY);
+            ItemStack back = l.gear(s).copy();
+            if (!p.getInventory().add(back)) p.drop(back, false);
+        }
+        if (fixed != l) set(p, fixed);
+    }
+
+    /** Which arm the shield is on, or null. */
+    @Nullable
+    public Side shieldSide() {
+        for (Side s : Side.values()) if (gear(GearSlot.wrist(s)).is(ModContent.SHIELD.get())) return s;
+        return null;
+    }
+
     /** Drops picks and toggles the gear no longer gives, and gives a hand its wrist's first ability by default. */
     private Loadout tidy() {
         List<ResourceLocation> keep = on.stream().filter(id -> {

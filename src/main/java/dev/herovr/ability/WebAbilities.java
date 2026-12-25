@@ -2,6 +2,9 @@ package dev.herovr.ability;
 
 import dev.herovr.HeroVR;
 import dev.herovr.entity.WebShotEntity;
+import dev.herovr.gear.GearItem;
+import dev.herovr.gear.GearSlot;
+import dev.herovr.gear.Loadout;
 import dev.herovr.gear.Side;
 import dev.herovr.net.Net;
 import dev.herovr.vr.Aim;
@@ -38,7 +41,7 @@ final class WebAbilities {
         @Override
         public void start(ServerPlayer p, Side side, Aim aim) {
             Ray hit = Ray.cast(p, aim, 32, 0.6);
-            Net.beam(p, aim.pos(), hit.at(), WEB, 0.03f, 8);
+            Net.beam(p, aim.pos(), hit.at(), 0xFF000000 | GearItem.glow(Loadout.of(p), GearSlot.wrist(side), WEB), 0.03f, 8);
             Entity e = hit.entity();
             if (e == null) {
                 p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 0.6f, 1.8f);

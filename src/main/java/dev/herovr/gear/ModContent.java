@@ -2,19 +2,32 @@ package dev.herovr.gear;
 
 import dev.herovr.HeroVR;
 import dev.herovr.ability.Abilities;
+import dev.herovr.bench.BenchMenu;
+import dev.herovr.bench.BenchRecipe;
+import dev.herovr.bench.HeroBenchBlock;
+import dev.herovr.entity.FireBoltEntity;
 import dev.herovr.entity.ShieldEntity;
 import dev.herovr.entity.WebShotEntity;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -32,19 +45,44 @@ public final class ModContent {
     private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, HeroVR.ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, HeroVR.ID);
 
-    // ---- gear ----
+    private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, HeroVR.ID);
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(HeroVR.ID);
+    private static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, HeroVR.ID);
+    private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, HeroVR.ID);
+
+    /** Recolored parts of a gadget. */
+    public static final Supplier<DataComponentType<GearColors>> COLORS = COMPONENTS.registerComponentType("colors", b ->
+        b.persistent(GearColors.CODEC).networkSynchronized(GearColors.STREAM_CODEC));
+
+    // ---- gear: name, slot, its colors (main, trim, glow), abilities ----
     public static final DeferredItem<GearItem> WEB_SHOOTER = ITEMS.registerItem("web_shooter", p ->
-        new GearItem(p, GearSlot.Type.WRIST, Abilities.WEB_SWING, Abilities.WEB_ZIP, Abilities.WEB_SHOT, Abilities.WEB_YANK));
+        new GearItem(p, GearSlot.Type.WRIST, new GearColors(0x808A96, 0x2696A0, 0xF5F5FA), Abilities.WEB_SWING, Abilities.WEB_ZIP, Abilities.WEB_SHOT, Abilities.WEB_YANK));
     public static final DeferredItem<GearItem> REPULSOR = ITEMS.registerItem("repulsor_gauntlet", p ->
-        new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.WRIST, Abilities.REPULSOR_BLAST, Abilities.REPULSOR_THRUST));
+        new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.WRIST, new GearColors(0xBE7042, 0x808A96, 0x7FE9FF), Abilities.REPULSOR_BLAST, Abilities.REPULSOR_THRUST));
     public static final DeferredItem<GearItem> SHIELD = ITEMS.registerItem("ricochet_shield", p ->
-        new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.BACK, Abilities.SHIELD_THROW));
+        new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.WRIST, new GearColors(0x808A96, 0x2696A0, 0x70D678), Abilities.SHIELD_THROW));
     public static final DeferredItem<GearItem> CLOAK = ITEMS.registerItem("levitation_cloak", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, Abilities.LEVITATE));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0x5C3A8C, 0x3A2460, 0xE8C43C), Abilities.LEVITATE));
     public static final DeferredItem<GearItem> MASK = ITEMS.registerItem("sense_mask", p ->
-        new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.HEAD, Abilities.HERO_VISION));
+        new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.HEAD, new GearColors(0x343A44, 0x808A96, 0xFFB83C), Abilities.HERO_VISION));
     public static final DeferredItem<GearItem> SIZE_BELT = ITEMS.registerItem("size_belt", p ->
-        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, Abilities.SHRINK, Abilities.GROW));
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x343A44, 0x808A96, 0x96F0FF), Abilities.SHRINK, Abilities.GROW));
+    public static final DeferredItem<GearItem> BRACERS = ITEMS.registerItem("strength_bracer", p ->
+        new GearItem(p.rarity(Rarity.UNCOMMON), GearSlot.Type.WRIST, new GearColors(0xAA783C, 0x5A3A26, 0xFF8C28), Abilities.POWER_PUNCH, Abilities.THUNDERCLAP));
+    public static final DeferredItem<GearItem> GRAVITY_GLOVE = ITEMS.registerItem("gravity_glove", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x46506E, 0x96A0B4, 0xA06EFF), Abilities.TELEKINESIS));
+    public static final DeferredItem<GearItem> TOME = ITEMS.registerItem("spell_tome", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.TOME, new GearColors(0x78323C, 0xD6AA46, 0xBE78FF), Abilities.CAST, Abilities.READ_TOME));
+
+    public static final DeferredBlock<HeroBenchBlock> BENCH = BLOCKS.registerBlock("heros_bench", HeroBenchBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 6));
+    public static final DeferredItem<BlockItem> BENCH_ITEM = ITEMS.registerSimpleBlockItem(BENCH);
+
+    // ---- the bench ----
+    public static final Supplier<RecipeType<BenchRecipe>> BENCH_RECIPE = RECIPE_TYPES.register("hero_bench", () -> RecipeType.simple(HeroVR.id("hero_bench")));
+    public static final Supplier<RecipeSerializer<BenchRecipe>> BENCH_SERIALIZER = RECIPE_SERIALIZERS.register("hero_bench", BenchRecipe.Serializer::new);
+    public static final Supplier<MenuType<BenchMenu>> BENCH_MENU = MENUS.register("hero_bench", () ->
+        new MenuType<>((id, inv) -> new BenchMenu(id, inv, ContainerLevelAccess.NULL), FeatureFlags.VANILLA_SET));
 
     // ---- the rest ----
     public static final Supplier<AttachmentType<Loadout>> LOADOUT = ATTACHMENTS.register("loadout", () ->
@@ -59,6 +97,9 @@ public final class ModContent {
     public static final DeferredHolder<EntityType<?>, EntityType<ShieldEntity>> THROWN_SHIELD = ENTITIES.register("thrown_shield", () ->
         EntityType.Builder.<ShieldEntity>of(ShieldEntity::new, MobCategory.MISC).sized(0.8f, 0.3f)
             .clientTrackingRange(8).updateInterval(1).noSave().build("thrown_shield"));
+    public static final DeferredHolder<EntityType<?>, EntityType<FireBoltEntity>> FIRE_BOLT = ENTITIES.register("fire_bolt", () ->
+        EntityType.Builder.<FireBoltEntity>of(FireBoltEntity::new, MobCategory.MISC).sized(0.4f, 0.4f)
+            .clientTrackingRange(6).updateInterval(5).noSave().build("fire_bolt"));
 
     static {
         TABS.register("gear", () -> CreativeModeTab.builder()
@@ -69,6 +110,10 @@ public final class ModContent {
     }
 
     public static void register(IEventBus bus) {
+        COMPONENTS.register(bus);
+        BLOCKS.register(bus);
+        RECIPE_TYPES.register(bus);
+        RECIPE_SERIALIZERS.register(bus);
         ITEMS.register(bus);
         ATTACHMENTS.register(bus);
         MENUS.register(bus);

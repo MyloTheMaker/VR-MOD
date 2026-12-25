@@ -2,6 +2,19 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 
+## [0.2.0]
+### Added
+- **Hero's Bench** (iron, redstone and a crafting table): makes all the gear, and recolors it. Every gadget has three parts to color, and webs, beams and magic use the glow color.
+- **Magic:** wear a Spell Tome (new Tome slot), pick Cast Spells, then hold the button and draw a pattern in the air. Nine spells: Fire Bolt, Lightning, Ward, Gust, Lift, Quake, Mend, Blink and Slow Time.
+- **Read the tome** with J or from the wheel. Each page draws its pattern for you.
+- **Strength Bracer:** in VR, really punch, slam the ground, or clap for a thunderclap.
+- **Gravity Glove:** grab creatures and items from afar, move them with your hand and flick to throw.
+- **Blocking:** raise your shield arm towards an attack in VR, or hold the throw button on a flat screen.
+### Changed
+- The Ricochet Shield is worn on an arm, so you can see when you have it. It's gone from your arm while it's flying. One on your back from before goes to your inventory.
+- Gear is made at the Hero's Bench, no longer at a crafting table.
+- On a flat screen, right-clicking doors, chests and benches opens them even with powers on.
+
 ## [0.1.1]
 ### Changed
 - In VR, webs no longer spring you towards them. They stick and hold you, and you pull your arm back to launch: a harder pull goes further, and pulling with both arms adds up. Web Zip works the same way. (Config: "Pull your arm to launch" and "Arm pull distance".)

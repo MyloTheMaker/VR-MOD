@@ -77,7 +77,7 @@ final class ModernClientBridge implements VRClientBridge {
     @Override
     public void register() {
         api().addClientRegistrationHandler(e -> e.registerInteractModules(
-            new Module(HandButtons.WRIST_WHEEL, 400), new Module(HandButtons.BACK_GRAB, 450), new Module(HandButtons.POWER, 3000)));
+            new Module(HandButtons.WRIST_WHEEL, 400), new Module(HandButtons.POWER, 3000)));
     }
 
     /** priority: lower goes first; Vivecraft's own block interaction is 1500. */

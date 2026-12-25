@@ -20,12 +20,29 @@ import java.util.List;
 public class GearItem extends Item {
     public final GearSlot.Type type;
     public final List<Ability> abilities;
+    /** The colors it's made in; the Hero's Bench changes them. */
+    public final GearColors look;
 
-    public GearItem(Properties props, GearSlot.Type type, Ability... abilities) {
+    public GearItem(Properties props, GearSlot.Type type, GearColors look, Ability... abilities) {
         super(props.stacksTo(1));
         this.type = type;
+        this.look = look;
         this.abilities = List.of(abilities);
     }
+
+    /** This gadget's colors, or its item's own if nobody changed them. */
+    public static GearColors colors(ItemStack stack) {
+        GearColors c = stack.get(ModContent.COLORS.get());
+        return c != null ? c : stack.getItem() instanceof GearItem g ? g.look : new GearColors(0xFFFFFF, 0xFFFFFF, 0xFFFFFF);
+    }
+
+    /** The glow color of whatever is in a slot (webs, beams and magic use it), or the fallback if it's empty. */
+    public static int glow(Loadout l, GearSlot slot, int fallback) {
+        return l.item(slot) == null ? fallback : colors(l.gear(slot)).glow();
+    }
+
+    /** Can't wear two of these at once. */
+    public boolean onlyOne() { return this == ModContent.SHIELD.get(); }
 
     /** Right-click (or trigger in VR) puts it on; whatever was in the slot comes back to your hand. */
     @Override
@@ -45,6 +62,7 @@ public class GearItem extends Item {
         if (type == GearSlot.Type.WRIST) {
             Side side = dev.herovr.vr.VR.sideOf(p, hand);
             GearSlot mine = GearSlot.wrist(side), other = GearSlot.wrist(side.opposite());
+            if (onlyOne() && l.gear(other).is(this)) return other;
             return !l.gear(mine).isEmpty() && l.gear(other).isEmpty() ? other : mine;
         }
         for (GearSlot s : GearSlot.values()) if (s.type == type) return s;

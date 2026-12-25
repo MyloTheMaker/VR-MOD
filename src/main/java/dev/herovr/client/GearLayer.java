@@ -2,7 +2,6 @@ package dev.herovr.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import dev.herovr.ability.Abilities;
 import dev.herovr.gear.GearItem;
 import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.Loadout;
@@ -31,14 +30,13 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         if (!ownEyes) for (Side side : Side.values()) {
             pose.pushPose();
             model.translateToHand(side.arm(), pose);
-            GearRender.onArm(l, side, pose, buffers, light, 1f);
+            GearRender.onArm(l, side, pose, buffers, light, 1f, false);
             pose.popPose();
         }
         for (GearSlot slot : GearSlot.values()) {
             ItemStack stack = l.gear(slot);
             if (slot.side != null || !(stack.getItem() instanceof GearItem)) continue;
             if (slot == GearSlot.HEAD && ownEyes) continue;
-            if (slot == GearSlot.BACK && l.isOn(Abilities.SHIELD_THROW)) continue;
             pose.pushPose();
             switch (slot.type) {
                 case HEAD -> {
@@ -48,6 +46,11 @@ public class GearLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                 case BELT -> {
                     model.body.translateAndRotate(pose);
                     pose.translate(0, 11 / 16f, 0);
+                }
+                case TOME -> { // on the back of the hip
+                    model.body.translateAndRotate(pose);
+                    pose.translate(1.8f / 16f, 10.5f / 16f, 3.4f / 16f);
+                    pose.mulPose(Axis.ZP.rotationDegrees(12));
                 }
                 default -> {
                     model.body.translateAndRotate(pose);

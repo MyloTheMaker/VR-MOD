@@ -1,10 +1,13 @@
 package dev.herovr.client.wheel;
 
 import dev.herovr.HeroVR;
+import dev.herovr.ability.Abilities;
 import dev.herovr.ability.Ability;
+import dev.herovr.client.magic.TomeScreen;
 import dev.herovr.gear.Loadout;
 import dev.herovr.gear.Side;
 import dev.herovr.net.Net;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -52,6 +55,10 @@ public record WheelEntry(@Nullable Ability ability) {
         Loadout l = Loadout.of(p);
         if (ability == null) {
             PacketDistributor.sendToServer(new Net.Action(l.powers() ? 2 : 1));
+        } else if (ability == Abilities.READ_TOME) {
+            // after the wheel itself has closed
+            Minecraft mc = Minecraft.getInstance();
+            mc.tell(() -> mc.setScreen(new TomeScreen()));
         } else if (!ability.handed) {
             Side s = l.provides(ability, Side.RIGHT) ? Side.RIGHT : Side.LEFT;
             PacketDistributor.sendToServer(new Net.Use(ability.id, s, true, p.getEyePosition(), Vec3.directionFromRotation(p.getXRot(), p.getYRot())));

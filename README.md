@@ -11,21 +11,33 @@ server and the players' games.
 | Put gear on | use the item | use the item, or **G** for the gear screen |
 | Fire a wrist | that hand's trigger or grip, hand empty | **left / right mouse** with an empty main hand, or **V / B** any time |
 | Ability wheel | touch your other wrist, squeeze, move to an icon, let go | hold **R**; let go = both wrists, click = that side |
+| Read the spell tome | on the wheel | **J**, or on the wheel |
 | Powers on/off | on the wheel | **N**, or on the wheel |
 | Normal click | turn powers off, or hold something | sneak + click |
 
 - **Swinging:** hold to swing, let go at the front of the arc to fling, sneak to reel in. A quick tap zips on a flat screen.
 - **Swinging in VR:** a web only sticks and holds you. Pull your arm back to launch yourself along it; a harder pull goes further. Web Zip works the same way, but takes you all the way there. Both the pull distance and going back to automatic webs are in the config.
 - **Repulsor launch:** a blast aimed down, behind you or to the side throws you the other way. Charge it for more, or fire both at once.
-- **Shield in VR:** reach over your shoulder, squeeze to grab it, throw, let go.
+- **Shield:** it's on your arm while you have it. Hold, throw, let go. In VR, raise that arm towards an attack to block; on a flat screen, hold the throw button.
+- **Magic:** wear a Spell Tome and pick Cast Spells for a hand. Hold the button, draw the pattern, let go. Your hand buzzes and the trail turns white once it looks like a spell. On a flat screen, hold the button and draw by looking around.
+- **Strength Bracer in VR:** no buttons. Punch, slam the ground with your fist, or clap.
+- **Gravity Glove:** hold to grab, reach out or pull in to change the distance, flick and let go to throw.
 - Doors, chests and creatures you reach into still work in VR with powers on.
 - Swinging turns you with the curve. If that's uncomfortable in VR, set "Turn with swings (VR)" to 0 in Mods > HeroVR > Config.
+
+## The Hero's Bench
+
+Make it on a crafting table: iron, redstone, iron / iron, crafting table, iron / iron, nothing, iron. It makes all the gear from
+what's in your inventory, and recolors the three parts of anything you put in its slot.
 
 ## Adding a gadget
 
 1. **Ability:** make a class that extends `Ability` and register it in `ability/Abilities.java`. Override `start`, `hold`, `release` or `toggled`. If it moves the player, give it a client half in `client/ClientAbilities.java`.
-2. **Item:** one line in `gear/ModContent.java`: `new GearItem(props, GearSlot.Type.WRIST, Abilities.MY_ABILITY)`.
-3. **Looks:** `textures/ability/<ability>.png` (wheel icon), `models/item/<item>.json` (inventory) and `models/worn/<item>.json` (on the body), plus names in `lang/en_us.json`.
+2. **Item:** one line in `gear/ModContent.java`: `new GearItem(props, GearSlot.Type.WRIST, new GearColors(main, trim, glow), Abilities.MY_ABILITY)`.
+3. **Looks:** `textures/ability/<ability>.png` (wheel icon), `models/item/<item>.json` (inventory) and `models/worn/<item>.json` (on the body), plus names in `lang/en_us.json`. Parts with tint 1, 2 and 3 get the item's colors; `tools/gen_assets.py` shows how.
+4. **Recipe:** a file in `data/herovr/recipe/bench/`, type `herovr:hero_bench`.
+
+A new **spell** is one line in `magic/Spells.java` (its pattern, cooldown and effect) plus its name and description. The tome draws its page by itself.
 
 The slots, wheel, saving, syncing, HUD and VR buttons pick it up by themselves. A new slot is one line at the end of
 `gear/GearSlot.java`, plus a place on the gear screen in `GearMenu`.

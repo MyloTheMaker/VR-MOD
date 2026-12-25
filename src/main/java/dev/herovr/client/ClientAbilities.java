@@ -2,6 +2,7 @@ package dev.herovr.client;
 
 import dev.herovr.ability.Abilities;
 import dev.herovr.ability.Ability;
+import dev.herovr.client.magic.Drawing;
 import dev.herovr.client.swing.Swing;
 import dev.herovr.gear.Side;
 import net.minecraft.client.player.LocalPlayer;
@@ -23,6 +24,11 @@ public final class ClientAbilities {
         register(Abilities.WEB_ZIP, new ClientAbility() {
             @Override public void press(LocalPlayer p, Side side, Ability a) { Swing.zip(p, side); }
             @Override public void release(LocalPlayer p, Side side, Ability a) { Swing.letGo(p, side); }
+        });
+        register(Abilities.CAST, new ClientAbility() {
+            @Override public void press(LocalPlayer p, Side side, Ability a) { Drawing.start(p, side); }
+            @Override public void tick(LocalPlayer p, Side side, Ability a) { Drawing.tick(p, side); }
+            @Override public void release(LocalPlayer p, Side side, Ability a) { Drawing.finish(p, side); }
         });
         register(Abilities.REPULSOR_THRUST, new ClientAbility() {
             @Override public void tick(LocalPlayer p, Side side, Ability a) { Flight.thrust(p, side); }

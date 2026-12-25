@@ -6,11 +6,19 @@ import dev.herovr.ability.Abilities;
 import dev.herovr.ability.Ability;
 import dev.herovr.ability.PowerServer;
 import dev.herovr.ability.Recoil;
+import dev.herovr.ability.ShieldBlock;
+import dev.herovr.ability.StrengthAbilities;
+import dev.herovr.bench.BenchMenu;
+import dev.herovr.bench.BenchRecipe;
 import dev.herovr.entity.ShieldEntity;
+import dev.herovr.gear.GearColors;
+import dev.herovr.gear.GearItem;
 import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.Loadout;
 import dev.herovr.gear.ModContent;
 import dev.herovr.gear.Side;
+import dev.herovr.magic.Spell;
+import dev.herovr.magic.Spells;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -135,7 +143,7 @@ public final class HeroTests {
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void shieldHitsAndComesBack(GameTestHelper h) {
         ServerPlayer p = player(h);
-        wear(p, GearSlot.BACK, ModContent.SHIELD.toStack());
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.SHIELD.toStack());
         LivingEntity z = target(h, p, 8);
         press(p, Side.RIGHT, Abilities.SHIELD_THROW, true);
         press(p, Side.RIGHT, Abilities.SHIELD_THROW, false);
@@ -160,6 +168,106 @@ public final class HeroTests {
         wear(p, GearSlot.BELT, ItemStack.EMPTY);
         for (int i = 0; i < 40; i++) PowerServer.tick(p);
         h.assertTrue(Math.abs(p.getScale() - 1f) < 0.01f, "should be normal again, is " + p.getScale());
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void shieldLeavesTheBackSlot(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        p.setData(ModContent.LOADOUT, Loadout.EMPTY.withGear(GearSlot.BACK, ModContent.SHIELD.toStack())); // a 0.1 save
+        Loadout.fixSlots(p);
+        h.assertTrue(Loadout.of(p).gear(GearSlot.BACK).isEmpty() && p.getInventory().contains(ModContent.SHIELD.toStack()), "should be back in the inventory");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void armShieldBlocksFromTheFront(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.LEFT_WRIST, ModContent.SHIELD.toStack());
+        var ahead = p.damageSources().mobAttack(target(h, p, 3));
+        h.assertFalse(ShieldBlock.blocks(p, ahead), "not without raising it");
+        press(p, Side.LEFT, Abilities.SHIELD_THROW, true);
+        h.assertTrue(ShieldBlock.blocks(p, ahead), "should block from the front");
+        h.assertFalse(ShieldBlock.blocks(p, p.damageSources().mobAttack(target(h, p, -2))), "but not from behind");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void benchMakesAndPaints(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        var all = BenchRecipe.all(h.getLevel());
+        long gear = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(i -> i instanceof GearItem).count();
+        h.assertTrue(all.size() >= gear, "every gadget should be makeable, only found " + all.size() + " recipes for " + gear);
+        BenchMenu m = new BenchMenu(1, p.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.NULL);
+        h.assertFalse(m.clickMenuButton(p, 0), "can't make things from nothing");
+        for (var s : all.get(0).value().cost()) p.getInventory().add(s.getItems()[0].copyWithCount(s.count()));
+        h.assertTrue(m.clickMenuButton(p, 0), "should make it");
+        h.assertTrue(p.getInventory().contains(all.get(0).value().result()), "and hand it over");
+        h.assertFalse(m.clickMenuButton(p, 0), "and take the materials");
+        ItemStack web = ModContent.WEB_SHOOTER.toStack();
+        m.getSlot(0).set(web);
+        h.assertTrue(m.clickMenuButton(p, BenchMenu.PAINT + 200 + 12), "should paint the webbing");
+        h.assertTrue(GearItem.colors(web).glow() == GearColors.palette(12) && GearItem.colors(web).main() == ModContent.WEB_SHOOTER.get().look.main(), "only that part changes");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void everySpellHasItsOwnPattern(GameTestHelper h) {
+        for (Spell s : Spells.all()) h.assertTrue(Spells.recognize(s.pattern().shape) == s, s.id() + " isn't recognized from its own page");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void spellsNeedTheTomeAndTime(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        p.setHealth(4);
+        var mend = HeroVR.id("mend");
+        Spells.cast(p, mend, Side.RIGHT, p.getEyePosition(), AHEAD);
+        h.assertTrue(p.getHealth() == 4, "no tome, no magic");
+        wear(p, GearSlot.TOME, ModContent.TOME.toStack());
+        Spells.cast(p, mend, Side.RIGHT, p.getEyePosition(), AHEAD);
+        h.assertTrue(p.getHealth() == 10, "should heal 3 hearts");
+        Spells.cast(p, mend, Side.RIGHT, p.getEyePosition(), AHEAD);
+        h.assertTrue(p.getHealth() == 10, "not again right away");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void fireBoltHits(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.TOME, ModContent.TOME.toStack());
+        LivingEntity z = target(h, p, 8);
+        Spells.cast(p, HeroVR.id("fire_bolt"), Side.LEFT, p.getEyePosition(), AHEAD);
+        h.succeedWhen(() -> h.assertTrue(z.getHealth() < z.getMaxHealth() - 4, "should burn"));
+    }
+
+    @GameTest(template = "empty")
+    public static void bracersPunch(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        LivingEntity z = target(h, p, 1.6);
+        Vec3 fist = p.getEyePosition().add(0, -0.3, 0.5);
+        StrengthAbilities.gesture(p, 0, Side.RIGHT, fist, AHEAD, 1);
+        h.assertTrue(z.getHealth() == z.getMaxHealth(), "not without bracers");
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.BRACERS.toStack());
+        StrengthAbilities.gesture(p, 0, Side.RIGHT, fist, AHEAD, 1);
+        h.assertTrue(z.getHealth() < z.getMaxHealth() - 6 && z.getDeltaMovement().z > 1, "should hurt and send it flying");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void gravityGloveCarriesAndThrows(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.GRAVITY_GLOVE.toStack());
+        LivingEntity z = target(h, p, 6);
+        press(p, Side.RIGHT, Abilities.TELEKINESIS, true);
+        Vec3 up = new Vec3(0, 0.6, 0.8);
+        for (int i = 0; i < 6; i++) {
+            PowerServer.track(p, Side.RIGHT, p.getEyePosition(), new Vec3(0, 0.1 * i, 1).normalize());
+            PowerServer.tick(p);
+        }
+        h.assertTrue(z.getDeltaMovement().y > 0.2, "should follow the hand up");
+        PowerServer.use(p, Abilities.TELEKINESIS.id, Side.RIGHT, false, p.getEyePosition(), up);
+        h.assertTrue(z.getDeltaMovement().length() > 0.3, "and be thrown");
         h.succeed();
     }
 }

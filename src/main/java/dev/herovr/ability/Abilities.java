@@ -23,8 +23,17 @@ public final class Abilities {
     // repulsor gauntlets
     public static final Ability REPULSOR_BLAST = register(new RepulsorAbilities.Blast());
     public static final Ability REPULSOR_THRUST = register(new RepulsorAbilities.Thrust());
-    // back
     public static final Ability SHIELD_THROW = register(new ShieldAbility());
+    // strength bracers and gravity glove
+    public static final Ability POWER_PUNCH = register(new StrengthAbilities.Punch());
+    public static final Ability THUNDERCLAP = register(new StrengthAbilities.Clap());
+    public static final Ability TELEKINESIS = register(new TelekinesisAbility());
+    // spell tome: the drawing is in client/magic, the spells are in magic/Spells. Reading only opens a screen.
+    public static final Ability CAST = register(new Ability(HeroVR.id("cast"), Ability.Kind.HOLD, 0));
+    public static final Ability READ_TOME = register(new Ability(HeroVR.id("read_tome"), Ability.Kind.TOGGLE, 0) {
+        @Override public boolean canToggle(net.minecraft.server.level.ServerPlayer p, boolean on) { return false; }
+    });
+    // back
     public static final Ability LEVITATE = register(new BodyAbilities.Levitate());
     // head
     public static final Ability HERO_VISION = register(new BodyAbilities.HeroVision());

@@ -1,6 +1,9 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "herovr:item/ricochet_shield"
+    "layer0": "herovr:item/ricochet_shield",
+    "layer1": "herovr:item/ricochet_shield_1",
+    "layer2": "herovr:item/ricochet_shield_2",
+    "layer3": "herovr:item/ricochet_shield_3"
   }
 }

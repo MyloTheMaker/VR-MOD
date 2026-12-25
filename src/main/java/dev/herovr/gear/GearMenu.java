@@ -22,7 +22,10 @@ public class GearMenu extends AbstractContainerMenu {
             box.addListener(c -> save(sp, c));
         }
         for (GearSlot s : GearSlot.values()) addSlot(new Slot(box, s.ordinal(), x(s), y(s)) {
-            @Override public boolean mayPlace(ItemStack stack) { return stack.getItem() instanceof GearItem g && g.type == s.type; }
+            @Override public boolean mayPlace(ItemStack stack) {
+                if (!(stack.getItem() instanceof GearItem g) || g.type != s.type) return false;
+                return s.side == null || !g.onlyOne() || !box.getItem(GearSlot.wrist(s.side.opposite()).ordinal()).is(g);
+            }
             @Override public int getMaxStackSize() { return 1; }
         });
         for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 96 + r * 18));
@@ -31,11 +34,11 @@ public class GearMenu extends AbstractContainerMenu {
 
     // left and right wrists sit on their own sides; the back goes above the right wrist
     public static int x(GearSlot s) {
-        return switch (s) { case LEFT_WRIST -> 44; case RIGHT_WRIST -> 116; case BACK -> 116; default -> 80; };
+        return switch (s) { case LEFT_WRIST -> 44; case RIGHT_WRIST -> 116; case BACK -> 116; case TOME -> 44; default -> 80; };
     }
 
     public static int y(GearSlot s) {
-        return switch (s) { case HEAD -> 20; case BACK -> 20; case BELT -> 60; case LEFT_WRIST, RIGHT_WRIST -> 50; };
+        return switch (s) { case HEAD -> 20; case BACK, TOME -> 20; case BELT -> 60; case LEFT_WRIST, RIGHT_WRIST -> 50; };
     }
 
     private static void save(ServerPlayer p, Container c) {

@@ -10,6 +10,14 @@ import dev.herovr.vr.Aim;
 import dev.herovr.vr.VR;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -47,8 +55,18 @@ public final class PowerInput {
         LocalPlayer p = Minecraft.getInstance().player;
         if (p == null || !HeroConfig.MOUSE_POWERS.get() || VRClient.standing()) return false;
         if (MOUSE[side.ordinal()]) return true;
+        if (side == Side.RIGHT && atUsableBlock(p)) return false;
         Loadout l = Loadout.of(p);
         return l.powers() && l.selected(side) != null && p.getMainHandItem().isEmpty() && !p.isShiftKeyDown() && !p.isSpectator();
+    }
+
+    /** Doors, chests, benches and the like still open with a normal click. */
+    private static boolean atUsableBlock(LocalPlayer p) {
+        if (!(Minecraft.getInstance().hitResult instanceof BlockHitResult h) || h.getType() != HitResult.Type.BLOCK) return false;
+        var s = p.level().getBlockState(h.getBlockPos());
+        var b = s.getBlock();
+        return s.getMenuProvider(p.level(), h.getBlockPos()) != null || b instanceof DoorBlock || b instanceof TrapDoorBlock
+            || b instanceof FenceGateBlock || b instanceof ButtonBlock || b instanceof LeverBlock || b instanceof BedBlock;
     }
 
     static void clicked(Side side) { CLICKED[side.ordinal()] = true; }
@@ -81,7 +99,13 @@ public final class PowerInput {
                 ClientAbilities.of(want).press(p, side, want);
             }
             WAS[i] = down;
-            if (now != null) ClientAbilities.of(now).tick(p, side, now);
+            if (now != null) {
+                ClientAbilities.of(now).tick(p, side, now);
+                if (now.tracked()) {
+                    Aim a = aim(p, side);
+                    PacketDistributor.sendToServer(new Net.Track(side, a.pos(), a.dir()));
+                }
+            }
         }
     }
 

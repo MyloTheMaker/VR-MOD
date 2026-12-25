@@ -3,9 +3,11 @@ package dev.herovr.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.herovr.ability.Abilities;
+import dev.herovr.gear.GearColors;
 import dev.herovr.gear.GearItem;
 import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.Loadout;
+import dev.herovr.gear.ModContent;
 import dev.herovr.gear.Side;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -21,6 +23,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RenderArmEvent;
 
 /**
@@ -38,6 +41,12 @@ public final class GearRender {
         for (Item i : BuiltInRegistries.ITEM) if (i instanceof GearItem) e.register(worn(i));
     }
 
+    /** Tint 1, 2 and 3 in a gear model are its main, trim and glow colors; anything else keeps its texture's. */
+    static void tints(RegisterColorHandlersEvent.Item e) {
+        for (Item i : BuiltInRegistries.ITEM) if (i instanceof GearItem)
+            e.register((stack, tint) -> tint < 1 || tint > GearColors.PARTS ? -1 : 0xFF000000 | GearItem.colors(stack).get(tint - 1), i);
+    }
+
     public static void draw(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) {
         Minecraft mc = Minecraft.getInstance();
         mc.getItemRenderer().render(stack, ItemDisplayContext.NONE, false, pose, buffers, light, OverlayTexture.NO_OVERLAY,
@@ -45,27 +54,19 @@ public final class GearRender {
     }
 
     /** pose: at the shoulder with +Y down the arm, as in the player model. */
-    static void onArm(Loadout l, Side side, PoseStack pose, MultiBufferSource buffers, int light, float center) {
+    static void onArm(Loadout l, Side side, PoseStack pose, MultiBufferSource buffers, int light, float center, boolean onTop) {
         ItemStack stack = l.gear(GearSlot.wrist(side));
+        boolean shield = stack.is(ModContent.SHIELD.get());
+        if (shield && l.isOn(Abilities.SHIELD_THROW)) return; // it's flying around somewhere
         if (stack.getItem() instanceof GearItem) {
             pose.pushPose();
             pose.translate((side == Side.RIGHT ? -center : center) / 16f, 7.5f / 16f, 0);
             pose.mulPose(Axis.ZP.rotationDegrees(180));
+            // on the back of a real hand, where you can see it; on the outside of the arm for everyone else
+            if (shield && !onTop) pose.mulPose(Axis.YP.rotationDegrees(side == Side.RIGHT ? -90 : 90));
             draw(stack, pose, buffers, light);
             pose.popPose();
         }
-    }
-
-    /** The shield, held by its rim in a hand that's about to throw it. */
-    static void shieldInHand(Loadout l, Side side, PoseStack pose, MultiBufferSource buffers, int light) {
-        if (PowerInput.active(side) != Abilities.SHIELD_THROW || l.isOn(Abilities.SHIELD_THROW)) return;
-        pose.pushPose();
-        pose.translate((side == Side.RIGHT ? -5 : 5) / 16f, 9 / 16f, 0);
-        pose.mulPose(Axis.YP.rotationDegrees(side == Side.RIGHT ? -90 : 90));
-        pose.mulPose(Axis.ZP.rotationDegrees(180));
-        pose.translate(0, 6 / 16f, 0); // the worn shield hangs below its anchor
-        draw(l.gear(GearSlot.BACK), pose, buffers, light);
-        pose.popPose();
     }
 
     private static float center(AbstractClientPlayer p) { return p.getSkin().model() == PlayerSkin.Model.SLIM ? 0.5f : 1f; }
@@ -79,8 +80,7 @@ public final class GearRender {
         // where the player model keeps that arm
         pose.translate((side == Side.RIGHT ? -5 : 5) / 16f, 2 / 16f, 0);
         pose.mulPose(Axis.ZP.rotation(side == Side.RIGHT ? 0.1f : -0.1f));
-        onArm(l, side, pose, e.getMultiBufferSource(), e.getPackedLight(), center(e.getPlayer()));
-        shieldInHand(l, side, pose, e.getMultiBufferSource(), e.getPackedLight());
+        onArm(l, side, pose, e.getMultiBufferSource(), e.getPackedLight(), center(e.getPlayer()), false);
         pose.popPose();
     }
 
@@ -100,8 +100,7 @@ public final class GearRender {
             pose.mulPose(Axis.XP.rotationDegrees(-90));
             pose.mulPose(Axis.YP.rotationDegrees(180));
             pose.translate(-5 * out / 16f, 2 / 16f, 0);
-            onArm(l, side, pose, buffers, light, c);
-            shieldInHand(l, side, pose, buffers, light);
+            onArm(l, side, pose, buffers, light, c, true);
             pose.popPose();
         }
     }

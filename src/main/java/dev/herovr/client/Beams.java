@@ -3,6 +3,9 @@ package dev.herovr.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.herovr.client.swing.Swing;
+import dev.herovr.gear.GearItem;
+import dev.herovr.gear.GearSlot;
+import dev.herovr.gear.Loadout;
 import dev.herovr.gear.Side;
 import dev.herovr.vr.Aim;
 import dev.herovr.vr.VR;
@@ -22,7 +25,7 @@ import java.util.List;
 public final class Beams {
     private Beams() {}
 
-    private static final int WEB = 0xF0F5F5FA;
+    private static final int WEB = 0xF5F5FA;
 
     private static final class Flash {
         final Vec3 from, to; final int color; final float width; final int life; int age;
@@ -45,9 +48,10 @@ public final class Beams {
         for (Player p : mc.level.players()) for (Side side : Side.values()) {
             List<Vec3> pts = BodyMotion.line(p, side);
             if (pts == null) continue;
+            int web = 0xF0000000 | GearItem.glow(Loadout.of(p), GearSlot.wrist(side), WEB);
             float age = p == mc.player ? Swing.LINES[side.ordinal()].age + partial : 20;
-            strand(vc, m, cam, wrist(mc, p, side, camera, partial), pts.get(pts.size() - 1), age);
-            for (int i = pts.size() - 1; i > 0; i--) strand(vc, m, cam, pts.get(i), pts.get(i - 1), 99);
+            strand(vc, m, cam, wrist(mc, p, side, camera, partial), pts.get(pts.size() - 1), age, web);
+            for (int i = pts.size() - 1; i > 0; i--) strand(vc, m, cam, pts.get(i), pts.get(i - 1), 99, web);
         }
         for (Flash f : FLASHES) {
             float left = 1 - (f.age + partial) / f.life;
@@ -82,16 +86,20 @@ public final class Beams {
     }
 
     /** A web line: shoots out over 3 ticks, slack until it catches. */
-    private static void strand(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 a, Vec3 b, float age) {
+    private static void strand(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 a, Vec3 b, float age, int color) {
         float out = Mth.clamp(age / 3f, 0, 1);
         Vec3 end = a.lerp(b, out), prev = a;
         int n = 14;
         for (int i = 1; i <= n; i++) {
             double t = i / (double) n;
             Vec3 cur = a.lerp(end, t).add(0, -Math.sin(t * Math.PI) * (1 - out) * 0.6, 0);
-            ribbon(vc, m, cam, prev, cur, 0.03f, WEB);
+            ribbon(vc, m, cam, prev, cur, 0.03f, color);
             prev = cur;
         }
+    }
+
+    public static void ribbon(MultiBufferSource buffers, PoseStack pose, Camera camera, Vec3 a, Vec3 b, float width, int color) {
+        ribbon(buffers.getBuffer(RenderType.debugQuads()), pose.last().pose(), camera.getPosition(), a, b, width, color);
     }
 
     private static void ribbon(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 a, Vec3 b, float width, int color) {

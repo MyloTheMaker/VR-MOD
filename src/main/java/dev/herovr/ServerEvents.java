@@ -3,12 +3,15 @@ package dev.herovr;
 import dev.herovr.ability.Ability;
 import dev.herovr.ability.Abilities;
 import dev.herovr.ability.PowerServer;
+import dev.herovr.ability.ShieldBlock;
 import dev.herovr.gear.DangerSense;
 import dev.herovr.gear.Loadout;
 import dev.herovr.gear.ModContent;
+import dev.herovr.magic.Spells;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -20,6 +23,7 @@ public final class ServerEvents {
         if (!(e.getEntity() instanceof ServerPlayer p) || !p.isAlive()) return;
         PowerServer.tick(p);
         DangerSense.tick(p);
+        Spells.tick(p);
     }
 
     @SubscribeEvent
@@ -27,9 +31,16 @@ public final class ServerEvents {
         if (e.getEntity() instanceof ServerPlayer p && (PowerServer.cushioned(p) || Loadout.of(p).wears(ModContent.CLOAK.get()))) e.setCanceled(true);
     }
 
+    /** The arm shield: hold it up towards whatever is hitting you. */
+    @SubscribeEvent
+    public static void hurt(LivingIncomingDamageEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p && ShieldBlock.blocks(p, e.getSource())) e.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        Loadout.fixSlots(p);
         Loadout l = Loadout.of(p), clean = l;
         // things that were mid-flight when they left
         for (var id : l.on()) {
@@ -44,6 +55,7 @@ public final class ServerEvents {
         if (e.getEntity() instanceof ServerPlayer p) {
             PowerServer.forget(p);
             DangerSense.forget(p);
+            Spells.forget(p);
         }
     }
 }

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/spell_tome",
+    "layer1": "herovr:item/spell_tome_1",
+    "layer2": "herovr:item/spell_tome_2",
+    "layer3": "herovr:item/spell_tome_3"
+  }
+}

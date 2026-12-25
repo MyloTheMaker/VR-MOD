@@ -1,9 +1,12 @@
 package dev.herovr.client;
 
 import dev.herovr.HeroVR;
+import dev.herovr.client.magic.Drawing;
+import dev.herovr.client.magic.TomeScreen;
 import dev.herovr.client.swing.Swing;
 import dev.herovr.client.wheel.VrWheel;
 import dev.herovr.client.wheel.WheelScreen;
+import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.Loadout;
 import dev.herovr.gear.ModContent;
 import dev.herovr.gear.Side;
@@ -45,16 +48,22 @@ public final class HeroVRClient {
             switch (p) {
                 case Net.Line l -> Swing.receive(l);
                 case Net.Beam b -> Beams.add(b.from(), b.to(), b.color(), b.width(), b.life());
+                case Net.Buzz b -> { for (Side s : Side.values()) if (b.hands() == 2 || b.hands() == s.ordinal()) VRClient.rumble(s, b.seconds(), b.strength()); }
                 case Net.Danger d -> Hud.danger(d.at());
                 default -> {}
             }
         };
         bus.addListener(Keys::register);
         bus.addListener(GearRender::models);
-        bus.addListener((RegisterMenuScreensEvent e) -> e.register(ModContent.GEAR_MENU.get(), GearScreen::new));
+        bus.addListener(GearRender::tints);
+        bus.addListener((RegisterMenuScreensEvent e) -> {
+            e.register(ModContent.GEAR_MENU.get(), GearScreen::new);
+            e.register(ModContent.BENCH_MENU.get(), BenchScreen::new);
+        });
         bus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(HeroVR.id("hud"), Hud::render));
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModContent.WEB_SHOT.get(), ThrownItemRenderer::new);
+            e.registerEntityRenderer(ModContent.FIRE_BOLT.get(), c -> new ThrownItemRenderer<>(c, 1.2f, true));
             e.registerEntityRenderer(ModContent.THROWN_SHIELD.get(), ShieldRenderer::new);
         });
         bus.addListener((EntityRenderersEvent.AddLayers e) -> {
@@ -81,6 +90,7 @@ public final class HeroVRClient {
         Swing.clear();
         BodyMotion.clear();
         Beams.clear();
+        Drawing.clear();
         Hud.clear();
         VrWheel.close(false);
     }
@@ -96,12 +106,17 @@ public final class HeroVRClient {
         Swing.tick(mc.player);
         Flight.tick(mc.player);
         BodyMotion.tick(mc);
+        Gestures.tick(mc.player);
         Beams.tick();
         Hud.tick();
     }
 
     private static void keys(Minecraft mc) {
         while (Keys.GEAR.consumeClick()) PacketDistributor.sendToServer(new Net.Action(0));
+        while (Keys.TOME.consumeClick()) {
+            if (Loadout.of(mc.player).item(GearSlot.TOME) != null || mc.player.isHolding(ModContent.TOME.get())) mc.setScreen(new TomeScreen());
+            else mc.player.displayClientMessage(Component.translatable("message.herovr.no_tome"), true);
+        }
         while (Keys.POWERS.consumeClick()) {
             boolean on = !Loadout.of(mc.player).powers();
             PacketDistributor.sendToServer(new Net.Action(on ? 1 : 2));
@@ -134,6 +149,7 @@ public final class HeroVRClient {
         float partial = e.getPartialTick().getGameTimeDeltaPartialTick(false);
         if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             Beams.render(e.getPoseStack(), buffers, e.getCamera(), partial);
+            Drawing.render(e.getPoseStack(), buffers, e.getCamera(), mc.player, partial);
             GearRender.vrHands(mc.player, e.getPoseStack(), buffers);
             buffers.endBatch();
         } else if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {

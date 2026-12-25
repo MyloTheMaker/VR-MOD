@@ -1,6 +1,9 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "herovr:item/levitation_cloak"
+    "layer0": "herovr:item/levitation_cloak",
+    "layer1": "herovr:item/levitation_cloak_1",
+    "layer2": "herovr:item/levitation_cloak_2",
+    "layer3": "herovr:item/levitation_cloak_3"
   }
 }

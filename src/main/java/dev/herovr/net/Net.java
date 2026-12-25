@@ -4,9 +4,11 @@ import dev.herovr.HeroVR;
 import dev.herovr.ability.Ability;
 import dev.herovr.ability.Abilities;
 import dev.herovr.ability.PowerServer;
+import dev.herovr.ability.StrengthAbilities;
 import dev.herovr.gear.GearMenu;
 import dev.herovr.gear.Loadout;
 import dev.herovr.gear.Side;
+import dev.herovr.magic.Spells;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -82,11 +84,42 @@ public final class Net {
         @Override public Type<Danger> type() { return TYPE; }
     }
 
+    /** Where a held power's hand is, every tick (only for powers that ask for it). */
+    public record Track(Side side, Vec3 pos, Vec3 dir) implements CustomPacketPayload {
+        public static final Type<Track> TYPE = Net.type("track");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Track> CODEC = StreamCodec.composite(SIDE, Track::side, VEC, Track::pos, VEC, Track::dir, Track::new);
+        @Override public Type<Track> type() { return TYPE; }
+    }
+
+    /** A spell's pattern was drawn. */
+    public record Cast(ResourceLocation spell, Side side, Vec3 pos, Vec3 dir) implements CustomPacketPayload {
+        public static final Type<Cast> TYPE = Net.type("cast");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Cast> CODEC = StreamCodec.composite(
+            ResourceLocation.STREAM_CODEC, Cast::spell, SIDE, Cast::side, VEC, Cast::pos, VEC, Cast::dir, Cast::new);
+        @Override public Type<Cast> type() { return TYPE; }
+    }
+
+    /** A real punch (0), ground slam (1) or clap (2) in VR, with how hard it was (0 to 1). */
+    public record Gesture(int kind, Side side, Vec3 pos, Vec3 dir, float strength) implements CustomPacketPayload {
+        public static final Type<Gesture> TYPE = Net.type("gesture");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Gesture> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Gesture::kind, SIDE, Gesture::side, VEC, Gesture::pos, VEC, Gesture::dir, ByteBufCodecs.FLOAT, Gesture::strength, Gesture::new);
+        @Override public Type<Gesture> type() { return TYPE; }
+    }
+
+    /** Rumble a hand (0 left, 1 right, 2 both). */
+    public record Buzz(int hands, float seconds, float strength) implements CustomPacketPayload {
+        public static final Type<Buzz> TYPE = Net.type("buzz");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Buzz> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Buzz::hands, ByteBufCodecs.FLOAT, Buzz::seconds, ByteBufCodecs.FLOAT, Buzz::strength, Buzz::new);
+        @Override public Type<Buzz> type() { return TYPE; }
+    }
+
     /** Set by the client half. */
     public static Consumer<CustomPacketPayload> toClient = p -> {};
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("1");
+        var r = e.registrar("2");
         r.playToServer(Use.TYPE, Use.CODEC, Net::onUse);
         r.playToServer(Select.TYPE, Select.CODEC, Net::onSelect);
         r.playToServer(Action.TYPE, Action.CODEC, Net::onAction);
@@ -94,6 +127,10 @@ public final class Net {
             if (c.player() instanceof ServerPlayer sp) onLine(p, sp); else toClient.accept(p);
         });
         r.playToClient(Beam.TYPE, Beam.CODEC, (p, c) -> toClient.accept(p));
+        r.playToServer(Track.TYPE, Track.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) PowerServer.track(sp, p.side, p.pos, p.dir); });
+        r.playToServer(Cast.TYPE, Cast.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) Spells.cast(sp, p.spell, p.side, p.pos, p.dir); });
+        r.playToServer(Gesture.TYPE, Gesture.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) StrengthAbilities.gesture(sp, p.kind, p.side, p.pos, p.dir, p.strength); });
+        r.playToClient(Buzz.TYPE, Buzz.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Danger.TYPE, Danger.CODEC, (p, c) -> toClient.accept(p));
     }
 
@@ -128,6 +165,10 @@ public final class Net {
 
     public static void beam(ServerPlayer from, Vec3 a, Vec3 b, int color, float width, int life) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(from, new Beam(a, b, color, width, life));
+    }
+
+    public static void buzz(ServerPlayer to, int hands, float seconds, float strength) {
+        PacketDistributor.sendToPlayer(to, new Buzz(hands, seconds, strength));
     }
 
     public static void danger(ServerPlayer to, Vec3 at) { PacketDistributor.sendToPlayer(to, new Danger(at)); }

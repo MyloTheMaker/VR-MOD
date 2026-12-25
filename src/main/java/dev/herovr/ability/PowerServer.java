@@ -22,6 +22,8 @@ public final class PowerServer {
         final long[] since = new long[2];
         final boolean[] line = new boolean[2];
         final Map<ResourceLocation, Long> ready = new HashMap<>();
+        final Aim[] aim = new Aim[2];
+        final long[] aimAt = new long[2];
         long safeUntil;
     }
 
@@ -59,6 +61,37 @@ public final class PowerServer {
         a.start(p, side, aim);
     }
 
+    /** Where a held power's hand is now, from the player themselves (so it works without Vivecraft on the server). */
+    public static void track(ServerPlayer p, Side side, Vec3 pos, Vec3 dir) {
+        State s = state(p);
+        if (s.held[side.ordinal()] == null) return;
+        s.aim[side.ordinal()] = checked(p, pos, dir);
+        s.aimAt[side.ordinal()] = p.level().getGameTime();
+    }
+
+    public static Aim aim(ServerPlayer p, Side side) {
+        State s = state(p);
+        Aim a = s.aim[side.ordinal()];
+        return a != null && p.level().getGameTime() - s.aimAt[side.ordinal()] < 5 ? a : dev.herovr.vr.VR.aim(p, side);
+    }
+
+    public static boolean holding(ServerPlayer p, Side side, Ability a) { return state(p).held[side.ordinal()] == a; }
+
+    /** For things that aren't abilities on a button (gestures, spells): true, and starts the wait, if it's ready. */
+    public static boolean ready(ServerPlayer p, ResourceLocation what, int cooldown) {
+        State s = state(p);
+        long now = p.level().getGameTime();
+        if (now < s.ready.getOrDefault(what, 0L)) return false;
+        s.ready.put(what, now + cooldown);
+        return true;
+    }
+
+    public static int waitLeft(ServerPlayer p, ResourceLocation what) {
+        return (int) Math.max(0, state(p).ready.getOrDefault(what, 0L) - p.level().getGameTime());
+    }
+
+    public static Aim checkedAim(ServerPlayer p, Vec3 pos, Vec3 dir) { return checked(p, pos, dir); }
+
     public static void toggle(ServerPlayer p, Ability a) {
         Loadout l = Loadout.of(p);
         boolean on = !l.isOn(a);
@@ -83,7 +116,10 @@ public final class PowerServer {
         State s = state(p);
         for (Side side : Side.values()) {
             Ability a = s.held[side.ordinal()];
-            if (a != null && !l.provides(a, side)) s.held[side.ordinal()] = null;
+            if (a != null && !l.provides(a, side)) {
+                s.held[side.ordinal()] = null;
+                if (a == Abilities.TELEKINESIS) TelekinesisAbility.drop(p, side);
+            }
         }
     }
 
@@ -127,5 +163,8 @@ public final class PowerServer {
         }
     }
 
-    public static void forget(ServerPlayer p) { STATES.remove(p.getUUID()); }
+    public static void forget(ServerPlayer p) {
+        TelekinesisAbility.forget(p);
+        STATES.remove(p.getUUID());
+    }
 }

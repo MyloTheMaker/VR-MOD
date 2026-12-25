@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "herovr:block/heros_bench"
+    },
+    "facing=east": {
+      "model": "herovr:block/heros_bench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "herovr:block/heros_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "herovr:block/heros_bench",
+      "y": 270
+    }
+  }
+}

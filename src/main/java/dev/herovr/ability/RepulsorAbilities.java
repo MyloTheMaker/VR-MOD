@@ -1,6 +1,9 @@
 package dev.herovr.ability;
 
 import dev.herovr.HeroVR;
+import dev.herovr.gear.GearItem;
+import dev.herovr.gear.GearSlot;
+import dev.herovr.gear.Loadout;
 import dev.herovr.gear.Side;
 import dev.herovr.net.Net;
 import dev.herovr.vr.Aim;
@@ -37,7 +40,7 @@ final class RepulsorAbilities {
             // it may have thrown you (client/Flight), so land safely
             if (Recoil.launches(p.getLookAngle(), aim.dir()) || VR.isVR(p)) PowerServer.cushion(p, 140);
             var level = p.serverLevel();
-            Net.beam(p, aim.pos(), hit.at(), GLOW, 0.04f + 0.1f * charge, 6);
+            Net.beam(p, aim.pos(), hit.at(), 0xE0000000 | GearItem.glow(Loadout.of(p), GearSlot.wrist(side), GLOW), 0.04f + 0.1f * charge, 6);
             level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.25f + 0.35f * charge, 2f);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, hit.at().x, hit.at().y, hit.at().z, 10 + (int) (20 * charge), 0.2, 0.2, 0.2, 0.3);
             if (hit.entity() != null) {

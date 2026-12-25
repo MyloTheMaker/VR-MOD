@@ -41,6 +41,9 @@ public class Ability {
     /** Can it be switched to this state now? Say why not yourself. */
     public boolean canToggle(ServerPlayer p, boolean on) { return true; }
 
+    /** HOLD only: should your hand's position keep being sent while it's held? (See PowerServer.aim.) */
+    public boolean tracked() { return false; }
+
     public Component displayName() { return Component.translatable("ability." + id.getNamespace() + "." + id.getPath()); }
     public Component description() { return Component.translatable("ability." + id.getNamespace() + "." + id.getPath() + ".desc"); }
     public ResourceLocation icon() { return id.withPath(s -> "textures/ability/" + s + ".png"); }

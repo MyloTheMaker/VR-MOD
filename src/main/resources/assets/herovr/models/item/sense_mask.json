@@ -1,6 +1,9 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "herovr:item/sense_mask"
+    "layer0": "herovr:item/sense_mask",
+    "layer1": "herovr:item/sense_mask_1",
+    "layer2": "herovr:item/sense_mask_2",
+    "layer3": "herovr:item/sense_mask_3"
   }
 }
