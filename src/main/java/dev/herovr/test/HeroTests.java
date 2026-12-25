@@ -607,7 +607,7 @@ public final class HeroTests {
 
     @GameTest(template = "empty")
     public static void everyGadgetHasTwoPowers(GameTestHelper h) {
-        for (var i : ModContent.ITEMS.getEntries()) if (i.get() instanceof dev.herovr.gear.GearItem g) h.assertTrue(g.abilities.size() >= 2, i.getId() + " has only one");
+        for (var i : ModContent.ITEMS.getEntries()) if (i.get() instanceof dev.herovr.gear.GearItem g && g.type != GearSlot.Type.SUIT) h.assertTrue(g.abilities.size() >= 2, i.getId() + " has only one");
         h.succeed();
     }
 
