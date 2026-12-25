@@ -15,11 +15,10 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Shadows. Hitting from behind (the full set) is in SetPowers. */
-final class DuskAbilities {
+public final class DuskAbilities {
     private DuskAbilities() {}
 
     static final int GLOW = 0xB48CFF;
@@ -49,6 +48,17 @@ final class DuskAbilities {
         }
     }
 
+    /** Where there's room to stand at someone's back, or null. */
+    @javax.annotation.Nullable
+    public static Vec3 behind(ServerPlayer p, LivingEntity e) {
+        Vec3 back = ShieldBlock.flat(e.getLookAngle()).scale(-(0.9 + e.getBbWidth() / 2));
+        for (double up = 0; up <= 1; up += 0.5) {
+            Vec3 to = e.position().add(back).add(0, up, 0);
+            if (p.level().noCollision(p, p.getBoundingBox().move(to.subtract(p.position())))) return to;
+        }
+        return null;
+    }
+
     /** Behind whoever you point at, or just over there. */
     static final class Step extends Ability {
         Step() { super(HeroVR.id("shadow_step"), Kind.TAP, 50); }
@@ -56,19 +66,15 @@ final class DuskAbilities {
         @Override
         public void start(ServerPlayer p, Side side, Aim aim) {
             Ray hit = Ray.cast(p, aim, 24, 0.7);
-            if (hit.entity() instanceof LivingEntity e) {
-                Vec3 behind = ShieldBlock.flat(e.getLookAngle()).scale(-(0.9 + e.getBbWidth() / 2));
-                for (double up = 0; up <= 1; up += 0.5) {
-                    Vec3 to = e.position().add(behind).add(0, up, 0);
-                    AABB box = p.getBoundingBox().move(to.subtract(p.position()));
-                    if (!p.level().noCollision(p, box)) continue;
-                    smoke(p);
-                    PowerServer.cushion(p, 60);
-                    float yaw = VR.isVR(p) ? p.getYRot() : (float) Math.toDegrees(Math.atan2(behind.x, -behind.z)); // facing their back
-                    p.teleportTo(p.serverLevel(), to.x, to.y, to.z, yaw, VR.isVR(p) ? p.getXRot() : 0);
-                    smoke(p);
-                    return;
-                }
+            Vec3 to = hit.entity() instanceof LivingEntity e ? behind(p, e) : null;
+            if (to != null) {
+                Vec3 d = hit.entity().position().subtract(to); // facing their back
+                smoke(p);
+                PowerServer.cushion(p, 60);
+                boolean vr = VR.isVR(p); // there your head turns itself
+                p.teleportTo(p.serverLevel(), to.x, to.y, to.z, vr ? p.getYRot() : (float) Math.toDegrees(Math.atan2(-d.x, d.z)), vr ? p.getXRot() : 0);
+                smoke(p);
+                return;
             }
             smoke(p);
             if (!Spells.blink(p, aim, 18)) Fx.sound(p, SoundEvents.FIRE_EXTINGUISH, 0.4f, 1.5f); else smoke(p);

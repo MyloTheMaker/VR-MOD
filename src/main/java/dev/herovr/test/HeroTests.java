@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import dev.herovr.HeroVR;
 import dev.herovr.ability.Abilities;
 import dev.herovr.ability.Ability;
+import dev.herovr.ability.DuskAbilities;
 import dev.herovr.ability.PowerServer;
 import dev.herovr.ability.Recoil;
 import dev.herovr.ability.SetPowers;
@@ -446,8 +447,9 @@ public final class HeroTests {
         wear(p, GearSlot.RIGHT_WRIST, ModContent.MOON_LAUNCHER.toStack());
         LivingEntity z = target(h, p, 6);
         z.setYRot(180); z.setXRot(0); // looking at the player
-        press(p, Side.RIGHT, Abilities.SHADOW_STEP, true);
-        h.assertTrue(p.getZ() > z.getZ() + 0.5, "should be behind it, is at " + (p.getZ() - z.getZ()));
+        Vec3 to = DuskAbilities.behind(p, z);
+        h.assertTrue(to != null && to.z > z.getZ() + 0.5, "should step behind it, goes to " + to); // fake players can't be teleported
+        p.moveTo(to);
         var src = p.damageSources().playerAttack(p);
         var e = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(z, new net.neoforged.neoforge.common.damagesource.DamageContainer(src, 4));
         SetPowers.hurt(e);
