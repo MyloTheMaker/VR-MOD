@@ -21,8 +21,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Things powers throw. The item it carries is how it looks; the kind is what it does. */
 public class PowerShot extends ThrowableItemProjectile {
-    /** DISC flies on through three creatures, STAR follows one, FALLING bursts where it lands, MISSILE goes for its target and explodes. */
-    public enum Kind { DISC, STAR, FALLING, MISSILE }
+    /** DISC flies on through three creatures, STAR follows one, FALLING bursts where it lands, MISSILE goes for its target and explodes, ORB and BLADE just hit, BOMB sticks and goes off later. */
+    public enum Kind { DISC, STAR, FALLING, MISSILE, ORB, BLADE, BOMB }
 
     private Kind kind = Kind.STAR;
     private final java.util.Set<Integer> hit = new java.util.HashSet<>();
@@ -62,7 +62,31 @@ public class PowerShot extends ThrowableItemProjectile {
     }
 
     @Override protected Item getDefaultItem() { return Items.NETHER_STAR; }
-    @Override protected double getDefaultGravity() { return 0; }
+    @Override protected double getDefaultGravity() { return kind == Kind.BOMB && stuck == 0 ? 0.03 : 0; }
+
+    /** A bomb: ticks since it stuck, and to whom. */
+    private int stuck;
+    private Entity on;
+
+    private void ticking(ServerLevel l) {
+        if (on != null && on.isAlive()) setPos(on.getX(), on.getY() + on.getBbHeight() * 0.6, on.getZ());
+        int every = stuck < 18 ? 6 : 3;
+        if (stuck % every == 0) {
+            playSound(SoundEvents.NOTE_BLOCK_BIT.value(), 1f, 1.2f + stuck * 0.02f);
+            l.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1, 0.15f, 0.1f), 1.4f), getX(), getY() + 0.25, getZ(), 4, 0.05, 0.05, 0.05, 0);
+        }
+        if (++stuck < 34) return;
+        if (getOwner() instanceof ServerPlayer p) {
+            for (Entity e : Shock.near(p, position(), 3.6)) if (e instanceof LivingEntity) {
+                Shock.hurt(p, e, 12);
+                Shock.shove(e, e.getBoundingBox().getCenter().subtract(position()).normalize().scale(1).add(0, 0.45, 0));
+            }
+            dev.herovr.net.Net.show(this, new dev.herovr.net.Net.Show(dev.herovr.net.Net.Show.RING, p.getId(), position(), new Vec3(0, 1, 0), 0xFFB040, 4.5f));
+        }
+        l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+        playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.1f);
+        discard();
+    }
 
     @Override
     protected boolean canHitEntity(Entity e) {
@@ -71,8 +95,10 @@ public class PowerShot extends ThrowableItemProjectile {
 
     @Override
     public void tick() {
+        if (stuck > 0 && level() instanceof ServerLevel l) { ticking(l); return; }
         super.tick();
         if (!(level() instanceof ServerLevel l)) return;
+        if (kind == Kind.BOMB) { if (tickCount > 100) discard(); return; }
         if (tickCount > (kind == Kind.MISSILE ? 120 : 60)) { if (kind == Kind.MISSILE) end(); else discard(); return; }
         if (kind == Kind.MISSILE) {
             l.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.1, getZ(), 2, 0.03, 0.03, 0.03, 0);
@@ -80,7 +106,7 @@ public class PowerShot extends ThrowableItemProjectile {
             home();
             return;
         }
-        l.sendParticles(kind == Kind.DISC ? ParticleTypes.SMOKE : ParticleTypes.END_ROD, getX(), getY() + 0.1, getZ(), 1, 0.02, 0.02, 0.02, 0);
+        l.sendParticles(kind == Kind.DISC || kind == Kind.BLADE ? ParticleTypes.CRIT : ParticleTypes.END_ROD, getX(), getY() + 0.1, getZ(), 1, 0.02, 0.02, 0.02, 0);
         if (kind == Kind.STAR && tickCount > 1 && getOwner() instanceof ServerPlayer p) follow(p);
     }
 
@@ -114,8 +140,9 @@ public class PowerShot extends ThrowableItemProjectile {
     protected void onHitEntity(EntityHitResult h) {
         super.onHitEntity(h);
         if (!(getOwner() instanceof ServerPlayer p) || kind == Kind.FALLING || kind == Kind.MISSILE) return;
+        if (kind == Kind.BOMB) { on = h.getEntity(); return; }
         hit.add(h.getEntity().getId());
-        Shock.hurt(p, h.getEntity(), 6);
+        Shock.hurt(p, h.getEntity(), kind == Kind.ORB ? 2.5f : kind == Kind.BLADE ? 4 : 6);
         if (kind == Kind.DISC && hit.size() < 3) return;
         end();
     }
@@ -124,6 +151,15 @@ public class PowerShot extends ThrowableItemProjectile {
     protected void onHit(HitResult h) {
         super.onHit(h);
         if (level().isClientSide || isRemoved()) return;
+        if (kind == Kind.BOMB) {
+            stuck = 1;
+            setPos(h.getLocation());
+            setDeltaMovement(Vec3.ZERO);
+            setNoGravity(true);
+            hurtMarked = true;
+            playSound(SoundEvents.SLIME_BLOCK_PLACE, 1f, 1.3f);
+            return;
+        }
         if (h.getType() == HitResult.Type.BLOCK || kind == Kind.FALLING || kind == Kind.MISSILE) end();
     }
 
@@ -140,8 +176,8 @@ public class PowerShot extends ThrowableItemProjectile {
             return;
         }
         if (kind == Kind.FALLING && getOwner() instanceof ServerPlayer p) for (Entity e : Shock.near(p, position(), 1.8)) if (e instanceof LivingEntity) Shock.hurt(p, e, 5);
-        ((ServerLevel) level()).sendParticles(kind == Kind.DISC ? ParticleTypes.CRIT : ParticleTypes.END_ROD, getX(), getY(), getZ(), kind == Kind.FALLING ? 16 : 8, 0.1, 0.1, 0.1, 0.12);
-        playSound(kind == Kind.DISC ? SoundEvents.SHIELD_BLOCK : SoundEvents.AMETHYST_BLOCK_BREAK, 0.6f, kind == Kind.DISC ? 2f : 1.4f);
+        ((ServerLevel) level()).sendParticles(kind == Kind.DISC || kind == Kind.BLADE ? ParticleTypes.CRIT : ParticleTypes.END_ROD, getX(), getY(), getZ(), kind == Kind.FALLING ? 16 : 8, 0.1, 0.1, 0.1, 0.12);
+        playSound(kind == Kind.DISC || kind == Kind.BLADE ? SoundEvents.SHIELD_BLOCK : SoundEvents.AMETHYST_BLOCK_BREAK, 0.6f, kind == Kind.DISC ? 2f : 1.4f);
         discard();
     }
 }

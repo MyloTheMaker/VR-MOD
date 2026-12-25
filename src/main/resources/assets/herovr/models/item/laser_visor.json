@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/laser_visor",
+    "layer1": "herovr:item/laser_visor_1",
+    "layer2": "herovr:item/laser_visor_2",
+    "layer3": "herovr:item/laser_visor_3"
+  }
+}

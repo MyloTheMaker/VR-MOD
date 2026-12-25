@@ -42,6 +42,22 @@ public final class Moves {
         Flight.coast();
     }
 
+    static void pounce(LocalPlayer p) {
+        Vec3 d = look(p);
+        p.setDeltaMovement(d.x * 1.6, Math.max(0.38, d.y * 1.3 + 0.2), d.z * 1.6);
+        Flight.coast();
+    }
+
+    /** Let go of the rubber band. */
+    static void sling(LocalPlayer p, float charge) {
+        Vec3 d = look(p);
+        if (p.onGround()) d = new Vec3(d.x, Math.max(0.2, d.y), d.z).normalize();
+        p.setDeltaMovement(d.scale(0.8 + 1.9 * charge).add(0, 0.15, 0));
+        Flight.coast();
+        VRClient.rumble(Side.LEFT, 0.2f, 0.9f);
+        VRClient.rumble(Side.RIGHT, 0.2f, 0.9f);
+    }
+
     static void pound(LocalPlayer p) { if (!p.onGround()) p.setDeltaMovement(0, -2.6, 0); }
 
     /** The way you're walking, or back if you aren't. */

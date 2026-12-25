@@ -30,23 +30,48 @@ final class HeldLooks {
         Minecraft mc = Minecraft.getInstance();
         for (Player p : mc.level.players()) for (Side side : Side.values()) {
             Ability a = Anims.held(p, side);
-            if (a != Abilities.BARRIER && a != Abilities.WATER_JET && a != Abilities.ICE_BEAM && a != Abilities.PHOTON_BLADE) continue;
+            if (a != Abilities.BARRIER && a != Abilities.WATER_JET && a != Abilities.ICE_BEAM && a != Abilities.PHOTON_BLADE && a != Abilities.LASER_EYES && a != Abilities.SPIRIT_WAVE) continue;
             float age = Anims.heldFor(p, side) + partial;
             Aim aim = aim(mc, p, side, partial);
             int color = GearItem.glow(Loadout.of(p), GearSlot.wrist(side), 0x8CF0F0);
-            if (a == Abilities.BARRIER) barrier(pose, buffers, camera, aim, color, age);
+            if (a == Abilities.LASER_EYES) lasers(pose, buffers, camera, mc, p, age, partial);
+            else if (a == Abilities.SPIRIT_WAVE) {
+                float k = Mth.clamp(age / dev.herovr.ability.HeroAbilities.CHARGE, 0, 1), r = (0.05f + 0.24f * k) * (1 + 0.08f * Mth.sin(age * 1.9f));
+                Vec3 c = aim.pos().add(aim.dir().scale(0.25 + r));
+                Shows.sphere(pose, buffers, camera, c, r * 0.6, 0xFFFFFF, 210, age * 6, false);
+                Shows.sphere(pose, buffers, camera, c, r, color, 110, age * 9, false);
+                for (int i = 0; i < 5; i++) { double t = age * 0.5 + i * 1.256; Vec3 o = new Vec3(Math.cos(t), Math.sin(t * 1.7), Math.sin(t)).scale(r * 1.5); Beams.ribbon(buffers, pose, camera, c.add(o), c.add(o.scale(0.6)), 0.012f, 0xC0000000 | color); }
+            } else if (a == Abilities.BARRIER) barrier(pose, buffers, camera, aim, color, age);
             else if (a == Abilities.PHOTON_BLADE) blade(pose, buffers, camera, p, aim, side, color, age, partial);
             else jet(pose, buffers, camera, p, aim, color, age, a == Abilities.ICE_BEAM ? dev.herovr.ability.FrostAbilities.REACH : RiptideAbilities.reach(p));
         }
     }
 
-    private static Aim aim(Minecraft mc, Player p, Side side, float partial) {
+    static Aim aim(Minecraft mc, Player p, Side side, float partial) {
         Aim a = p == mc.player ? VRClient.renderHand(side) : null;
         if (a == null) a = VR.hand(p, side);
         if (a != null) return a;
         Vec3 look = p.getViewVector(partial), right = Vec3.directionFromRotation(0, p.getViewYRot(partial) + 90);
         double s = p.getScale();
         return new Aim(p.getEyePosition(partial).add(right.scale(side == Side.RIGHT ? 0.3 * s : -0.3 * s)).add(0, -0.25 * s, 0).add(look.scale(0.4 * s)), look);
+    }
+
+    private static void lasers(PoseStack pose, MultiBufferSource buffers, Camera camera, Minecraft mc, Player p, float age, float partial) {
+        Aim head = p == mc.player ? VRClient.head() : null;
+        Vec3 look = head != null ? head.dir() : p.getViewVector(partial), eye = head != null ? head.pos() : p == mc.player && mc.options.getCameraType().isFirstPerson() ? camera.getPosition() : p.getEyePosition(partial);
+        double s = p.getScale(), reach = dev.herovr.ability.HeroAbilities.LASER * Mth.clamp(age / 3, 0, 1);
+        Vec3 to = p.level().clip(new ClipContext(eye, eye.add(look.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
+        Vec3 r = look.cross(Math.abs(look.y) > 0.98 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), u = r.cross(look);
+        int color = GearItem.glow(Loadout.of(p), GearSlot.HEAD, 0xFF3A30);
+        // from just under your own eyes, or it would only be a dot
+        boolean own = p == mc.player && (head != null || mc.options.getCameraType().isFirstPerson());
+        for (int i = -1; i <= 1; i += 2) {
+            Vec3 from = eye.add(r.scale(i * (own ? 0.16 : 0.09) * s)).add(u.scale((own ? -0.12 : 0) * s)).add(look.scale((own ? 0.45 : 0.24) * s));
+            float w = 0.03f + 0.006f * Mth.sin(age * 2.7f);
+            Beams.ribbon(buffers, pose, camera, from, to, w * 2, 0x48000000 | color);
+            Beams.ribbon(buffers, pose, camera, from, to, w, 0xD0000000 | color);
+            Beams.ribbon(buffers, pose, camera, from, to, w * 0.4f, 0xF0FFFFFF);
+        }
     }
 
     /** Seven hexagons, popping up from the middle. */

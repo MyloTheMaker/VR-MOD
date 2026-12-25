@@ -2,6 +2,22 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 
+## [0.8.0]
+### Added
+- **Hero meter:** fighting fills it. When it's full, press **H**, hold both hands over your head in VR, or pick it on the wheel: for 15 seconds you hit half again as hard and everything recharges twice as fast.
+- **Comic hits:** POW! BAM! KAPOW! where your hits land.
+- **Speed trails** behind fast heroes, and a sonic boom when they get really fast.
+- **Camera shake** with big hits, on a flat screen only. All three can be turned off in the settings.
+- **Laser Visor:** Laser Eyes, Optic Blast.
+- **Spirit Gauntlet:** Spirit Wave (hold to charge a huge beam), Spirit Flurry.
+- **Elastic Gauntlet:** Long Punch, Slingshot.
+- **Beast Claws:** Claw Slash, Pounce.
+- **Ninja Bracer:** Throwing Stars, Shadow Clones.
+- **Light Ring:** Light Fist, Light Dome.
+- **Grapple Launcher:** Grapple, Sticky Bomb.
+
+The server and all players need this version.
+
 ## [0.7.0]
 ### Added
 - **Two powers per hand.** In VR the trigger fires the first and the grip the second. On a flat screen it's the mouse or V / B, and the same with Alt held. A held power goes on by itself after you use the other one in between.

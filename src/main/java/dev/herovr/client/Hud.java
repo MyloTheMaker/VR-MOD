@@ -8,6 +8,7 @@ import dev.herovr.vr.Aim;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
@@ -60,6 +61,16 @@ public final class Hud {
         if (wait > 0) g.fill(x - 2, y + size + 2 - Math.round((size + 4) * wait), x + size + 2, y + size + 2, 0xB0101418);
     }
 
+    /** The hero meter: fills with every hit, runs down while you surge. */
+    private static void meter(GuiGraphics g, Minecraft mc, Loadout l, int x, int y) {
+        int w = 43, left = dev.herovr.ability.HeroMeter.left, color = 0xFF000000 | dev.herovr.ability.HeroMeter.color(l);
+        float k = left > 0 ? left / (float) dev.herovr.ability.HeroMeter.LASTS : dev.herovr.ability.HeroMeter.mine / dev.herovr.ability.HeroMeter.FULL;
+        boolean full = left <= 0 && k >= 1, blink = mc.player.tickCount / 4 % 2 == 0;
+        g.fill(x - 1, y - 1, x + w + 1, y + 5, full && blink ? 0xFFFFFFFF : 0xC0141A22);
+        g.fill(x, y, x + Math.round(w * Math.min(1, k)), y + 4, left > 0 && blink || full && blink ? 0xFFFFFFFF : color);
+        if (full && !VRClient.active()) g.drawCenteredString(mc.font, Component.translatable("hud.herovr.surge", Keys.SURGE.getTranslatedKeyMessage()), x + w / 2, y - 11, blink ? 0xFFFFFFFF : color);
+    }
+
     static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
@@ -71,6 +82,7 @@ public final class Hud {
             // the second one, smaller, on the outside. In VR a web shooter's grip holds on instead.
             if (!(VRClient.standing() && Grip.grabs(mc.player, side))) slot(g, mc, l, side, l.selected(side, true), side == Side.LEFT ? x - 19 : x + 23, bottom - 17, 12, delta);
         }
+        if (!l.isBare()) meter(g, mc, l, cx + 91 + 32, bottom - 31);
         dev.herovr.client.magic.Drawing.overlay(g, mc.player);
         float partial = delta.getGameTimeDeltaPartialTick(false);
         for (Mark m : MARKS) {

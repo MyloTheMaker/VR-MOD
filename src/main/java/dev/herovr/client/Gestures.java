@@ -22,6 +22,7 @@ final class Gestures {
         for (int i = 0; i < 2; i++) if (WAIT[i] > 0) WAIT[i]--;
         if (clapWait > 0) clapWait--;
         if (!VRClient.standing() || p.isSpectator() || net.minecraft.client.Minecraft.getInstance().screen != null || dev.herovr.client.wheel.VrWheel.isOpen()) return;
+        overhead(p);
         Loadout l = Loadout.of(p);
         if (!l.powers()) return;
         boolean left = l.provides(Abilities.POWER_PUNCH, Side.LEFT), right = l.provides(Abilities.POWER_PUNCH, Side.RIGHT);
@@ -58,6 +59,20 @@ final class Gestures {
                 send(0, side, h.pos(), way, (speed - 0.13) / 0.2);
             }
         }
+    }
+
+    private static int raised;
+
+    /** Both hands high over your head with a full meter: hold them there and it comes out. */
+    private static void overhead(LocalPlayer p) {
+        Aim l = VRClient.hand(Side.LEFT), r = VRClient.hand(Side.RIGHT), head = VRClient.head();
+        float s = VRClient.worldScale();
+        boolean up = dev.herovr.ability.HeroMeter.mine >= dev.herovr.ability.HeroMeter.FULL && l != null && r != null && head != null
+            && l.pos().y > head.pos().y + 0.16 * s && r.pos().y > head.pos().y + 0.16 * s;
+        raised = up ? raised + 1 : 0;
+        if (!up) return;
+        for (Side side : Side.values()) VRClient.rumble(side, 0.06f, Math.min(1, 0.2f + raised * 0.05f));
+        if (raised == 14) HeroVRClient.surge(p);
     }
 
     private static void send(int kind, Side side, Vec3 pos, Vec3 dir, double strength) {

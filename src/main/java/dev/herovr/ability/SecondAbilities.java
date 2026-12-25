@@ -26,7 +26,7 @@ final class SecondAbilities {
     private SecondAbilities() {}
 
     /** Where the eyes look, for powers that come out of a mask. */
-    private static Aim eyes(ServerPlayer p) {
+    static Aim eyes(ServerPlayer p) {
         Vec3 d = p.getLookAngle();
         return new Aim(p.getEyePosition().add(0, -0.1 * p.getScale(), 0).add(d.scale(0.4)), d);
     }

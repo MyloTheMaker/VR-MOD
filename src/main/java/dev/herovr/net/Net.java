@@ -54,7 +54,7 @@ public final class Net {
         @Override public Type<Select> type() { return TYPE; }
     }
 
-    /** 0 = open the gear screen, 1 = powers on, 2 = powers off, 3 = reading the tome, 4 = done reading, 5 = holding on to a wall. */
+    /** 0 = open the gear screen, 1 = powers on, 2 = powers off, 3 = reading the tome, 4 = done reading, 5 = holding on to a wall, 6 = hero surge. */
     public record Action(int what) implements CustomPacketPayload {
         public static final Type<Action> TYPE = Net.type("action");
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Action::what, Action::new);
@@ -176,11 +176,29 @@ public final class Net {
         @Override public Type<Buzz> type() { return TYPE; }
     }
 
+    /** Something short to draw (client/Shows). What the rest means depends on the kind. */
+    public record Show(int kind, int id, Vec3 a, Vec3 b, int color, float size) implements CustomPacketPayload {
+        /** WORD: a = where, size = damage. RING: a = middle, b = facing, size. STRETCH: a = to, size = side. FIST: a = from, b = how far, size = side. CLONES: a.x = ticks, size = how many. */
+        public static final int WORD = 0, RING = 1, STRETCH = 2, FIST = 3, CLONES = 4;
+        public static final Type<Show> TYPE = Net.type("show");
+        private static final StreamCodec<io.netty.buffer.ByteBuf, Vec3> V = ByteBufCodecs.VECTOR3F.map(Vec3::new, Vec3::toVector3f);
+        public static final StreamCodec<RegistryFriendlyByteBuf, Show> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Show::kind, ByteBufCodecs.VAR_INT, Show::id, V, Show::a, V, Show::b, ByteBufCodecs.INT, Show::color, ByteBufCodecs.FLOAT, Show::size, Show::new);
+        @Override public Type<Show> type() { return TYPE; }
+    }
+
+    /** Your hero meter, and how much longer a surge lasts. */
+    public record Meter(float value, int surge) implements CustomPacketPayload {
+        public static final Type<Meter> TYPE = Net.type("meter");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Meter> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Meter::value, ByteBufCodecs.VAR_INT, Meter::surge, Meter::new);
+        @Override public Type<Meter> type() { return TYPE; }
+    }
+
     /** Set by the client half. */
     public static Consumer<CustomPacketPayload> toClient = p -> {};
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("6");
+        var r = e.registrar("7");
         r.playToServer(Use.TYPE, Use.CODEC, Net::onUse);
         r.playToServer(Select.TYPE, Select.CODEC, Net::onSelect);
         r.playToServer(Action.TYPE, Action.CODEC, Net::onAction);
@@ -197,6 +215,8 @@ public final class Net {
         r.playToServer(UploadSkin.TYPE, UploadSkin.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) dev.herovr.suit.Suits.upload(sp, p.png, p.slim); });
         r.playToServer(AskSkin.TYPE, AskSkin.CODEC, (p, c) -> { if (c.player() instanceof ServerPlayer sp) dev.herovr.suit.Suits.wantsSkin(sp, p.hash); });
         r.playToClient(SkinData.TYPE, SkinData.CODEC, (p, c) -> toClient.accept(p));
+        r.playToClient(Show.TYPE, Show.CODEC, (p, c) -> toClient.accept(p));
+        r.playToClient(Meter.TYPE, Meter.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Turn.TYPE, Turn.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Strike.TYPE, Strike.CODEC, (p, c) -> toClient.accept(p));
         r.playToClient(Buzz.TYPE, Buzz.CODEC, (p, c) -> toClient.accept(p));
@@ -224,6 +244,7 @@ public final class Net {
             case 3 -> holding(sp, Side.RIGHT, Abilities.READ_TOME);
             case 4 -> holding(sp, Side.RIGHT, null);
             case 5 -> { if (Loadout.of(sp).wears(dev.herovr.gear.ModContent.WEB_SHOOTER.get())) PowerServer.cushion(sp, 40); }
+            case 6 -> dev.herovr.ability.HeroMeter.surge(sp);
             case 1, 2 -> Loadout.set(sp, Loadout.of(sp).withPowers(p.what == 1));
             default -> {}
         }
@@ -252,6 +273,10 @@ public final class Net {
     public static void buzz(ServerPlayer to, int hands, float seconds, float strength) {
         PacketDistributor.sendToPlayer(to, new Buzz(hands, seconds, strength));
     }
+
+    /** For everyone who can see this entity. */
+    public static void show(net.minecraft.world.entity.Entity near, Show s) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(near, s); }
+    public static void meter(ServerPlayer to, float value, int surge) { PacketDistributor.sendToPlayer(to, new Meter(value, surge)); }
 
     public static void danger(ServerPlayer to, Vec3 at) { PacketDistributor.sendToPlayer(to, new Danger(at)); }
 }

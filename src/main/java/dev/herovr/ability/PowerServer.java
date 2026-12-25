@@ -96,6 +96,9 @@ public final class PowerServer {
         return true;
     }
 
+    /** Everything is ready again. */
+    static void rest(ServerPlayer p) { state(p).ready.clear(); }
+
     public static int waitLeft(ServerPlayer p, ResourceLocation what) {
         return (int) Math.max(0, state(p).ready.getOrDefault(what, 0L) - p.level().getGameTime());
     }
@@ -144,7 +147,7 @@ public final class PowerServer {
 
     /** A web line went up or down. Returns false if this player has nothing to fire it with. */
     public static boolean line(ServerPlayer p, Side side, boolean on) {
-        if (on && !Loadout.of(p).provides(Abilities.WEB_SWING, side)) return false;
+        if (on && !Loadout.of(p).provides(Abilities.WEB_SWING, side) && !Loadout.of(p).provides(Abilities.GRAPPLE, side)) return false;
         state(p).line[side.ordinal()] = on;
         if (on) Awards.give(p, "swing");
         cushion(p, 100);
@@ -206,6 +209,8 @@ public final class PowerServer {
     public static void forget(ServerPlayer p) {
         TelekinesisAbility.forget(p);
         SetPowers.forget(p);
+        HeroMeter.forget(p);
+        HeroAbilities.forget(p);
         STATES.remove(p.getUUID());
     }
 }

@@ -16,6 +16,7 @@ import dev.herovr.gear.ModContent;
 import dev.herovr.gear.Side;
 import dev.herovr.net.Net;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.network.chat.Component;
@@ -57,6 +58,8 @@ public final class HeroVRClient {
                 case Net.Buzz b -> { for (Side s : Side.values()) if (b.hands() == 2 || b.hands() == s.ordinal()) VRClient.rumble(s, b.seconds(), b.strength()); }
                 case Net.Holding h -> { if (someone(h.entityId()) instanceof Player o) Anims.hold(o, h.side(), h.ability().map(Abilities::get).orElse(null)); }
                 case Net.Acted a -> { if (someone(a.entityId()) instanceof Player o && Abilities.get(a.ability()) != null) Anims.act(o, a.side(), Abilities.get(a.ability())); }
+                case Net.Show x -> Shows.receive(x);
+                case Net.Meter m -> { dev.herovr.ability.HeroMeter.mine = m.value(); dev.herovr.ability.HeroMeter.left = m.surge(); }
                 case Net.Turn t -> VRClient.turn(t.degrees());
                 case Net.Strike s -> ArmLooks.strike(s.player(), s.arm(), s.at());
                 case Net.SkinData s -> SuitLooks.receive(s.hash(), s.png());
@@ -95,7 +98,7 @@ public final class HeroVRClient {
             BodyMotion.frame(mc, e.getPartialTick().getRealtimeDeltaTicks());
         });
         game.addListener((RenderHandEvent e) -> FirstPersonArms.render(e));
-        game.addListener((ViewportEvent.ComputeCameraAngles e) -> BodyMotion.camera(e));
+        game.addListener((ViewportEvent.ComputeCameraAngles e) -> { BodyMotion.camera(e); Shake.camera(e); });
         game.addListener((RenderArmEvent e) -> GearRender.firstPerson(e));
         game.addListener((net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> e) -> ShadowLooks.render(e));
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> clear());
@@ -121,6 +124,11 @@ public final class HeroVRClient {
         SuitLooks.clear();
         Hud.clear();
         Cooling.clear();
+        Shows.clear();
+        Comic.clear();
+        Trails.clear();
+        Shake.clear();
+        dev.herovr.ability.HeroMeter.mine = dev.herovr.ability.HeroMeter.left = 0;
         VrWheel.close(false);
     }
 
@@ -146,6 +154,18 @@ public final class HeroVRClient {
         WindSound.tick(mc.player);
         Beams.tick();
         Hud.tick();
+        Shows.tick();
+        Comic.tick();
+        Trails.tick(mc);
+        Shake.tick();
+        if (dev.herovr.ability.HeroMeter.left > 0) dev.herovr.ability.HeroMeter.left--;
+    }
+
+    public static void surge(LocalPlayer p) {
+        if (dev.herovr.ability.HeroMeter.mine >= dev.herovr.ability.HeroMeter.FULL) {
+            Cooling.clear();
+            PacketDistributor.sendToServer(new Net.Action(6));
+        } else if (dev.herovr.ability.HeroMeter.left <= 0) p.displayClientMessage(Component.translatable("message.herovr.meter", (int) dev.herovr.ability.HeroMeter.mine), true);
     }
 
     private static void keys(Minecraft mc) {
@@ -153,6 +173,7 @@ public final class HeroVRClient {
         boolean reading = mc.screen instanceof TomeScreen;
         if (reading != wasReading) PacketDistributor.sendToServer(new Net.Action(reading ? 3 : 4));
         wasReading = reading;
+        while (Keys.SURGE.consumeClick()) surge(mc.player);
         while (Keys.GEAR.consumeClick()) PacketDistributor.sendToServer(new Net.Action(0));
         while (Keys.SETTINGS.consumeClick()) mc.setScreen(new SettingsScreen(null));
         while (Keys.SUIT.consumeClick()) {
@@ -199,6 +220,9 @@ public final class HeroVRClient {
             Beams.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             ArmLooks.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             HeldLooks.render(e.getPoseStack(), buffers, e.getCamera(), partial);
+            Trails.render(e.getPoseStack(), buffers, e.getCamera(), partial);
+            Shows.render(e.getPoseStack(), buffers, e.getCamera(), partial);
+            Comic.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             Drawing.render(e.getPoseStack(), buffers, e.getCamera(), mc.player, partial);
             GearRender.vrHands(mc.player, e.getPoseStack(), buffers);
             buffers.endBatch();

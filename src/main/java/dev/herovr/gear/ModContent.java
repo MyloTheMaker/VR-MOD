@@ -97,6 +97,22 @@ public final class ModContent {
         new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BACK, new GearColors(0x8E99A6, 0x353B44, 0xFFB23C), Abilities.HELPER_ARMS, Abilities.GRAB_TOSS));
     public static final DeferredItem<GearItem> STORM_CAPE = ITEMS.registerItem("storm_cape", p ->
         new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BACK, new GearColors(0x5B6B80, 0x27303D, 0xD8ECFF), Abilities.UPDRAFT, Abilities.TEMPEST));
+    public static final DeferredItem<GearItem> LASER_VISOR = ITEMS.registerItem("laser_visor", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x2B3350, 0xD8B24A, 0xFF3A30), Abilities.LASER_EYES, Abilities.OPTIC_BLAST));
+    public static final DeferredItem<GearItem> SPIRIT_GAUNTLET = ITEMS.registerItem("spirit_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.WRIST, new GearColors(0xE8743A, 0x2E4B9B, 0x6FC8FF), Abilities.SPIRIT_WAVE, Abilities.SPIRIT_FLURRY));
+    public static final DeferredItem<GearItem> ELASTIC_GAUNTLET = ITEMS.registerItem("elastic_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0xE0506A, 0xF4E3C2, 0xFFD75A), Abilities.LONG_PUNCH, Abilities.SLINGSHOT));
+    public static final DeferredItem<GearItem> BEAST_CLAWS = ITEMS.registerItem("beast_claws", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x4A3A30, 0x8B6A45, 0xF2F2F2), Abilities.CLAW_SLASH, Abilities.POUNCE));
+    public static final DeferredItem<GearItem> NINJA_BRACER = ITEMS.registerItem("ninja_bracer", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x23262E, 0x9A2F3A, 0xC8D2DC), Abilities.THROWING_STARS, Abilities.SHADOW_CLONES));
+    public static final DeferredItem<GearItem> LIGHT_RING = ITEMS.registerItem("light_ring", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.WRIST, new GearColors(0x1E3A34, 0xD9DEE2, 0x5CFF9A), Abilities.LIGHT_FIST, Abilities.LIGHT_DOME));
+    public static final DeferredItem<GearItem> GRAPPLE_LAUNCHER = ITEMS.registerItem("grapple_launcher", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x3C414B, 0x20242B, 0xFFB040), Abilities.GRAPPLE, Abilities.STICKY_BOMB));
+    /** Only thrown and shot, never held. */
+    public static final DeferredItem<Item> SPIRIT_ORB = ITEMS.registerSimpleItem("spirit_orb"), THROWING_STAR = ITEMS.registerSimpleItem("throwing_star"), STICKY_BOMB = ITEMS.registerSimpleItem("sticky_bomb");
     /** Ice that melts by itself, from the Frost Gauntlet. It has no item. */
     public static final DeferredBlock<dev.herovr.ability.FrostBlock> FROST = BLOCKS.registerBlock("frost", dev.herovr.ability.FrostBlock::new,
         BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.ICE).friction(0.98f).strength(0.2f).sound(SoundType.GLASS).noOcclusion().noLootTable()
@@ -193,7 +209,7 @@ public final class ModContent {
         TABS.register("gear", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.herovr"))
             .icon(() -> WEB_SHOOTER.get().getDefaultInstance())
-            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (e.get() != MOON_DISC.get() && e.get() != MISSILE.get()) out.accept((Item) e.get()); }))
+            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get()).contains(e.get())) out.accept((Item) e.get()); }))
             .build());
     }
 

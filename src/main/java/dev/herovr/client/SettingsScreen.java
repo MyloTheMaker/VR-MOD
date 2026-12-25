@@ -39,7 +39,11 @@ public class SettingsScreen extends Screen {
         Row.of("max_speed", HeroConfig.SWING_MAX_SPEED, 1, 5, 0.1, 20, " b/s"),
         Row.on("aim_assist", HeroConfig.AIM_ASSIST),
         Row.of("repulsor", HeroConfig.REPULSOR_LAUNCH, 0, 2, 0.1, 100, "%"),
+        Row.head("feel"),
+        Row.on("words", HeroConfig.WORDS),
+        Row.on("trails", HeroConfig.TRAILS),
         Row.head("flat"),
+        Row.of("shake", HeroConfig.SHAKE, 0, 2, 0.1, 100, "%"),
         Row.of("flat_turn", HeroConfig.SWING_TURN, 0, 0.9, 0.05, 100, "%"),
         Row.of("lean", HeroConfig.CAMERA_LEAN, 0, 2, 0.1, 100, "%"),
         Row.on("mouse", HeroConfig.MOUSE_POWERS));

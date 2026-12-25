@@ -49,16 +49,20 @@ if [ "$MODE" = flat ]; then
   on() { rcon "data get entity Tester neoforge:attachments"; }
   alt() { hold Alt_L; sleep 0.06; hold b; sleep ${1:-0.12}; }
   unalt() { up b; up Alt_L; }
-  # one target straight ahead; the glove is on the right hand, the wheel has the body gear first
-  one() { rcon "clear Tester" "kill @e[type=!player]" "tp Tester 0 -60 0 0 6" "summon husk 0 -60 6 {NoAI:0b,Rotation:[180f,0f],Attributes:[{Name:\"generic.movement_speed\",Base:0.0}]}"; sleep 0.6; }
-  wear repulsor_gauntlet; strip
-  # flight goes on after a blast in between: Alt+B held, B's click via the mouse on the same hand
-  hold Alt_L; sleep 0.06; hold b; sleep 0.3; up Alt_L; sleep 0.6; rcon "data get entity Tester Pos"; xdotool mousedown 3; sleep 0.4; shot 11-blast-between; xdotool mouseup 3; sleep 0.5; shot 11-flying-on; rcon "data get entity Tester Pos"; up b; sleep 2
-  wear helper_arms; one; pick 1 6; tap; for i in 1 2 3 4 5 6; do sleep 0.12; shot 24-grab-$i; done
-  wear shadow_cape; one; pick 1 6; tap; sleep 0.5; shot 26-bind
-  wear ember_mask; one; pick 1 8; tap; sleep 0.5; shot 32-breath; sleep 0.3; f5; f5; shot 32-breath-front; f5
-  wear tide_mask; one; pick 1 8; tap; sleep 0.9; shot 33-bubble; wear volt_goggles; one; pick 1 8; tap; sleep 0.05; shot 31-gaze
-  wear current_belt; one; pick 5 10; tap; sleep 0.35; shot 39-geyser; sleep 0.3; shot 39-geyser-2
+  one() { rcon "clear Tester" "kill @e[type=!player]" "tp Tester 0 -60 0 0 6" "summon husk 0 -60 ${1:-6} {Health:200f,Attributes:[{Name:\"generic.movement_speed\",Base:0.0},{Name:\"generic.max_health\",Base:200.0}],Rotation:[180f,0f]}"; sleep 0.6; }
+  # every pair on the right hand: B, and Alt+B
+  wear spirit_gauntlet; strip; front 11-spirit; one 9; hold b; sleep 1; shot 21-charge; f5; f5; shot 21-charge-front; f5; sleep 0.7; up b; for i in 1 2 3; do shot 21-wave-$i; done; sleep 1; alt 0.7; shot 21-flurry; unalt; sleep 1
+  wear elastic_gauntlet; strip; wear elastic_gauntlet; one 10; hold b; for i in 1 2 3 4; do shot 22-punch-$i; done; up b; sleep 1; rcon "tp Tester 0 -60 0 0 -25"; alt 1.4; shot 22-sling; unalt; for i in 1 2 3; do sleep 0.15; shot 22-slung-$i; done; rcon "data get entity Tester Pos"; f5; shot 22-slung-3rd; f5; f5; sleep 2
+  wear beast_claws; strip; one 2; tap; shot 23-claws; sleep 1; one 7; alt; shot 23-pounce; unalt; sleep 0.3; shot 23-pounce-2; sleep 1
+  wear ninja_bracer; strip; front 14-ninja; one 7; tap; shot 24-stars; sleep 1; alt; unalt; sleep 0.6; shot 24-clones; f5; shot 24-clones-3rd; f5; shot 24-clones-front; f5
+  wear light_ring; one 9; tap; for i in 1 2 3; do shot 25-fist-$i; done; sleep 1; alt; unalt; sleep 0.8; shot 25-dome; f5; shot 25-dome-3rd; f5; f5
+  wear grapple_launcher; one 8; alt; unalt; sleep 0.5; shot 26-bomb; sleep 1; shot 26-boom; sleep 1; rcon "tp Tester 0 -60 0 0 -40"; tap; for i in 1 2 3; do sleep 0.12; shot 26-grapple-$i; done; sleep 2
+  wear laser_visor; one 8; xdotool key r; sleep 0.8; shot 27-wheel; xdotool key Escape; sleep 0.3; pick 2 8; hold b; sleep 0.6; shot 27-lasers; f5; shot 27-lasers-3rd; f5; shot 27-lasers-front; f5; sleep 2; up b; pick 3 8; tap; shot 27-optic; sleep 0.3
+  # fill the meter and let it out
+  wear beast_claws; one 2; for i in $(seq 1 26); do tap; sleep 0.35; done; shot 31-full; xdotool key h; sleep 0.1; shot 31-surge; sleep 0.4; f5; shot 31-surging; f5; f5
+  # trails and the boom
+  wear jet_pack; strip; rcon "tp Tester 0 -20 -60 0 0"; pick 2 9; f5; tap; for i in 1 2 3 4; do sleep 0.1; shot 32-trail-$i; done; f5; f5
+  xdotool key o; sleep 0.8; xdotool mousemove 560 300; xdotool click 5 click 5 click 5 click 5 click 5; sleep 0.4; shot 41-settings; xdotool key Escape
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2

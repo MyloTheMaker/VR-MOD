@@ -49,6 +49,7 @@ public final class SetPowers {
         Vec3 v = last == null ? Vec3.ZERO : p.position().subtract(last.at);
         MOVED.put(p.getUUID(), new Went(p.position(), v.length() > 8 ? Vec3.ZERO : v));
         ChronoAbilities.remember(p);
+        HeroMeter.tick(p);
         Loadout l = Loadout.of(p);
         if (l.gear(GearSlot.HEAD).is(ModContent.EMBER_MASK.get())) p.clearFire();
         if (l.gear(GearSlot.HEAD).is(ModContent.TIDE_MASK.get()) && p.isUnderWater()) {
@@ -79,6 +80,7 @@ public final class SetPowers {
                 e.setCanceled(true);
                 return;
             }
+            if (!e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) && HeroAbilities.takes(p, e.getSource().getEntity())) { e.setCanceled(true); return; }
             if (l.isOn(Abilities.FLAME_AURA) && e.getSource().getDirectEntity() instanceof LivingEntity by && by != p) by.igniteForSeconds(5);
             if (UmbralAbilities.dark(p) && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setAmount(e.getAmount() * 0.5f);
             if (GearSet.BULWARK.worn(l) && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setAmount(e.getAmount() * 0.7f);
@@ -93,6 +95,7 @@ public final class SetPowers {
                 Fx.sound(p, v.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1f, 0.8f);
             }
             if (hidden) PowerServer.toggle(p, Abilities.VANISH);
+            e.setAmount(HeroMeter.hit(p, v, e.getAmount()));
         }
     }
 

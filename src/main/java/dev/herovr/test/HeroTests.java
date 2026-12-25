@@ -6,6 +6,7 @@ import dev.herovr.ability.Abilities;
 import dev.herovr.ability.Ability;
 import dev.herovr.ability.ChronoAbilities;
 import dev.herovr.ability.DuskAbilities;
+import dev.herovr.ability.HeroMeter;
 import dev.herovr.ability.PowerServer;
 import dev.herovr.ability.Recoil;
 import dev.herovr.ability.SetPowers;
@@ -663,5 +664,79 @@ public final class HeroTests {
         SetPowers.hurt(hit);
         h.assertTrue(hit.isCanceled(), "nothing hits you meanwhile");
         h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void heroMeterFillsAndSurges(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.BEAST_CLAWS.toStack());
+        LivingEntity z = target(h, p, 2);
+        press(p, Side.RIGHT, Abilities.CLAW_SLASH, true);
+        float normal = lost(z), filled = HeroMeter.value(p);
+        h.assertTrue(normal > 0 && filled > 0 && !HeroMeter.surge(p), "fills with a hit, and isn't ready yet");
+        HeroMeter.add(p, 100);
+        h.assertTrue(HeroMeter.surge(p) && HeroMeter.surging(p) && HeroMeter.value(p) == 0, "and comes out when it's full");
+        z.setHealth(z.getMaxHealth());
+        z.setPos(p.getX(), p.getY(), p.getZ() + 2);
+        press(p, Side.RIGHT, Abilities.CLAW_SLASH, true);
+        h.assertTrue(lost(z) > normal * 1.2f, "harder, and ready again at once: " + lost(z) + " after " + normal);
+        h.assertTrue(Abilities.POUNCE.wait(p) < Abilities.POUNCE.cooldown * 0.6, "recharges faster");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void clonesTakeThreeHits(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.NINJA_BRACER.toStack());
+        press(p, Side.RIGHT, Abilities.SHADOW_CLONES, true);
+        LivingEntity z = target(h, p, 2);
+        for (int i = 0; i < 4; i++) {
+            var hit = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(p, new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().mobAttack(z), 3));
+            SetPowers.hurt(hit);
+            h.assertTrue(hit.isCanceled() == i < 3, "three hits, not " + i);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void newWeaponsReach(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.ELASTIC_GAUNTLET.toStack());
+        LivingEntity z = target(h, p, 6);
+        press(p, Side.RIGHT, Abilities.LONG_PUNCH, true);
+        h.runAfterDelay(6, () -> {
+            h.assertTrue(lost(z) > 0, "long punch");
+            again(p, z, ModContent.LIGHT_RING.toStack(), GearSlot.RIGHT_WRIST);
+            press(p, Side.RIGHT, Abilities.LIGHT_FIST, true);
+        });
+        h.runAfterDelay(16, () -> {
+            h.assertTrue(lost(z) > 0, "light fist");
+            again(p, z, ModContent.SPIRIT_GAUNTLET.toStack(), GearSlot.RIGHT_WRIST);
+            press(p, Side.RIGHT, Abilities.SPIRIT_WAVE, true);
+            press(p, Side.RIGHT, Abilities.SPIRIT_WAVE, false);
+        });
+        h.runAfterDelay(22, () -> {
+            h.assertTrue(lost(z) > 0, "spirit wave");
+            again(p, z, ModContent.LASER_VISOR.toStack(), GearSlot.HEAD);
+            press(p, Side.RIGHT, Abilities.OPTIC_BLAST, true);
+            h.assertTrue(lost(z) > 0, "optic blast");
+            again(p, z, ModContent.NINJA_BRACER.toStack(), GearSlot.RIGHT_WRIST);
+            press(p, Side.RIGHT, Abilities.THROWING_STARS, true);
+        });
+        h.runAfterDelay(34, () -> {
+            h.assertTrue(lost(z) > 0, "throwing stars");
+            again(p, z, ModContent.GRAPPLE_LAUNCHER.toStack(), GearSlot.RIGHT_WRIST);
+            press(p, Side.RIGHT, Abilities.STICKY_BOMB, true);
+        });
+        h.runAfterDelay(50, () -> h.assertTrue(lost(z) == 0, "the bomb only ticks at first"));
+        h.runAfterDelay(90, () -> { h.assertTrue(lost(z) > 0, "and then goes off"); h.succeed(); });
+    }
+
+    private static void again(ServerPlayer p, LivingEntity z, ItemStack gear, GearSlot slot) {
+        wear(p, slot, gear);
+        z.setHealth(z.getMaxHealth());
+        z.setDeltaMovement(Vec3.ZERO);
+        z.setPos(p.getX(), p.getY(), p.getZ() + 6);
+        z.clearFire();
     }
 }

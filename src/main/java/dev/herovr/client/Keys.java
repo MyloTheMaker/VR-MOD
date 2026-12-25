@@ -29,9 +29,12 @@ public final class Keys {
 
     public static final KeyMapping SETTINGS = key("settings", GLFW.GLFW_KEY_O);
 
+    /** Let the full hero meter out. */
+    public static final KeyMapping SURGE = key("surge", GLFW.GLFW_KEY_H);
+
     public static KeyMapping power(Side side) { return side == Side.LEFT ? LEFT : RIGHT; }
 
     static void register(RegisterKeyMappingsEvent e) {
-        for (KeyMapping k : new KeyMapping[]{WHEEL, GEAR, LEFT, RIGHT, SECOND, POWERS, TOME, SUIT, SETTINGS}) e.register(k);
+        for (KeyMapping k : new KeyMapping[]{WHEEL, GEAR, LEFT, RIGHT, SECOND, POWERS, TOME, SUIT, SETTINGS, SURGE}) e.register(k);
     }
 }

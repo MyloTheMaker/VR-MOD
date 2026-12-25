@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:tripwire_hook",
+      "count": 2
+    },
+    {
+      "item": "minecraft:string",
+      "count": 8
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "herovr:grapple_launcher",
+    "count": 1
+  }
+}

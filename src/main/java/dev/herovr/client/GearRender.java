@@ -47,6 +47,9 @@ public final class GearRender {
         e.register(FLYING);
         e.register(ARM);
         e.register(CLAW);
+        e.register(Shows.RUBBER);
+        e.register(Shows.RUBBER_FIST);
+        e.register(Shows.LIGHT_FIST);
         for (Item i : BuiltInRegistries.ITEM) if (i instanceof GearItem) e.register(worn(i));
     }
 

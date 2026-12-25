@@ -55,6 +55,16 @@ public final class HeroConfig {
         .comment("In VR, with a web shooter on: the grip holds webs and walls. Off = it fires the second power, like with other gear.")
         .define("vrGripGrabs", true);
 
+    public static final ModConfigSpec.BooleanValue WORDS = B
+        .comment("Hits are written out like in a comic.")
+        .define("hitWords", true);
+    public static final ModConfigSpec.BooleanValue TRAILS = B
+        .comment("Streaks of light behind fast heroes, and a boom when they get really fast.")
+        .define("speedTrails", true);
+    public static final ModConfigSpec.DoubleValue SHAKE = B
+        .comment("On a flat screen: how much the camera shakes with big hits. 0 = off. (Never used in VR.)")
+        .defineInRange("cameraShake", 1.0, 0.0, 2.0);
+
     public static final ModConfigSpec SPEC = B.build();
 
     // ---- the server's say (world/serverconfig/herovr-server.toml)

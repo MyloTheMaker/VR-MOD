@@ -91,6 +91,22 @@ public final class Abilities {
     public static final Ability COMET_FLIGHT = register(new StardustAbilities.Comet());
     public static final Ability STARFALL = register(new StardustAbilities.Starfall());
 
+    // ---- all kinds of heroes
+    public static final Ability LASER_EYES = register(new HeroAbilities.LaserEyes());
+    public static final Ability OPTIC_BLAST = register(new HeroAbilities.OpticBlast());
+    public static final Ability SPIRIT_WAVE = register(new HeroAbilities.SpiritWave());
+    public static final Ability SPIRIT_FLURRY = register(new HeroAbilities.SpiritFlurry());
+    public static final Ability LONG_PUNCH = register(new HeroAbilities.LongPunch());
+    public static final Ability SLINGSHOT = register(new HeroAbilities.Slingshot());
+    public static final Ability CLAW_SLASH = register(new HeroAbilities.ClawSlash());
+    public static final Ability POUNCE = register(new HeroAbilities.Pounce());
+    public static final Ability THROWING_STARS = register(new HeroAbilities.ThrowingStars());
+    public static final Ability SHADOW_CLONES = register(new HeroAbilities.ShadowClones());
+    public static final Ability LIGHT_FIST = register(new HeroAbilities.LightFist());
+    public static final Ability LIGHT_DOME = register(new HeroAbilities.LightDome());
+    public static final Ability STICKY_BOMB = register(new HeroAbilities.StickyBomb());
+    /** Like a web zip, so the pulling is in client/swing. */
+    public static final Ability GRAPPLE = register(new Ability(HeroVR.id("grapple"), Ability.Kind.TAP, 6));
     // ---- the second power of gadgets that would have only one
     public static final Ability SHIELD_CHARGE = register(new SecondAbilities.ShieldCharge());
     public static final Ability FORCE_PUSH = register(new SecondAbilities.ForcePush());

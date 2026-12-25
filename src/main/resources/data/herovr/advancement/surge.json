@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:laser_visor"
+    },
+    "title": {
+      "translate": "advancement.herovr.surge"
+    },
+    "description": {
+      "translate": "advancement.herovr.surge.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:suit_up"
+}

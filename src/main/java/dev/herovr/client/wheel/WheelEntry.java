@@ -25,6 +25,9 @@ public record WheelEntry(@Nullable Ability ability) {
     /** Not a power: opens the gear screen, which has the settings too. */
     private static final Ability GEAR = new Ability(HeroVR.id("gear"), Ability.Kind.TOGGLE, 0);
 
+    /** Only there while the hero meter is full. */
+    private static final Ability SURGE = new Ability(HeroVR.id("surge"), Ability.Kind.TOGGLE, 0);
+
     /** Everything the given sides can use, each once, and the powers switch and the gear screen last. */
     public static List<WheelEntry> list(LocalPlayer p, Side... sides) {
         List<WheelEntry> out = new ArrayList<>();
@@ -33,6 +36,7 @@ public record WheelEntry(@Nullable Ability ability) {
             WheelEntry e = new WheelEntry(a);
             if (!out.contains(e)) out.add(e);
         }
+        if (dev.herovr.ability.HeroMeter.mine >= dev.herovr.ability.HeroMeter.FULL) out.add(new WheelEntry(SURGE));
         out.add(new WheelEntry(null));
         out.add(new WheelEntry(GEAR));
         return out;
@@ -68,6 +72,8 @@ public record WheelEntry(@Nullable Ability ability) {
         Loadout l = Loadout.of(p);
         if (ability == null) {
             PacketDistributor.sendToServer(new Net.Action(l.powers() ? 2 : 1));
+        } else if (ability == SURGE) {
+            dev.herovr.client.HeroVRClient.surge(p);
         } else if (ability == GEAR) {
             Minecraft.getInstance().tell(() -> PacketDistributor.sendToServer(new Net.Action(0)));
         } else if (ability == Abilities.READ_TOME) {

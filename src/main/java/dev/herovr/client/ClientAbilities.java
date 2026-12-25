@@ -25,6 +25,17 @@ public final class ClientAbilities {
             @Override public void press(LocalPlayer p, Side side, Ability a) { Swing.zip(p, side); PowerInput.send(p, side, a, true); }
             @Override public void release(LocalPlayer p, Side side, Ability a) { Swing.letGo(p, side); }
         });
+        register(Abilities.GRAPPLE, new ClientAbility() {
+            @Override public void press(LocalPlayer p, Side side, Ability a) { Swing.zip(p, side); PowerInput.send(p, side, a, true); }
+            @Override public void release(LocalPlayer p, Side side, Ability a) { Swing.letGo(p, side); }
+        });
+        register(Abilities.POUNCE, Moves.instant((p, side) -> Moves.pounce(p)));
+        register(Abilities.SLINGSHOT, new ClientAbility() {
+            private int held;
+            @Override public void press(LocalPlayer p, Side side, Ability a) { held = 0; ClientAbility.super.press(p, side, a); }
+            @Override public void tick(LocalPlayer p, Side side, Ability a) { held++; if (p.onGround()) p.setDeltaMovement(p.getDeltaMovement().multiply(0.5, 1, 0.5)); }
+            @Override public void release(LocalPlayer p, Side side, Ability a) { ClientAbility.super.release(p, side, a); Moves.sling(p, Math.min(1, held / 24f)); }
+        });
         register(Abilities.CAST, new ClientAbility() {
             @Override public void press(LocalPlayer p, Side side, Ability a) { Drawing.start(p, side); PowerInput.send(p, side, a, true); }
             @Override public void tick(LocalPlayer p, Side side, Ability a) { Drawing.tick(p, side); }

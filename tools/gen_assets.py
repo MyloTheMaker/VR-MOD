@@ -179,6 +179,18 @@ worn("helper_arm_claw", DARK, box([6.7, 7, 6.7], [9.3, 9.2, 9.3], "a"), box([7.3
 worn("storm_cape", DARK, box([3.6, -11, 8], [12.4, 8, 8.5], "a"), box([3, 6.4, 7], [13, 9.4, 9.2], "b"), box([3.4, -11.6, 7.9], [12.6, -10.6, 8.6], "b"), *[box([x, y, 8.4], [x + w, y + .7, 8.65], "b") for x, y, w in ((4.4, 4.4, 5), (6.4, 3.4, 5.4), (4, -4, 4.6), (7, -5, 5))],
      *[turned(box([x, y, 8.45], [x + .9, y + 4, 8.75], "c"), "z", a, (x, y + 2, 8.6)) for x, y, a in ((8, -.6, 22.5), (6.6, -2.6, 22.5))], box([6.6, .9, 8.45], [9, 1.7, 8.75], "c"), box([6.9, 7.2, 6.7], [9.1, 8.6, 7.1], "c"))
 
+# ---- all kinds of heroes
+worn("laser_visor", DARK, box([3.6, 7, 3.8], [12.4, 9, 12.4], "a"), box([3.5, 6.6, 3.1], [12.5, 9.4, 4.2], "b"), box([4.2, 7.3, 2.8], [11.8, 8.7, 3.3], "c"), box([3.2, 6.8, 5.4], [3.8, 9.2, 8.4], "b"), box([12.2, 6.8, 5.4], [12.8, 9.2, 8.4], "b"), box([3.1, 7.6, 6.2], [3.4, 8.4, 7.6], "c"), box([12.6, 7.6, 6.2], [12.9, 8.4, 7.6], "c"))
+worn("spirit_gauntlet", DARK, box([5.6, 5.6, 5.6], [10.4, 12.4, 10.4], "b"), box([5.2, 11.6, 5.2], [10.8, 13, 10.8], "a"), box([5.2, 5.4, 5.2], [10.8, 6.6, 10.8], "a"), disc(8, 9.2, 3.4, 4.7, 5.5, "a"), disc(8, 9.2, 2.2, 4.4, 5, "c"), *[box([5.3, y, 5.3], [10.7, y + .4, 10.7], "a") for y in (7.6, 10.4)])
+worn("elastic_gauntlet", DARK, box([5.5, 5.2, 5.5], [10.5, 9.2, 10.5], "a"), *[box([5.3 if i % 2 else 5.6, 9.2 + i * .75, 5.3 if i % 2 else 5.6], [10.7 if i % 2 else 10.4, 9.95 + i * .75, 10.7 if i % 2 else 10.4], "b" if i % 2 else "a") for i in range(5)], disc(8, 7.2, 2.6, 4.9, 5.6, "c"))
+worn("elastic_arm_part", DARK, box([6.4, 6, 6.4], [9.6, 10, 9.6], "a"), box([6.2, 7.4, 6.2], [9.8, 8.6, 9.8], "b"), texture="elastic_gauntlet")
+worn("elastic_fist", DARK, box([5.4, 6, 5.4], [10.6, 7.4, 10.6], "b"), box([5, 7.2, 5], [11, 12, 11], "a"), *[box([5.2 + i * 1.45, 11.8, 5.2], [6.45 + i * 1.45, 12.8, 9.4], "a") for i in range(4)], box([10.8, 7.8, 6], [12, 10.6, 8.6], "a"), texture="elastic_gauntlet")
+worn("beast_claws", DARK, box([5.6, 6, 5.6], [10.4, 12, 10.4], "a"), box([5.3, 11.2, 5.3], [10.7, 12.4, 10.7], "b"), box([5.4, 5.4, 4.7], [10.6, 8.4, 5.7], "b"), *[turned(box([x, 0, 4.4], [x + .7, 5.8, 5.3], "c"), "x", -22.5, (x, 5.6, 5)) for x in (5.8, 7.65, 9.5)], *[box([x - .1, 5, 4.5], [x + .8, 6.6, 5.6], "a") for x in (5.8, 7.65, 9.5)])
+worn("ninja_bracer", DARK, box([5.6, 5.8, 5.6], [10.4, 12.4, 10.4], "a"), *[box([5.35, y, 5.35], [10.65, y + .7, 10.65], "b") for y in (6.4, 9, 11.6)], box([6.4, 7.2, 4.8], [9.6, 11.4, 5.7], "a"), turned(box([7.6, 7.4, 4.5], [8.4, 11.2, 4.9], "c"), "z", 45, (8, 9.3, 4.7)), turned(box([6.1, 8.9, 4.5], [9.9, 9.7, 4.9], "c"), "z", 45, (8, 9.3, 4.7)))
+worn("light_ring", DARK, box([5.7, 5.6, 5.7], [10.3, 8.4, 10.3], "a"), box([5.4, 6.4, 5.4], [10.6, 7.6, 10.6], "b"), disc(8, 7, 3.6, 4.5, 5.6, "b"), disc(8, 7, 2.4, 4.1, 5, "c"), *[box([a, b, 4.3], [a + .6, b + .6, 4.9], "c") for a, b in ((7.7, 9), (7.7, 4.4), (5.4, 6.7), (10, 6.7))])
+worn("light_fist", DARK, box([5.6, 3.6, 5.6], [10.4, 6.4, 10.4], "c"), box([5, 6.2, 5], [11, 11, 11], "c"), *[box([5.1 + i * 1.5, 10.8, 5.1], [6.4 + i * 1.5, 12, 9.6], "c") for i in range(4)], box([10.8, 7, 6], [12.1, 10, 8.8], "c"), box([4.8, 5.6, 4.8], [11.2, 6.3, 11.2], "b"), texture="light_ring")
+worn("grapple_launcher", DARK, box([5.6, 6, 5.6], [10.4, 12, 10.4], "a"), box([6.2, 4, 3.6], [9.8, 11.6, 5.7], "b"), box([7.2, 1.8, 4], [8.8, 5, 5.4], "d"), box([7.6, .2, 4.4], [8.4, 2, 5], "c"), turned(box([6, .4, 4.45], [8, 1, 4.95], "c"), "z", 45, (8, .7, 4.7)), turned(box([8, .4, 4.45], [10, 1, 4.95], "c"), "z", -45, (8, .7, 4.7)), disc(8, 9, 2.8, 3.2, 3.8, "a"), box([10.2, 7, 7], [11, 11, 9], "b"), box([10.8, 7.8, 7.6], [11.2, 10.2, 8.4], "c"))
+
 # ---------------------------------------------------------------- inventory icons: layer 0 keeps its colors, 1 to 3 are tinted
 def icon(name, fn):
     none = (0, 0, 0, 0)
@@ -310,13 +322,37 @@ def marms(d, p, s, g, k):
     d.point([(0, 1), (2, 1), (13, 1), (15, 1), (0, 15), (2, 15), (13, 15), (15, 15), (0, 2), (2, 2), (13, 2), (15, 2), (0, 14), (2, 14), (13, 14), (15, 14)], fill=p)
 def scape(d, p, s, g, k):
     d.polygon([(4, 2), (11, 2), (14, 14), (1, 14)], fill=p); d.rectangle([3, 1, 12, 3], fill=s); d.line([(4, 5), (8, 5)], fill=s); d.line([(3, 12), (6, 12)], fill=s); d.line([(1, 14), (14, 14)], fill=s); d.line([(9, 5), (6, 9)], fill=g); d.line([(6, 9), (9, 9)], fill=g); d.line([(9, 9), (6, 13)], fill=g)
-SETS = dict(frost_gauntlet=more("frost"), photon_bracer=more("photon"), rift_bracer=more("rift"), chrono_gauntlet=more("chrono"), jet_pack=jets, missile_rack=rack, helper_arms=marms, storm_cape=scape, umbral_gauntlet=umbral, volt_goggles=goggles, dynamo_belt=dynamo, shock_gauntlet=gauntlet("shock"), ember_mask=emask, blaze_wings=wings, flame_gauntlet=gauntlet("flame"), tide_mask=tmask, current_belt=cbelt, tide_gauntlet=gauntlet("tide"),
+def visor(d, p, s, g, k):
+    d.rectangle([1, 5, 14, 10], fill=s); d.rectangle([2, 6, 13, 9], fill=g); d.rectangle([3, 7, 7, 7], fill=k((255, 255, 255))); d.rectangle([0, 6, 1, 9], fill=p); d.rectangle([14, 6, 15, 9], fill=p); d.rectangle([2, 4, 13, 4], fill=p)
+def heroes(style):
+    def f(d, p, s, g, k):
+        if style == "spirit":
+            d.rectangle([4, 7, 11, 13], fill=s); d.rectangle([3, 6, 12, 7], fill=p); d.rectangle([3, 13, 12, 14], fill=p); d.ellipse([4, 0, 11, 7], fill=g); d.ellipse([6, 2, 9, 5], fill=k((255, 255, 255))); d.rectangle([6, 9, 9, 11], fill=g)
+        if style == "elastic":
+            for i in range(5): d.rectangle([4, 14 - i, 11, 14 - i], fill=p if i % 2 else s)
+            d.rectangle([3, 2, 12, 9], fill=p); d.rectangle([3, 1, 11, 2], fill=p); d.point([(5, 1), (8, 1)], fill=k((0, 0, 0, 0)) if False else s); d.rectangle([12, 4, 13, 7], fill=p); d.rectangle([6, 4, 9, 7], fill=g)
+        if style == "claws":
+            d.rectangle([3, 9, 12, 14], fill=p); d.rectangle([3, 9, 12, 10], fill=s); d.rectangle([3, 14, 12, 14], fill=s)
+            for x in (3, 7, 11): d.line([(x, 8), (x, 3)], fill=g); d.line([(x + 1, 8), (x + 1, 4)], fill=shade(g, .8)); d.point((x - 1, 1), fill=g); d.point((x - 1, 2), fill=g)
+        if style == "ninja":
+            d.rectangle([4, 4, 11, 14], fill=p); [d.rectangle([4, y, 11, y], fill=s) for y in (4, 9, 14)]; d.polygon([(8, 1), (9, 5), (13, 6), (9, 7), (8, 11), (7, 7), (3, 6), (7, 5)], fill=g); d.point((8, 6), fill=k(DARK))
+        if style == "ring":
+            d.ellipse([3, 6, 12, 15], fill=p); d.ellipse([5, 8, 10, 13], fill=k((0, 0, 0, 255))); d.arc([3, 6, 12, 15], 0, 360, fill=s); d.ellipse([4, 1, 11, 8], fill=s); d.ellipse([5, 2, 10, 7], fill=g); d.rectangle([7, 3, 8, 4], fill=k((255, 255, 255)))
+        if style == "grapple":
+            d.rectangle([3, 8, 12, 14], fill=p); d.rectangle([5, 5, 10, 12], fill=s); d.line([(7, 5), (7, 1)], fill=g); d.line([(8, 5), (8, 1)], fill=g); d.line([(4, 3), (6, 1)], fill=g); d.line([(9, 1), (11, 3)], fill=g); d.ellipse([6, 7, 9, 10], fill=g)
+    return f
+SETS = dict(laser_visor=visor, spirit_gauntlet=heroes("spirit"), elastic_gauntlet=heroes("elastic"), beast_claws=heroes("claws"), ninja_bracer=heroes("ninja"), light_ring=heroes("ring"), grapple_launcher=heroes("grapple"), frost_gauntlet=more("frost"), photon_bracer=more("photon"), rift_bracer=more("rift"), chrono_gauntlet=more("chrono"), jet_pack=jets, missile_rack=rack, helper_arms=marms, storm_cape=scape, umbral_gauntlet=umbral, volt_goggles=goggles, dynamo_belt=dynamo, shock_gauntlet=gauntlet("shock"), ember_mask=emask, blaze_wings=wings, flame_gauntlet=gauntlet("flame"), tide_mask=tmask, current_belt=cbelt, tide_gauntlet=gauntlet("tide"),
             dusk_hood=hood, shadow_cape=cape(False), moon_launcher=gauntlet("moon"), bulwark_helm=helm, jump_pack=pack, barrier_gauntlet=gauntlet("barrier"), star_circlet=circlet, comet_mantle=cape(True), nebula_glove=gauntlet("nebula"))
 for n, f in SETS.items(): icon(n, f)
 moon = Image.new("RGBA", (16, 16)); d = ImageDraw.Draw(moon)
 d.ellipse([1, 1, 14, 14], fill=(226, 214, 160, 255)); d.ellipse([5, 0, 16, 11], fill=(0, 0, 0, 0)); d.arc([1, 1, 14, 14], 60, 210, fill=(255, 248, 214, 255)); moon.save(path(f"{A}/textures/item/moon_disc.png"))
 mi = Image.new("RGBA", (16, 16)); d = ImageDraw.Draw(mi)
 d.line([(4, 11), (11, 4)], fill=(200, 206, 214, 255), width=4); d.polygon([(10, 2), (14, 1), (13, 5)], fill=(230, 80, 60, 255)); d.polygon([(2, 9), (5, 9), (6, 12), (6, 14), (3, 12)], fill=(90, 96, 108, 255)); mi.save(path(f"{A}/textures/item/missile.png"))
+def small(name, fn):
+    im = Image.new("RGBA", (16, 16)); fn(ImageDraw.Draw(im)); im.save(path(f"{A}/textures/item/{name}.png")); js(f"{A}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"herovr:item/{name}"}})
+small("spirit_orb", lambda d: (d.ellipse([3, 3, 12, 12], fill=(120, 200, 255, 255)), d.ellipse([5, 5, 10, 10], fill=(255, 255, 255, 255))))
+small("throwing_star", lambda d: (d.polygon([(8, 0), (9, 6), (15, 7), (9, 9), (8, 15), (6, 9), (0, 8), (6, 6)], fill=(200, 210, 220, 255)), d.line([(8, 1), (7, 7)], fill=(250, 252, 255, 255)), d.rectangle([7, 7, 8, 8], fill=(40, 44, 54, 255))))
+small("sticky_bomb", lambda d: (d.ellipse([3, 4, 12, 13], fill=(58, 62, 72, 255)), d.ellipse([4, 5, 8, 9], fill=(96, 102, 116, 255)), d.rectangle([6, 1, 9, 4], fill=(230, 160, 60, 255)), d.ellipse([6, 7, 9, 10], fill=(255, 70, 50, 255))))
 js(f"{A}/models/item/missile.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "herovr:item/missile"}})
 js(f"{A}/blockstates/frost.json", {"variants": {"": {"model": "herovr:block/frost"}}})
 js(f"{A}/models/block/frost.json", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent", "textures": {"all": "minecraft:block/ice"}})
@@ -561,6 +597,23 @@ def g_cry(d): d.polygon([(10, 50), (34, 50), (68, 20), (68, 108), (34, 78), (10,
 def g_heal(d): rays(d, 64, 64, 48, 60, 12, Y, 6); d.rectangle([54, 32, 74, 96], fill=W); d.rectangle([32, 54, 96, 74], fill=W)
 def g_disch(d): dot(d, 64, 64, 14, W); [bolt(d, x, y, .42, Y) for x, y in ((64, 22), (106, 64), (64, 106), (22, 64))]; ring(d, 64, 64, 58, Y, 4)
 def g_geyser(d): d.polygon([(48, 116), (80, 116), (74, 40), (54, 40)], fill=B); [d.arc([64 + min(0, s * 44), 14, 64 + max(0, s * 44), 70], 180, 360, fill=W, width=10) for s in (-1, 1)]; d.line([(14, 116), (114, 116)], fill=W, width=9)
+R = (240, 74, 60, 255)
+def g_leyes(d): [d.ellipse([x, 26, x + 40, 54], fill=W) for x in (14, 74)]; [dot(d, x, 40, 9, R) for x in (34, 94)]; d.polygon([(28, 48), (40, 48), (70, 122), (58, 122)], fill=R); d.polygon([(88, 48), (100, 48), (70, 122), (58, 122)], fill=R)
+def g_oblast(d): d.rounded_rectangle([4, 40, 34, 88], 9, fill=W); d.polygon([(34, 50), (112, 30), (112, 98), (34, 78)], fill=R); d.polygon([(34, 60), (124, 54), (124, 74), (34, 68)], fill=W)
+def g_swave(d): d.polygon([(50, 40), (124, 40), (124, 88), (50, 88)], fill=B); d.polygon([(50, 54), (124, 54), (124, 74), (50, 74)], fill=W); dot(d, 40, 64, 34, B); dot(d, 40, 64, 20, W)
+def g_flurry(d): [(d.line([(x - 26, y + 0), (x, y)], fill=B, width=9), dot(d, x, y, 14, W)) for x, y in ((50, 28), (104, 46), (66, 74), (110, 98), (40, 108))]
+def g_lpunch(d): d.line([(4, 92), (40, 78), (62, 86), (84, 62)], fill=O, width=20, joint="curve"); d.rounded_rectangle([72, 18, 122, 70], 13, fill=W); [d.line([(84 + i * 12, 20), (84 + i * 12, 40)], fill=S, width=4) for i in range(3)]
+def g_sling(d): d.line([(26, 14), (34, 60), (64, 82), (94, 60), (102, 14)], fill=W, width=13, joint="curve"); d.line([(64, 82), (64, 122)], fill=W, width=15); d.line([(26, 16), (64, 50), (102, 16)], fill=O, width=8, joint="curve"); dot(d, 64, 50, 13, O)
+def g_claw(d): [d.polygon([(x + 34, 8), (x + 44, 14), (x + 18, 118), (x, 104)], fill=W) for x in (8, 42, 76)]
+def g_pounce(d): d.arc([10, 34, 118, 150], 200, 335, fill=O, width=10); d.polygon([(100, 62), (124, 76), (116, 104), (96, 84)], fill=O); dot(d, 58, 74, 19, W); [dot(d, x, y, 9, W) for x, y in ((32, 56), (48, 40), (70, 40), (86, 56))]
+def nstar(d, x, y, q): d.polygon([(x + (q if i % 2 == 0 else q * .3) * math.cos(i * math.pi / 4 - .4), y + (q if i % 2 == 0 else q * .3) * math.sin(i * math.pi / 4 - .4)) for i in range(8)], fill=W); dot(d, x, y, q * .14, S)
+def g_stars(d): nstar(d, 86, 40, 36); nstar(d, 38, 60, 26); nstar(d, 76, 100, 24)
+def g_clones(d): person(d, 28, (120, 130, 160, 255)); person(d, 100, (120, 130, 160, 255)); person(d, 64, W)
+def g_lfist(d): d.rounded_rectangle([44, 34, 108, 98], 16, fill=G); d.rounded_rectangle([54, 44, 98, 88], 10, fill=W); [d.line([(8, y), (34, y)], fill=G, width=9) for y in (46, 66, 86)]; [d.line([(98, y), (116, y)], fill=G, width=13) for y in (44, 59, 74, 89)]
+def g_dome(d): d.pieslice([8, 18, 120, 130], 180, 360, fill=(92, 230, 150, 110)); d.arc([8, 18, 120, 130], 180, 360, fill=G, width=10); d.line([(4, 76), (124, 76)], fill=G, width=9); d.arc([40, 18, 88, 130], 180, 360, fill=G, width=6); dot(d, 64, 92, 0, W); person(d, 64, W)
+def g_grap(d): d.line([(10, 118), (78, 50)], fill=S, width=9); d.line([(66, 62), (92, 36)], fill=W, width=15); d.arc([60, 4, 124, 68], 150, 300, fill=O, width=12); d.arc([60, 4, 124, 68], 330, 480, fill=O, width=12)
+def g_bomb(d): dot(d, 60, 74, 40, W); dot(d, 60, 74, 14, R); d.rectangle([50, 20, 70, 38], fill=O); d.line([(66, 20), (92, 8)], fill=O, width=8); spark(d, 104, 14, 18, Y); [d.line([(20 + i * 22, 112), (14 + i * 22, 126)], fill=G, width=9) for i in range(4)]
+def g_surge(d): rays(d, 64, 64, 40, 62, 10, Y, 9); bolt(d, 64, 64, .95, W)
 def g_gear(d):
     for i in range(8):
         t = i * math.pi / 4; d.line([(64 + 34 * math.cos(t), 64 + 34 * math.sin(t)), (64 + 54 * math.cos(t), 64 + 54 * math.sin(t))], fill=W, width=18)
@@ -569,7 +622,8 @@ def g_powers(d):
     d.arc([22, 26, 106, 110], -55, 235, fill=W, width=13); d.line([(64, 12), (64, 62)], fill=C, width=13)
 for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_yank, repulsor_blast=g_blast, repulsor_thrust=g_thrust, shield_throw=g_shield,
                  power_punch=g_punch, thunderclap=g_clap, telekinesis=g_tele, cast=g_cast, read_tome=g_read,
-                 suit_up=g_suit, engulf=g_engulf, shield_charge=g_scharge, force_push=g_fpush, cloak_sweep=g_csweep, grab_toss=g_gtoss, ember_feathers=g_feather, shadow_bind=g_sbind, ground_pound=g_pound, supernova=g_nova2, quick_dodge=g_dodge, static_gaze=g_gaze,
+                 suit_up=g_suit, engulf=g_engulf, laser_eyes=g_leyes, optic_blast=g_oblast, spirit_wave=g_swave, spirit_flurry=g_flurry, long_punch=g_lpunch, slingshot=g_sling, claw_slash=g_claw, pounce=g_pounce, throwing_stars=g_stars, shadow_clones=g_clones,
+                 light_fist=g_lfist, light_dome=g_dome, grapple=g_grap, sticky_bomb=g_bomb, surge=g_surge, shield_charge=g_scharge, force_push=g_fpush, cloak_sweep=g_csweep, grab_toss=g_gtoss, ember_feathers=g_feather, shadow_bind=g_sbind, ground_pound=g_pound, supernova=g_nova2, quick_dodge=g_dodge, static_gaze=g_gaze,
                  fire_breath=g_breath, bubble_trap=g_btrap, dread=g_dread, battle_cry=g_cry, healing_light=g_heal, discharge=g_disch, geyser=g_geyser, ice_beam=g_ibeam, frost_burst=g_fburst, frost_path=g_fpath, photon_blade=g_blade, photon_lance=g_lance, rift=g_rift, close_rifts=g_crift, time_lock=g_tlock, rewind=g_rewind,
                  jet_flight=g_jetf, afterburner=g_after, missile_swarm=g_swarm, auto_turret=g_turret, helper_arms=g_arms, updraft=g_updraft, tempest=g_tempest, release_shadows=g_release, shade_form=g_shade,
                  chain_lightning=g_chain, volt_dash=g_vdash, super_speed=g_speed, overclock=g_overclock, flame_stream=g_stream, flame_nova=g_nova, blaze_glide=g_glide, flame_aura=g_aura,
@@ -714,6 +768,13 @@ make("missile_rack", iron_ingot=10, gunpowder=8, dispenser=1, redstone=6)
 make("helper_arms", iron_ingot=16, piston=4, copper_ingot=8, redstone=8)
 make("storm_cape", wool=8, phantom_membrane=2, lightning_rod=1, breeze_rod=2)
 make("umbral_gauntlet", obsidian=6, ink_sac=8, echo_shard=1, diamond=2)
+make("laser_visor", gold_ingot=3, glass_pane=2, redstone=6, blaze_powder=2)
+make("spirit_gauntlet", iron_ingot=4, amethyst_shard=6, glowstone_dust=8, diamond=2)
+make("elastic_gauntlet", slime_ball=8, leather=4, string=4)
+make("beast_claws", iron_ingot=8, leather=4, bone=4)
+make("ninja_bracer", iron_ingot=6, leather=3, ink_sac=4, gunpowder=2)
+make("light_ring", gold_ingot=2, emerald=3, glowstone_dust=8, diamond=1)
+make("grapple_launcher", iron_ingot=6, tripwire_hook=2, string=8, gunpowder=4)
 make("super_suit", wool=8, iron_ingot=6, diamond=2, amethyst_shard=4)
 make("spell_tome", book=1, lapis_lazuli=8, amethyst_shard=4, gold_ingot=2)
 
@@ -728,6 +789,7 @@ adv("suit_up", "sense_mask", "root")
 adv("paint", "minecraft:magenta_dye", "root")
 adv("super_suit", "super_suit", "suit_up", "goal")
 adv("rift", "rift_bracer", "suit_up")
+adv("surge", "laser_visor", "suit_up", "goal")
 adv("shadows", "umbral_gauntlet", "suit_up", "goal")
 adv("full_set", "star_circlet", "suit_up", "goal")
 adv("swing", "web_shooter", "suit_up")

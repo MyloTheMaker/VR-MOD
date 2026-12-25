@@ -12,6 +12,7 @@ server and the players' games.
 | A hand's first power | that hand's **trigger**, hand empty | **left / right mouse** with an empty main hand, or **V / B** any time |
 | Its second power | that hand's **grip** (with a web shooter it holds on instead) | the same with **Alt** held |
 | Ability wheel | **grab your chest** (squeeze once), then point at an icon and squeeze the finger you want it on. Quick way: hold a squeeze on your other wrist, move to an icon, let go | hold **R** and let go = both hands; tap **R** and click = that hand. With **Alt**: its second power |
+| Hero Surge (meter full) | hold **both hands over your head** for a moment, or on the wheel | **H**, or on the wheel |
 | Read the spell tome | on the wheel | **J**, or on the wheel |
 | Hold on (web shooter) | **grip**: your web, the other hand's web, or a wall | walls: keep jumping against one to climb, sneak to hang on |
 | Settings | on the gear screen (last icon on the wheel) | **O**, or on the gear screen |
@@ -23,6 +24,7 @@ server and the players' games.
 - **Swinging in VR:** a web only sticks and holds you. Pull your arm back to launch yourself along it; a harder pull goes further. Web Zip works the same way, but takes you all the way there. Both the pull distance and going back to automatic webs are in the config.
 - **Grip in VR:** with a web shooter on, the trigger shoots and the grip holds. Grip while a web is out and you can let go of the trigger. Grab the other hand's web to pull yourself up it, hand over hand. Grip a wall to climb it, and pull hard as you let go to jump off.
 - **Lean and flips** are off by default; turn them on in the settings. Leaning tilts your whole view with a swing in VR. With flips on, enough speed takes you over the top, upside down, and letting go halfway finishes the somersault.
+- **Hero meter:** hits fill the bar beside the hotbar. A surge lasts 15 seconds: more damage, recharging twice as fast, and it heals you a bit to start with.
 - **Umbral Gauntlet:** hold Engulf and sweep your hand over people. In an instant they're nothing but a shadow on the ground, for 45 seconds (players 5), can't act or be hurt, and come back unharmed, or earlier with Release Shadows. Anything with 100 health or more only gets hurt.
 - **Rift Bracer:** the first press opens one end, the second the other, the third moves the first end, and so on. They stay for 5 minutes.
 - **Photon Blade:** in VR it points where your hand points and hurts what it touches. Without VR, hold it and it slashes in front of you.
