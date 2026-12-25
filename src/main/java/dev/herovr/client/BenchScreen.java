@@ -107,7 +107,9 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         var pose = g.pose();
         pose.pushPose();
         pose.translate(x + 131, y + 44, 150);
-        pose.scale(30, -30, 30);
+        GearItem gear = (GearItem) stack.getItem();
+        float size = gear == dev.herovr.gear.ModContent.SHIELD.get() ? 38 : switch (gear.type) { case BACK -> 28; case WRIST -> 80; case HEAD, BELT -> 58; case TOME -> 66; };
+        pose.scale(size, -size, size);
         pose.mulPose(Axis.XP.rotationDegrees(18));
         pose.mulPose(Axis.YP.rotationDegrees(spin * 1.6f));
         GearRender.draw(stack, pose, g.bufferSource(), LightTexture.FULL_BRIGHT);
