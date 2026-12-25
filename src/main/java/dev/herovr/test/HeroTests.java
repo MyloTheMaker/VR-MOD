@@ -74,7 +74,7 @@ public final class HeroTests {
     }
 
     private static LivingEntity target(GameTestHelper h, ServerPlayer p, double ahead) {
-        var e = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 2, 10));
+        var e = h.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(4, 2, 10)); // zombies burn in daylight, now and then
         e.setNoGravity(true);
         e.moveTo(p.getX(), p.getY(), p.getZ() + ahead);
         return e;
@@ -503,7 +503,7 @@ public final class HeroTests {
         });
     }
 
-    @GameTest(batch = "alone", template = "empty", timeoutTicks = 200)
+    @GameTest(template = "empty", timeoutTicks = 200)
     public static void peopleBecomeShadowsAndComeBack(GameTestHelper h) {
         ServerPlayer p = player(h);
         wear(p, GearSlot.RIGHT_WRIST, ModContent.UMBRAL_GAUNTLET.toStack());
