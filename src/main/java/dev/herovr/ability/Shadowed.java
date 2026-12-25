@@ -45,6 +45,8 @@ public record Shadowed(long from, long until, float away, UUID by) {
         double x = e.getX() - p.getX(), z = e.getZ() - p.getZ();
         e.setData(ModContent.SHADOWED, new Shadowed(now, now + ticks, (float) Math.atan2(x, z), p.getUUID()));
         e.setDeltaMovement(0, 0, 0);
+        e.clearFire();
+        e.setSharedFlagOnFire(false); // they don't tick, so nothing else would tell the others
         e.stopRiding();
     }
 

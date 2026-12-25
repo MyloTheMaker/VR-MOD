@@ -38,12 +38,6 @@ public final class UmbralAbilities {
         @Override
         public void hold(ServerPlayer p, Side side, int ticks) {
             Aim aim = PowerServer.aim(p, side);
-            // darkness creeping out over the ground
-            if (ticks % 2 == 0) {
-                double d = 1.5 + (ticks % 30) * 0.6;
-                Vec3 at = p.position().add(ShieldBlock.flat(aim.dir()).scale(d));
-                p.serverLevel().sendParticles(ParticleTypes.SQUID_INK, at.x, at.y + 0.05, at.z, 3, 0.5, 0.02, 0.5, 0.005);
-            }
             if (ticks % 20 == 0) Net.buzz(p, side.ordinal(), 0.2f, 0.3f);
             if (ticks % 4 != 1) return; // the first one at once
             LivingEntity best = null;

@@ -187,10 +187,12 @@ final class BackAbilities {
 
         @Override
         public void start(ServerPlayer p, Side side, Aim aim) {
-            Vec3 at = Ray.cast(p, aim, 48, 0.6).at();
+            Vec3 there = Ray.cast(p, aim, 40, 0.6).at();
+            // a storm in the air comes down on the ground below
+            Vec3 at = p.level().clip(new net.minecraft.world.level.ClipContext(there.add(0, 0.5, 0), there.add(0, -40, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.ANY, p)).getLocation();
             Fx.sound(p, at, SoundEvents.LIGHTNING_BOLT_THUNDER, 2f, 0.6f);
             Later.repeat(p, 1, n -> {
-                for (int i = 0; i < 6; i++) Fx.puff(p, i == 0 ? ParticleTypes.CLOUD : ParticleTypes.CAMPFIRE_COSY_SMOKE, at.add(p.getRandom().nextGaussian() * 3, 9 + p.getRandom().nextGaussian() * 0.5, p.getRandom().nextGaussian() * 3), 1, 0.3, 0);
+                if (n < 85) for (int i = 0; i < 8; i++) Fx.far(p, i == 0 ? ParticleTypes.CLOUD : ParticleTypes.CAMPFIRE_COSY_SMOKE, at.add(p.getRandom().nextGaussian() * 2.6, 8 + p.getRandom().nextGaussian() * 0.5, p.getRandom().nextGaussian() * 2.6), 1, 0.3, 0);
                 for (int i = 0; i < 6; i++) Fx.fly(p, ParticleTypes.FALLING_WATER, at.add(p.getRandom().nextGaussian() * 3, 8.5, p.getRandom().nextGaussian() * 3), Vec3.ZERO);
                 if (n % 9 == 8) {
                     List<LivingEntity> foes = Fx.living(p, at, 8);

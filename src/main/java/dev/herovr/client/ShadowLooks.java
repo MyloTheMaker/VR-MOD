@@ -39,7 +39,7 @@ final class ShadowLooks {
 
     private static final int SIZE = 128;
     /** How wide the soft edge is, and how much longer than the person their shadow is. */
-    private static final float FUZZ = 0.13f, LONG = 1.25f;
+    private static final float FUZZ = 0.22f, LONG = 1.25f;
 
     /** x and y are the lower corner of the picture, seen from whoever did it: sideways and up. */
     private record Shape(long from, ResourceLocation picture, float x, float y, float side) {}
@@ -108,7 +108,7 @@ final class ShadowLooks {
         for (int pass = 0; pass < 2; pass++) { mask = blur(mask, r, 1, SIZE); mask = blur(mask, r, SIZE, 1); }
         NativeImage img = new NativeImage(SIZE, SIZE, false);
         // a bit more than the blur leaves, so thin arms don't fade away
-        for (int i = 0; i < mask.length; i++) img.setPixelRGBA(i % SIZE, i / SIZE, (int) (Mth.clamp(mask[i] * 1.35f, 0, 1) * 250) << 24);
+        for (int i = 0; i < mask.length; i++) img.setPixelRGBA(i % SIZE, i / SIZE, (int) (Mth.clamp(mask[i] * 1.25f, 0, 1) * 250) << 24);
         ResourceLocation id = HeroVR.id("shadow/" + made++);
         Minecraft.getInstance().getTextureManager().register(id, new Soft(img));
         return new Shape(s.from(), id, left, low, side);

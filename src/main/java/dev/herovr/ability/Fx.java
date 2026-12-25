@@ -39,6 +39,11 @@ final class Fx {
         p.serverLevel().sendParticles(what, at.x, at.y, at.z, n, spread, spread, spread, speed);
     }
 
+    /** The same, but seen from as far as there's anything to see. */
+    static void far(ServerPlayer p, ParticleOptions what, Vec3 at, int n, double spread, double speed) {
+        for (ServerPlayer o : p.serverLevel().players()) p.serverLevel().sendParticles(o, what, true, at.x, at.y, at.z, n, spread, spread, spread, speed);
+    }
+
     /** One particle flying that way. */
     static void fly(ServerPlayer p, ParticleOptions what, Vec3 at, Vec3 v) { p.serverLevel().sendParticles(what, at.x, at.y, at.z, 0, v.x, v.y, v.z, 1); }
 
