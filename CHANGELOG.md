@@ -5,9 +5,8 @@ Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 ## [0.3.0]
 ### Added
 - **VR:** grab your chest to open the ability wheel. It stays open without holding: point at an icon (or reach for it) and squeeze. Squeezing an empty spot closes it. The quick hold on your other wrist still works.
-- **Flat screen:** you see both of your arms when they wear gear, and they move: up along a web, forward when you fire, across you with the shield.
+- **Flat screen:** every ability has its own animation, in first person (you now see both arms) and on the player model for others: flicking and hauling webs, charging and recoil, slinging the shield, punches, claps, casting, floating, reading the tome and more.
 - **Flat screen:** drawing a spell keeps your view still. The mouse draws on the screen instead. A quick tap on the wheel key keeps the wheel open.
-- Other players see your arms aim, guard and fly.
 - Hero landings: drop from high up with a power catching you and you hit the ground with a shockwave.
 - Advancements that lead through the mod, and a tip with the controls when you first suit up. Hold Shift on a gadget to see what its powers do.
 ### Changed

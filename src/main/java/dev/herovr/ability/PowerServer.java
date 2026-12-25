@@ -66,7 +66,7 @@ public final class PowerServer {
             s.held[i] = a;
             Net.holding(p, side, a);
             s.since[i] = now;
-        }
+        } else Net.acted(p, side, a, false);
         a.start(p, side, aim);
     }
 
@@ -104,7 +104,9 @@ public final class PowerServer {
     public static void toggle(ServerPlayer p, Ability a) {
         Loadout l = Loadout.of(p);
         boolean on = !l.isOn(a);
-        if (a.canToggle(p, on)) Loadout.set(p, l.withOn(a, on));
+        if (!a.canToggle(p, on)) return;
+        Loadout.set(p, l.withOn(a, on));
+        Net.acted(p, Side.of(p.getMainArm()), a, true);
     }
 
     private static ResourceLocation cooldownKey(Ability a, Side side) { return a.id.withSuffix("/" + side.ordinal()); }

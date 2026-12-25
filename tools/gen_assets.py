@@ -30,7 +30,7 @@ def material(name, d):
     for (ox, oy), col in zip(SWATCH.values(), (PALE, PALE, (250, 250, 250), d)):
         for x in range(8):
             for y in range(8):
-                k = 1 + random.uniform(-0.06, 0.06) + (0.1 if y == 0 else -0.12 if y == 7 else 0)
+                k = 1 if (x, y) == (3, 3) else 1 + random.uniform(-0.06, 0.06) + (0.1 if y == 0 else -0.12 if y == 7 else 0)
                 im.putpixel((ox + x, oy + y), shade(col, k))
     im.save(path(f"{A}/textures/item/worn/{name}.png"))
 
@@ -52,6 +52,9 @@ def disc(cx, cy, d, z0, z1, s):
         for j, (bw, bh) in enumerate(((d, w), (w, d))):
             e = 0.012 * (i * 2 + j)
             b = box([round(cx - bw / 2, 3), round(cy - bh / 2, 3), round(z0 + e, 3)], [round(cx + bw / 2, 3), round(cy + bh / 2, 3), round(z1 - e, 3)], s)
+            for n in (("up", "down") if j == 0 else ("east", "west")): del b["faces"][n]  # those would be inside
+            u, v = SWATCH[s]
+            for f in b["faces"].values(): f["uv"] = [u + 3, v + 3, u + 4, v + 4]  # one plain color, so no seams
             if angle: b["rotation"] = {"origin": [cx, cy, (z0 + z1) / 2], "axis": "z", "angle": angle}
             out.append(b)
     return out

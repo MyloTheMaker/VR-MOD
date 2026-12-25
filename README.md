@@ -36,6 +36,7 @@ what's in your inventory, and recolors the three parts of anything you put in it
 2. **Item:** one line in `gear/ModContent.java`: `new GearItem(props, GearSlot.Type.WRIST, new GearColors(main, trim, glow), Abilities.MY_ABILITY)`.
 3. **Looks:** `textures/ability/<ability>.png` (wheel icon), `models/item/<item>.json` (inventory) and `models/worn/<item>.json` (on the body), plus names in `lang/en_us.json`. Parts with tint 1, 2 and 3 get the item's colors; `tools/gen_assets.py` shows how.
 4. **Recipe:** a file in `data/herovr/recipe/bench/`, type `herovr:hero_bench`.
+5. **Animation** (for flat screens): an entry in `client/anim/Anims.java`. Without one it gets a plain raise and push.
 
 A new **spell** is one line in `magic/Spells.java` (its pattern, cooldown and effect) plus its name and description. The tome draws its page by itself.
 

@@ -37,17 +37,20 @@ rcon "tp Tester 0 -60 0 0 0"
 if [ "$MODE" = flat ]; then
   for g in ricochet_shield web_shooter spell_tome; do wear $g; done
   sleep 3; shot 01-arms
-  xdotool key F5; sleep 1; shot 02-back; xdotool key F5; sleep 1; shot 03-front; xdotool key F5; sleep 1
-  hold b; sleep 0.8; shot 04-guard; xdotool key F5; xdotool key F5; sleep 0.6; shot 05-guard-front; xdotool key F5; sleep 0.3
-  up b; sleep 0.35; shot 06-thrown; sleep 2.5
-  xdotool key r; sleep 0.8; shot 07-wheel-tap; xdotool key Escape; sleep 0.8
-  rcon "tp Tester 0 -44 14 0 -28"; sleep 0.15; hold v; sleep 0.5; shot 08-swing; rcon "data get entity Tester Pos"; sleep 0.6; shot 09-swing; rcon "data get entity Tester Pos"; up v; sleep 0.4; shot 10-fling; rcon "data get entity Tester Pos"; sleep 3; rcon "data get entity Tester Pos" "data get entity Tester Health"
-  # magic: click it onto the left wrist in the wheel (its place depends on the list), then draw a point up with the mouse
-  rcon "tp Tester 0 -60 0 0 0" "summon husk 0 -60 9 {NoAI:1b}"; sleep 1; xdotool key r; sleep 0.8; xdotool mousemove 640 470; sleep 0.6; shot 11-wheel-cast; xdotool click 1; sleep 1
-  hold v; sleep 0.2; for i in $(seq 12); do xdotool mousemove_relative -- 9 -14; sleep 0.04; done; for i in $(seq 12); do xdotool mousemove_relative -- 9 14; sleep 0.04; done; sleep 0.3; shot 12-drawing; up v; sleep 0.2; shot 13-cast; sleep 1.2
+  xdotool key F5; sleep 0.4; xdotool key F5; sleep 0.6; hold b; sleep 0.6; shot 02-guard-front; up b; sleep 0.12; shot 03-sling-front; sleep 2; xdotool key F5; sleep 0.4
+  hold b; sleep 0.5; up b; sleep 0.2; shot 04-sling; sleep 2.5
+  xdotool key r; sleep 0.8; shot 05-wheel; xdotool key Escape; sleep 0.8
+  rcon "tp Tester 0 -44 14 0 -28"; sleep 0.1; hold v; sleep 0.45; shot 06-swing; rcon "data get entity Tester Pos"; sleep 0.5; shot 07-swing; rcon "data get entity Tester Pos"; up v; sleep 0.2; shot 08-fling; rcon "data get entity Tester Pos"; sleep 3
+  xdotool key F5; rcon "tp Tester 0 -44 14 0 -28"; sleep 0.1; hold v; sleep 0.7; shot 09-swing-back; up v; sleep 0.25; shot 10-fling-back; sleep 3; xdotool key F5; xdotool key F5; sleep 0.4
+  rcon "data get entity Tester Health" "tp Tester 0 -60 0 0 0" "clear Tester"
+  # no web shooter: the tome's casting is then what the left hand does by itself
+  rcon "summon husk 0 -60 9 {NoAI:1b}"; xdotool key g; sleep 1.2; xdotool mousemove 575 303; sleep 0.3; xdotool keydown Shift_L; xdotool click 1; xdotool keyup Shift_L; sleep 0.5; xdotool key Escape; sleep 0.8
+  hold v; sleep 0.3; for i in $(seq 12); do xdotool mousemove_relative -- 9 -14; sleep 0.05; done; for i in $(seq 12); do xdotool mousemove_relative -- 9 14; sleep 0.05; done; sleep 0.4; shot 11-drawing; up v; sleep 0.25; shot 12-cast; sleep 1.5
   rcon "data get entity @e[type=husk,limit=1] Health" "data get entity Tester Rotation"
-  rcon "clear Tester"; wear gravity_glove; rcon "clear Tester"; sleep 1; hold b; sleep 1; for i in $(seq 8); do xdotool mousemove_relative -- 0 -25; sleep 0.05; done; sleep 0.6; shot 14-telekinesis; up b; rcon "kill @e[type=husk]"
-  xdotool key l; sleep 1.5; shot 15-advancements; xdotool key Escape
+  rcon "clear Tester"; wear repulsor_gauntlet; rcon "clear Tester"; sleep 0.8; hold v; sleep 1; shot 13-charge; up v; sleep 0.06; shot 14-recoil; sleep 1
+  wear strength_bracer; rcon "clear Tester"; sleep 0.8; hold b; sleep 0.16; shot 15-punch; up b; sleep 0.8
+  xdotool key F5; sleep 0.3; xdotool key F5; sleep 0.4; hold b; sleep 0.14; shot 16-punch-front; up b; sleep 0.8; xdotool key F5
+  rcon "kill @e[type=husk]"
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2
