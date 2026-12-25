@@ -247,13 +247,13 @@ public final class HeroAbilities {
         public void start(ServerPlayer p, Side side, Aim aim) {
             CLONES.put(p.getUUID(), new Clones(3, p.level().getGameTime() + CLONES_LAST));
             show(p, 3, CLONES_LAST);
-            for (int i = 0; i < 3; i++) Fx.puff(p, ParticleTypes.POOF, p.position().add(clone(p.yBodyRot, i)).add(0, 0.9, 0), 14, 0.3, 0.03);
+            for (int i = 0; i < 3; i++) Fx.puff(p, ParticleTypes.POOF, p.position().add(standing(p.yBodyRot, i)).add(0, 0.9, 0), 14, 0.3, 0.03);
             Fx.sound(p, SoundEvents.FIREWORK_ROCKET_BLAST, 0.7f, 0.7f);
         }
     }
 
     /** Where clone 0, 1 or 2 stands, from you. */
-    public static Vec3 clone(float yaw, int i) { return Vec3.directionFromRotation(0, yaw + (i == 0 ? 58 : i == 1 ? -58 : 180)).scale(i == 2 ? 1.6 : 2.1); }
+    public static Vec3 standing(float yaw, int i) { return Vec3.directionFromRotation(0, yaw + (i == 0 ? 58 : i == 1 ? -58 : 180)).scale(i == 2 ? 1.6 : 2.1); }
 
     private static void show(ServerPlayer p, int n, int ticks) { Net.show(p, new Net.Show(Net.Show.CLONES, p.getId(), new Vec3(ticks, 0, 0), Vec3.ZERO, 0, n)); }
 
@@ -269,7 +269,7 @@ public final class HeroAbilities {
         Clones c = CLONES.get(p.getUUID());
         CLONES.put(p.getUUID(), new Clones(n - 1, c.until));
         show(p, n - 1, (int) (c.until - p.level().getGameTime()));
-        Fx.puff(p, ParticleTypes.POOF, p.position().add(clone(p.yBodyRot, n - 1)).add(0, 0.9, 0), 20, 0.3, 0.05);
+        Fx.puff(p, ParticleTypes.POOF, p.position().add(standing(p.yBodyRot, n - 1)).add(0, 0.9, 0), 20, 0.3, 0.05);
         Fx.sound(p, SoundEvents.FIREWORK_ROCKET_BLAST, 0.7f, 1.1f);
         return true;
     }

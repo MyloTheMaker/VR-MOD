@@ -189,7 +189,7 @@ final class Shows {
             float yaw = Mth.rotLerp(partial, p.yRotO, p.getYRot()), body = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot);
             Vec3 feet = p == mc.player ? VRClient.feet(mc.player, partial) : p.getPosition(partial);
             for (int i = 0; i < e.getValue().n; i++) {
-                Vec3 at = feet.add(HeroAbilities.clone(body, i)).subtract(camera.getPosition());
+                Vec3 at = feet.add(HeroAbilities.standing(body, i)).subtract(camera.getPosition());
                 try {
                     mc.getEntityRenderDispatcher().render(p, at.x, at.y, at.z, yaw, partial, pose, buffers, LevelRenderer.getLightColor(p.level(), p.blockPosition().above()));
                 } catch (Throwable t) {

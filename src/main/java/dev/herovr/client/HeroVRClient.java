@@ -55,7 +55,7 @@ public final class HeroVRClient {
             switch (p) {
                 case Net.Line l -> Swing.receive(l);
                 case Net.Beam b -> Beams.add(b.from(), b.to(), b.color(), b.width(), b.life());
-                case Net.Buzz b -> { for (Side s : Side.values()) if (b.hands() == 2 || b.hands() == s.ordinal()) VRClient.rumble(s, b.seconds(), b.strength()); }
+                case Net.Buzz b -> { if (b.strength() >= 0.9f) Shake.add(b.seconds()); for (Side s : Side.values()) if (b.hands() == 2 || b.hands() == s.ordinal()) VRClient.rumble(s, b.seconds(), b.strength()); }
                 case Net.Holding h -> { if (someone(h.entityId()) instanceof Player o) Anims.hold(o, h.side(), h.ability().map(Abilities::get).orElse(null)); }
                 case Net.Acted a -> { if (someone(a.entityId()) instanceof Player o && Abilities.get(a.ability()) != null) Anims.act(o, a.side(), Abilities.get(a.ability())); }
                 case Net.Show x -> Shows.receive(x);
