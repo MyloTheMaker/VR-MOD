@@ -53,7 +53,11 @@ public class MechItem extends SuitItem {
         if (!(suit.getItem() instanceof MechItem m)) return ItemStack.EMPTY;
         boolean wrist = slot == GearSlot.LEFT_WRIST || slot == GearSlot.RIGHT_WRIST;
         Item item = !wrist && slot != GearSlot.HEAD && slot != GearSlot.BACK ? null : switch (m.mode) {
-            case SYMBIOTE -> wrist ? ModContent.WEB_SHOOTER.get() : null;
+            case SYMBIOTE, HIVE -> wrist ? ModContent.WEB_SHOOTER.get() : null;
+            case RAMPAGE -> wrist ? ModContent.BEAST_CLAWS.get() : null;
+            case BLIGHT -> wrist ? ModContent.VENOM_GAUNTLET.get() : null;
+            case BRUTE -> wrist ? ModContent.BRACERS.get() : null;
+            case REMEDY -> wrist ? ModContent.LIGHT_RING.get() : null;
             case PHANTOM -> wrist ? ModContent.NINJA_BRACER.get() : slot == GearSlot.HEAD ? ModContent.DUSK_HOOD.get() : null;
             case MAGMA -> wrist ? ModContent.FLAME_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.EMBER_MASK.get() : ModContent.JET_PACK.get();
             case STORM -> wrist ? ModContent.SHOCK_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.VOLT_GOGGLES.get() : ModContent.STORM_CAPE.get();

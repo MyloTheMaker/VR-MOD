@@ -41,7 +41,12 @@ public enum MechMode {
     /** Hangs in the air all around you, trembling, until the magnets go on. */
     RAILGUN(66, Way.MAGNET),
     /** Goes round you like the hands of a clock, one tick at a time. */
-    CLOCKWORK(76, Way.CLOCK);
+    CLOCKWORK(76, Way.CLOCK),
+    // ---- the other symbiotes: they all creep up from your feet
+    RAMPAGE(64, Way.CREEP), BLIGHT(64, Way.CREEP), BRUTE(72, Way.CREEP), HIVE(64, Way.CREEP), REMEDY(64, Way.CREEP);
+
+    /** Alive: it bonds with you, and can't stand noise or fire. */
+    public boolean symbiote() { return way == Way.CREEP; }
 
     /** The last ones are all pixels, in different orders (client/mech/Shell). */
     public enum Way { SENTRY, CASE, PARTS, DROP, ORBIT, CRATE, FLYBY, WHIRL, BURROW, MAGNET, CLOCK, CHEST, CREEP, FLICKER, RISE, STRIKE, GROW, SPIN;
@@ -50,9 +55,9 @@ public enum MechMode {
     }
 
     /** How much bigger it makes you. */
-    public double grows() { return switch (this) { case TITAN -> 1.15; case EXCAVATOR -> 0.35; case ARSENAL -> 0.3; case LEVIATHAN -> 0.25; default -> 0; }; }
+    public double grows() { return switch (this) { case TITAN -> 1.15; case EXCAVATOR -> 0.35; case ARSENAL -> 0.3; case LEVIATHAN -> 0.25; case BRUTE -> 0.45; default -> 0; }; }
     /** How far it is from a slim suit (0) to a titan's build (1). */
-    public float bulk() { return switch (this) { case TITAN -> 1; case EXCAVATOR -> 0.6f; case ARSENAL, LEVIATHAN -> 0.5f; case CLOCKWORK -> 0.3f; default -> 0; }; }
+    public float bulk() { return switch (this) { case TITAN -> 1; case EXCAVATOR, BRUTE -> 0.6f; case ARSENAL, LEVIATHAN -> 0.5f; case CLOCKWORK -> 0.3f; default -> 0; }; }
 
     /** Ticks until it's all on. */
     public final int total;

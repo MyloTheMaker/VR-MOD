@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "herovr:symbiote_sample",
+      "count": 10
+    },
+    {
+      "item": "minecraft:iron_block",
+      "count": 6
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 8
+    },
+    {
+      "item": "minecraft:lapis_block",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "herovr:brute_symbiote",
+    "count": 1
+  }
+}

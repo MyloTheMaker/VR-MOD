@@ -2,20 +2,20 @@
   "type": "herovr:hero_bench",
   "cost": [
     {
+      "item": "herovr:symbiote_sample",
+      "count": 6
+    },
+    {
       "item": "minecraft:slime_ball",
-      "count": 16
+      "count": 12
     },
     {
       "item": "minecraft:ink_sac",
-      "count": 16
-    },
-    {
-      "item": "minecraft:sculk",
       "count": 8
     },
     {
-      "item": "minecraft:echo_shard",
-      "count": 2
+      "item": "minecraft:sculk",
+      "count": 4
     }
   ],
   "result": {

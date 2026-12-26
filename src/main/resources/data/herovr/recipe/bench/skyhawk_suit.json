@@ -1,0 +1,29 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:iron_block",
+      "count": 5
+    },
+    {
+      "item": "minecraft:elytra",
+      "count": 1
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 4
+    },
+    {
+      "item": "minecraft:firework_rocket",
+      "count": 16
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 16
+    }
+  ],
+  "result": {
+    "id": "herovr:skyhawk_suit",
+    "count": 1
+  }
+}

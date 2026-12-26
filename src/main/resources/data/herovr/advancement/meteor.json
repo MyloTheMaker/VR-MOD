@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:symbiote_sample"
+    },
+    "title": {
+      "translate": "advancement.herovr.meteor"
+    },
+    "description": {
+      "translate": "advancement.herovr.meteor.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:suit_up"
+}

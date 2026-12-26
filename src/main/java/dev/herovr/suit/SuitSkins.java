@@ -25,7 +25,7 @@ public final class SuitSkins {
     private SuitSkins() {}
 
     /** The ones that come with the mod: textures/suit/(name).png. To add one, draw it and put it here and in the language file. */
-    public static final List<String> BUILT_IN = List.of("dusk", "voltage", "riptide", "ember", "bulwark", "stardust", "vanguard", "courier", "scatter", "swarm", "symbiote", "titan", "phantom", "magma", "storm", "crystal", "weaver", "ronin", "arsenal", "skyhawk", "leviathan", "excavator", "railgun", "clockwork");
+    public static final List<String> BUILT_IN = List.of("dusk", "voltage", "riptide", "ember", "bulwark", "stardust", "vanguard", "courier", "scatter", "swarm", "symbiote", "titan", "phantom", "magma", "storm", "crystal", "weaver", "ronin", "arsenal", "skyhawk", "leviathan", "excavator", "railgun", "clockwork", "rampage", "blight", "brute", "hive", "remedy");
 
     public static final int MAX_BYTES = 24000, MAX_NAME = 24;
     private static final int MAX_FILES = 4000;

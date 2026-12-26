@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "herovr:symbiote_sample",
+      "count": 8
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 3
+    },
+    {
+      "item": "minecraft:golden_apple",
+      "count": 2
+    },
+    {
+      "item": "minecraft:bone_block",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "herovr:remedy_symbiote",
+    "count": 1
+  }
+}

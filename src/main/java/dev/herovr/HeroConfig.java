@@ -75,5 +75,8 @@ public final class HeroConfig {
     public static final ModConfigSpec.BooleanValue ALLOW_SKIN_UPLOADS = S
         .comment("Players may use their own picture files as super suit skins. Off = only the built-in ones and other accounts' skins.")
         .define("allowSkinUploads", true);
+    public static final ModConfigSpec.BooleanValue WILD_SYMBIOTES = S
+        .comment("At night a monster near a player sometimes catches a symbiote, and now and then a meteor brings some. Meteors break nothing.")
+        .define("wildSymbiotes", true);
     public static final ModConfigSpec SERVER_SPEC = S.build();
 }

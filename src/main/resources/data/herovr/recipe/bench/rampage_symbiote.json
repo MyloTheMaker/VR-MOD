@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "herovr:symbiote_sample",
+      "count": 8
+    },
+    {
+      "item": "minecraft:redstone_block",
+      "count": 2
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "count": 2
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "herovr:rampage_symbiote",
+    "count": 1
+  }
+}

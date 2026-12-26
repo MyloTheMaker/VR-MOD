@@ -219,6 +219,7 @@ public final class TechAbilities {
             int color = Fx.color(p, side, 0xFF5AC8), step = ticks / 5 % 4;
             for (int i = 0; i < 2; i++) ring(p, a.pos().add(a.dir().scale(1.6 + i * 2.6)), a.dir(), color, 0.7 + i * 0.9);
             Shock.cone(p, a.pos(), a.dir(), 11, 2.5f, 0.7);
+            Symbiotes.noise(p, a.pos().add(a.dir().scale(5)), 5);
             for (Entity e : Shock.near(p, a.pos(), 6)) if (e instanceof Projectile pr && pr.getOwner() != p) { pr.setDeltaMovement(a.dir().scale(0.8)); pr.hurtMarked = true; }
             Fx.sound(p, SoundEvents.NOTE_BLOCK_BASS.value(), 1.5f, new float[]{0.7f, 0.84f, 0.94f, 0.84f}[step]);
             Fx.sound(p, SoundEvents.NOTE_BLOCK_SNARE.value(), 0.6f, 0.8f);
@@ -236,6 +237,7 @@ public final class TechAbilities {
             Later.repeat(p, 2, n -> {
                 if (n < 7) { Fx.sound(p, SoundEvents.NOTE_BLOCK_SNARE.value(), 0.7f, 0.8f + n * 0.17f); Net.buzz(p, 2, 0.05f, 0.1f + n * 0.08f); return true; }
                 Vec3 c = p.position();
+                Symbiotes.noise(p, c, 11);
                 for (LivingEntity e : Fx.living(p, c, 9)) {
                     Shock.hurt(p, e, 8);
                     Shock.shove(e, ShieldBlock.flat(e.position().subtract(c)).scale(0.6).add(0, 0.75, 0));

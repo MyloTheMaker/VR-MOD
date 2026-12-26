@@ -115,7 +115,7 @@ public final class Mechs {
         Vec3 edge = p.position().add(0, h * Math.clamp(k, 0, 1), 0);
         if (t % 8 == 0) Net.buzz(p, 2, 0.08f, 0.3f);
         switch (mode) {
-            case SYMBIOTE -> {
+            case SYMBIOTE, RAMPAGE, BLIGHT, BRUTE, HIVE, REMEDY -> {
                 if (t % 4 == 0) Fx.sound(p, SoundEvents.SLIME_SQUISH, 0.6f, 0.5f + (float) k * 0.4f);
                 if (t % 9 == 0) Fx.sound(p, SoundEvents.SCULK_BLOCK_SPREAD, 1f, 0.7f);
                 Fx.puff(p, Fx.dust(0x0C1012, 1f), edge, 2, 0.3, 0);
@@ -220,6 +220,7 @@ public final class Mechs {
         Net.buzz(p, 2, 0.3f, 0.8f);
         armor(p, true);
         Awards.give(p, "mech");
+        Symbiotes.hello(p);
     }
 
     private static final Map<UUID, Double> WALKED = new HashMap<>();
@@ -250,7 +251,7 @@ public final class Mechs {
         armor(p, true);
         PowerServer.cushion(p, 10); // it takes the landing
         if (((MechItem) now.getItem()).mode instanceof MechMode big && big.grows() > 0) stomps(p, big);
-        if (((MechItem) now.getItem()).mode == MechMode.SYMBIOTE && p.tickCount % 40 == 0 && !p.isOnFire() && p.getHealth() < p.getMaxHealth()) p.heal(1); // it looks after you
+        Symbiotes.tick(p);
     }
 
     /** armor, toughness, how much harder you hit, more health */
@@ -263,6 +264,11 @@ public final class Mechs {
             case CRYSTAL -> new double[]{20, 10, 4, 0};
             case WEAVER -> new double[]{13, 6, 4, 0};
             case RONIN -> new double[]{14, 8, 8, 0};
+            case RAMPAGE -> new double[]{11, 4, 9, 6};
+            case BLIGHT -> new double[]{12, 4, 5, 8};
+            case BRUTE -> new double[]{20, 10, 10, 14};
+            case HIVE -> new double[]{12, 4, 5, 8};
+            case REMEDY -> new double[]{13, 6, 4, 10};
             case ARSENAL -> new double[]{20, 10, 6, 10};
             case SKYHAWK -> new double[]{13, 6, 4, 0};
             case LEVIATHAN -> new double[]{18, 9, 5, 6};
@@ -274,6 +280,7 @@ public final class Mechs {
     private static void armor(ServerPlayer p, boolean on) {
         MechMode m = on && Loadout.of(p).own(GearSlot.SUIT).getItem() instanceof MechItem i ? i.mode : null;
         double[] s = m == null ? new double[4] : stats(m);
+        if (m != null && m.symbiote()) { int more = Symbiotes.level(p) - 1; s[2] += more; s[3] += more * 2; } // the better you know each other
         var add = AttributeModifier.Operation.ADD_VALUE;
         Fx.modify(p, Attributes.ARMOR, ARMOR, s[0], add);
         Fx.modify(p, Attributes.ARMOR_TOUGHNESS, ARMOR, s[1], add);
@@ -300,7 +307,6 @@ public final class Mechs {
         if (m == null) return;
         var by = e.getSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity l && l != p ? l : null;
         switch (m) {
-            case SYMBIOTE -> { if (e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) e.setAmount(e.getAmount() * 2); } // it hates that
             case STORM -> { if (e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_LIGHTNING)) e.setCanceled(true); }
             case MAGMA -> { if (by != null && e.getSource().getDirectEntity() == by) by.igniteForSeconds(4); }
             case CRYSTAL -> { if (by != null && !e.getSource().is(net.minecraft.world.damagesource.DamageTypes.THORNS)) by.hurt(p.damageSources().thorns(p), Math.min(10, e.getAmount() * 0.4f)); }

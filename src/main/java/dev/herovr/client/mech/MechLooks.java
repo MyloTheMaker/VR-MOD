@@ -64,12 +64,12 @@ public final class MechLooks {
 
     /** Which bits a suit has. Null: smooth all over. */
     private static String build(MechMode m) {
-        return switch (m) { case SYMBIOTE, PHANTOM -> null; case TITAN -> "titan"; case MAGMA, CRYSTAL -> "shard"; case RONIN, STORM -> "ronin";
+        return switch (m) { case SYMBIOTE, PHANTOM, RAMPAGE, BLIGHT, BRUTE, HIVE, REMEDY -> null; case TITAN -> "titan"; case MAGMA, CRYSTAL -> "shard"; case RONIN, STORM -> "ronin";
             case ARSENAL, SKYHAWK, LEVIATHAN, EXCAVATOR, RAILGUN, CLOCKWORK -> m.name().toLowerCase(java.util.Locale.ROOT); default -> "mech"; };
     }
 
     /** Skins with a second picture of what glows. */
-    private static final Set<String> GLOWING = Set.of("vanguard", "courier", "scatter", "swarm", "symbiote", "titan", "phantom", "magma", "storm", "crystal", "weaver", "ronin", "arsenal", "skyhawk", "leviathan", "excavator", "railgun", "clockwork");
+    private static final Set<String> GLOWING = Set.of("vanguard", "courier", "scatter", "swarm", "symbiote", "titan", "phantom", "magma", "storm", "crystal", "weaver", "ronin", "arsenal", "skyhawk", "leviathan", "excavator", "railgun", "clockwork", "rampage", "blight", "brute", "hive", "remedy");
 
     // ---------------------------------------------------------------- how far everyone is
 
@@ -194,7 +194,7 @@ public final class MechLooks {
                     pose.translate(i * 2.4f / 16, 2.6f / 16, 3.4f / 16);
                     if (i < 0) pose.mulPose(Axis.YP.rotationDegrees(180));
                     pose.mulPose(Axis.ZP.rotationDegrees(62 - 58 * spread)); // folded up, or out flat
-                    pose.mulPose(Axis.YP.rotationDegrees(i * (24 - 14 * spread)));
+                    pose.mulPose(Axis.YP.rotationDegrees(-i * (24 - 14 * spread)));
                     GearRender.draw(stack, WING, pose, buffers, light);
                     pose.popPose();
                 }
@@ -216,7 +216,7 @@ public final class MechLooks {
     private static void one(Piece q, ItemStack stack, Look look, PoseStack pose, MultiBufferSource buffers, int light, float swarm) {
         MechMode mode = ((MechItem) stack.getItem()).mode;
         MechMode.Way way = mode.way;
-        int color = way == MechMode.Way.CREEP ? 0x0A0E10 : way == MechMode.Way.RISE ? 0xFF7A1E : GearItem.colors(stack).glow();
+        int color = way == MechMode.Way.CREEP ? (mode == MechMode.SYMBIOTE ? 0x0A0E10 : GearItem.colors(stack).main()) : way == MechMode.Way.RISE ? 0xFF7A1E : GearItem.colors(stack).glow();
         if (!Float.isNaN(swarm) && !way.pixels()) way = MechMode.Way.FLICKER; // a faceplate
         Shell.draw(q, pose, buffers, light, look.skin, look.slim, look.glow, way, swarm, color);
         String build = build(mode), bit = switch (q) {

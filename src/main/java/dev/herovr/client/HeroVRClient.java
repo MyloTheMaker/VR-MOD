@@ -103,7 +103,7 @@ public final class HeroVRClient {
         game.addListener(RenderHandEvent.class, e -> FirstPersonArms.render(e));
         game.addListener(ViewportEvent.ComputeCameraAngles.class, e -> { BodyMotion.camera(e); Shake.camera(e); });
         game.addListener(RenderArmEvent.class, e -> GearRender.firstPerson(e));
-        game.addListener(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre.class, e -> ShadowLooks.render(e));
+        game.addListener(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre.class, e -> { ShadowLooks.render(e); InfectedLooks.render(e); });
         game.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> { clear(); dev.herovr.client.holo.Waypoints.clear(); });
         game.addListener(ClientPlayerNetworkEvent.Clone.class, e -> clear());
         game.addListener(ComputeFovModifierEvent.class, e -> {

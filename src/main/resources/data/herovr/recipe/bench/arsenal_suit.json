@@ -1,0 +1,29 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:iron_block",
+      "count": 8
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 32
+    },
+    {
+      "item": "minecraft:redstone_block",
+      "count": 1
+    },
+    {
+      "item": "minecraft:firework_rocket",
+      "count": 24
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "herovr:arsenal_suit",
+    "count": 1
+  }
+}

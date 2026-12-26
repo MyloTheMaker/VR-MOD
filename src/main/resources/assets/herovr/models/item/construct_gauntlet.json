@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/construct_gauntlet",
+    "layer1": "herovr:item/construct_gauntlet_1",
+    "layer2": "herovr:item/construct_gauntlet_2",
+    "layer3": "herovr:item/construct_gauntlet_3"
+  }
+}

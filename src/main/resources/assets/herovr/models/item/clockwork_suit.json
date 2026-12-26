@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/clockwork_suit",
+    "layer1": "herovr:item/clockwork_suit_1",
+    "layer2": "herovr:item/clockwork_suit_2",
+    "layer3": "herovr:item/clockwork_suit_3"
+  }
+}
