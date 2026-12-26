@@ -130,6 +130,7 @@ public final class PowerInput {
 
     /** The move for a power was made: off it goes, from there. */
     static void moved(LocalPlayer p, Side side, Ability a, int slot, Aim from) {
+        VRClient.trace("moved " + a.id);
         if (!Cooling.press(p, side, a)) return;
         if (ACTIVE[side.ordinal()] != null) stop(p, side);
         moved = from;

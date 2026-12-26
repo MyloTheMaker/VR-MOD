@@ -106,6 +106,7 @@ final class Gestures {
             Vec3 v = VRClient.handVelocity(side).scale(1 / s);
             if (SWUNG[i] > 0 || v.length() < 0.12 || PowerInput.active(side) != null || Motions.waiting(side)) continue;
             SWUNG[i] = 9;
+            VRClient.trace("swung " + h.pos() + " " + v);
             PacketDistributor.sendToServer(new Net.Gesture(4, side, h.pos(), v.normalize(), (float) Math.clamp((v.length() - 0.12) / 0.15 + 0.3, 0.3, 1)));
         }
     }

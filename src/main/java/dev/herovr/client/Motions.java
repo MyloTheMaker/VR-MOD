@@ -27,6 +27,7 @@ final class Motions {
     static void arm(LocalPlayer p, Side side, Ability a, int slot) {
         int i = side.ordinal();
         ARMED[i] = a;
+        VRClient.trace("armed " + a.id);
         SLOT[i] = slot;
         AGE[i] = 0;
         CALM[i] = true;
@@ -51,6 +52,7 @@ final class Motions {
         if (++AGE[i] % 3 == 0) VRClient.rumble(side, 0.03f, 0.12f);
         if (AGE[i] == 9 || AGE[i] % 40 == 39) p.displayClientMessage(Component.translatable("motion.herovr.do", m.label(), a.displayName()), true);
         mark(p, m.before ? STEADY[i] : hand, dev.herovr.gear.GearItem.glow(dev.herovr.gear.Loadout.of(p), dev.herovr.gear.GearSlot.wrist(side), 0x9FE8FF));
+        if (AGE[i] % 5 == 0) VRClient.trace(m + " v " + v + " hand " + hand.dir() + " calm " + CALM[i]);
         if (!CALM[i] || !m.made(v, hand.dir(), head.dir())) return;
         CALM[i] = false;
         AGE[i] = 10;

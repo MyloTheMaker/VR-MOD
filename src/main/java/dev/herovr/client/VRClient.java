@@ -36,8 +36,11 @@ public final class VRClient {
         } catch (Throwable t) { fail(t); }
     }
 
-    private static final boolean TEST = Boolean.getBoolean("herovr.vrtest");
+    static final boolean TEST = Boolean.getBoolean("herovr.vrtest");
     private static Vec3 testShift = Vec3.ZERO, testMove = Vec3.ZERO;
+
+    /** Only while checking: what the moves see. */
+    static void trace(String what) { if (TEST) HeroVR.LOG.info("trace {}", what); }
 
     static void tick() {
         if (!ok()) return;
