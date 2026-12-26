@@ -50,7 +50,8 @@ public final class StrengthAbilities {
         if (kind == 4 || kind == 5) { // the axe: swung, or called
             if (!l.powers() || !l.wears(dev.herovr.gear.ModContent.STORM_AXE.get()) || !Float.isFinite(strength)) return;
             Aim a = PowerServer.checkedAim(p, pos, dir);
-            if (kind == 4) AxeAbilities.swing(p, a.pos(), a.dir(), Math.clamp(strength, 0f, 1f));
+            AxeAbilities.HANDS.add(p.getUUID());
+            if (kind == 4) AxeAbilities.swing(p, a.pos(), a.dir(), Math.clamp(strength, 0f, 1f), true);
             else if (l.isOn(Abilities.AXE_THROW) && PowerServer.ready(p, HeroVR.id("axe_call"), 10)) AxeAbilities.recall(p);
             return;
         }

@@ -662,5 +662,5 @@ public final class CoreAbilities {
         p.sendSystemMessage(Component.translatable("message.herovr.star", core.item().getHoverName()).withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 
-    static void forget(ServerPlayer p) { ECHOES.remove(p.getUUID()); LIGHT.remove(p.getUUID()); }
+    static void forget(ServerPlayer p) { ECHOES.remove(p.getUUID()); LIGHT.remove(p.getUUID()); AxeAbilities.HANDS.remove(p.getUUID()); }
 }

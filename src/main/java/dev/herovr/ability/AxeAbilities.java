@@ -26,6 +26,8 @@ public final class AxeAbilities {
     private AxeAbilities() {}
 
     static final int SPARK = 0x9AD0FF;
+    /** Who swings it themselves, also where the server has no Vivecraft to ask. */
+    static final java.util.Set<java.util.UUID> HANDS = new java.util.HashSet<>();
 
     static Side side(Loadout l) {
         for (Side s : Side.values()) if (l.gear(GearSlot.wrist(s)).is(dev.herovr.gear.ModContent.STORM_AXE.get())) return s;
@@ -55,7 +57,7 @@ public final class AxeAbilities {
         public void release(ServerPlayer p, Side side, Aim aim, int ticks) {
             Loadout l = Loadout.of(p);
             if (l.isOn(this) || side(l) == null || !PowerServer.ready(p, id.withSuffix("_away"), 0)) return;
-            if (ticks < 6 && !VR.isVR(p)) { swing(p, p.getEyePosition(), aim.dir(), 1); return; }
+            if (ticks < 6 && !VR.isVR(p) && !HANDS.contains(p.getUUID())) { swing(p, p.getEyePosition(), aim.dir(), 1, false); return; }
             AxeEntity e = new AxeEntity(p, p.serverLevel());
             e.setItem(l.gear(GearSlot.wrist(side(l))));
             e.setPos(aim.pos());
@@ -86,11 +88,10 @@ public final class AxeAbilities {
     }
 
     /** From a real swing in VR (from: your hand, dir: where it was going) or a click. */
-    static void swing(ServerPlayer p, Vec3 from, Vec3 dir, float strength) {
+    static void swing(ServerPlayer p, Vec3 from, Vec3 dir, float strength, boolean real) {
         Loadout l = Loadout.of(p);
         Side side = side(l);
         if (side == null || l.isOn(Abilities.AXE_THROW) || !PowerServer.ready(p, HeroVR.id("axe_swing"), 8)) return;
-        boolean real = VR.isVR(p);
         Vec3 look = p.getLookAngle(), c = real ? from.add(dir.scale(0.5)) : from.add(look.scale(1.6));
         int color = Fx.color(p, side, SPARK);
         if (!real) { // the arc it cuts, for those who don't swing themselves
