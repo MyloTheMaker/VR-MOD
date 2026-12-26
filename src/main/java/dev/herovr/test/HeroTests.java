@@ -1095,9 +1095,8 @@ public final class HeroTests {
         suited(p, ModContent.RONIN_SUIT.toStack());
         press(p, Side.RIGHT, Abilities.COUNTER, true);
         run(p, 1);
-        float hp = p.getHealth();
-        p.hurt(p.damageSources().mobAttack(z), 8);
-        h.assertTrue(p.getHealth() == hp, "stopped");
+        // fake players can't be hurt, so only ask
+        h.assertTrue(net.neoforged.neoforge.common.CommonHooks.onEntityIncomingDamage(p, new net.neoforged.neoforge.common.damagesource.DamageContainer(p.damageSources().mobAttack(z), 8)), "stopped");
         h.runAfterDelay(4, () -> { h.assertTrue(lost(z) > 3, "and paid back"); h.succeed(); });
     }
 }

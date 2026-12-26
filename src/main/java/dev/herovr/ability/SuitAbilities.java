@@ -322,7 +322,7 @@ final class SuitAbilities {
             int color = glow(p, 0x8CC8FF);
             Vec3 a = p.position().add(0, p.getBbHeight() * 0.55, 0);
             blink(p, 20);
-            Vec3 b = p.position().add(0, p.getBbHeight() * 0.55, 0);
+            Vec3 now = p.position().add(0, p.getBbHeight() * 0.55, 0), b = now.distanceTo(a) < 1 ? a.add(p.getLookAngle().scale(5)) : now; // no room: only the lightning goes
             for (int i = 0; i < 3; i++) Fx.zigzag(p, a, b, i == 0 ? 0xFFFFFF : color);
             for (LivingEntity e : between(p, a, b, 1.2)) { Shock.hurt(p, e, 8); Fx.zigzag(p, b, middle(e), color); }
             Fx.puff(p, ParticleTypes.ELECTRIC_SPARK, b, 24, 0.4, 0.3);
