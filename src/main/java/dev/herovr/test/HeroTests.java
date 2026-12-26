@@ -798,6 +798,7 @@ public final class HeroTests {
         Spells.cast(p, HeroVR.id("transmute"), Side.RIGHT, p.getEyePosition(), AHEAD);
         h.assertTrue(z.isRemoved(), "gone");
         h.assertEntityPresent(EntityType.CHICKEN);
+        h.getEntities(EntityType.CHICKEN).forEach(c -> c.setNoAi(true)); // or it may walk out of the part of the world that's loaded
         h.runAfterDelay(210, () -> {
             var now = h.getLevel().getEntity(id);
             var left = h.getEntities(EntityType.CHICKEN);
