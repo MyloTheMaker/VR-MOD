@@ -1241,7 +1241,7 @@ public final class HeroTests {
         press(p, Side.RIGHT, Abilities.AXE_THROW, false);
         h.assertTrue(lost(z) >= 1.5 && !Loadout.of(p).isOn(Abilities.AXE_THROW), "a click swings it");
         z.setHealth(z.getMaxHealth());
-        z.moveTo(p.getX(), p.getY(), p.getZ() + 3);
+        h.runAfterDelay(17, () -> { z.setDeltaMovement(Vec3.ZERO); z.moveTo(p.getX(), p.getY(), p.getZ() + 3); });
         h.runAfterDelay(8, () -> press(p, Side.RIGHT, Abilities.AXE_THROW, true));
         h.runAfterDelay(18, () -> { press(p, Side.RIGHT, Abilities.AXE_THROW, false); h.assertTrue(Loadout.of(p).isOn(Abilities.AXE_THROW), "should be out"); });
         h.runAfterDelay(30, () -> { h.assertTrue(lost(z) >= 5, "went by: " + lost(z)); press(p, Side.RIGHT, Abilities.AXE_THROW, true); });

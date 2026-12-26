@@ -100,18 +100,20 @@ elif [ "$MODE" = flat ]; then
     quiet; give ${6:-$1_suit}; quiet; f5; f5; u; for i in 1 2 3 4 5 6; do sleep $(python3 -c "print(max(0.05, $2 / 7 - 0.12))"); shot 21-$1-$i; done; sleep 2.2; rcon "summon husk 2 -60 0 {NoAI:1b}"; sleep 0.4; shot 21-$1-on; f5; shot 21-$1-self; f5; shot 21-$1-back; f5; f5
     one 5; pick $4 $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-a1; up b; sleep 0.3; shot 22-$1-a2; sleep 0.6; shot 22-$1-a3; sleep 0.8
     one 5; pick $(( $4 + 1 )) $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-b1; up b; sleep 0.3; shot 22-$1-b2; sleep 1; on; u; sleep 4; }
-  for m in railgun; do special $m 4 14 7 1.6; done # 14: with the surge in it
-  for m in rampage remedy; do special $m 3.2 9 3 0.6 ${m}_symbiote; done; special hive 3.2 11 5 0.6 hive_symbiote
-  # creatures with a symbiote (loader's own spelling of saved attachments)
-  quiet; n=0; for c in 1316892 9049120 4094494 3820134 5909130; do for k in neoforge fabric; do rcon "summon $([ $((n % 2)) = 0 ] && echo husk || echo spider) $(( n * 2 - 4 )) -60 $(( 6 + n % 2 * 2 )) {NoAI:1b,Rotation:[180f,0f],\"$k:attachments\":{\"herovr:infected\":{color:$c,until:0L}}}"; done; n=$((n + 1)); done; sleep 1.5; shot 24-infected
-  rcon "fill -2 -60 2 2 -60 4 herovr:symbiote_goo"; sleep 0.5; shot 24-goo
-  # light bridge over a gap, and light hammer; shrunk and grown
-  rcon "clear Tester" "fill -3 -60 1 3 -60 5 air"; rcon "fill -2 -50 -2 2 -50 0 stone"; wear construct_gauntlet; rcon "clear Tester" "tp Tester 0 -49 0 0 -8"; sleep 0.8; tap; sleep 1.5; shot 24-bridge; one 9; alt; sleep 0.35; shot 24-hammer; unalt; sleep 1
-  quiet; wear size_blaster; rcon "clear Tester"; one 5; hold v; sleep 0.12; up v; sleep 1; shot 24-shrunk; one 5; hold Alt_L; hold v; sleep 0.15; up v; up Alt_L; sleep 1.2; shot 24-grown
-  # gadgets: both powers, then the gadget itself from the front
-  for g in construct_gauntlet size_blaster magnet_gauntlet vine_bracer sand_gauntlet psychic_crown; do quiet; wear $g; one 5; rcon "summon zombie -2 -60 7 {NoAI:1b,HandItems:[{id:\"minecraft:iron_sword\"},{}],ArmorItems:[{},{},{},{id:\"minecraft:iron_helmet\"}]}"
-    [ $g = psychic_crown ] && pick 0 4 3; sleep 0.5; hold b; sleep 0.35; shot 25-$g-a1; sleep 0.3; up b; sleep 0.2; shot 25-$g-a2; sleep 1; [ $g = psychic_crown ] && pick 1 4 3
-    if [ $g = psychic_crown ]; then hold b; else alt 0.05; fi; sleep 0.3; shot 25-$g-b1; unalt; sleep 0.4; shot 25-$g-b2; sleep 0.6; front 26-$g; done
+  # star cores: each device from the front and the back, then every power from your eyes
+  ALL='["tether","echo","mirage","forge","dream","bloom","nova"]'
+  look() { quiet; f5; f5; sleep 0.3; shot 30-$1-front; f5; shot 30-$1-self; f5; shot 30-$1-back; f5; f5; }
+  bare() { rcon "kill Tester"; sleep 1; xdotool mousemove 640 345; xdotool click 1; sleep 1.5; }
+  quiet; wear 'orbit_mantle[herovr:cores='$ALL']'; wear 'star_diadem[herovr:cores=["dream","nova"]]'; wear 'core_staff[herovr:cores=["forge","tether"]]'; wear 'orrery_bracer[herovr:cores=["mirage","echo","bloom"]]'; look cores
+  quiet; hold b; sleep 0.25; shot 31-staff-slam; up b; sleep 1
+  xdotool key r; sleep 0.8; shot 31-wheel; xdotool key Escape; sleep 0.5
+  # powers by name, straight on the right hand
+  try() { one ${3:-5}; rcon "summon zombie 2 -60 8 {NoAI:1b}" "summon husk -2 -60 7"; xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*$2/$N;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 32-$1-0; xdotool click 3; sleep 0.8; hold b; sleep ${4:-0.35}; shot 32-$1-1; up b; sleep 0.3; shot 32-$1-2; sleep 0.8; shot 32-$1-3; sleep 0.4; }
+  N=26; for k in 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21; do try s$k $k 5 0.7; done
+  # the axe
+  quiet; wear 'storm_axe[herovr:cores=["nova"]]'; look axe; one 7; hold b; sleep 0.1; up b; sleep 0.15; shot 33-swing; sleep 1; one 9; hold b; sleep 0.6; up b; sleep 0.15; shot 33-throw1; sleep 0.5; shot 33-throw2; sleep 0.6; f5; tap; sleep 0.1; shot 33-back1; sleep 0.15; shot 33-back2; f5; f5; sleep 1.5; shot 33-caught
+  one 7; alt 0.3; shot 33-strike; unalt; sleep 1
+  rcon "clear Tester" "item replace entity Tester weapon.mainhand with herovr:star_caller" "time set midnight"; sleep 1.5; xdotool click 3; sleep 0.9; shot 34-star1; sleep 0.6; shot 34-star2; sleep 1.5; shot 34-star3; rcon "time set noon" "clear Tester"
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester $DATA" "item replace entity Tester weapon.mainhand with air"; sleep 2
@@ -122,6 +124,11 @@ else
   up u; sleep 0.7; shot 04-fling; rcon "data get entity Tester Pos"; sleep 3; rcon "data get entity Tester Pos" "data get entity Tester Health" "tp Tester 0 -60 0 0 0"; sleep 2
   hold r; sleep 2; shot 05-wheel; hold i; sleep 2; shot 06-wheel-hover; up r; sleep 0.5; up i; sleep 1.5
   rcon "data get entity Tester $DATA"; shot 07-after
+  # real moves: the staff's slam waits for one (O = hand goes down, P = forwards), and the axe is swung
+  mob() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0" "summon husk 0 -60 2 {NoAI:1b}"; sleep 0.6; }
+  hp() { rcon "data get entity @e[type=husk,limit=1] Health"; }
+  wear 'core_staff[herovr:cores=["forge"]]'; wear 'core_staff[herovr:cores=["tether"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; hold u; sleep 1; shot 08-armed; echo "MOVES armed"; hp; hold o; sleep 0.4; shot 08-slam; up o; echo "MOVES slammed"; hp; up u; sleep 1.5
+  wear 'storm_axe[herovr:cores=["nova"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; shot 09-axe; echo "MOVES axe"; hp; hold p; sleep 0.5; shot 09-swing; up p; echo "MOVES swung"; hp
 fi
 rcon "list"
 echo "---- problems in the client log"; grep -nE "herovr|HeroVR|ERROR|Exception|mixin" client.log | grep -viE "realms|oshi|telemetry|authlib|narrator|openal|Mixing|REMAP|refmap" | cut -c1-260 | head -60

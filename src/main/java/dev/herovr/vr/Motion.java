@@ -54,7 +54,7 @@ public enum Motion {
     public static Map<Ability, Motion> all() { return java.util.Collections.unmodifiableMap(ALL); }
 
     static {
-        are(PUNCH, Abilities.FORCE_PUSH, Abilities.LONG_PUNCH, Abilities.LIGHT_FIST, Abilities.PISTON_FIST, Abilities.SHIELD_CHARGE, Abilities.SONIC_DASH, Abilities.VOLT_DASH, Abilities.PHASE_STRIKE,
+        are(PUNCH, Abilities.FORCE_PUSH, Abilities.LONG_PUNCH, Abilities.LIGHT_FIST, Abilities.SHIELD_CHARGE, Abilities.SONIC_DASH, Abilities.VOLT_DASH, Abilities.PHASE_STRIKE,
             Abilities.MIND_BLAST, Abilities.PHOTON_LANCE, Abilities.SCRAP_SHOT, Abilities.TENDRILS, Abilities.INFECT, Abilities.DISCHARGE, Abilities.BOLT_RIDE, Abilities.DREAD, Abilities.MIRAGE_MORPH, Abilities.DREAM_FRIGHT);
         are(THROW, Abilities.MOON_DISC, Abilities.SMOKE_BOMB, Abilities.THROWING_STARS, Abilities.STICKY_BOMB, Abilities.ACID_SPIT, Abilities.VENOM_SPIT, Abilities.DEPTH_CHARGE, Abilities.FLASHBANG, Abilities.HARPOON,
             Abilities.BUBBLE_TRAP, Abilities.STAR_SHOT, Abilities.CHAIN_LIGHTNING, Abilities.GRAVITY_WELL, Abilities.GRAB_TOSS, Abilities.WEB_TRAP);
