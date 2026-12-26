@@ -46,7 +46,7 @@ import java.util.UUID;
 /**
  * Mjölnir, after the old stories. It lies somewhere in the world until someone with the tag "worthy" (/tag Name add worthy)
  * lifts it or calls it. Then lightning strikes and puts armor on them; what they wore in its place is kept and comes back
- * when the hammer goes. Thrown, it doesn't miss and comes back; it can hallow, and shrink to be tucked away.
+ * when the hammer goes. Thrown, it doesn't miss, and comes back when called; it can hallow, and shrink to be tucked away.
  */
 public final class Hammer {
     private Hammer() {}
@@ -131,7 +131,8 @@ public final class Hammer {
             else if (!p.getInventory().add(back)) p.drop(back, false);
         }
         Loadout.set(p, l);
-        for (MjolnirEntity e : out(p)) e.discard();
+        Away.clear(p, ModContent.MJOLNIR_ENTITY.get(), MjolnirEntity::thrower);
+        Away.forget(Abilities.HAMMER_THROW, p);
         UNTUCK.remove(p.getUUID());
         Fx.sound(p, SoundEvents.TRIDENT_THUNDER.value(), 0.5f, 1.5f);
     }
@@ -222,8 +223,13 @@ public final class Hammer {
         return false;
     }
 
-    private static List<MjolnirEntity> out(ServerPlayer p) {
-        return p.serverLevel().getEntitiesOfClass(MjolnirEntity.class, new AABB(p.blockPosition()).inflate(200), e -> !e.real() && e.getOwner() == p);
+    private static MjolnirEntity appear(ServerPlayer p, Vec3 at) {
+        Side side = side(p);
+        MjolnirEntity e = MjolnirEntity.thrown(p, side == null ? Side.RIGHT : side, null);
+        if (side != null) e.setItem(Loadout.of(p).own(GearSlot.wrist(side)));
+        e.setPos(at);
+        p.serverLevel().addFreshEntity(e);
+        return e;
     }
 
     /** Back in the hand of whoever threw it. */
@@ -271,9 +277,7 @@ public final class Hammer {
 
     static void recall(ServerPlayer p) {
         Side s = side(p);
-        List<MjolnirEntity> all = out(p);
-        if (all.isEmpty()) back(p);
-        for (MjolnirEntity e : all) e.call(p, s);
+        Away.recall(p, Abilities.HAMMER_THROW, ModContent.MJOLNIR_ENTITY.get(), MjolnirEntity::thrower, e -> e.call(p, s), at -> appear(p, at).call(p, s));
         PowerServer.setWait(p, Abilities.HAMMER_THROW.id.withSuffix("_away"), 12); // so letting go of the button doesn't throw it again
         Fx.sound(p, SoundEvents.TRIDENT_RETURN, 1f, 0.6f);
     }
@@ -296,8 +300,8 @@ public final class Hammer {
         Net.buzz(p, 2, 0.2f, 0.7f);
     }
 
-    /** hard: 0 to 1. own: they threw it with their own arm, and will call it back with their hand. */
-    static void toss(ServerPlayer p, Side side, Aim aim, float hard, boolean own) {
+    /** hard: 0 to 1. It only comes back when it's called. */
+    static void toss(ServerPlayer p, Side side, Aim aim, float hard) {
         if (!here(p) || side(p) != side || !PowerServer.ready(p, Abilities.HAMMER_THROW.id.withSuffix("_away"), 0)) return;
         LivingEntity best = null;
         double most = 0.93;
@@ -305,7 +309,7 @@ public final class Hammer {
             double d = e.getBoundingBox().getCenter().subtract(aim.pos()).normalize().dot(aim.dir());
             if (d > most && p.hasLineOfSight(e)) { most = d; best = e; }
         }
-        MjolnirEntity e = MjolnirEntity.thrown(p, side, best, own);
+        MjolnirEntity e = MjolnirEntity.thrown(p, side, best);
         e.setItem(Loadout.of(p).own(GearSlot.wrist(side)));
         e.setPos(aim.pos().add(0, -0.3, 0));
         Vec3 v = aim.dir().scale((1.5 + 0.8 * hard) * (quick(p) ? 1.5 : 1));
@@ -341,7 +345,7 @@ public final class Hammer {
         switch (kind) {
             case 4 -> { if (Loadout.of(p).powers()) swing(p, aim.pos(), aim.dir(), s, true); }
             case 6 -> summon(p, side, false);
-            case 7 -> { if (Loadout.of(p).powers() && PowerServer.ready(p, HeroVR.id("hammer_toss"), 6)) toss(p, side, aim, s, true); }
+            case 7 -> { if (Loadout.of(p).powers() && PowerServer.ready(p, HeroVR.id("hammer_toss"), 6)) toss(p, side, aim, s); }
             default -> {}
         }
     }
@@ -356,11 +360,11 @@ public final class Hammer {
         public void release(ServerPlayer p, Side side, Aim aim, int ticks) {
             if (Loadout.of(p).isOn(this)) return;
             if (ticks < 6 && !VR.isVR(p)) swing(p, p.getEyePosition(), aim.dir(), 1, false);
-            else toss(p, side, aim, Math.min(1, ticks / 20f), VR.isVR(p));
+            else toss(p, side, aim, Math.min(1, ticks / 20f));
         }
 
-        /** If it got lost, it's simply back. */
-        @Override public void onTick(ServerPlayer p) { if (p.tickCount % 20 == 0 && out(p).isEmpty()) back(p); }
+        /** Where it landed it stays. */
+        @Override public void onTick(ServerPlayer p) { Away.keep(p, this, ModContent.MJOLNIR_ENTITY.get(), MjolnirEntity::thrower, at -> appear(p, at).rests()); }
     }
 
     static final class Strike extends Ability {

@@ -215,6 +215,8 @@ public final class PowerServer {
         HeroAbilities.forget(p);
         CoreAbilities.forget(p);
         Hammer.forget(p);
+        Away.forget(Abilities.AXE_THROW, p);
+        Away.forget(Abilities.HAMMER_THROW, p);
         STATES.remove(p.getUUID());
     }
 }

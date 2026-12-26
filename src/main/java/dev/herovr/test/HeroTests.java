@@ -1325,7 +1325,7 @@ public final class HeroTests {
         });
     }
 
-    @GameTest(batch = "hammer_call", template = "empty", timeoutTicks = 300)
+    @GameTest(batch = "hammer_call", template = "empty", timeoutTicks = 400)
     public static void hammerComesAndFlies(GameTestHelper h) {
         ServerPlayer p = player(h);
         h.onEachTick(() -> { dev.herovr.ability.Hammer.tick(p); PowerServer.tick(p); });
@@ -1358,9 +1358,31 @@ public final class HeroTests {
         });
         h.runAfterDelay(200, () -> press(p, Side.RIGHT, Abilities.HAMMER_THROW, false));
         h.runAfterDelay(260, () -> {
-            h.assertTrue(lost(z[0]) >= 12 && !Loadout.of(p).isOn(Abilities.HAMMER_THROW), "from a button it comes back by itself: " + lost(z[0]));
+            h.assertTrue(lost(z[0]) >= 12 && Loadout.of(p).isOn(Abilities.HAMMER_THROW), "never back by itself: " + lost(z[0]));
+            press(p, Side.RIGHT, Abilities.HAMMER_THROW, true); // calls it, wherever it has got to
+            press(p, Side.RIGHT, Abilities.HAMMER_THROW, false);
+        });
+        h.runAfterDelay(340, () -> {
+            h.assertFalse(Loadout.of(p).isOn(Abilities.HAMMER_THROW), "should come when called from far away");
             h.succeed();
         });
+    }
+
+    /** Thrown at the sky it's gone for good, until you want it. */
+    @GameTest(batch = "axe_far", template = "empty", timeoutTicks = 600)
+    public static void axeFliesForever(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        p.setXRot(-60);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.STORM_AXE.toStack());
+        h.onEachTick(() -> PowerServer.tick(p));
+        h.runAfterDelay(2, () -> press(p, Side.RIGHT, Abilities.AXE_THROW, true));
+        h.runAfterDelay(14, () -> press(p, Side.RIGHT, Abilities.AXE_THROW, false));
+        h.runAfterDelay(400, () -> {
+            h.assertTrue(Loadout.of(p).isOn(Abilities.AXE_THROW), "came back by itself");
+            press(p, Side.RIGHT, Abilities.AXE_THROW, true);
+            press(p, Side.RIGHT, Abilities.AXE_THROW, false);
+        });
+        h.runAfterDelay(500, () -> { h.assertFalse(Loadout.of(p).isOn(Abilities.AXE_THROW), "should come from there"); h.succeed(); });
     }
 
     @GameTest(batch = "hallow", template = "empty", timeoutTicks = 100)

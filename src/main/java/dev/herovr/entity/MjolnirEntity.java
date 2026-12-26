@@ -1,7 +1,10 @@
 package dev.herovr.entity;
 
+import dev.herovr.ability.Abilities;
+import dev.herovr.ability.Away;
 import dev.herovr.ability.Hammer;
 import dev.herovr.ability.Shock;
+import dev.herovr.gear.Loadout;
 import dev.herovr.gear.ModContent;
 import dev.herovr.gear.Side;
 import dev.herovr.net.Net;
@@ -44,18 +47,19 @@ public class MjolnirEntity extends ThrowableItemProjectile {
     private int age, serial = -1, target = -1;
     private long mine = -1;
     private Side side = Side.RIGHT;
-    /** Whoever threw it calls it back with their own hand. */
-    private boolean waits;
+    private java.util.UUID thrower;
+    /** Who threw it, or null for the real one that nobody has. */
+    public java.util.UUID thrower() { return real() ? null : thrower; }
 
     public MjolnirEntity(EntityType<? extends MjolnirEntity> type, Level level) { super(type, level); mode(REST); }
 
-    public static MjolnirEntity thrown(ServerPlayer p, Side side, Entity target, boolean waits) {
+    public static MjolnirEntity thrown(ServerPlayer p, Side side, Entity target) {
         MjolnirEntity e = new MjolnirEntity(ModContent.MJOLNIR_ENTITY.get(), p.level());
         e.setOwner(p);
         e.mode(FLY);
         e.side = side;
         e.target = target == null ? -1 : target.getId();
-        e.waits = waits;
+        e.thrower = p.getUUID();
         return e;
     }
 
@@ -86,6 +90,9 @@ public class MjolnirEntity extends ThrowableItemProjectile {
         return InteractionResult.CONSUME;
     }
 
+    /** Where it landed before. */
+    public void rests() { mode(WAIT); setDeltaMovement(Vec3.ZERO); }
+
     /** From its thrower, or from anyone worthy while it lies around. */
     public void call(ServerPlayer p, Side to) {
         if (mode() == BACK || mode() == CALLED) return;
@@ -107,28 +114,36 @@ public class MjolnirEntity extends ThrowableItemProjectile {
                 if (getOwner() instanceof ServerPlayer p && p.isAlive() && p.level() == l && Hammer.worthy(p) && age < 400) fly(l, p, true);
                 else { setOwner(null); mode(REST); }
             }
-            default -> {
-                if (!(getOwner() instanceof ServerPlayer p) || !p.isAlive() || p.level() != l || Hammer.side(p) == null) {
-                    if (getOwner() instanceof ServerPlayer p) Hammer.back(p);
-                    discard();
-                } else if (mode() == BACK) fly(l, p, false);
-                else if (mode() == WAIT) {
-                    fall();
-                    if (age > 200 || distanceToSqr(p) > 120 * 120) call(p, Hammer.side(p));
-                    if (age % 10 == 0) l.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 0.4, getZ(), 4, 0.3, 0.3, 0.3, 0.2);
-                } else {
-                    Entity t = target < 0 ? null : l.getEntity(target);
-                    if (t != null && t.isAlive() && !hit.contains(target)) { // it doesn't miss
-                        Vec3 to = t.getBoundingBox().getCenter().subtract(position());
-                        double v = getDeltaMovement().length();
-                        setDeltaMovement(getDeltaMovement().normalize().lerp(to.normalize(), 0.35).normalize().scale(v));
-                        hasImpulse = true;
-                    }
-                    l.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 3, 0.15, 0.15, 0.15, 0.1);
-                    super.tick();
-                    if (mode() == FLY && !isRemoved() && (age > 34 || distanceToSqr(p) > 90 * 90)) done(p);
-                }
+            default -> away(l);
+        }
+    }
+
+    /** Thrown: on it goes until it hits a wall or the ground, and there it lies until it's called. */
+    private void away(ServerLevel l) {
+        ServerPlayer p = Away.thrower(getOwner(), thrower, l);
+        if (p == null || Hammer.side(p) == null || !Loadout.of(p).isOn(Abilities.HAMMER_THROW)) { discard(); return; }
+        if (getOwner() != p) setOwner(p);
+        boolean near = p.isAlive() && p.level() == l;
+        if (age % 10 == 0) Away.seen(Abilities.HAMMER_THROW, p, this, mode() == WAIT);
+        if (mode() == BACK && !near || mode() != BACK && Away.leaves(l, this)) { // out of sight, until it's called
+            Away.seen(Abilities.HAMMER_THROW, p, this, false);
+            discard();
+        } else if (mode() == BACK) fly(l, p, false);
+        else if (mode() == WAIT) {
+            fall();
+            if (age % 10 == 0) l.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 0.4, getZ(), 4, 0.3, 0.3, 0.3, 0.2);
+        } else {
+            Entity t = target < 0 ? null : l.getEntity(target);
+            if (t != null && t.isAlive() && !hit.contains(target) && age < 40) { // it doesn't miss
+                Vec3 to = t.getBoundingBox().getCenter().subtract(position());
+                double v = getDeltaMovement().length();
+                setDeltaMovement(getDeltaMovement().normalize().lerp(to.normalize(), 0.35).normalize().scale(v));
+                hasImpulse = true;
             }
+            l.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 3, 0.15, 0.15, 0.15, 0.1);
+            Vec3 v = getDeltaMovement();
+            super.tick();
+            if (mode() == FLY && !isRemoved()) setDeltaMovement(v); // nothing slows it down
         }
     }
 
@@ -164,7 +179,7 @@ public class MjolnirEntity extends ThrowableItemProjectile {
     /** To the hand that called it, through whatever is in the way. */
     private void fly(ServerLevel l, ServerPlayer p, boolean real) {
         Vec3 to = VR.aim(p, side).pos().subtract(position());
-        double fast = Math.min(to.length(), Hammer.quick(p) ? 3.6 : 2.2);
+        double fast = Math.min(to.length(), Math.max(Hammer.quick(p) ? 3.6 : 2.2, to.length() / 12));
         l.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 3, 0.15, 0.15, 0.15, 0.1);
         for (Entity e : Shock.near(p, position(), 1.6)) if (e instanceof LivingEntity && hit.add(e.getId())) { Shock.hurt(p, e, 9); Shock.shove(e, to.normalize().scale(0.5).add(0, 0.3, 0)); }
         if (to.length() < 2.6) {
@@ -182,15 +197,7 @@ public class MjolnirEntity extends ThrowableItemProjectile {
         baseTick();
     }
 
-    /** It hit something or went as far as it goes. */
-    private void done(ServerPlayer p) {
-        if (!waits) { call(p, side); return; }
-        mode(WAIT);
-        setDeltaMovement(0, 0.25, 0);
-        hasImpulse = true;
-    }
-
-    @Override protected boolean canHitEntity(Entity e) { return mode() == FLY && e != getOwner() && !hit.contains(e.getId()) && super.canHitEntity(e); }
+    @Override protected boolean canHitEntity(Entity e) { return mode() == FLY && getOwner() != null && getOwner().level() == level() && e != getOwner() && !hit.contains(e.getId()) && super.canHitEntity(e); }
 
     @Override
     protected void onHitEntity(EntityHitResult h) {
@@ -198,8 +205,7 @@ public class MjolnirEntity extends ThrowableItemProjectile {
         if (!(getOwner() instanceof ServerPlayer p) || mode() != FLY || !hit.add(h.getEntity().getId())) return;
         Hammer.struck(p, h.getEntity(), 18);
         Shock.shove(h.getEntity(), getDeltaMovement().normalize().scale(1.1).add(0, 0.35, 0));
-        Hammer.crash(p, h.getEntity().position());
-        done(p);
+        Hammer.crash(p, h.getEntity().position()); // and on it goes
     }
 
     @Override
@@ -207,7 +213,9 @@ public class MjolnirEntity extends ThrowableItemProjectile {
         super.onHitBlock(h);
         if (level().isClientSide || mode() != FLY || !(getOwner() instanceof ServerPlayer p)) return;
         setPos(h.getLocation().subtract(getDeltaMovement().normalize().scale(0.6)));
-        Hammer.crash(p, h.getLocation());
-        done(p);
+        if (p.level() == level()) Hammer.crash(p, h.getLocation());
+        mode(WAIT);
+        setDeltaMovement(0, 0.25, 0);
+        hasImpulse = true;
     }
 }

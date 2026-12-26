@@ -15,7 +15,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -68,11 +67,17 @@ public final class AxeAbilities {
             Loadout.set(p, l.withOn(this, true));
         }
 
-        /** If it got lost, it's simply back. */
-        @Override
-        public void onTick(ServerPlayer p) {
-            if (p.tickCount % 20 == 0 && p.serverLevel().getEntitiesOfClass(AxeEntity.class, new AABB(p.blockPosition()).inflate(160), s -> s.getOwner() == p).isEmpty()) back(p);
-        }
+        /** Where it got stuck it stays. */
+        @Override public void onTick(ServerPlayer p) { Away.keep(p, this, dev.herovr.gear.ModContent.THROWN_AXE.get(), AxeEntity::thrower, at -> appear(p, at).stick()); }
+    }
+
+    private static AxeEntity appear(ServerPlayer p, Vec3 at) {
+        AxeEntity e = new AxeEntity(p, p.serverLevel());
+        Loadout l = Loadout.of(p);
+        if (side(l) != null) e.setItem(l.gear(GearSlot.wrist(side(l))));
+        e.setPos(at);
+        p.serverLevel().addFreshEntity(e);
+        return e;
     }
 
     public static void back(ServerPlayer p) {
@@ -81,7 +86,7 @@ public final class AxeAbilities {
     }
 
     static void recall(ServerPlayer p) {
-        for (AxeEntity e : p.serverLevel().getEntitiesOfClass(AxeEntity.class, new AABB(p.blockPosition()).inflate(160), s -> s.getOwner() == p)) e.call();
+        Away.recall(p, Abilities.AXE_THROW, dev.herovr.gear.ModContent.THROWN_AXE.get(), AxeEntity::thrower, AxeEntity::call, at -> appear(p, at).call());
         // so letting go of the button that called it doesn't throw it again
         PowerServer.setWait(p, Abilities.AXE_THROW.id.withSuffix("_away"), 12);
         Fx.sound(p, SoundEvents.TRIDENT_RETURN, 1f, 0.7f);

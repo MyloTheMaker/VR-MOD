@@ -106,8 +106,8 @@ elif [ "$MODE" = flat ]; then
   rcon "tag Tester add worthy" "tp Tester 0 -60 -9 0 4"; sleep 0.5; xdotool key y; sleep 0.25; shot 41-called; for i in 1 2 3 4 5 6 7 8; do sleep 0.12; shot 41-comes-$i; done; sleep 2.5; on
   shot 42-worn; f5; shot 42-self; f5; shot 42-back; f5; xdotool key F5; xdotool key F5; sleep 0.5; shot 42-front; f5
   one 5; tap; sleep 0.1; shot 43-swing1; sleep 0.1; shot 43-swing2; sleep 1
-  one 12; hold b; sleep 0.5; shot 44-wind; up b; sleep 0.1; for i in 1 2 3 4 5 6; do shot 44-throw-$i; sleep 0.12; done; sleep 2; shot 44-caught
-  one 12; f5; hold b; sleep 0.5; up b; sleep 0.25; shot 45-throw; sleep 0.3; shot 45-returns; sleep 1.5; f5; f5
+  one 12; hold b; sleep 0.5; shot 44-wind; up b; sleep 0.1; for i in 1 2 3 4 5 6; do shot 44-throw-$i; sleep 0.12; done; sleep 2; shot 44-stays; xdotool key y; sleep 0.3; shot 44-comes; sleep 2.5; shot 44-caught
+  one 12; f5; hold b; sleep 0.5; up b; sleep 0.25; shot 45-throw; sleep 0.5; xdotool key y; sleep 0.3; shot 45-returns; sleep 2.5; f5; f5
   one 8; alt 0.3; shot 46-strike1; unalt; sleep 0.2; shot 46-strike2; sleep 1.5
   try() { xdotool key r; sleep 0.7; shot 47-wheel; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$2;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 47-pick; xdotool click ${3:-3}; sleep 0.8; }
   quiet; rcon "summon item 1 -60 3 {Item:{id:\"minecraft:bone\",count:8}}" "summon sheep -2 -60 4" "summon sheep -3 -60 4"; sleep 0.5; try 6 10; tap; sleep 0.3; shot 48-hallow1; sleep 0.6; shot 48-hallow2
