@@ -78,7 +78,8 @@ loom {
     }
 }
 
-configurations { legacyCompileClasspath.extendsFrom compileClasspath }
+// everything the mod itself is compiled with, except the newer Vivecraft
+sourceSets.legacy.compileClasspath += sourceSets.main.compileClasspath.filter { !it.name.contains(vivecraft_version) }
 
 dependencies {
     minecraft "com.mojang:minecraft:${shared.minecraft_version}"
