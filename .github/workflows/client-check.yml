@@ -27,7 +27,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri >/dev/null
       - name: ChaosSuper
-        if: startsWith(matrix.mode, 'chaos')
+        if: startsWith(matrix.mode, 'chaos') && matrix.mode != 'chaos-none'
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null
           git clone -q --depth 1 https://github.com/${{ github.repository_owner }}/ChaosSuper /tmp/chaos && cd /tmp/chaos

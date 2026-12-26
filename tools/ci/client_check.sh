@@ -1,7 +1,7 @@
 #!/bin/bash
 # Starts a server and a real client without a screen, plays a few seconds with every gadget and takes pictures (shots/).
 # client_check.sh flat|solo|vr|vr-old|chaos|chaos-off [fabric]
-# chaos = web swinging with ChaosSuper installed (its jar in $CHAOS), chaos-off = the same without our override
+# chaos = web swinging with ChaosSuper installed (its jar in $CHAOS), chaos-off = the same without our override, chaos-none = without ChaosSuper, to compare
 #   (solo = single player, vr = Vivecraft's pretend headset)
 MODE=$1; LOADER=${2:-neoforge}; ROOT=$PWD; mkdir -p shots
 # each loader has its own Gradle build and its own run folder
@@ -17,7 +17,7 @@ up() { xdotool keyup "$1"; }
 # server, in its own copy so the two Gradle runs don't trip over each other
 rm -rf /tmp/srv; cp -r "$ROOT" /tmp/srv; mkdir -p /tmp/srv/$RUN
 echo eula=true > /tmp/srv/$RUN/eula.txt
-if [[ "$MODE" == chaos* ]]; then mkdir -p /tmp/srv/$RUN/mods $RUN/mods; cp "$CHAOS" /tmp/srv/$RUN/mods/; cp "$CHAOS" $RUN/mods/; fi
+if [[ "$MODE" == chaos* && "$MODE" != chaos-none ]]; then mkdir -p /tmp/srv/$RUN/mods $RUN/mods; cp "$CHAOS" /tmp/srv/$RUN/mods/; cp "$CHAOS" $RUN/mods/; fi
 printf 'online-mode=false\nenforce-secure-profile=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nallow-flight=false\ngenerate-structures=false\nenable-rcon=true\nrcon.password=test\nview-distance=8\ndifficulty=easy\n' > /tmp/srv/$RUN/server.properties
 (cd /tmp/srv && ./gradlew $G $SERVER --no-daemon > "$ROOT/server.log" 2>&1) &
 for i in $(seq 150); do grep -q "RCON running" server.log && break; sleep 2; done
@@ -26,7 +26,8 @@ rcon "gamerule doDaylightCycle false" "gamerule doMobSpawning false" "gamerule d
   "fill -9 -60 12 -7 -30 90 stone_bricks" "fill 7 -60 12 9 -30 90 stone_bricks" "fill -9 -30 12 9 -30 14 smooth_stone" "fill -9 -30 40 9 -30 42 smooth_stone" "fill -9 -30 70 9 -30 72 smooth_stone"
 
 mkdir -p $RUN/config
-printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\nrenderDistance:8\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\nmaxFps:60\n' > $RUN/options.txt
+KEYS=; [[ "$MODE" == chaos* ]] && for k in machine_boost ability1 ability2 ability3 machine transform menu aura emote; do KEYS+="key_key.chaossuper.$k:key.keyboard.unknown\n"; done
+printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\nrenderDistance:8\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\nmaxFps:60\n' > $RUN/options.txt; printf "$KEYS" >> $RUN/options.txt
 EXTRA=
 [[ "$MODE" == chaos* ]] && EXTRA=-Ptrace; [ "$MODE" = chaos-off ] && EXTRA="-Ptrace -PnoChaosCompat"
 if [ "$MODE" = vr ] || [ "$MODE" = vr-old ]; then
@@ -55,13 +56,21 @@ wear() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep
 rcon "tp Tester 0 -60 0 0 0"
 if [[ "$MODE" == chaos* ]]; then
   rcon "clear Tester"; sleep 0.5
-  wear web_shooter; shot 01-worn; rcon "data get entity Tester $DATA" "effect give Tester resistance infinite 4 true"
-  for n in 1 2 3; do # swing for a second, let go, fly on
-    rcon "tp Tester 0 -40 13 0 -20"; sleep 0.4; echo "swing $n" >> client.log; xdotool mousedown 3; sleep 1; shot 02-swing-$n; xdotool mouseup 3; sleep 0.5; shot 03-fling-$n; sleep 3; rcon "data get entity Tester Pos"
-  done
-  # with no web: ChaosSuper's own running has to be as it was
-  rcon "tp Tester 0 -60 0 180 0"; sleep 1; echo "run" >> client.log; xdotool keydown Control_L keydown w; sleep 3; shot 04-run; xdotool keyup w keyup Control_L; sleep 2
-  grep -E "trace|^swing|^run" client.log | sed 's/.*trace/trace/' > trace.log; cp trace.log shots/
+  rcon "effect give Tester resistance infinite 4 true" "fill -9 -60 12 9 -30 90 air" "gamerule logAdminCommands false" "gamerule fallDamage false"
+  # marks go through the chat, so they end up in the client's log
+  mark() { rcon "say MARK $1" >/dev/null; sleep 0.2; }
+  pick() { xdotool key r; sleep 0.9; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$2;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.4; xdotool click ${3:-3}; sleep 0.9; }
+  # name, item, how high: switch it on, hold forward and sprint for 5 seconds, let go for 2
+  try() {
+    rcon "clear Tester" "tp Tester 0 -60 0 0 0"; sleep 0.5; wear $2; rcon "clear Tester"; sleep 0.3
+    pick 0 4 1; rcon "data get entity Tester $DATA" "tp Tester 0 $3 100 0 0"; sleep 0.1; hold w; hold Control_L; [ "$1" = levitate ] || true; mark $1; sleep 5; shot 02-$1; up w; up Control_L; mark "$1-released"; sleep 2; mark end; }
+  try jet jet_pack 60; try comet comet_mantle 60; try glide blaze_wings 60; try levitate levitation_cloak 60; try hoverboard hoverboard -60
+  # hands: repulsors straight up (Alt = the second power), then webs
+  rcon "clear Tester" "tp Tester 0 -60 0 0 0"; wear repulsor_gauntlet; rcon "clear Tester" "tp Tester 0 -55 100 0 0"; hold Alt_L; sleep 0.1; hold w; mark thrust; xdotool mousedown 3; sleep 5; shot 02-thrust; xdotool mouseup 3; up Alt_L; mark thrust-released; sleep 3; up w; mark end
+  rcon "clear Tester" "tp Tester 0 -60 0 0 0"; wear web_shooter; rcon "clear Tester" "fill -9 -60 112 -7 -30 180 stone_bricks" "fill 7 -60 112 9 -30 180 stone_bricks"
+  for n in 1 2; do rcon "tp Tester 0 -40 113 0 -20"; sleep 0.3; mark web$n; xdotool mousedown 3; sleep 1; xdotool mouseup 3; mark web$n-released; sleep 4; mark end; done
+  rcon "tp Tester 0 -60 0 180 0"; sleep 1; mark run; hold Control_L; hold w; sleep 3; up w; up Control_L; mark end
+  grep -E "trace|MARK" client.log | sed 's/.*trace/trace/; s/.*MARK/MARK/' > trace.log; cp trace.log shots/
 elif [ "$MODE" = flat ]; then
   click() { xdotool mousemove $1 $2; sleep 0.25; xdotool click ${3:-1}; sleep 0.7; }
   rcon "setblock 0 -59 2 herovr:heros_bench"; sleep 1; xdotool click 3; sleep 1.2; shot 01-bench; click 512 364; xdotool mousemove 418 200; sleep 0.4; shot 02-bench-sets; xdotool key Escape; rcon "setblock 0 -59 2 air"; sleep 0.5

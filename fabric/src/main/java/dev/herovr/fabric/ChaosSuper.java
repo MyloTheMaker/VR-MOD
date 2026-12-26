@@ -68,7 +68,7 @@ final class ChaosSuper {
     static void after(Minecraft mc, boolean start) {
         LocalPlayer p = mc.player;
         if (p == null) return;
-        if (TRACE && start) HeroVR.LOG.info("trace {} in {} others {} ours {}", p.tickCount, String.format("%.3f", speed.horizontalDistance()), String.format("%.3f", p.getDeltaMovement().horizontalDistance()), ours);
+        if (TRACE && start) HeroVR.LOG.info("trace {} in {} others {} ours {}", p.tickCount, String.format("%.3f", speed.length()), String.format("%.3f", p.getDeltaMovement().length()), ours);
         if (held) {
             held = false;
             p.setDeltaMovement(speed);
