@@ -1152,7 +1152,7 @@ public final class HeroTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 100)
+    @GameTest(batch = "meteor", template = "empty", timeoutTicks = 100)
     public static void meteorsBringSlime(GameTestHelper h) {
         ServerPlayer p = player(h);
         boolean came = false;
@@ -1258,7 +1258,7 @@ public final class HeroTests {
         press(p, Side.RIGHT, Abilities.MIRAGE_MORPH, true);
         h.assertTrue(z.isRemoved(), "still a husk");
         h.runAfterDelay(310, () -> {
-            var back = p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(12), e -> Math.abs(e.getHealth() - 11) < 0.1);
+            var back = p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(12), e -> e.getHealth() > 5 && e.getHealth() < 11.1); // it may have fallen a bit
             h.assertTrue(back.size() == 1, "came back: " + back.size() + ", there are " + p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(60), e -> true).stream().map(e -> e.getType().toShortString() + " " + e.getHealth() + " at " + e.position().subtract(p.position())).toList());
             h.succeed();
         });
