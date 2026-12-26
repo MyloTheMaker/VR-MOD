@@ -103,6 +103,8 @@ public final class GearRender {
             mc.getModelManager().getModel(model));
     }
 
+    private static boolean flat;
+
     /** pose: at the shoulder with +Y down the arm, as in the player model. */
     static void onArm(Loadout l, Side side, PoseStack pose, MultiBufferSource buffers, int light, float center, boolean onTop) {
         ItemStack stack = l.gear(GearSlot.wrist(side));
@@ -116,6 +118,8 @@ public final class GearRender {
             pose.mulPose(Axis.ZP.rotationDegrees(180));
             // on the back of a real hand, where you can see it; on the outside of the arm for everyone else
             if (shield && !onTop) pose.mulPose(Axis.YP.rotationDegrees(side == Side.RIGHT ? -90 : 90));
+            // on a flat screen what you hold would lie across the middle of the view: turn it upright, beside it
+            if (flat && (stack.is(ModContent.STORM_AXE.get()) || stack.is(ModContent.CORE_STAFF.get()))) { pose.mulPose(Axis.YP.rotationDegrees(side == Side.RIGHT ? -62 : 62)); pose.scale(0.8f, 0.8f, 0.8f); }
             draw(stack, pose, buffers, light);
             pose.popPose();
         }
@@ -133,7 +137,9 @@ public final class GearRender {
         pose.translate((side == Side.RIGHT ? -5 : 5) / 16f, 2 / 16f, 0);
         pose.mulPose(Axis.ZP.rotation(side == Side.RIGHT ? 0.1f : -0.1f));
         dev.herovr.client.mech.MechLooks.arm(e.getPlayer(), side, pose, e.getMultiBufferSource(), e.getPackedLight());
+        flat = true;
         onArm(l, side, pose, e.getMultiBufferSource(), e.getPackedLight(), center(e.getPlayer()), false);
+        flat = false;
         pose.popPose();
     }
 

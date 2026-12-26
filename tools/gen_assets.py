@@ -392,7 +392,7 @@ worn("psychic_crown", DARK, box([3.6, 8.6, 3.6], [12.4, 10, 12.4], "a"), box([3.
 
 # ---- the seven star cores: a shape of their own each, d = their color
 CORE = dict(tether=(47, 224, 180), echo=(232, 138, 60), mirage=(255, 138, 200), forge=(255, 210, 74), dream=(122, 124, 255), bloom=(156, 232, 74), nova=(244, 248, 255))
-def star_core(name, *els): worn(name + "_core", CORE[name], *els, **PM)
+def star_core(name, *els): worn(name + "_core", CORE[name], *els)
 star_core("tether", *RINGY(2.6, 7.4, 8.6, .8, "d"), *[turned(b, "x", 45) for b in (box([7.3, 7.3, 7.3], [8.7, 8.7, 8.7], "c"),)], *[box([x, 7.2, 7.4], [x + .9, 8.8, 8.6], "c") for x in (5, 10.1)])
 star_core("echo", *[box([8 - r, y, 8 - r], [8 + r, y + .9, 8 + r], "d") for y, r in ((5, 2), (5.9, 1.4), (6.8, .8), (8.3, .8), (9.2, 1.4), (10.1, 2))], box([7.6, 7.4, 7.6], [8.4, 8.6, 8.4], "c"), *[box([x, 5, z], [x + .5, 11, z + .5], "c") for x in (5.9, 9.6) for z in (5.9, 9.6)])
 star_core("mirage", *[turned(box([7, 5, 7], [9, 11, 9], "d"), "z", a) for a in (22.5, -22.5)], turned(box([7.2, 4.6, 7.2], [8.8, 11.4, 8.8], "c"), "y", 45), turned(box([5.6, 7.4, 7.4], [10.4, 8.6, 8.6], "d"), "y", 45))

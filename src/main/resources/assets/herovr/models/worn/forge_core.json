@@ -1,7 +1,7 @@
 {
   "textures": {
-    "m": "herovr:item/worn/mech_part_helmet",
-    "particle": "herovr:item/worn/mech_part_helmet"
+    "m": "herovr:item/worn/forge_core",
+    "particle": "herovr:item/worn/forge_core"
   },
   "elements": [
     {

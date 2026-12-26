@@ -369,7 +369,7 @@ public final class CoreAbilities {
                 for (int i = 0; i < 6 + n * 3; i++) {
                     double a = p.getRandom().nextDouble() * 6.28;
                     BlockPos b = c.offset((int) Math.round(Math.cos(a) * n * 1.5), 0, (int) Math.round(Math.sin(a) * n * 1.5));
-                    for (int y = 1; y >= -2; y--) if (p.mayBuild() && p.level().mayInteract(p, b.above(y)) && BoneMealItem.growCrop(new ItemStack(Items.BONE_MEAL), p.level(), b.above(y))) break;
+                    for (int y = 1; y >= -2; y--) if (p.mayBuild() && grows(p.level().getBlockState(b.above(y))) && p.level().mayInteract(p, b.above(y)) && BoneMealItem.growCrop(new ItemStack(Items.BONE_MEAL), p.level(), b.above(y))) break;
                     Fx.puff(p, i % 3 == 0 ? ParticleTypes.CHERRY_LEAVES : ParticleTypes.HAPPY_VILLAGER, b.getCenter().add(0, 0.3, 0), 1, 0.3, 0);
                 }
                 return n < 5;
@@ -377,6 +377,9 @@ public final class CoreAbilities {
             Net.buzz(p, 2, 0.3f, 0.5f);
         }
     }
+
+    /** What you'd want to grow, not the whole lawn. */
+    private static boolean grows(net.minecraft.world.level.block.state.BlockState s) { return s.is(net.minecraft.tags.BlockTags.CROPS) || s.is(net.minecraft.tags.BlockTags.SAPLINGS) || s.getBlock() instanceof net.minecraft.world.level.block.SweetBerryBushBlock; }
 
     /** Their strength runs over to you. */
     static final class BloomDrain extends Hold {
