@@ -1059,7 +1059,7 @@ public final class HeroTests {
     }
 
     /** The machines and symbiotes that came later. */
-    @GameTest(template = "empty", timeoutTicks = 500)
+    @GameTest(batch = "suits", template = "empty", timeoutTicks = 500)
     public static void moreSuitsHurt(GameTestHelper h) {
         ServerPlayer p = player(h);
         h.onEachTick(() -> PowerServer.tick(p)); // for what you hold
@@ -1088,7 +1088,7 @@ public final class HeroTests {
         h.runAfterDelay(at, h::succeed);
     }
 
-    @GameTest(template = "empty", timeoutTicks = 300)
+    @GameTest(batch = "gadgets", template = "empty", timeoutTicks = 300)
     public static void sixGadgetsWork(GameTestHelper h) {
         ServerPlayer p = player(h);
         h.onEachTick(() -> PowerServer.tick(p)); // for what you hold
@@ -1184,7 +1184,7 @@ public final class HeroTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 400)
+    @GameTest(batch = "cores", template = "empty", timeoutTicks = 400)
     public static void corePowersHurt(GameTestHelper h) {
         ServerPlayer p = player(h);
         h.onEachTick(() -> PowerServer.tick(p));
@@ -1249,7 +1249,7 @@ public final class HeroTests {
     }
 
     /** Harmless for fifteen seconds, then itself again, the same one. */
-    @GameTest(template = "empty", timeoutTicks = 400)
+    @GameTest(batch = "morph", template = "empty", timeoutTicks = 400)
     public static void morphedOnesRemember(GameTestHelper h) {
         ServerPlayer p = player(h);
         LivingEntity z = target(h, p, 3);
