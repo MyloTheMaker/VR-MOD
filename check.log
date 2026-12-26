@@ -1,0 +1,93 @@
+> forceload add -16 0 16 112 => Marked 24 chunks in minecraft:overworld from [-1, 0] to [1, 7] to be force loaded
+> gamerule doDaylightCycle false => Gamerule doDaylightCycle is now set to: false
+> gamerule doMobSpawning false => Gamerule doMobSpawning is now set to: false
+> gamerule doWeatherCycle false => Gamerule doWeatherCycle is now set to: false
+> time set 2000 => Set the time to 2000
+> setworldspawn 0 -60 0 => Set the world spawn point to 0, -60, 0 [0.0]
+> gamerule spawnRadius 0 => Gamerule spawnRadius is now set to: 0
+> fill -9 -60 12 -7 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill 7 -60 12 9 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill -9 -30 12 9 -30 14 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 40 9 -30 42 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 70 9 -30 72 smooth_stone => Successfully filled 57 block(s)
+shot 00-joined
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> clear Tester => No items were found on player Tester
+> effect give Tester resistance infinite 4 true => Applied effect Resistance to Tester
+> fill -9 -60 12 9 -30 90 air => Too many blocks in the specified area (maximum 32768, specified 46531)
+> gamerule logAdminCommands false => Gamerule logAdminCommands is now set to: false
+> gamerule fallDamage false => Gamerule fallDamage is now set to: false
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:jet_pack => Replaced a slot on Tester with [Jet Pack]
+> clear Tester => No items were found on player Tester
+> data get entity Tester fabric:attachments => Tester has the following entity data: {"herovr:loadout": {gear: [{}, {count: 1, id: "herovr:jet_pack"}, {}, {}, {}, {}, {}], on: ["herovr:jet_flight"]}}
+> tp Tester 0 60 100 0 0 => Teleported Tester to 0.500000, 60.000000, 100.500000
+shot 02-jet
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:comet_mantle => Replaced a slot on Tester with [Comet Mantle]
+> clear Tester => Removed 1 item(s) from player Tester
+> data get entity Tester fabric:attachments => Tester has the following entity data: {"herovr:loadout": {gear: [{}, {count: 1, id: "herovr:comet_mantle"}, {}, {}, {}, {}, {}], on: ["herovr:comet_flight"]}}
+> tp Tester 0 60 100 0 0 => Teleported Tester to 0.500000, 60.000000, 100.500000
+shot 02-comet
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:blaze_wings => Replaced a slot on Tester with [Blaze Wings]
+> clear Tester => Removed 1 item(s) from player Tester
+> data get entity Tester fabric:attachments => Tester has the following entity data: {"herovr:loadout": {gear: [{}, {count: 1, id: "herovr:blaze_wings"}, {}, {}, {}, {}, {}], on: ["herovr:blaze_glide"]}}
+> tp Tester 0 60 100 0 0 => Teleported Tester to 0.500000, 60.000000, 100.500000
+shot 02-glide
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:levitation_cloak => Replaced a slot on Tester with [Levitation Cloak]
+> clear Tester => Removed 1 item(s) from player Tester
+> data get entity Tester fabric:attachments => Tester has the following entity data: {"herovr:loadout": {gear: [{}, {count: 1, id: "herovr:levitation_cloak"}, {}, {}, {}, {}, {}], on: ["herovr:levitate"]}}
+> tp Tester 0 60 100 0 0 => Teleported Tester to 0.500000, 60.000000, 100.500000
+shot 02-levitate
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:hoverboard => Replaced a slot on Tester with [Hoverboard]
+> clear Tester => Removed 1 item(s) from player Tester
+> data get entity Tester fabric:attachments => Tester has the following entity data: {"herovr:loadout": {gear: [{}, {count: 1, id: "herovr:hoverboard"}, {}, {}, {}, {}, {}], on: ["herovr:hoverboard"]}}
+> tp Tester 0 -60 100 0 0 => Teleported Tester to 0.500000, -60.000000, 100.500000
+shot 02-hoverboard
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:repulsor_gauntlet => Replaced a slot on Tester with [Repulsor Gauntlet]
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -55 100 0 0 => Teleported Tester to 0.500000, -55.000000, 100.500000
+shot 02-thrust
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:web_shooter => Replaced a slot on Tester with [Web Shooter]
+> clear Tester => No items were found on player Tester
+> fill -9 -60 112 -7 -30 180 stone_bricks => That position is not loaded
+> fill 7 -60 112 9 -30 180 stone_bricks => That position is not loaded
+> tp Tester 0 -40 113 0 -20 => Teleported Tester to 0.500000, -40.000000, 113.500000
+> tp Tester 0 -40 113 0 -20 => Teleported Tester to 0.500000, -40.000000, 113.500000
+> tp Tester 0 -60 0 180 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> list => There are 1 of a max of 20 players online: Tester
+---- problems in the client log
+75:	   \-- mixinextras 0.4.1
+76:	- herovr 0.13.1
+79:[03:37:17] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service
+82:[03:37:19] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+86:[03:37:26] [Render thread/ERROR]: No data fixer registered for web_shot
+151:[03:37:32] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, f
+172:[03:37:35] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+---- problems in the server log
+126:[03:36:32] [main/ERROR]: No data fixer registered for web_shot
+129:[03:36:33] [main/ERROR]: No key layers in MapLike[{}]
+197:[03:38:22] [Server thread/WARN]: Tester moved too quickly! 0.0,-94.14999999844352,-309.79273300960824
+205:[03:38:29] [Server thread/WARN]: Tester moved too quickly! 0.0,120.0,100.0
+217:[03:38:37] [Server thread/WARN]: Tester moved too quickly! 0.0,-120.69273593724984,-284.3184906447522
+218:[03:38:37] [Server thread/WARN]: Tester moved too quickly! 0.0,-120.69273593724984,-284.3184906447522
+225:[03:38:43] [Server thread/WARN]: Tester moved too quickly! 0.0,120.0,100.0
+243:[03:38:58] [Server thread/WARN]: Tester moved too quickly! 0.0,120.0,98.64815673754185
+255:[03:39:06] [Server thread/WARN]: Tester moved too quickly! 0.0,-120.22986354511698,-251.6930818587935
+256:[03:39:06] [Server thread/WARN]: Tester moved too quickly! 0.0,-120.22986354511698,-251.6930818587935
+263:[03:39:12] [Server thread/WARN]: Tester moved too quickly! 0.0,-0.5341564046147411,100.0
+279:[03:39:24] [Server thread/WARN]: Tester moved too quickly! 0.0,4.490045514881466,100.0
+291:[03:39:33] [Server thread/WARN]: Tester moved too quickly! 0.0,-0.5931620808178764,-396.99492965655253
+309:[03:39:42] [Server thread/WARN]: Tester moved too quickly! 0.0,19.48388127698871,4.502390277852214
