@@ -100,14 +100,14 @@ elif [ "$MODE" = flat ]; then
     quiet; give ${6:-$1_suit}; quiet; f5; f5; u; for i in 1 2 3 4 5 6; do sleep $(python3 -c "print(max(0.05, $2 / 7 - 0.12))"); shot 21-$1-$i; done; sleep 2.2; rcon "summon husk 2 -60 0 {NoAI:1b}"; sleep 0.4; shot 21-$1-on; f5; shot 21-$1-self; f5; shot 21-$1-back; f5; f5
     one 5; pick $4 $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-a1; up b; sleep 0.3; shot 22-$1-a2; sleep 0.6; shot 22-$1-a3; sleep 0.8
     one 5; pick $(( $4 + 1 )) $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-b1; up b; sleep 0.3; shot 22-$1-b2; sleep 1; on; u; sleep 4; }
-  special arsenal 4 13 7 0.9; for m in skyhawk leviathan excavator railgun clockwork; do special $m 4 14 7 1.6; done # 14: with the surge in it
-  for m in rampage blight brute remedy; do special $m 3.2 9 3 0.6 ${m}_symbiote; done; special hive 3.2 11 5 0.6 hive_symbiote
+  for m in railgun; do special $m 4 14 7 1.6; done # 14: with the surge in it
+  for m in rampage remedy; do special $m 3.2 9 3 0.6 ${m}_symbiote; done; special hive 3.2 11 5 0.6 hive_symbiote
   # creatures with a symbiote (loader's own spelling of saved attachments)
   quiet; n=0; for c in 1316892 9049120 4094494 3820134 5909130; do for k in neoforge fabric; do rcon "summon $([ $((n % 2)) = 0 ] && echo husk || echo spider) $(( n * 2 - 4 )) -60 $(( 6 + n % 2 * 2 )) {NoAI:1b,Rotation:[180f,0f],\"$k:attachments\":{\"herovr:infected\":{color:$c,until:0L}}}"; done; n=$((n + 1)); done; sleep 1.5; shot 24-infected
   rcon "fill -2 -60 2 2 -60 4 herovr:symbiote_goo"; sleep 0.5; shot 24-goo
   # light bridge over a gap, and light hammer; shrunk and grown
   rcon "clear Tester" "fill -3 -60 1 3 -60 5 air"; rcon "fill -2 -50 -2 2 -50 0 stone"; wear construct_gauntlet; rcon "clear Tester" "tp Tester 0 -49 0 0 -8"; sleep 0.8; tap; sleep 1.5; shot 24-bridge; one 9; alt; sleep 0.35; shot 24-hammer; unalt; sleep 1
-  wear size_blaster; rcon "clear Tester"; one 5; tap; sleep 1; shot 24-shrunk; one 5; alt; unalt; sleep 1.2; shot 24-grown
+  quiet; wear size_blaster; rcon "clear Tester"; alt() { hold Alt_L; sleep 0.06; hold b; sleep ${1:-0.12}; }; one 5; tap; sleep 1; shot 24-shrunk; one 5; alt; unalt; sleep 1.2; shot 24-grown
   # gadgets: both powers, then the gadget itself from the front
   for g in construct_gauntlet size_blaster magnet_gauntlet vine_bracer sand_gauntlet psychic_crown; do quiet; wear $g; one 5; rcon "summon zombie -2 -60 7 {NoAI:1b,HandItems:[{id:\"minecraft:iron_sword\"},{}],ArmorItems:[{},{},{},{id:\"minecraft:iron_helmet\"}]}"
     [ $g = psychic_crown ] && pick 0 4 3; sleep 0.5; hold b; sleep 0.35; shot 25-$g-a1; sleep 0.3; up b; sleep 0.2; shot 25-$g-a2; sleep 1; [ $g = psychic_crown ] && pick 1 4 3

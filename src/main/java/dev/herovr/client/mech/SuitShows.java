@@ -38,7 +38,9 @@ public final class SuitShows {
                 float yaw = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot);
                 // out of the back, over a shoulder
                 double side = Math.floorMod(o.s.a().hashCode(), 200) / 100.0 - 1;
-                Vec3 from = feet.add(Vec3.directionFromRotation(0, yaw + 90).scale(side * 0.35 * p.getScale())).add(Vec3.directionFromRotation(0, yaw).scale(-0.2)).add(0, 1.25 * p.getScale(), 0);
+                boolean own = p == mc.player && !camera.isDetached(); // past your eyes, not through them
+                double off = own ? Math.copySign(0.45 + Math.abs(side) * 0.15, side) : side * 0.35;
+                Vec3 from = feet.add(Vec3.directionFromRotation(0, yaw + 90).scale(off * p.getScale())).add(Vec3.directionFromRotation(0, yaw).scale(-0.2)).add(0, (own ? 0.95 : 1.25) * p.getScale(), 0);
                 tendril(pose, buffers, camera, from, o.s.a(), side, o.s.color(), t, o.life());
             }
         }
@@ -54,7 +56,7 @@ public final class SuitShows {
             Vec3 now = from.add(way.scale(k)).add(u.scale(bow * (0.7 + 0.15 * Math.sin(t * 0.5 + side * 5)))).add(r.scale(bow * side * 0.9 + 0.06 * Math.sin(k * 14 - t * 0.9)));
             float w = (float) (0.09 * (1 - k * 0.6) * (1 + 0.25 * Math.sin(k * 20 - t)));
             Beams.ribbon(buffers, pose, camera, last, now.add(now.subtract(last).scale(0.35)), w * 1.35f, 0xFF000000 | color); // overlapping, or it looks cut up
-            Beams.ribbon(buffers, pose, camera, last.add(u.scale(w * 0.3)), now.add(u.scale(w * 0.3)), w * 0.25f, 0xFF3C6A66); // wet
+            Beams.ribbon(buffers, pose, camera, last.add(u.scale(w * 0.3)), now.add(u.scale(w * 0.3)), w * 0.25f, 0xFF000000 | (color == 0x12161A || Math.max(color >> 16, Math.max(color >> 8 & 255, color & 255)) < 0x24 ? 0x3C6A66 : shade(color, Math.min(color >> 16 & 255, color & 255) > 0xA0 ? 0.75 : 1.7))); // wet
             last = now;
         }
     }

@@ -121,7 +121,8 @@ public final class SymbioteAbilities {
             for (int i = 0; i < 26; i++) { // evenly round a ball
                 double y = 1 - (i + 0.5) * 2 / 26, a = i * 2.399963, r = Math.sqrt(1 - y * y);
                 Vec3 d = new Vec3(Math.cos(a) * r, y * 0.8 + 0.1, Math.sin(a) * r).normalize();
-                show(p, Net.Show.SPIKE, c.add(d.scale(0.35)), d, slime(p), 2.4 + p.getRandom().nextDouble() * 1.6);
+                if (d.y > 0.55) continue; // you want to see something
+                show(p, Net.Show.SPIKE, c.add(d.scale(1.15 * p.getScale())).add(0, -0.45, 0), d, slime(p), 1.5 + p.getRandom().nextDouble() * 1.3);
             }
             for (LivingEntity e : Fx.living(p, c, 5)) { Shock.hurt(p, e, 13); Shock.shove(e, middle(e).subtract(c).normalize().scale(0.8).add(0, 0.35, 0)); }
             Fx.sound(p, SoundEvents.TRIDENT_HIT, 1f, 0.5f);
