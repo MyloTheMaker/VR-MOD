@@ -141,9 +141,11 @@ final class Gestures {
             int i = side.ordinal();
             if (JUST[i] > 0) { JUST[i]--; OUT[i] = 8; continue; }
             Aim h = VRClient.hand(side);
-            boolean could = h != null && (worn == null || worn == side && (l.isOn(Abilities.HAMMER_THROW) || l.isOn(Abilities.HAMMER_TUCK))) && p.getItemInHand(VR.handOf(p, side)).isEmpty() && PowerInput.active(side) == null;
-            boolean out = could && dev.herovr.vr.Motion.reaching(head.pos(), head.dir(), h.pos(), h.dir(), side, s) && VRClient.handVelocity(side).length() < 0.05 * s;
-            if (!out) { if (OUT[i] < 8 || !could || !dev.herovr.vr.Motion.reaching(head.pos(), head.dir(), h.pos(), h.dir(), side, s)) OUT[i] = 0; continue; }
+            boolean straight = h != null && dev.herovr.vr.Motion.reaching(head.pos(), head.dir(), h.pos(), h.dir(), side, s);
+            if (!straight) { OUT[i] = 0; continue; }
+            boolean could = (worn == null || worn == side && (l.isOn(Abilities.HAMMER_THROW) || l.isOn(Abilities.HAMMER_TUCK))) && p.getItemInHand(VR.handOf(p, side)).isEmpty() && PowerInput.active(side) == null && (worn != null || !Motions.waiting(side));
+            if (!could) { OUT[i] = 8; continue; } // busy with something else: lower it first
+            if (OUT[i] < 8 && VRClient.handVelocity(side).length() >= 0.05 * s) { OUT[i] = 0; continue; }
             OUT[i]++;
             if (worn != null && OUT[i] < 8) VRClient.rumble(side, 0.05f, 0.1f + 0.08f * OUT[i]);
             if (OUT[i] != 8) continue; // once, until you lower it

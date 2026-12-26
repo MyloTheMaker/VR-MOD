@@ -129,6 +129,7 @@ else
   hp() { for t in a b c d; do rcon "data get entity @e[tag=$t,limit=1] Health"; done; }
   wear 'core_staff[herovr:cores=["forge"]]'; wear 'core_staff[herovr:cores=["tether"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; hold u; sleep 1; shot 08-armed; echo "MOVES armed"; hp; hold bracketleft; sleep 0.4; shot 08-slam; up bracketleft; echo "MOVES slammed"; hp; up u; sleep 1.5
   wear 'storm_axe[herovr:cores=["nova"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; shot 09-axe; echo "MOVES axe"; hp; hold bracketright; sleep 0.5; shot 09-swing; up bracketright; echo "MOVES swung"; hp; echo "MOVES hammer"
+  rcon "gamerule doMobLoot false" "kill @e[type=item]" "clear Tester"
   rcon "tag Tester add worthy"; mob; hold apostrophe; sleep 1; up apostrophe; sleep 0.8; shot 10-comes; sleep 3.5; shot 10-worn; rcon "data get entity Tester $DATA"
   mob; rcon "summon husk 0 -60 9 {Tags:[f],NoAI:1b}"; hold u; sleep 0.8; hold bracketright; sleep 0.3; up bracketright; sleep 0.5; shot 11-thrown; up u; echo "MOVES thrown"; rcon "data get entity @e[tag=f,limit=1] Health"; sleep 2; shot 11-waits; rcon "data get entity Tester $DATA"
   hold apostrophe; sleep 1; up apostrophe; sleep 0.9; shot 12-back; sleep 1.5; echo "MOVES caught"; rcon "data get entity Tester $DATA"; echo "---- trace"; grep "trace" client.log | sed "s/.*trace/trace/" | tail -60
