@@ -76,6 +76,7 @@ public final class PowerInput {
     static void tick(Minecraft mc) {
         LocalPlayer p = mc.player;
         if (p == null || mc.level == null) {
+            Motions.clear();
             for (int i = 0; i < 2; i++) { ACTIVE[i] = null; WAITING[i] = -1; MOUSE[i] = KEY[i] = false; WAS[i] = new boolean[2]; VR_DOWN[i] = new boolean[2]; }
             return;
         }
@@ -93,14 +94,16 @@ public final class PowerInput {
             was = KEY[i];
             KEY[i] = free && (tapped || Keys.power(side).isDown());
             if (KEY[i] && !was) KEY_SLOT[i] = slot;
-            boolean[] down = new boolean[2];
+            boolean[] down = new boolean[2], vr = VR_DOWN[i];
             for (int k = 0; k < 2; k++) down[k] = free && (KEY[i] && KEY_SLOT[i] == k || MOUSE[i] && MOUSE_SLOT[i] == k || VR_DOWN[i][k]);
             Ability now = ACTIVE[i];
             if (now != null && (!down[SLOT[i]] || !l.provides(now, side))) { stop(p, side); now = null; }
             for (int k = 0; k < 2; k++) {
                 if (!down[k] || WAS[i][k] || now == Abilities.CAST) continue; // a pattern isn't interrupted
                 Ability want = l.selected(side, k == 1);
-                if (want == null || want == now || !Cooling.press(p, side, want)) continue;
+                if (want == null || want == now) continue;
+                if (vr[k] && Motions.wants(want)) { Motions.arm(p, side, want, k); continue; } // the button alone isn't enough
+                if (!Cooling.press(p, side, want)) continue;
                 if (now != null) { WAITING[i] = now.kind == Ability.Kind.HOLD ? SLOT[i] : -1; stop(p, side); }
                 now = start(p, side, want, k);
             }
@@ -111,6 +114,8 @@ public final class PowerInput {
                 WAITING[i] = -1;
             }
             WAS[i] = down;
+            Motions.tick(p, side, down);
+            now = ACTIVE[i];
             if (now != null) {
                 ClientAbilities.of(now).tick(p, side, now);
                 if (now.tracked()) {
@@ -119,6 +124,19 @@ public final class PowerInput {
                 }
             }
         }
+    }
+
+    private static Aim moved;
+
+    /** The move for a power was made: off it goes, from there. */
+    static void moved(LocalPlayer p, Side side, Ability a, int slot, Aim from) {
+        VRClient.trace("moved " + a.id);
+        if (!Cooling.press(p, side, a)) return;
+        if (ACTIVE[side.ordinal()] != null) stop(p, side);
+        moved = from;
+        try { start(p, side, a, slot); } finally { moved = null; }
+        // a tap is over at once, so the same button can do it again
+        ACTIVE[side.ordinal()] = null;
     }
 
     private static Ability start(LocalPlayer p, Side side, Ability a, int slot) {
@@ -149,9 +167,9 @@ public final class PowerInput {
     }
 
     static void send(LocalPlayer p, Side side, Ability a, boolean press) {
-        Aim aim = aim(p, side);
+        Aim aim = moved != null ? moved : aim(p, side);
         Vec3 dir = aim.dir();
-        if (!press && a == Abilities.SHIELD_THROW) {
+        if (!press && (a == Abilities.SHIELD_THROW || a == Abilities.AXE_THROW)) {
             // a real throw goes where your arm was going
             Vec3 v = VRClient.handVelocity(side);
             if (v.length() > 0.06) dir = v.normalize().scale(0.7).add(dir.scale(0.3)).normalize();

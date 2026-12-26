@@ -55,6 +55,10 @@ public final class HeroConfig {
         .comment("In VR, with a web shooter on: the grip holds webs and walls. Off = it fires the second power, like with other gear.")
         .define("vrGripGrabs", true);
 
+    public static final ModConfigSpec.BooleanValue VR_MOTIONS = B
+        .comment("In VR: powers that aren't aimed want a real move with the button held, like a punch, a slam or a pull. Off = the button is enough.")
+        .define("vrMotions", true);
+
     public static final ModConfigSpec.BooleanValue WORDS = B
         .comment("Hits are written out like in a comic.")
         .define("hitWords", true);

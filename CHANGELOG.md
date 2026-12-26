@@ -2,6 +2,27 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge and Fabric). The newest is at the top.
 
+## [0.15.0]
+### Added
+- **Seven star cores.** Each gives two powers once it's set into a device:
+  - **Tether Core:** Tether Step: Pull yourself to where you point. Orbit: Everyone around you, and every arrow, circles you and then flies off the way you look.
+  - **Echo Core:** Echo Strike: For ten seconds, every hit happens again a second later. Echo Field: A dome in which time crawls for your enemies.
+  - **Mirage Core:** Trade Places: You and whoever you point at swap places. Harmless: Turns a monster into something harmless for fifteen seconds.
+  - **Forge Core:** Forge Beam: Hold: a beam through everyone in line. It gets hotter. Shatter: The ground breaks open where you point.
+  - **Dream Core:** Lullaby: Puts everyone in front of you to sleep. Waking up hurts. Nightmare: Everyone in front of you runs for it.
+  - **Bloom Core:** Full Bloom: Heals you and your friends and makes plants grow. Wither: Hold: takes their life and gives it to you.
+  - **Nova Core:** Little Sun: Hold to make it grow, let go to throw it. Halo: For six seconds nothing hurts you and nobody can come near.
+- **Star Caller:** use it under a night sky and a star comes down with a core you don't have yet, and two guards.
+- **Four devices for them:** the **Orrery Bracer** (three cores round your arm), the **Astral Staff** (two; core powers hit 40% harder), the **Star Diadem** (two; they recharge 35% faster) and the **Orbit Mantle** (all seven, in a wheel behind you).
+  - Use a core to set it into what you wear, or right-click a device with it in your inventory. In VR, push it onto the device on your other arm or your head. Right-click a device with nothing, or sneak and use it, to take one out.
+- **Convergence:** with all seven cores on you, hold until they're lit and let go. Every enemy far around is struck. It takes half your health. In VR you hold your hand up high for it.
+- **The Skysplitter**, a storm axe. Click to swing, hold and let go to throw; it sticks where it lands and comes back when you press again. Call Lightning and Storm Ride are its other powers. One core fits in it and changes what happens when it hits. In VR you swing and throw it yourself, and raise your open hand to call it back.
+- **Real moves in VR.** 97 powers that used to be only a button now want a move: hold the button and punch, throw, slam, swing up, pull or sweep. Hold on and do it again for another. The wheel says which move a power takes, and sparks show where it will go. You can turn this off in the settings (Real moves for powers).
+### Fixed
+- Meteors could start in a part of the world that wasn't running and never land.
+
+Server and players both need this version.
+
 ## [0.14.0]
 ### Added
 - **Six more mechanical suits**, each with its own way of getting onto you, moving parts and two powers of its own:

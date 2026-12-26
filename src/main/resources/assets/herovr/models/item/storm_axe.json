@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/storm_axe",
+    "layer1": "herovr:item/storm_axe_1",
+    "layer2": "herovr:item/storm_axe_2",
+    "layer3": "herovr:item/storm_axe_3"
+  }
+}

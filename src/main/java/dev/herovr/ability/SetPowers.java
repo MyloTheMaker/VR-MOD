@@ -102,6 +102,7 @@ public final class SetPowers {
             if (hidden) PowerServer.toggle(p, Abilities.VANISH);
             e.setAmount(HeroMeter.hit(p, v, e.getAmount()));
             Symbiotes.fought(p, e.getAmount());
+            CoreAbilities.struck(p, v, e.getAmount());
         }
     }
 

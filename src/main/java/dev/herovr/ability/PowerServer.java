@@ -213,6 +213,7 @@ public final class PowerServer {
         Mechs.forget(p);
         HeroMeter.forget(p);
         HeroAbilities.forget(p);
+        CoreAbilities.forget(p);
         STATES.remove(p.getUUID());
     }
 }

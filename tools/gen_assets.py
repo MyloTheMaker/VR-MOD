@@ -390,6 +390,31 @@ worn("vine_bracer", (120, 90, 60), *CUFF, *[turned(box([5, 6.4 + i * 1.7, 5], [1
 worn("sand_gauntlet", (150, 120, 80), *CUFF, box([5.2, 5, 5.2], [10.8, 6.6, 10.8], "b"), box([6.6, 7, 4.4], [9.4, 11, 5.6], "b"), box([7, 7.4, 4.1], [9, 8.8, 4.8], "c"), box([7, 9.2, 4.1], [9, 10.6, 4.8], "c"), box([7.6, 8.7, 4.2], [8.4, 9.3, 4.9], "c"), *[box([5.3, 7.4 + i * 1.5, 5.3], [10.7, 7.9 + i * 1.5, 10.7], "d") for i in range(2)])
 worn("psychic_crown", DARK, box([3.6, 8.6, 3.6], [12.4, 10, 12.4], "a"), box([3.4, 8.9, 3.4], [12.6, 9.4, 12.6], "b"), turned(box([7, 8.6, 2.6], [9, 10.6, 3.6], "c"), "z", 45, (8, 9.6, 3)), *[box([x, 9.8, 3.4], [x + .9, 9.8 + h, 4.2], "b") for x, h in ((4.2, 1.6), (5.8, 2.4), (9.3, 2.4), (10.9, 1.6))], box([7.5, 10.6, 3.2], [8.5, 13.6, 4], "b"), *[box([x, 6, 7], [x + .7, 8.8, 9], "b") for x in (3.2, 12.1)], *[box([x, 5.4, 7.4], [x + .5, 6.4, 8.6], "c") for x in (3.1, 12.4)])
 
+# ---- the seven star cores: a shape of their own each, d = their color
+CORE = dict(tether=(47, 224, 180), echo=(232, 138, 60), mirage=(255, 138, 200), forge=(255, 210, 74), dream=(122, 124, 255), bloom=(156, 232, 74), nova=(244, 248, 255))
+def star_core(name, *els): worn(name + "_core", CORE[name], *els)
+star_core("tether", *RINGY(2.6, 7.4, 8.6, .8, "d"), *[turned(b, "x", 45) for b in (box([7.3, 7.3, 7.3], [8.7, 8.7, 8.7], "c"),)], *[box([x, 7.2, 7.4], [x + .9, 8.8, 8.6], "c") for x in (5, 10.1)])
+star_core("echo", *[box([8 - r, y, 8 - r], [8 + r, y + .9, 8 + r], "d") for y, r in ((5, 2), (5.9, 1.4), (6.8, .8), (8.3, .8), (9.2, 1.4), (10.1, 2))], box([7.6, 7.4, 7.6], [8.4, 8.6, 8.4], "c"), *[box([x, 5, z], [x + .5, 11, z + .5], "c") for x in (5.9, 9.6) for z in (5.9, 9.6)])
+star_core("mirage", *[turned(box([7, 5, 7], [9, 11, 9], "d"), "z", a) for a in (22.5, -22.5)], turned(box([7.2, 4.6, 7.2], [8.8, 11.4, 8.8], "c"), "y", 45), turned(box([5.6, 7.4, 7.4], [10.4, 8.6, 8.6], "d"), "y", 45))
+star_core("forge", box([6.6, 6.6, 6.6], [9.4, 9.4, 9.4], "c"), *[box([x, y, 5.6], [x + .8, y + .8, 10.4], "d") for x in (5.6, 9.6) for y in (5.6, 9.6)], *[box([x, 5.6, z], [x + .8, 10.4, z + .8], "d") for x in (5.6, 9.6) for z in (5.6, 9.6)], *[box([5.6, y, z], [10.4, y + .8, z + .8], "d") for y in (5.6, 9.6) for z in (5.6, 9.6)])
+star_core("dream", *[box([x0, y, 7.2], [x1, y + 1, 8.8], "d") for y, x0, x1 in ((4.8, 6.8, 9.6), (5.8, 5.8, 8), (6.8, 5.2, 7.2), (7.8, 5.2, 7), (8.8, 5.2, 7.2), (9.8, 5.8, 8), (10.8, 6.8, 9.6))], turned(box([8.6, 7.6, 7.5], [9.6, 8.6, 8.5], "c"), "z", 45, (9.1, 8.1, 8)))
+star_core("bloom", box([7, 6, 7], [9, 9.4, 9], "c"), box([7.4, 9.4, 7.4], [8.6, 10.6, 8.6], "d"), *[turned(box(a, b, "d"), ax, an, (8, 6, 8)) for a, b, ax, an in (([9, 5.6, 7.2], [11.6, 6.2, 8.8], "z", 45), ([4.4, 5.6, 7.2], [7, 6.2, 8.8], "z", -45), ([7.2, 5.6, 9], [8.8, 6.2, 11.6], "x", -45), ([7.2, 5.6, 4.4], [8.8, 6.2, 7], "x", 45))], box([7.6, 4.6, 7.6], [8.4, 6, 8.4], "d"))
+star_core("nova", box([6.9, 6.9, 6.9], [9.1, 9.1, 9.1], "d"), turned(box([6.9, 6.9, 6.9], [9.1, 9.1, 9.1], "d"), "y", 45), box([4.4, 7.6, 7.6], [11.6, 8.4, 8.4], "c"), box([7.6, 4.4, 7.6], [8.4, 11.6, 8.4], "c"), box([7.6, 7.6, 4.4], [8.4, 8.4, 11.6], "c"), *[turned(box([5.4, 7.7, 7.7], [10.6, 8.3, 8.3], "d"), "z", a) for a in (45, -45)])
+# ---- what they go into
+def hoop(r, y0, y1, t, s): return RINGY(r, y0, y1, t, s)
+worn("orrery_bracer", (30, 34, 50), box([5.4, 6.2, 5.4], [10.6, 12.4, 10.6], "a"), box([5.2, 6, 5.2], [10.8, 6.8, 10.8], "b"), box([5.2, 11.8, 5.2], [10.8, 12.6, 10.8], "b"), *hoop(4.5, 9.3, 9.9, .5, "b"), *[box([x, 8.8, 7.4], [x + .8, 10.4, 8.6], "b") for x in (4.1, 11.1)], turned(box([7, 8.6, 4.6], [9, 10.6, 5.6], "c"), "z", 45, (8, 9.6, 5)), *[box([x, 7.6, 5.2], [x + .3, 11.4, 5.6], "c") for x in (6, 9.7)])
+worn("core_staff", (70, 60, 90), box([5.6, 6.6, 5.6], [10.4, 8.4, 10.4], "a"), box([7.4, 2, -3], [8.6, 3.2, 20.6], "a"), *[box([7.2, 1.8, z], [8.8, 3.4, z + .9], "b") for z in (0, 6, 9.4, 17)], *[turned(box([7.5, y0, -8.4], [8.5, y1, -2], "b"), "x", a, (8, 2.6, -2)) for y0, y1, a in ((4.2, 5, 22.5), (.2, 1, -22.5))], *[turned(box([x, 2.1, -8.4], [x + .8, 3.1, -2], "b"), "y", a, (8, 2.6, -2)) for x, a in ((9.4, 22.5), (5.8, -22.5))], *[box([x, y, 19.4], [x + .8, y + .8, 23], "b") for x, y in ((5.6, 2.2), (9.6, 2.2), (7.6, .2), (7.6, 4.2))], box([6.6, 1.2, 19], [9.4, 4, 20], "b"), box([7.6, 2.2, -4], [8.4, 3, -2.6], "c"))
+worn("star_diadem", (120, 126, 140), box([3.7, 9.6, 3.7], [12.3, 10.6, 12.3], "a"), box([3.5, 9.9, 3.5], [12.5, 10.3, 12.5], "b"), turned(box([7.3, 9.4, 2.8], [8.7, 10.8, 3.6], "c"), "z", 45, (8, 10.1, 3)), *[turned(box([x, 10.4, 3.3], [x + .6, 13.6, 3.9], "a"), "z", a, (x, 10.4, 3.6)) for x, a in ((4.4, 22.5), (6.2, -22.5), (9.2, 22.5), (11, -22.5))], *[turned(box([x, 9.8, 6], [x + .5, 10.6, 13], "a"), "x", 22.5, (x, 10, 6)) for x in (3.3, 12.2)], *[box([x, 9.2, 5], [x + .4, 10, 5.8], "c") for x in (3.3, 12.3)])
+def arc7(r, w, z0, z1, s): return rnd([turned(box([8 + r - w, 7 - r * .24, z0], [8 + r, 7 + r * .24, z1], s), "z", a, (8, 7, 8)) for a in (0, 22.5, -22.5, 45, -45)] + [turned(box([8 - r, 7 - r * .24, z0], [8 - r + w, 7 + r * .24, z1], s), "z", a, (8, 7, 8)) for a in (0, 22.5, -22.5, 45, -45)] + [turned(box([8 - r * .24, 7 + r - w, z0], [8 + r * .24, 7 + r, z1], s), "z", a, (8, 7, 8)) for a in (0, 22.5, -22.5)] + [turned(box([8 - r * .24, 7 - r, z0], [8 + r * .24, 7 - r + w, z1], s), "z", a, (8, 7, 8)) for a in (0, 22.5, -22.5)])
+worn("orbit_mantle", (30, 34, 50), *arc7(9.6, .8, 11.4, 12, "b"), *arc7(7.6, .4, 11.5, 11.9, "a"), box([4.4, 3, 8.2], [11.6, 8, 10], "a"), box([6.4, 5.4, 9.8], [9.6, 8.6, 12], "b"), turned(box([7, 6, 11.8], [9, 8, 12.6], "c"), "z", 45, (8, 7, 12)), *[turned(box([7.7, 7, 11.5], [8.3, 16, 11.9], "b"), "z", a, (8, 7, 11.7)) for a in (45, -45, 0)], *[turned(box([7.7, -2, 11.5], [8.3, 7, 11.9], "b"), "z", a, (8, 7, 11.7)) for a in (45, -45, 0)], *[box([x, 6.6, 3.6], [x + 1.6, 8.6, 9], "a") for x in (3.4, 11)])
+# ---- the Skysplitter: a crescent blade in three pieces that lightning holds together, and a fork behind it
+worn("storm_axe", (150, 190, 210), box([5.6, 6.6, 5.6], [10.4, 8.4, 10.4], "a"), box([7.4, 2, -1.4], [8.6, 3.2, 17], "a"), *[turned(box([7.2, 1.8, z], [8.8, 3.4, z + .6], "b"), "y", 22.5, (8, 2.6, z)) for z in (1, 3, 9.6, 11.6, 13.6)], box([6.9, 1.5, 16.6], [9.1, 3.7, 18.2], "b"), turned(box([7.5, 2.1, 18], [8.5, 3.1, 20], "b"), "x", 45, (8, 2.6, 18.6)),
+     *[b | {"from": [b["from"][0], b["from"][1] - 5.4, b["from"][2] - 11.4], "to": [b["to"][0], b["to"][1] - 5.4, b["to"][2] - 11.4], "rotation": {"origin": [8, 2.6, -3.4], "axis": "x", "angle": 0}} for b in (box([7, 5, 5], [9, 5.8, 11], "b"), box([7, 10.2, 5], [9, 11, 11], "b"), box([7, 5.8, 5], [9, 10.2, 5.8], "b"), box([7, 5.8, 10.2], [9, 10.2, 11], "b"))],
+     box([7.4, -4.4, -6.6], [8.6, -.6, -.4], "a"), box([7.6, -6.6, -7], [8.4, -4.4, 0], "d"), box([7.8, -7.8, -6], [8.2, -6.6, -1], "c"),
+     turned(box([7.45, -3.8, -11.4], [8.55, 0, -7.2], "a"), "x", 22.5, (8, -1, -7.4)), turned(box([7.65, -5.4, -12], [8.35, -3.8, -7.4], "d"), "x", 22.5, (8, -1, -7.4)),
+     turned(box([7.45, -3.4, .4], [8.55, 0, 3.6], "a"), "x", -22.5, (8, -1, .4)), turned(box([7.65, -5, .4], [8.35, -3.4, 4.6], "d"), "x", -22.5, (8, -1, .4)),
+     *[turned(box([7.6, 5.4, z], [8.4, 11, z + .8], "b"), "x", a, (8, 5.4, z)) for z, a in ((-6, -22.5), (-1.6, 22.5))], box([7.6, 5.4, -3.8], [8.4, 9.6, -3], "b"), *[box([7.8, y, z], [8.2, y + .5, z + 1.4], "c") for y, z in ((7.4, -5.6), (7.4, -2.4))])
+
 # ---------------------------------------------------------------- inventory icons: layer 0 keeps its colors, 1 to 3 are tinted
 def icon(name, fn):
     none = (0, 0, 0, 0)
@@ -691,6 +716,38 @@ js(f"{D}/loot_table/blocks/symbiote_goo.json", {"type": "minecraft:block", "pool
 im = Image.new("RGBA", (16, 16), (127, 233, 255, 90)); d_ = ImageDraw.Draw(im); d_.rectangle([0, 0, 15, 15], outline=(222, 250, 255, 220)); d_.rectangle([3, 3, 12, 12], outline=(170, 240, 255, 130)); d_.line([(2, 12), (12, 2)], fill=(240, 253, 255, 120))
 im.save(path(f"{A}/textures/block/hard_light.png")); js(f"{A}/models/block/hard_light.json", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent", "textures": {"all": "herovr:block/hard_light"}}); js(f"{A}/blockstates/hard_light.json", {"variants": {"": {"model": "herovr:block/hard_light"}}})
 
+def plain(name, fn): # one picture, its own colors, a dark edge
+    im = Image.new("RGBA", (16, 16)); fn(ImageDraw.Draw(im)); o = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(16):
+            if im.getpixel((x, y))[3] == 0 and any(0 <= x + i < 16 and 0 <= y + j < 16 and im.getpixel((x + i, y + j))[3] for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))): o.putpixel((x, y), (22, 26, 34, 255))
+    o.alpha_composite(im); o.save(path(f"{A}/textures/item/{name}.png")); js(f"{A}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "herovr:item/" + name}})
+def core_icon(q):
+    c = CORE[q]; dk, lt, w = shade(c, .62), shade(c, 1.15), (255, 255, 255, 255)
+    def f(d):
+        if q == "tether": d.ellipse([2, 2, 13, 13], outline=c, width=3); d.arc([2, 2, 13, 13], 20, 160, fill=dk, width=3); d.rectangle([6, 6, 9, 9], fill=lt); d.rectangle([7, 7, 8, 8], fill=w); d.rectangle([2, 7, 3, 8], fill=w); d.rectangle([12, 7, 13, 8], fill=w)
+        if q == "echo": d.polygon([(3, 2), (12, 2), (8, 7), (7, 7)], fill=c); d.polygon([(7, 8), (8, 8), (12, 13), (3, 13)], fill=dk); d.line([(3, 2), (12, 2)], fill=lt); d.rectangle([7, 6, 8, 9], fill=w); d.line([(5, 13), (10, 13)], fill=lt)
+        if q == "mirage": d.polygon([(7, 1), (8, 1), (13, 12), (2, 12)], fill=c); d.polygon([(8, 1), (13, 12), (8, 12)], fill=dk); d.line([(7, 3), (4, 10)], fill=w); d.line([(2, 13), (13, 13)], fill=lt)
+        if q == "forge": d.rectangle([3, 3, 12, 12], fill=c); d.rectangle([5, 5, 10, 10], fill=dk); d.rectangle([6, 6, 9, 9], fill=w); d.line([(3, 3), (12, 3)], fill=lt); [d.point(p, fill=w) for p in ((3, 3), (12, 3), (3, 12), (12, 12))]
+        if q == "dream": d.ellipse([2, 1, 13, 14], fill=c); d.ellipse([6, 1, 15, 12], fill=(0, 0, 0, 0)); d.line([(3, 5), (3, 9)], fill=lt); d.rectangle([10, 5, 11, 6], fill=w)
+        if q == "bloom": d.ellipse([5, 2, 10, 11], fill=c); d.line([(6, 4), (6, 8)], fill=w); d.polygon([(7, 13), (1, 8), (4, 13)], fill=dk); d.polygon([(8, 13), (14, 8), (11, 13)], fill=dk); d.line([(7, 1), (8, 0)], fill=lt)
+        if q == "nova": d.polygon([(7, 0), (8, 0), (10, 5), (15, 7), (15, 8), (10, 10), (8, 15), (7, 15), (5, 10), (0, 8), (0, 7), (5, 5)], fill=c); d.rectangle([6, 6, 9, 9], fill=w); [d.point(p, fill=(170, 200, 255, 255)) for p in ((3, 3), (12, 3), (3, 12), (12, 12), (7, 4), (4, 8), (11, 7), (8, 11))]
+    return f
+for q in CORE: plain(q + "_core", core_icon(q))
+def caller(d): d.rectangle([7, 8, 8, 15], fill=(120, 90, 60, 255)); d.polygon([(7, 0), (8, 0), (10, 4), (14, 5), (11, 8), (8, 9), (7, 9), (4, 8), (1, 5), (5, 4)], fill=(190, 206, 255, 255)); d.rectangle([6, 4, 9, 6], fill=(255, 255, 255, 255)); d.point([(2, 1), (13, 1), (1, 9), (14, 10)], fill=(255, 226, 140, 255))
+plain("star_caller", caller)
+def cosmic(style):
+    def f(d, p, s, g, k):
+        w = k((255, 255, 255))
+        if style == "bracer": d.rectangle([5, 4, 10, 14], fill=p); d.rectangle([5, 4, 10, 4], fill=s); d.rectangle([5, 14, 10, 14], fill=s); d.ellipse([1, 5, 14, 12], outline=s, width=1); d.rectangle([6, 7, 9, 10], fill=g); d.rectangle([0, 7, 2, 9], fill=g); d.rectangle([13, 7, 15, 9], fill=g); d.point((7, 8), fill=w)
+        if style == "staff": d.line([(3, 14), (11, 5)], fill=p, width=2); d.line([(10, 6), (9, 2)], fill=s); d.line([(10, 6), (14, 6)], fill=s); d.line([(9, 2), (11, 0)], fill=s); d.line([(14, 6), (15, 4)], fill=s); d.rectangle([11, 2, 13, 4], fill=g); d.point((12, 3), fill=w); d.rectangle([1, 12, 4, 15], fill=s); d.rectangle([2, 13, 3, 14], fill=g)
+        if style == "diadem": d.rectangle([1, 9, 14, 11], fill=p); d.rectangle([1, 10, 14, 10], fill=s); d.line([(4, 8), (2, 3)], fill=p); d.line([(11, 8), (13, 3)], fill=p); d.line([(6, 8), (7, 5)], fill=p); d.line([(9, 8), (8, 5)], fill=p); d.rectangle([3, 1, 5, 3], fill=g); d.rectangle([10, 1, 12, 3], fill=g); d.rectangle([7, 9, 8, 11], fill=g)
+        if style == "mantle":
+            d.ellipse([1, 1, 14, 14], outline=s, width=1); d.ellipse([4, 4, 11, 11], outline=p, width=2); d.rectangle([6, 6, 9, 9], fill=g); d.point((7, 7), fill=w)
+            for i in range(7): a = math.pi / 2 + i * math.pi * 2 / 7; x, y = round(7.5 + 6.5 * math.cos(a)), round(7.5 - 6.5 * math.sin(a)); d.rectangle([x - 1, y - 1, x, y], fill=g)
+        if style == "axe": d.line([(2, 15), (11, 5)], fill=p, width=2); d.point([(4, 13), (6, 10), (8, 8)], fill=s); d.polygon([(3, 1), (8, 3), (6, 7), (2, 7)], fill=p); d.line([(2, 1), (1, 7)], fill=g); d.line([(1, 8), (3, 10)], fill=g); d.line([(4, 0), (8, 0)], fill=g); d.rectangle([8, 3, 11, 6], fill=s); d.rectangle([9, 4, 10, 5], fill=g); d.line([(12, 5), (15, 8)], fill=s); d.line([(12, 3), (15, 5)], fill=s); d.line([(11, 2), (14, 1)], fill=s)
+    return f
+for n, q in dict(orrery_bracer="bracer", core_staff="staff", star_diadem="diadem", orbit_mantle="mantle", storm_axe="axe").items(): icon(n, cosmic(q))
 def glyph(name, fn):
     im = Image.new("RGBA", (128, 128))
     fn(ImageDraw.Draw(im))
@@ -1001,6 +1058,29 @@ def g_sandb(d): d.rounded_rectangle([4, 44, 40, 84], 9, fill=O); [dot(d, 48 + (i
 def g_sands(d): [d.arc([64 - q, y - q * .28, 64 + q, y + q * .28], 0 + i * 40, 290 + i * 40, fill=SA if i % 2 else W, width=10) for i, (y, q) in enumerate(((112, 16), (92, 26), (70, 38), (46, 50), (22, 60)))]
 def g_mblast(d): d.ellipse([4, 30, 60, 98], fill=PK); d.line([(18, 50), (44, 58), (20, 70), (44, 80)], fill=W, width=6, joint="curve"); [d.arc([60 - q, 64 - q, 60 + q, 64 + q], -42, 42, fill=PK if i % 2 else W, width=9) for i, q in enumerate((26, 42, 58))]
 def g_mctrl(d): person(d, 64, W); ring(d, 64, 22, 20, PK, 7); d.arc([16, 6, 112, 102], 20, 160, fill=PK, width=7); [d.line([(x, 0), (x + s_ * 6, 14)], fill=PK, width=6) for x, s_ in ((40, 1), (64, 0), (88, -1))]
+TE, EC, MI, FO, DR, BL = [CORE[q] + (255,) for q in ("tether", "echo", "mirage", "forge", "dream", "bloom")]
+def g_tstep(d): ring(d, 98, 64, 24, TE, 9); ring(d, 98, 64, 11, W, 6); person(d, 28, W); arrow(d, (44, 64), (78, 64), TE, 9, 20)
+def g_torbit(d): d.arc([8, 34, 120, 94], 0, 360, fill=TE, width=7); dot(d, 64, 64, 16, W); [d.rounded_rectangle([x - 11, y - 11, x + 11, y + 11], 4, fill=c) for x, y, c in ((14, 58, TE), (104, 44, W), (76, 94, TE))]
+def g_estrike(d): [star(d, x, 64, r, 8, c, 6) for x, r, c in ((92, 34, (232, 138, 60, 120)), (66, 40, (232, 138, 60, 190)), (38, 34, W))]
+def g_efield(d): d.pieslice([8, 20, 120, 132], 180, 360, fill=(232, 138, 60, 110), outline=EC, width=7); d.line([(4, 78), (124, 78)], fill=EC, width=8); clock(d, 64, 56, 20, W); d.line([(20, 100), (108, 100)], fill=EC, width=6)
+def g_mswap(d): person(d, 26, W); person(d, 102, MI); d.arc([34, 8, 94, 58], 190, 350, fill=W, width=8); d.arc([34, 70, 94, 120], 10, 170, fill=MI, width=8); d.polygon([(84, 26), (104, 28), (92, 44)], fill=W); d.polygon([(24, 100), (44, 102), (32, 84)], fill=MI)
+def g_mmorph(d): d.ellipse([30, 48, 102, 104], fill=W); dot(d, 88, 38, 20, W); d.polygon([(106, 32), (124, 42), (106, 48)], fill=O); dot(d, 92, 34, 5, INK); d.polygon([(84, 16), (90, 6), (96, 18)], fill=R); d.line([(58, 102), (58, 120)], fill=O, width=6); d.line([(76, 102), (76, 120)], fill=O, width=6); star(d, 22, 28, 18, 4, MI, 5)
+def g_fbeam(d): d.polygon([(8, 50), (124, 30), (124, 98), (8, 78)], fill=(255, 210, 74, 170)); d.polygon([(8, 58), (124, 48), (124, 80), (8, 70)], fill=W); dot(d, 16, 64, 16, FO)
+def g_fshat(d): d.rectangle([44, 6, 84, 46], fill=FO); d.rectangle([54, 16, 74, 36], fill=W); d.line([(4, 104), (124, 104)], fill=W, width=8); [d.line(l, fill=FO, width=8, joint="curve") for l in ([(64, 58), (56, 80), (70, 92), (60, 122)], [(56, 80), (28, 92), (18, 120)], [(70, 92), (98, 96), (110, 120)])]
+def g_dsleep(d): d.ellipse([6, 30, 90, 114], fill=DR); d.ellipse([34, 20, 104, 92], fill=(0, 0, 0, 0)); [d.line([(x, y), (x + q, y), (x, y + q), (x + q, y + q)], fill=W, width=7) for x, y, q in ((58, 62, 22), (84, 34, 18), (104, 10, 13))]
+def g_dfright(d): d.ellipse([20, 12, 108, 92], fill=DR); d.polygon([(20, 56), (108, 56), (108, 118), (92, 98), (78, 118), (64, 98), (50, 118), (36, 98), (20, 118)], fill=DR); d.polygon([(38, 40), (58, 52), (38, 62)], fill=W); d.polygon([(90, 40), (70, 52), (90, 62)], fill=W); d.ellipse([52, 68, 76, 92], fill=INK)
+def g_bburst(d): [d.ellipse([64 + 34 * math.cos(a) - 19, 64 + 34 * math.sin(a) - 19, 64 + 34 * math.cos(a) + 19, 64 + 34 * math.sin(a) + 19], fill=BL if i % 2 else W) for i, a in enumerate(math.pi * k / 3 for k in range(6))]; dot(d, 64, 64, 18, FO)
+def g_bdrain(d): person(d, 104, (200, 200, 210, 255)); [dot(d, x, y, q, BL) for x, y, q in ((82, 58, 6), (66, 66, 8), (48, 58, 10))]; d.polygon([(26, 102), (4, 72), (10, 54), (26, 62), (42, 54), (48, 72)], fill=BL)
+def g_norb(d): dot(d, 64, 64, 44, (244, 248, 255, 90)); dot(d, 64, 64, 30, W); [d.line([(64 + 40 * math.cos(a), 64 + 40 * math.sin(a)), (64 + 58 * math.cos(a), 64 + 58 * math.sin(a))], fill=C, width=7) for a in (math.pi * k / 4 for k in range(8))]
+def g_nhalo(d): person(d, 64, W); d.ellipse([12, 8, 116, 122], outline=C, width=8); [star(d, x, y, 13, 4, Y, 5) for x, y in ((14, 40), (114, 52), (40, 116))]
+def g_cbolt(d): [d.line([(8, 24 + i * 20), (92, 64)], fill=c, width=7) for i, c in enumerate((TE, MI, FO, DR, BL))]; star(d, 100, 64, 26, 8, W, 6)
+def g_sslam(d): d.line([(64, 6), (64, 92)], fill=W, width=12); dot(d, 64, 14, 13, DR); d.ellipse([8, 82, 120, 122], outline=DR, width=8); d.ellipse([34, 92, 94, 112], outline=W, width=6)
+def g_corbit(d): person(d, 64, W); [dot(d, 64 + 52 * math.cos(a), 64 + 52 * math.sin(a), 11, c) for a, c in zip((math.pi * 2 * k / 7 - math.pi / 2 for k in range(7)), (TE, EC, MI, FO, DR, BL, W))]
+def g_conv(d): [d.line([(64 + 58 * math.cos(a), 64 + 58 * math.sin(a)), (64, 64)], fill=c, width=10) or dot(d, 64 + 52 * math.cos(a), 64 + 52 * math.sin(a), 10, c) for a, c in zip((math.pi * 2 * k / 7 - math.pi / 2 for k in range(7)), (TE, EC, MI, FO, DR, BL, W))]; dot(d, 64, 64, 22, W)
+def axe(d, c=W): d.line([(20, 118), (84, 36)], fill=O, width=11); d.polygon([(34, 14), (72, 26), (60, 60), (22, 58)], fill=c); d.line([(26, 10), (14, 34), (18, 66)], fill=C, width=7); d.line([(88, 40), (112, 60)], fill=S, width=7); d.line([(90, 28), (118, 36)], fill=S, width=7); dot(d, 80, 40, 11, C)
+def g_athrow(d): axe(d); d.arc([40, 40, 122, 122], 0, 90, fill=C, width=8); d.polygon([(66, 108), (84, 124), (62, 126)], fill=C)
+def g_astrike(d): bolt(d, 80, 58, 1.12, Y); axe(d); d.ellipse([52, 104, 116, 124], outline=Y, width=6)
+def g_aride(d): axe(d); [d.line([(72, y), (120, y)], fill=C, width=7) for y in (78, 94, 110)]
 def g_gear(d):
     for i in range(8):
         t = i * math.pi / 4; d.line([(64 + 34 * math.cos(t), 64 + 34 * math.sin(t)), (64 + 54 * math.cos(t), 64 + 54 * math.sin(t))], fill=W, width=18)
@@ -1012,6 +1092,8 @@ for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_y
                  minigun=g_minigun, barrage=g_barrage, airstrike=g_strike, sonic_dash=g_sdash, harpoon=g_harpoon, depth_charge=g_depth, tunnel_bore=g_bore, rock_breaker=g_rockb, railgun=g_rail, magnet_storm=g_mstorm, steam_burst=g_steam, stop_clock=g_stopc,
                  blade_arms=g_bladea, spike_burst=g_spikeb, acid_spit=g_acids, corrode=g_corr, hammer_arms=g_hammera, goo_shield=g_goosh, infect=g_infect, call_spawn=g_spawn, cleanse=g_cleanse, purge=g_purge,
                  light_bridge=g_bridge, light_hammer=g_lhammer, shrink_ray=g_shray, grow_ray=g_gray, metal_pull=g_mpull, scrap_shot=g_scrap, vine_snare=g_vsnare, thorn_wall=g_thorn, sand_blast=g_sandb, sandstorm=g_sands, mind_blast=g_mblast, mind_control=g_mctrl,
+                 tether_step=g_tstep, tether_orbit=g_torbit, echo_strike=g_estrike, echo_field=g_efield, mirage_swap=g_mswap, mirage_morph=g_mmorph, forge_beam=g_fbeam, forge_shatter=g_fshat, dream_sleep=g_dsleep, dream_fright=g_dfright,
+                 bloom_burst=g_bburst, bloom_drain=g_bdrain, nova_orb=g_norb, nova_halo=g_nhalo, core_bolt=g_cbolt, staff_slam=g_sslam, core_orbit=g_corbit, convergence=g_conv, axe_throw=g_athrow, axe_strike=g_astrike, axe_ride=g_aride,
                  suit_up=g_suit, chest_beam=g_beamc, faceplate=g_plate, tendrils=g_tendr, devour=g_devour, piston_fist=g_piston, titan_slam=g_tslam, phase_strike=g_phase, emp_pulse=g_emp, eruption=g_erupt, heat_wave=g_heat, sky_strike=g_thclap, bolt_ride=g_ride, crystal_spikes=g_cspike, crystal_prison=g_prison, leg_flurry=g_legs, web_trap=g_wtrap, blade_storm=g_blades, counter=g_counter,
                  engulf=g_engulf, radar=g_radar, holo_map=g_map, target_scan=g_scan, visor_hud=g_visor, waypoint=g_waypt, drone=g_drone, drone_strike=g_dstrike, drill=g_drill, ore_scan=g_ores, sonic_wave=g_sonic, bass_drop=g_bass, low_gravity=g_lowg, gravity_crush=g_gcrush, arrow_rain=g_arain, blast_arrow=g_barrow, hoverboard=g_board, kickflip=g_flip, heal_field=g_hfield, adrenaline=g_adren, decoy=g_decoy, flashbang=g_flash, whip_crack=g_whip, whip_grab=g_wgrab, venom_spit=g_venom, toxic_cloud=g_toxic,
                  laser_eyes=g_leyes, optic_blast=g_oblast, spirit_wave=g_swave, spirit_flurry=g_flurry, long_punch=g_lpunch, slingshot=g_sling, claw_slash=g_claw, pounce=g_pounce, throwing_stars=g_stars, shadow_clones=g_clones,
@@ -1417,6 +1499,12 @@ make("vine_bracer", leather=4, vine=16, sweet_berries=8, moss_block=4)
 make("sand_gauntlet", leather=4, sandstone=16, gold_ingot=4, glass_bottle=2)
 make("psychic_crown", gold_ingot=8, amethyst_shard=12, ender_eye=2)
 js(f"{D}/recipe/symbiote_sample.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:" + i} for i in ("glass_bottle", "slime_ball", "slime_ball", "ink_sac", "sculk", "rotten_flesh")], "result": {"id": "herovr:symbiote_sample", "count": 1}})
+js(f"{D}/recipe/star_caller.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": [" A ", "AEA", " G "], "key": {k: {"item": "minecraft:" + v} for k, v in dict(A="amethyst_shard", E="ender_eye", G="gold_ingot").items()}, "result": {"id": "herovr:star_caller", "count": 1}})
+make("orrery_bracer", copper_ingot=8, gold_ingot=6, amethyst_shard=8, ender_eye=2)
+make("core_staff", iron_ingot=8, amethyst_shard=12, blaze_rod=2, diamond=2)
+make("star_diadem", iron_ingot=6, gold_ingot=4, amethyst_shard=8, diamond=2)
+make("orbit_mantle", copper_ingot=16, gold_ingot=8, amethyst_shard=16, ender_eye=4, diamond=4)
+make("storm_axe", iron_block=3, copper_block=4, lightning_rod=4, diamond=4, breeze_rod=2)
 make("super_suit", wool=8, iron_ingot=6, diamond=2, amethyst_shard=4)
 make("spell_tome", book=1, lapis_lazuli=8, amethyst_shard=4, gold_ingot=2)
 
@@ -1431,6 +1519,10 @@ adv("suit_up", "sense_mask", "root")
 adv("paint", "minecraft:magenta_dye", "root")
 adv("super_suit", "super_suit", "suit_up", "goal")
 adv("mech", "mech_sentry", "suit_up", "goal")
+adv("core", "nova_core", "suit_up", "goal")
+adv("all_cores", "orbit_mantle", "core", "challenge")
+adv("convergence", "minecraft:nether_star", "all_cores", "challenge")
+adv("axe", "storm_axe", "suit_up", "goal")
 adv("bond", "symbiote_suit", "suit_up", "challenge")
 adv("meteor", "symbiote_sample", "suit_up", "goal")
 adv("rift", "rift_bracer", "suit_up")

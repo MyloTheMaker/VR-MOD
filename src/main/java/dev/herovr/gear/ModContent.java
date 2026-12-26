@@ -149,6 +149,25 @@ public final class ModContent {
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0xC8A86A, 0x7A5A34, 0xFFE2A0), Abilities.SAND_BLAST, Abilities.SANDSTORM));
     public static final DeferredItem<GearItem> PSYCHIC_CROWN = ITEMS.registerItem("psychic_crown", p ->
         new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.HEAD, new GearColors(0x3A2A5A, 0xD8B45A, 0xFF6AE0), Abilities.MIND_BLAST, Abilities.MIND_CONTROL));
+    // ---- star cores and what they go into ----
+    public static final DeferredItem<GearItem> ORRERY_BRACER = ITEMS.registerItem("orrery_bracer", p ->
+        new dev.herovr.cosmic.CoreDevice(p.rarity(Rarity.EPIC).fireResistant(), GearSlot.Type.WRIST, new GearColors(0x2A3048, 0xB88A4A, 0xBFD4FF), 3, Abilities.CORE_BOLT, Abilities.CONVERGENCE));
+    public static final DeferredItem<GearItem> CORE_STAFF = ITEMS.registerItem("core_staff", p ->
+        new dev.herovr.cosmic.CoreDevice(p.rarity(Rarity.EPIC).fireResistant(), GearSlot.Type.WRIST, new GearColors(0x3A2E48, 0xC8CCD8, 0xBFD4FF), 2, Abilities.STAFF_SLAM, Abilities.CONVERGENCE));
+    public static final DeferredItem<GearItem> STAR_DIADEM = ITEMS.registerItem("star_diadem", p ->
+        new dev.herovr.cosmic.CoreDevice(p.rarity(Rarity.EPIC).fireResistant(), GearSlot.Type.HEAD, new GearColors(0xC8CCD8, 0x2A3048, 0xBFD4FF), 2, Abilities.CORE_BOLT, Abilities.CONVERGENCE));
+    public static final DeferredItem<GearItem> ORBIT_MANTLE = ITEMS.registerItem("orbit_mantle", p ->
+        new dev.herovr.cosmic.CoreDevice(p.rarity(Rarity.EPIC).fireResistant(), GearSlot.Type.BACK, new GearColors(0x1C2036, 0xB88A4A, 0xBFD4FF), 7, Abilities.CORE_ORBIT, Abilities.CONVERGENCE));
+    public static final DeferredItem<GearItem> STORM_AXE = ITEMS.registerItem("storm_axe", p ->
+        new dev.herovr.cosmic.CoreDevice(p.rarity(Rarity.EPIC).fireResistant(), GearSlot.Type.WRIST, new GearColors(0x3E5A5E, 0xB4713C, 0x9AD0FF), 1, Abilities.AXE_THROW, Abilities.AXE_STRIKE, Abilities.AXE_RIDE));
+    public static final Supplier<DataComponentType<java.util.List<dev.herovr.cosmic.Core>>> CORES = COMPONENTS.registerComponentType("cores", b ->
+        b.persistent(dev.herovr.cosmic.Core.CODEC.listOf()).networkSynchronized(dev.herovr.cosmic.Core.STREAM_CODEC.apply(net.minecraft.network.codec.ByteBufCodecs.list(16))));
+    public static final java.util.Map<dev.herovr.cosmic.Core, DeferredItem<dev.herovr.cosmic.CoreItem>> CORES_ITEMS = new java.util.EnumMap<>(dev.herovr.cosmic.Core.class);
+    static {
+        for (var c : dev.herovr.cosmic.Core.values()) CORES_ITEMS.put(c, ITEMS.registerItem(c.getSerializedName() + "_core", p -> new dev.herovr.cosmic.CoreItem(p.rarity(Rarity.EPIC).stacksTo(1).fireResistant(), c)));
+    }
+    public static final DeferredItem<dev.herovr.cosmic.StarCaller> STAR_CALLER = ITEMS.registerItem("star_caller", p -> new dev.herovr.cosmic.StarCaller(p.rarity(Rarity.RARE).stacksTo(16)));
+
     /** Stairs and bridges of light, gone after a while. */
     public static final DeferredBlock<dev.herovr.ability.HardLight> HARD_LIGHT = BLOCKS.registerBlock("hard_light", dev.herovr.ability.HardLight::new,
         BlockBehaviour.Properties.of().strength(0.3f).sound(SoundType.AMETHYST).noOcclusion().noLootTable().lightLevel(s -> 9).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).isValidSpawn((s, l, at, t) -> false));
@@ -284,6 +303,9 @@ public final class ModContent {
     public static final DeferredHolder<EntityType<?>, EntityType<ShieldEntity>> THROWN_SHIELD = ENTITIES.register("thrown_shield", () ->
         EntityType.Builder.<ShieldEntity>of(ShieldEntity::new, MobCategory.MISC).sized(0.8f, 0.3f)
             .clientTrackingRange(8).updateInterval(1).noSave().build("thrown_shield"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.herovr.entity.AxeEntity>> THROWN_AXE = ENTITIES.register("thrown_axe", () ->
+        EntityType.Builder.<dev.herovr.entity.AxeEntity>of(dev.herovr.entity.AxeEntity::new, MobCategory.MISC).sized(0.7f, 0.7f)
+            .clientTrackingRange(10).updateInterval(1).noSave().build("thrown_axe"));
     public static final DeferredHolder<EntityType<?>, EntityType<FireBoltEntity>> FIRE_BOLT = ENTITIES.register("fire_bolt", () ->
         EntityType.Builder.<FireBoltEntity>of(FireBoltEntity::new, MobCategory.MISC).sized(0.4f, 0.4f)
             .clientTrackingRange(6).updateInterval(5).noSave().build("fire_bolt"));

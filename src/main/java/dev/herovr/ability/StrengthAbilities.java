@@ -40,7 +40,22 @@ public final class StrengthAbilities {
     /** From the network: a real movement. */
     public static void gesture(ServerPlayer p, int kind, Side side, Vec3 pos, Vec3 dir, float strength) {
         Loadout l = Loadout.of(p);
-        if (!p.isAlive() || p.isSpectator() || !l.powers() || !l.provides(Abilities.POWER_PUNCH, side)) return;
+        if (!p.isAlive() || p.isSpectator()) return;
+        if (kind == 3) { // a core pushed into a device: the one in your other hand
+            if (!PowerServer.ready(p, HeroVR.id("socket"), 10)) return;
+            dev.herovr.gear.GearSlot slot = strength > 0.5f ? dev.herovr.gear.GearSlot.HEAD : dev.herovr.gear.GearSlot.wrist(side);
+            for (var h : net.minecraft.world.InteractionHand.values()) if (dev.herovr.cosmic.CoreItem.set(p, p.getItemInHand(h), slot)) return;
+            return;
+        }
+        if (kind == 4 || kind == 5) { // the axe: swung, or called
+            if (!l.powers() || !l.wears(dev.herovr.gear.ModContent.STORM_AXE.get()) || !Float.isFinite(strength)) return;
+            Aim a = PowerServer.checkedAim(p, pos, dir);
+            AxeAbilities.HANDS.add(p.getUUID());
+            if (kind == 4) AxeAbilities.swing(p, a.pos(), a.dir(), Math.clamp(strength, 0f, 1f), true);
+            else if (l.isOn(Abilities.AXE_THROW) && PowerServer.ready(p, HeroVR.id("axe_call"), 10)) AxeAbilities.recall(p);
+            return;
+        }
+        if (!l.powers() || !l.provides(Abilities.POWER_PUNCH, side)) return;
         if (!Float.isFinite(strength) || !PowerServer.ready(p, HeroVR.id("gesture_" + (kind & 3) + "/" + side.ordinal()), kind == 0 ? 7 : 16)) return;
         float s = Math.clamp(strength, 0f, 1f);
         Aim aim = PowerServer.checkedAim(p, pos, dir);

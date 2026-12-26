@@ -36,8 +36,11 @@ public final class VRClient {
         } catch (Throwable t) { fail(t); }
     }
 
-    private static final boolean TEST = Boolean.getBoolean("herovr.vrtest");
-    private static Vec3 testShift = Vec3.ZERO;
+    static final boolean TEST = Boolean.getBoolean("herovr.vrtest");
+    private static Vec3 testShift = Vec3.ZERO, testMove = Vec3.ZERO;
+
+    /** Only while checking: what the moves see. */
+    static void trace(String what) { if (TEST) HeroVR.LOG.info("trace {}", what); }
 
     static void tick() {
         if (!ok()) return;
@@ -47,12 +50,13 @@ public final class VRClient {
         } catch (Throwable t) { fail(t); }
     }
 
-    /** Only for the in-game check, which has no hands: U = both triggers, I = right hand 10 cm to the right. */
+    /** Only for the in-game check, which has no hands: U = both triggers, I = right hand 10 cm to the right, [ = right hand moving down fast, ] = forwards. */
     private static void test() {
         var mc = net.minecraft.client.Minecraft.getInstance();
         long w = mc.getWindow().getWindow();
         if (!bridge.active() || mc.screen != null) return;
         bridge.testPress(com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 85));
+        testMove = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 91) ? new Vec3(0, -0.2, 0) : com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 93) ? bridge.hand(Side.RIGHT, false).dir().scale(0.2) : Vec3.ZERO;
         testShift = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 73) ? new Vec3(-0.1, 0, 0) : Vec3.ZERO;
     }
 
@@ -106,6 +110,7 @@ public final class VRClient {
     /** How your hand has moved over the last few ticks (not counting your body moving), in blocks per tick. */
     public static Vec3 handVelocity(Side side) {
         if (!active()) return Vec3.ZERO;
+        if (TEST && side == Side.RIGHT && testMove != Vec3.ZERO) return testMove;
         try { return bridge.velocity(side); } catch (Throwable t) { fail(t); return Vec3.ZERO; }
     }
 

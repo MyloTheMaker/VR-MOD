@@ -49,8 +49,14 @@ public record WheelEntry(@Nullable Ability ability) {
         return ability.displayName();
     }
 
+    /** In VR it also says how to do it. */
+    private static Component motion(Ability a) {
+        var m = dev.herovr.client.VRClient.standing() && dev.herovr.HeroConfig.VR_MOTIONS.get() ? dev.herovr.vr.Motion.of(a) : null;
+        return m == null ? a.description() : Component.translatable("motion.herovr.wheel", a.description(), m.label());
+    }
+
     public Component description() {
-        return ability == null ? Component.translatable("wheel.herovr.powers.desc") : ability.description();
+        return ability == null ? Component.translatable("wheel.herovr.powers.desc") : motion(ability);
     }
 
     /** Lit up: a toggle that's on, or a power that side has picked. */

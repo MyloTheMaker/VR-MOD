@@ -60,6 +60,9 @@ public final class ClientAbilities {
         register(Abilities.REPULSOR_THRUST, new ClientAbility() {
             @Override public void tick(LocalPlayer p, Side side, Ability a) { Flight.thrust(p, side); }
         });
+        register(Abilities.AXE_RIDE, new ClientAbility() {
+            @Override public void tick(LocalPlayer p, Side side, Ability a) { Flight.ride(p, side); }
+        });
         register(Abilities.REPULSOR_BLAST, new ClientAbility() {
             private final int[] held = new int[2];
 

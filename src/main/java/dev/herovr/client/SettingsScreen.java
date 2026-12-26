@@ -29,6 +29,7 @@ public class SettingsScreen extends Screen {
         Row.on("vr_tilt", HeroConfig.VR_TILT),
         Row.of("vr_tilt_amount", HeroConfig.VR_TILT_AMOUNT, 5, 60, 5, 1, "\u00b0"),
         Row.on("flipping", HeroConfig.FLIPPING),
+        Row.on("vr_motions", HeroConfig.VR_MOTIONS),
         Row.on("vr_grip", HeroConfig.VR_GRIP),
         Row.on("vr_pull", HeroConfig.VR_PULL),
         Row.of("vr_pull_distance", HeroConfig.VR_PULL_DISTANCE, 0.05, 0.6, 0.01, 100, " cm"),
