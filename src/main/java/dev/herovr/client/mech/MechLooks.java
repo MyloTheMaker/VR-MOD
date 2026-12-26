@@ -56,9 +56,9 @@ public final class MechLooks {
     private static final String[] BUILDS = {"mech", "titan", "shard", "ronin"}, BITS = {"helmet", "chest", "back", "shoulder", "gauntlet", "boot", "light"};
     private static final Map<String, ModelResourceLocation> BIT = new java.util.HashMap<>();
     static { for (String b : BUILDS) for (String x : BITS) BIT.put(b + x, model(b + "_part_" + x)); }
-    private static final ModelResourceLocation CASE = model("mech_part_case");
+    private static final ModelResourceLocation CASE = model("mech_part_case"), FAN = model("titan_part_fan");
     public static final List<ModelResourceLocation> MODELS;
-    static { var all = new java.util.ArrayList<>(BIT.values()); all.add(CASE); MODELS = List.copyOf(all); }
+    static { var all = new java.util.ArrayList<>(BIT.values()); all.add(CASE); all.add(FAN); MODELS = List.copyOf(all); }
 
     /** Which bits a suit has. Null: smooth all over. */
     private static String build(MechMode m) {
@@ -121,6 +121,36 @@ public final class MechLooks {
 
     /** pose: where the body part turns, +Y down. swarm: Shell.ALL or how far the pixels are. */
     private static void piece(Piece q, ItemStack stack, Look look, PoseStack pose, MultiBufferSource buffers, int light, float swarm) {
+        if (stack.getItem() instanceof MechItem m && m.mode == MechMode.TITAN) {
+            pose.pushPose();
+            bulk(q, pose);
+            one(q, stack, look, pose, buffers, light, swarm);
+            pose.popPose();
+        } else one(q, stack, look, pose, buffers, light, swarm);
+    }
+
+    /** Your own arm has to stay where your hand is, so it only gets thicker. */
+    private static boolean ownArm;
+
+    /** A titan isn't built like you: huge arms and shoulders, a barrel of a chest, thick legs and a small head sunk into it. */
+    private static void bulk(Piece q, PoseStack pose) {
+        int side = q.name().endsWith("_R") ? -1 : 1;
+        switch (q.part) {
+            case HEAD -> { pose.translate(0, 1.6f / 16, -1.2f / 16); pose.scale(0.86f, 0.86f, 0.86f); }
+            case BODY -> { pose.translate(0, -1.5f / 16, 0); pose.scale(1.42f, 1.1f, 1.7f); }
+            case ARM_L, ARM_R -> {
+                boolean low = q == Piece.GAUNTLET_L || q == Piece.GAUNTLET_R;
+                if (!ownArm) pose.translate(side * 3.4f / 16, -1 / 16f, 0);
+                float w = low ? 1.65f : 1.45f, mid = side / 16f;
+                pose.translate(mid, 0, 0);
+                pose.scale(w, ownArm ? 1 : 1.12f, w);
+                pose.translate(-mid, 0, 0);
+            }
+            case LEG_L, LEG_R -> { pose.translate(side * 1.5f / 16, 0, 0); pose.scale(q == Piece.BOOT_L || q == Piece.BOOT_R ? 1.55f : 1.35f, 1, q == Piece.BOOT_L || q == Piece.BOOT_R ? 1.6f : 1.4f); }
+        }
+    }
+
+    private static void one(Piece q, ItemStack stack, Look look, PoseStack pose, MultiBufferSource buffers, int light, float swarm) {
         MechMode mode = ((MechItem) stack.getItem()).mode;
         MechMode.Way way = mode.way;
         int color = way == MechMode.Way.CREEP ? 0x0A0E10 : way == MechMode.Way.RISE ? 0xFF7A1E : GearItem.colors(stack).glow();
@@ -143,6 +173,13 @@ public final class MechLooks {
         if (left) pose.mulPose(Axis.YP.rotationDegrees(180));
         pose.scale(grow, grow, grow);
         GearRender.draw(stack, m, pose, buffers, light);
+        if (q == Piece.BACKPLATE && mode == MechMode.TITAN) { // the turbine never stops
+            pose.pushPose();
+            pose.scale(0.86f, 1.1f, 1); // round again on a wide body
+            pose.mulPose(Axis.ZP.rotationDegrees(net.minecraft.Util.getMillis() % 100000 * 0.5f % 360));
+            GearRender.draw(stack, FAN, pose, buffers, light);
+            pose.popPose();
+        }
         if (q == Piece.CHEST) GearRender.draw(stack, BIT.get(build + "light"), pose, buffers, LightTexture.FULL_BRIGHT);
         pose.popPose();
     }
@@ -238,7 +275,10 @@ public final class MechLooks {
         Now n = now(p, Loadout.of(p), Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         if (n == null) return;
         Look look = look(n.stack);
-        for (Piece q : Piece.values()) if (q.part == (side == Side.RIGHT ? Part.ARM_R : Part.ARM_L)) worn(n, look, q, pose, buffers, light, 0);
+        ownArm = true;
+        try {
+            for (Piece q : Piece.values()) if (q.part == (side == Side.RIGHT ? Part.ARM_R : Part.ARM_L)) worn(n, look, q, pose, buffers, light, 0);
+        } finally { ownArm = false; }
     }
 
     /** An empty one. pose: at its feet, +Y up, facing -Z. */

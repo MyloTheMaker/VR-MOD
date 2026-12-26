@@ -30,7 +30,7 @@ public final class Mechs {
     private Mechs() {}
 
     /** How much bigger a titan makes you. */
-    public static final double GROWS = 0.8;
+    public static final double GROWS = 1.15;
     private static final ResourceLocation ARMOR = HeroVR.id("mech_armor");
     /** The suit each player is in, for when it has to leave after it's already out of the slot. */
     private static final Map<UUID, ItemStack> IN = new HashMap<>();
@@ -190,12 +190,33 @@ public final class Mechs {
         Awards.give(p, "mech");
     }
 
+    private static final Map<UUID, Double> WALKED = new HashMap<>();
+
+    /** Tons of steel: every step is a stomp, and it steams. */
+    private static void stomps(ServerPlayer p) {
+        double far = WALKED.getOrDefault(p.getUUID(), 0.0) + (p.onGround() ? SetPowers.velocity(p).horizontalDistance() : 0);
+        double s = p.getScale();
+        if (far > 2.4) {
+            far = 0;
+            Fx.sound(p, SoundEvents.IRON_GOLEM_STEP, 1.2f, 0.5f);
+            Fx.sound(p, SoundEvents.PISTON_CONTRACT, 0.35f, 0.6f + p.getRandom().nextFloat() * 0.15f);
+            Fx.puff(p, ParticleTypes.CLOUD, p.position().add(0, 0.05, 0), 5, 0.4, 0.03);
+            Net.buzz(p, 2, 0.06f, 0.35f);
+        }
+        WALKED.put(p.getUUID(), far);
+        if (p.tickCount % 12 != 0) return;
+        Vec3 back = Vec3.directionFromRotation(0, p.yBodyRot).scale(-0.42 * s), r = Vec3.directionFromRotation(0, p.yBodyRot + 90);
+        for (int i = -1; i <= 1; i += 2) Fx.fly(p, ParticleTypes.SMOKE, p.position().add(back).add(r.scale(i * 0.26 * s)).add(0, 1.95 * s, 0), new Vec3(0, 0.06, 0));
+        if (p.tickCount % 60 == 0) Fx.sound(p, SoundEvents.MINECART_INSIDE, 0.12f, 0.5f);
+    }
+
     static void tick(ServerPlayer p) {
         ItemStack now = Loadout.of(p).own(GearSlot.SUIT);
         if (!(now.getItem() instanceof MechItem)) return;
         if (!ItemStack.matches(IN.getOrDefault(p.getUUID(), ItemStack.EMPTY), now)) IN.put(p.getUUID(), now.copy());
         armor(p, true);
         PowerServer.cushion(p, 10); // it takes the landing
+        if (((MechItem) now.getItem()).mode == MechMode.TITAN) stomps(p);
         if (((MechItem) now.getItem()).mode == MechMode.SYMBIOTE && p.tickCount % 40 == 0 && !p.isOnFire() && p.getHealth() < p.getMaxHealth()) p.heal(1); // it looks after you
     }
 
@@ -225,9 +246,9 @@ public final class Mechs {
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
         boolean titan = m == MechMode.TITAN;
         if (titan || on) Fx.modify(p, Attributes.SCALE, ARMOR, titan ? GROWS : 0, add); // coming off, it shrinks bit by bit
-        Fx.modify(p, Attributes.STEP_HEIGHT, ARMOR, titan ? 0.6 : 0, add);
-        Fx.modify(p, Attributes.ENTITY_INTERACTION_RANGE, ARMOR, titan ? 2 : 0, add);
-        Fx.modify(p, Attributes.BLOCK_INTERACTION_RANGE, ARMOR, titan ? 2 : 0, add);
+        Fx.modify(p, Attributes.STEP_HEIGHT, ARMOR, titan ? 0.9 : 0, add);
+        Fx.modify(p, Attributes.ENTITY_INTERACTION_RANGE, ARMOR, titan ? 3 : 0, add);
+        Fx.modify(p, Attributes.BLOCK_INTERACTION_RANGE, ARMOR, titan ? 3 : 0, add);
         Fx.modify(p, Attributes.MOVEMENT_SPEED, ARMOR, m == MechMode.STORM ? 0.35 : m == MechMode.PHANTOM || m == MechMode.RONIN ? 0.2 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
@@ -264,6 +285,7 @@ public final class Mechs {
 
     public static void forget(ServerPlayer p) {
         IN.remove(p.getUUID());
+        WALKED.remove(p.getUUID());
         MechEntity out = OUT.remove(p.getUUID());
         if (out != null) out.discard();
     }
