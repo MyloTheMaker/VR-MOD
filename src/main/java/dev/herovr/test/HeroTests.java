@@ -1299,7 +1299,7 @@ public final class HeroTests {
         ServerPlayer p = player(h);
         h.onEachTick(() -> dev.herovr.ability.Hammer.tick(p));
         wear(p, GearSlot.RIGHT_WRIST, ModContent.WEB_SHOOTER.toStack());
-        wear(p, GearSlot.SUIT, ModContent.SUPER_SUIT.toStack());
+        wear(p, GearSlot.SUIT, ModContent.SUIT.toStack());
         var e = dev.herovr.ability.Hammer.layDown(p.serverLevel(), p.position().add(0, 0.5, 1), ModContent.MJOLNIR.toStack());
         h.runAfterDelay(12, () -> {
             e.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -1317,7 +1317,7 @@ public final class HeroTests {
         h.runAfterDelay(110, () -> { h.assertTrue(Loadout.of(p).armored(), "and out again"); p.removeTag("worthy"); });
         h.runAfterDelay(150, () -> {
             Loadout l = Loadout.of(p);
-            h.assertTrue(l.own(GearSlot.RIGHT_WRIST).is(ModContent.WEB_SHOOTER.get()) && l.own(GearSlot.SUIT).is(ModContent.SUPER_SUIT.get()), "own things back: " + l.gear());
+            h.assertTrue(l.own(GearSlot.RIGHT_WRIST).is(ModContent.WEB_SHOOTER.get()) && l.own(GearSlot.SUIT).is(ModContent.SUIT.get()), "own things back: " + l.gear());
             var there = p.level().getEntitiesOfClass(dev.herovr.entity.MjolnirEntity.class, p.getBoundingBox().inflate(8));
             h.assertTrue(there.size() == 1 && there.getFirst().real(), "it lies there: " + there.size());
             there.forEach(net.minecraft.world.entity.Entity::discard);
