@@ -1,0 +1,230 @@
+{
+  "textures": {
+    "m": "herovr:item/worn/mech_part_helmet",
+    "particle": "herovr:item/worn/mech_part_helmet"
+  },
+  "elements": [
+    {
+      "from": [
+        4.9,
+        9.4,
+        4.9
+      ],
+      "to": [
+        11.1,
+        10.6,
+        11.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            14.2,
+            1.2
+          ],
+          "texture": "#m",
+          "tintindex": 2
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            14.2,
+            1.2
+          ],
+          "texture": "#m",
+          "tintindex": 2
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            14.2,
+            1.2
+          ],
+          "texture": "#m",
+          "tintindex": 2
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            14.2,
+            1.2
+          ],
+          "texture": "#m",
+          "tintindex": 2
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            14.2,
+            6.2
+          ],
+          "texture": "#m",
+          "tintindex": 2
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            14.2,
+            6.2
+          ],
+          "texture": "#m",
+          "tintindex": 2
+        }
+      }
+    },
+    {
+      "from": [
+        4.9,
+        6,
+        4.9
+      ],
+      "to": [
+        11.1,
+        6.8,
+        11.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            0,
+            14.2,
+            1
+          ],
+          "texture": "#m",
+          "tintindex": 2
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            14.2,
+            1
+          ],
+          "texture": "#m",
+          "tintindex": 2
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            14.2,
+            1
+          ],
+          "texture": "#m",
+          "tintindex": 2
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            14.2,
+            1
+          ],
+          "texture": "#m",
+          "tintindex": 2
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            14.2,
+            6.2
+          ],
+          "texture": "#m",
+          "tintindex": 2
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            14.2,
+            6.2
+          ],
+          "texture": "#m",
+          "tintindex": 2
+        }
+      }
+    },
+    {
+      "from": [
+        10.8,
+        6.8,
+        7.2
+      ],
+      "to": [
+        11.4,
+        9.4,
+        8.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            8,
+            1,
+            10.6
+          ],
+          "texture": "#m",
+          "tintindex": 3
+        },
+        "south": {
+          "uv": [
+            0,
+            8,
+            1,
+            10.6
+          ],
+          "texture": "#m",
+          "tintindex": 3
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            1.6,
+            10.6
+          ],
+          "texture": "#m",
+          "tintindex": 3
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            1.6,
+            10.6
+          ],
+          "texture": "#m",
+          "tintindex": 3
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            1,
+            9.6
+          ],
+          "texture": "#m",
+          "tintindex": 3
+        },
+        "down": {
+          "uv": [
+            0,
+            8,
+            1,
+            9.6
+          ],
+          "texture": "#m",
+          "tintindex": 3
+        }
+      }
+    }
+  ]
+}

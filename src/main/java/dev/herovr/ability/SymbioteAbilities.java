@@ -275,7 +275,7 @@ public final class SymbioteAbilities {
                 e.heal(9);
                 for (var x : List.copyOf(e.getActiveEffects())) if (x.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) e.removeEffect(x.getEffect());
                 e.clearFire();
-                Fx.puff(p, ParticleTypes.HEART, middle(e), 5, 0.4, 0);
+                Fx.puff(p, ParticleTypes.HEART, e == p ? p.position().add(p.getLookAngle().multiply(1.6, 0, 1.6)).add(0, 0.4, 0) : middle(e), 5, 0.5, 0); // not in your own face
             }
             for (LivingEntity e : Fx.living(p, c, 8)) if (e.getType().is(EntityTypeTags.UNDEAD) || Infected.of(e) != null) { Shock.hurt(p, e, 12); Shock.shove(e, ShieldBlock.flat(e.position().subtract(c)).scale(0.6).add(0, 0.3, 0)); }
             for (int i = 0; i < 3; i++) show(p, Net.Show.RING, c.add(0, 0.2 + i * 0.5, 0), UP, glow(p), 8 - i * 2);

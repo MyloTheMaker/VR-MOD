@@ -27,6 +27,8 @@ server and the players' games.
 - **Hero meter:** hits fill the bar beside the hotbar. A surge lasts 15 seconds: more damage, recharging twice as fast, and it heals you a bit to start with.
 - **Mechanical suits:** put one in the Suit slot and press U (or pick Suit Up on the wheel) to call it. Sentry: walk into its open back. Briefcase, Scatter and Nanotech come to you. U while it's on its way sends it back. Skins from the Suits page become its plating.
 - **Special suits:** Symbiote, Titan, Phantom, Magma, Storm, Crystal, Weaver and Ronin work the same way, and each has two powers nobody else has. The Titan makes you more than twice as big, so call it where there's room.
+- **More machines:** Arsenal, Skyhawk, Leviathan, Excavator, Railgun and Clockwork. The bigger ones make you bigger too.
+- **Symbiotes:** Rampage, Blight, Brute, Hive and Remedy besides the first one. They're made from samples, which wild ones leave behind at night and meteors bring. The longer you fight together, the stronger your bond. Keep them away from bells, sonic powers and fire.
 - **Holograms:** the Holo Watch has a radar, a 3D map and waypoints (point at a spot to mark it, at a mark to take it away). The Tactical Visor has a display and a target scanner. In VR look at your watch; on a flat screen they're at the sides of your view.
 - **Hoverboard:** walking keys push, jump hops, sneak brakes. It goes over water and up single blocks.
 - **Drill:** digs only where you may dig, and the blocks drop as with a diamond pickaxe.

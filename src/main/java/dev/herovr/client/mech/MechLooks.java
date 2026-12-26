@@ -53,7 +53,7 @@ public final class MechLooks {
 
     private static ModelResourceLocation model(String n) { return ModelResourceLocation.standalone(HeroVR.id("worn/" + n)); }
     /** The bits that stick out, one kind of each per build: models/worn/(build)_part_(piece). */
-    private static final String[] BUILDS = {"mech", "titan", "shard", "ronin", "arsenal", "skyhawk", "leviathan", "excavator", "railgun", "clockwork"}, BITS = {"helmet", "chest", "back", "shoulder", "gauntlet", "boot", "light"};
+    private static final String[] BUILDS = {"mech", "titan", "shard", "ronin", "arsenal", "skyhawk", "leviathan", "excavator", "railgun", "clockwork", "rampage", "blight", "brute", "hive", "remedy"}, BITS = {"helmet", "chest", "back", "shoulder", "gauntlet", "boot", "light"};
     private static final Map<String, ModelResourceLocation> BIT = new java.util.HashMap<>();
     static { for (String b : BUILDS) for (String x : BITS) BIT.put(b + x, model(b + "_part_" + x)); }
     private static final ModelResourceLocation CASE = model("mech_part_case"), FAN = model("titan_part_fan"),
@@ -64,8 +64,8 @@ public final class MechLooks {
 
     /** Which bits a suit has. Null: smooth all over. */
     private static String build(MechMode m) {
-        return switch (m) { case SYMBIOTE, PHANTOM, RAMPAGE, BLIGHT, BRUTE, HIVE, REMEDY -> null; case TITAN -> "titan"; case MAGMA, CRYSTAL -> "shard"; case RONIN, STORM -> "ronin";
-            case ARSENAL, SKYHAWK, LEVIATHAN, EXCAVATOR, RAILGUN, CLOCKWORK -> m.name().toLowerCase(java.util.Locale.ROOT); default -> "mech"; };
+        return switch (m) { case SYMBIOTE, PHANTOM -> null; case TITAN -> "titan"; case MAGMA, CRYSTAL -> "shard"; case RONIN, STORM -> "ronin";
+            case ARSENAL, SKYHAWK, LEVIATHAN, EXCAVATOR, RAILGUN, CLOCKWORK, RAMPAGE, BLIGHT, BRUTE, HIVE, REMEDY -> m.name().toLowerCase(java.util.Locale.ROOT); default -> "mech"; };
     }
 
     /** Skins with a second picture of what glows. */

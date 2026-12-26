@@ -2,6 +2,38 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge and Fabric). The newest is at the top.
 
+## [0.14.0]
+### Added
+- **Six more mechanical suits**, each with its own way of getting onto you, moving parts and two powers of its own:
+  - **Arsenal Suit:** A supply crate drops from the sky and bolts it onto you. Two guns over your shoulders, very strong armor and 5 more hearts. Bigger than you. Powers: Miniguns, Missile Barrage, Chest Beam.
+  - **Skyhawk Suit:** It makes a pass over you and its pieces drop into place. Wings that open in flight, two turbines, and quick on its feet. Powers: Airstrike, Sonic Dash, Chest Beam.
+  - **Leviathan Suit:** A whirlpool rises around you and leaves you standing in it. A diving suit with a propeller: breathes and swims under water. Heavy armor, tide gauntlets. Powers: Harpoon, Depth Charge, Chest Beam.
+  - **Excavator Suit:** It drills up out of the ground around you. Drills for hands, heavy armor and 5 more hearts. Bigger than you. Powers: Tunnel Bore, Rock Breaker, Chest Beam.
+  - **Railgun Suit:** Its pieces are pulled onto you by magnets. Coils that spin around your arms, gravity gloves and jets. Powers: Railgun, Magnet Storm, Chest Beam.
+  - **Clockwork Suit:** Gears wind themselves up around you, tick by tick. Brass, steam and a big key on your back. Its gauntlets slow time. Powers: Steam Burst, Stop the Clock, Chest Beam.
+- **Five more symbiotes:**
+  - **Rampage Symbiote:** A living slime that creeps up from your feet. All claws. Hits harder than any other symbiote. Powers: Blade Arms, Spike Burst.
+  - **Blight Symbiote:** A living slime that creeps up from your feet. Rotten and poisonous, with venom gauntlets. Powers: Acid Spit, Corrode.
+  - **Brute Symbiote:** A living slime that creeps up from your feet. Makes you almost half as big again. Heavy armor, 7 more hearts, strength bracers. Powers: Hammer Arms, Goo Shield.
+  - **Hive Symbiote:** A living slime that creeps up from your feet. Webs to swing with, and it makes others fight for you. Powers: Infect, Call the Brood.
+  - **Remedy Symbiote:** A living slime that creeps up from your feet. The kind one. Heals you faster than any other. Powers: Cleanse, Purge.
+- **A bond with your symbiote.** It grows as you fight together, in five steps. Each one makes you tougher, stronger and faster to heal. It's yours, not the suit's, so it counts for all of them and stays when you die.
+- **Wild symbiotes.** At night a monster near you sometimes catches one: stronger, faster, and it leaps. It leaves samples behind. Now and then a meteor comes down with a few of them and a puddle of goo. Meteors break no blocks. You can turn all of this off in the server settings (`wildSymbiotes`).
+- **Symbiote Samples.** On a creature: it fights for you for 90 seconds. On yourself: 20 wild seconds, then hunger. At the Hero's Bench: symbiotes. You can also craft them if you'd rather not hunt.
+- **Symbiote Goo** slows everyone down, unless you wear a symbiote: then it heals you. Shears pick it up.
+- **Symbiotes hate noise.** A ringing bell or a sonic power close by makes them recoil, and their powers stop for three seconds. Fire still hurts them twice as much.
+- **Six new gadgets:**
+  - **Construct Gauntlet:** Light Bridge: A path of solid light the way you look, up or down too. It fades by itself. Light Hammer: A huge hammer of light falls where you point.
+  - **Size Blaster:** Shrink Ray: Makes them tiny and weak for fifteen seconds. Grow Ray: Makes a friend or pet twice as big and stronger, and heals it.
+  - **Magnet Gauntlet:** Metal Pull: Pulls in items, and the metal out of your enemies' hands. Scrap Shot: A handful of scrap, thrown very hard. Best up close.
+  - **Vine Bracer:** Vine Snare: Vines hold everyone around the spot you point at. Thorn Wall: A wall of thorns in front of you that throws them back.
+  - **Sand Gauntlet:** Sand Blast: Hold: a stream of sand that pushes and blinds. Sandstorm: Six seconds of storm around you that carries everyone along.
+  - **Psychic Crown:** Mind Blast: Throws back everyone in front of you and makes them forget why they came. Mind Control: The creature you look at fights for you for 45 seconds.
+### Changed
+- The Symbiote Suit's recipe now takes six symbiote samples.
+
+Server and players both need this version.
+
 ## [0.13.1]
 ### Fixed
 - **With ChaosSuper installed (Fabric), swinging gave you nearly endless speed.** Both mods kept your momentum, and together they added to it every tick. Now ChaosSuper's movement waits while one of your powers moves you, and carries on from the speed you have when you land. This goes for every power that moves you: webs, dashes, flying, gliding and climbing. You don't need a new ChaosSuper.
