@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:goat_horn",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 6
+    },
+    {
+      "item": "minecraft:lapis_lazuli",
+      "count": 7
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 7
+    }
+  ],
+  "result": {
+    "id": "herovr:gjallarhorn",
+    "count": 1
+  }
+}

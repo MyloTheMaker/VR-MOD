@@ -18,7 +18,8 @@ public enum Motion {
     /** Down hard. */ SLAM(true),
     /** Up. */ RAISE(true),
     /** Towards you. */ PULL(true),
-    /** Across, either way. */ SWEEP(true);
+    /** Across, either way. */ SWEEP(true),
+    /** To your mouth, and there it stays: see {@link #atMouth}. */ MOUTH(true);
 
     /** Blocks a tick your hand has to go for it: 0.085 is 1.7 metres a second, a brisk move but no workout. */
     public static final double SPEED = 0.085;
@@ -41,7 +42,13 @@ public enum Motion {
             case RAISE -> way.y > 0.7;
             case PULL -> way.dot(f) < -0.5 || way.dot(hand) < -0.6;
             case SWEEP -> Math.abs(way.dot(r)) > 0.65;
+            case MOUTH -> false;
         };
+    }
+
+    /** Is this hand at your mouth, as if you held a horn? */
+    public static boolean atMouth(Vec3 head, Vec3 look, Vec3 hand, double scale) {
+        return hand.distanceTo(head.add(look.scale(0.12 * scale)).add(0, -0.12 * scale, 0)) < 0.2 * scale;
     }
 
     /** Is this arm held out straight, as if to call something to it? Everything at your own size; the head is only there to find the shoulder. */
@@ -64,16 +71,17 @@ public enum Motion {
     public static Map<Ability, Motion> all() { return java.util.Collections.unmodifiableMap(ALL); }
 
     static {
-        are(PUNCH, Abilities.FORCE_PUSH, Abilities.LONG_PUNCH, Abilities.LIGHT_FIST, Abilities.SHIELD_CHARGE, Abilities.SONIC_DASH, Abilities.VOLT_DASH, Abilities.PHASE_STRIKE,
+        are(PUNCH, Abilities.RAVEN_HARRY, Abilities.FORCE_PUSH, Abilities.LONG_PUNCH, Abilities.LIGHT_FIST, Abilities.SHIELD_CHARGE, Abilities.SONIC_DASH, Abilities.VOLT_DASH, Abilities.PHASE_STRIKE,
             Abilities.MIND_BLAST, Abilities.PHOTON_LANCE, Abilities.SCRAP_SHOT, Abilities.TENDRILS, Abilities.INFECT, Abilities.DISCHARGE, Abilities.BOLT_RIDE, Abilities.DREAD, Abilities.MIRAGE_MORPH, Abilities.DREAM_FRIGHT);
-        are(THROW, Abilities.HAMMER_THROW, Abilities.MOON_DISC, Abilities.SMOKE_BOMB, Abilities.THROWING_STARS, Abilities.STICKY_BOMB, Abilities.ACID_SPIT, Abilities.VENOM_SPIT, Abilities.DEPTH_CHARGE, Abilities.FLASHBANG, Abilities.HARPOON,
+        are(MOUTH, Abilities.HORN_CALL);
+        are(THROW, Abilities.NINE_RINGS, Abilities.HAMMER_THROW, Abilities.MOON_DISC, Abilities.SMOKE_BOMB, Abilities.THROWING_STARS, Abilities.STICKY_BOMB, Abilities.ACID_SPIT, Abilities.VENOM_SPIT, Abilities.DEPTH_CHARGE, Abilities.FLASHBANG, Abilities.HARPOON,
             Abilities.BUBBLE_TRAP, Abilities.STAR_SHOT, Abilities.CHAIN_LIGHTNING, Abilities.GRAVITY_WELL, Abilities.GRAB_TOSS, Abilities.WEB_TRAP);
         are(SLAM, Abilities.GRAVITY_CRUSH, Abilities.HAMMER_ARMS, Abilities.LIGHT_HAMMER, Abilities.TITAN_SLAM, Abilities.GROUND_POUND, Abilities.SKY_STRIKE, Abilities.ARROW_RAIN, Abilities.AIRSTRIKE, Abilities.STARFALL,
             Abilities.FISSURE, Abilities.EMP_PULSE, Abilities.HEAL_FIELD, Abilities.FROST_BURST, Abilities.BASS_DROP, Abilities.ECHO_FIELD, Abilities.FORGE_SHATTER, Abilities.STAFF_SLAM, Abilities.AXE_STRIKE, Abilities.HAMMER_STRIKE);
-        are(RAISE, Abilities.GEYSER, Abilities.ERUPTION, Abilities.ROCK_BREAKER, Abilities.CRYSTAL_SPIKES, Abilities.CRYSTAL_PRISON, Abilities.THORN_WALL, Abilities.VINE_SNARE, Abilities.LIGHT_BRIDGE, Abilities.UPDRAFT,
+        are(RAISE, Abilities.BIFROST, Abilities.GEYSER, Abilities.ERUPTION, Abilities.ROCK_BREAKER, Abilities.CRYSTAL_SPIKES, Abilities.CRYSTAL_PRISON, Abilities.THORN_WALL, Abilities.VINE_SNARE, Abilities.LIGHT_BRIDGE, Abilities.UPDRAFT,
             Abilities.ROCKET_LEAP, Abilities.KICKFLIP, Abilities.MAGNET_STORM, Abilities.BATTLE_CRY, Abilities.CALL_SPAWN, Abilities.FLAME_NOVA, Abilities.SUPERNOVA, Abilities.HEALING_LIGHT, Abilities.TEMPEST, Abilities.CLEANSE,
             Abilities.SPIKE_BURST, Abilities.RELEASE_SHADOWS, Abilities.TETHER_ORBIT, Abilities.BLOOM_BURST, Abilities.NOVA_HALO, Abilities.HALLOW, Abilities.GODS_MIGHT);
-        are(PULL, Abilities.METAL_PULL, Abilities.WHIP_GRAB, Abilities.PURGE, Abilities.MIND_CONTROL, Abilities.DEVOUR, Abilities.SHADOW_BIND, Abilities.POUNCE, Abilities.TETHER_STEP, Abilities.MIRAGE_SWAP);
+        are(PULL, Abilities.RING_BIND, Abilities.METAL_PULL, Abilities.WHIP_GRAB, Abilities.PURGE, Abilities.MIND_CONTROL, Abilities.DEVOUR, Abilities.SHADOW_BIND, Abilities.POUNCE, Abilities.TETHER_STEP, Abilities.MIRAGE_SWAP);
         are(SWEEP, Abilities.TIDAL_WAVE, Abilities.CLAW_SLASH, Abilities.WHIP_CRACK, Abilities.CLOAK_SWEEP, Abilities.BLADE_ARMS, Abilities.EMBER_FEATHERS, Abilities.TOXIC_CLOUD, Abilities.LEG_FLURRY, Abilities.QUICK_DODGE,
             Abilities.SANDSTORM, Abilities.REWIND, Abilities.STOP_CLOCK, Abilities.ECHO_STRIKE, Abilities.DREAM_SLEEP);
     }

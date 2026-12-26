@@ -232,6 +232,13 @@ public final class Abilities {
     public static final Ability HAMMER_TUCK = register(new Hammer.Tuck());
     public static final Ability THUNDER_CALL = register(new Hammer.Call());
     public static final Ability GODS_MIGHT = register(new Hammer.Might());
+    public static final Ability BIFROST = register(new NorseAbilities.Bifrost());
+    public static final Ability RAINBOW_ROAD = register(new NorseAbilities.RainbowRoad());
+    public static final Ability HORN_CALL = register(new NorseAbilities.HornCall());
+    public static final Ability RAVEN_SCOUT = register(new NorseAbilities.RavenScout());
+    public static final Ability RAVEN_HARRY = register(new NorseAbilities.RavenHarry());
+    public static final Ability NINE_RINGS = register(new NorseAbilities.NineRings());
+    public static final Ability RING_BIND = register(new NorseAbilities.RingBind());
     public static final Ability MECH_SENTRY = register(new MechAbilities.Call("sentry"));
     public static final Ability MECH_CASE = register(new MechAbilities.Call("case"));
     public static final Ability MECH_PARTS = register(new MechAbilities.Call("parts"));

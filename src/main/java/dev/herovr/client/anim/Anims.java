@@ -379,6 +379,13 @@ public final class Anims {
         ALL.put(Abilities.THUNDER_CALL, ALL.get(Abilities.BATTLE_CRY));
         ALL.put(Abilities.HAMMER_TUCK, ALL.get(Abilities.FLAME_AURA));
         ALL.put(Abilities.GODS_MIGHT, ALL.get(Abilities.BATTLE_CRY));
+        ALL.put(Abilities.BIFROST, ALL.get(Abilities.STARFALL));
+        ALL.put(Abilities.RAINBOW_ROAD, ALL.get(Abilities.FROST_PATH));
+        ALL.put(Abilities.HORN_CALL, ALL.get(Abilities.BATTLE_CRY));
+        ALL.put(Abilities.RAVEN_SCOUT, ALL.get(Abilities.DRONE_STRIKE));
+        ALL.put(Abilities.RAVEN_HARRY, ALL.get(Abilities.DRONE_STRIKE));
+        ALL.put(Abilities.NINE_RINGS, ALL.get(Abilities.THROWING_STARS));
+        ALL.put(Abilities.RING_BIND, ALL.get(Abilities.WEB_YANK));
         ALL.put(Abilities.TENDRILS, ALL.get(Abilities.WHIP_GRAB));
         ALL.put(Abilities.DEVOUR, ALL.get(Abilities.WHIP_CRACK));
         ALL.put(Abilities.TITAN_SLAM, ALL.get(Abilities.ORE_SCAN));

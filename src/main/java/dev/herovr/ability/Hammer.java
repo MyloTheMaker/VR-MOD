@@ -260,8 +260,11 @@ public final class Hammer {
         if (l.isOn(Abilities.HAMMER_THROW)) Loadout.set(p, l.withOn(Abilities.HAMMER_THROW, false));
     }
 
-    /** Hand held out, or the key. asked: they pressed a key for it, so tell them why nothing happens. */
-    public static void summon(ServerPlayer p, Side side, boolean asked) {
+    /** Nothing on that wrist, of your own or from a suit? */
+    public static boolean free(Player p, Side side) { return Loadout.of(p).gear(GearSlot.wrist(side)).isEmpty(); }
+
+    /** Hand held out (only to that wrist), or the key (to whichever wrist is free). It never takes the place of something you wear. asked: they pressed a key for it, so tell them why nothing happens. */
+    public static void summon(ServerPlayer p, Side side0, boolean asked) {
         if (!p.isAlive() || p.isSpectator() || !PowerServer.ready(p, HeroVR.id("hammer_call"), 12)) return;
         Loadout l = Loadout.of(p);
         if (side(p) != null) {
@@ -270,6 +273,11 @@ public final class Hammer {
             return;
         }
         if (!worthy(p)) { if (asked) heavy(p); return; }
+        if (!free(p, side0)) { // something's on that wrist, and you're using it
+            if (!asked) return;
+            if (!free(p, side0.opposite())) { p.displayClientMessage(Component.translatable("message.herovr.hammer_no_wrist"), true); return; }
+        }
+        Side side = free(p, side0) ? side0 : side0.opposite();
         PowerServer.setWait(p, HeroVR.id("hammer_call"), 40);
         var inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(ModContent.MJOLNIR.get())) { lift(p, inv.getItem(i), side); return; }

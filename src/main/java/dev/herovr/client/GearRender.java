@@ -61,6 +61,7 @@ public final class GearRender {
         e.register(ARM);
         e.register(CLAW);
         for (var m : TechLooks.MODELS) e.register(m);
+        for (var m : NorseLooks.MODELS) e.register(m);
         for (var m : dev.herovr.client.mech.MechLooks.MODELS) e.register(m);
         e.register(Shows.RUBBER);
         e.register(Shows.RUBBER_FIST);
@@ -78,13 +79,22 @@ public final class GearRender {
     static void drawFlying(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) { draw(stack, dev.herovr.gear.Upgrades.is(stack) ? FLYING2 : FLYING, pose, buffers, light); }
 
     public static void draw(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) {
+        bare(stack, pose, buffers, light);
+        bands(stack, pose, buffers);
+    }
+
+    /** Without what an upgrade puts round your arm: how it looks when it flies or lies somewhere. */
+    static void bare(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) {
         draw(stack, dev.herovr.gear.Upgrades.is(stack) && dev.herovr.gear.Upgrades.can(stack.getItem()) ? mk2(stack.getItem()) : worn(stack.getItem()), pose, buffers, light);
-        int mk = dev.herovr.gear.Upgrades.mk(stack);
-        if (mk > 1 && stack.getItem() instanceof GearItem g && g.type != GearSlot.Type.SUIT) { // bands of light, for those without a model of their own, and for every Mk III
-            if (!dev.herovr.gear.Upgrades.can(g)) draw(stack, MARKS.get("mk2_" + mark(g.type)), pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
-            if (mk > 2) draw(stack, MARKS.get("mk3_" + mark(g.type)), pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
-        }
         if (stack.getItem() instanceof dev.herovr.cosmic.CoreDevice d) cores(stack, d, pose, buffers);
+    }
+
+    /** Bands of light, for a Mk II without a model of its own and for every Mk III. They stay on you when you throw it. */
+    private static void bands(ItemStack stack, PoseStack pose, MultiBufferSource buffers) {
+        int mk = dev.herovr.gear.Upgrades.mk(stack);
+        if (mk < 2 || !(stack.getItem() instanceof GearItem g) || g.type == GearSlot.Type.SUIT) return;
+        if (!dev.herovr.gear.Upgrades.can(g)) draw(stack, MARKS.get("mk2_" + mark(g.type)), pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+        if (mk > 2) draw(stack, MARKS.get("mk3_" + mark(g.type)), pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
     }
 
     static final java.util.Map<dev.herovr.cosmic.Core, ModelResourceLocation> CORE = new java.util.EnumMap<>(dev.herovr.cosmic.Core.class);
@@ -147,9 +157,8 @@ public final class GearRender {
         ItemStack stack = l.gear(GearSlot.wrist(side));
         if (!l.showsGear() || l.builtIn(GearSlot.wrist(side))) return;
         boolean shield = stack.is(ModContent.SHIELD.get());
-        if (stack.is(ModContent.STORM_AXE.get()) && l.isOn(Abilities.AXE_THROW)) return;
-        if (stack.is(ModContent.MJOLNIR.get()) && (l.isOn(Abilities.HAMMER_THROW) || l.isOn(Abilities.HAMMER_TUCK))) return;
-        if (shield && l.isOn(Abilities.SHIELD_THROW)) return; // it's flying around somewhere
+        // flying around somewhere, or put away
+        boolean away = stack.is(ModContent.STORM_AXE.get()) && l.isOn(Abilities.AXE_THROW) || stack.is(ModContent.MJOLNIR.get()) && (l.isOn(Abilities.HAMMER_THROW) || l.isOn(Abilities.HAMMER_TUCK)) || shield && l.isOn(Abilities.SHIELD_THROW);
         if (stack.getItem() instanceof GearItem) {
             pose.pushPose();
             pose.translate((side == Side.RIGHT ? -center : center) / 16f, 7.5f / 16f, 0);
@@ -158,7 +167,7 @@ public final class GearRender {
             if (shield && !onTop) pose.mulPose(Axis.YP.rotationDegrees(side == Side.RIGHT ? -90 : 90));
             // on a flat screen what you hold would lie across the middle of the view: turn it upright, beside it
             if (flat && (stack.is(ModContent.STORM_AXE.get()) || stack.is(ModContent.CORE_STAFF.get()) || stack.is(ModContent.MJOLNIR.get()))) { pose.mulPose(Axis.YP.rotationDegrees(side == Side.RIGHT ? -90 : 90)); pose.scale(0.8f, 0.8f, 0.8f); }
-            draw(stack, pose, buffers, light);
+            if (away) bands(stack, pose, buffers); else draw(stack, pose, buffers, light);
             pose.popPose();
         }
     }

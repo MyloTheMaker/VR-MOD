@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:gjallarhorn"
+    },
+    "title": {
+      "translate": "advancement.herovr.bifrost"
+    },
+    "description": {
+      "translate": "advancement.herovr.bifrost.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:suit_up"
+}

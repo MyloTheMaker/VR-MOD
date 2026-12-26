@@ -143,7 +143,7 @@ final class Gestures {
             Aim h = VRClient.hand(side);
             boolean straight = h != null && dev.herovr.vr.Motion.reaching(head.pos(), head.dir(), h.pos(), h.dir(), side, s);
             if (!straight) { OUT[i] = 0; continue; }
-            boolean could = (worn == null || worn == side && (l.isOn(Abilities.HAMMER_THROW) || l.isOn(Abilities.HAMMER_TUCK))) && p.getItemInHand(VR.handOf(p, side)).isEmpty() && PowerInput.active(side) == null && (worn != null || !Motions.waiting(side));
+            boolean could = (worn == null && dev.herovr.ability.Hammer.free(p, side) || worn == side && (l.isOn(Abilities.HAMMER_THROW) || l.isOn(Abilities.HAMMER_TUCK))) && p.getItemInHand(VR.handOf(p, side)).isEmpty() && PowerInput.active(side) == null && (worn != null || !Motions.waiting(side));
             if (!could) { OUT[i] = 8; continue; } // busy with something else: lower it first
             if (OUT[i] < 8 && VRClient.handVelocity(side).length() >= 0.05 * s) { OUT[i] = 0; continue; }
             OUT[i]++;

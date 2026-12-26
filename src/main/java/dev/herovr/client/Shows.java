@@ -59,6 +59,7 @@ final class Shows {
             case Net.Show.STRETCH -> ALL.add(new Running(s, 9));
             case Net.Show.FIST -> ALL.add(new Running(s, (int) Math.ceil(s.b().length() / HeroAbilities.FIST_SPEED) + 1));
             case Net.Show.WHIP, Net.Show.DRONE, Net.Show.FLIP, Net.Show.DECOY -> TechLooks.receive(s);
+            case Net.Show.BIFROST, Net.Show.RAVEN -> NorseLooks.receive(s);
             case Net.Show.TENDRIL, Net.Show.SPIKE -> dev.herovr.client.mech.SuitShows.receive(s);
             default -> {}
         }
@@ -67,11 +68,12 @@ final class Shows {
     /** size = how wide it gets, b = which way it faces. */
     static void ring(Net.Show s) { ALL.add(new Running(s, 9 + (int) s.size())); }
 
-    static void tick() { ALL.removeIf(r -> ++r.age >= r.life); }
-    static void clear() { ALL.clear(); CLONES.clear(); DOMES.clear(); }
+    static void tick() { NorseLooks.tick(); ALL.removeIf(r -> ++r.age >= r.life); }
+    static void clear() { NorseLooks.clear(); ALL.clear(); CLONES.clear(); DOMES.clear(); }
 
     static void render(PoseStack pose, MultiBufferSource.BufferSource buffers, Camera camera, float partial) {
         Minecraft mc = Minecraft.getInstance();
+        NorseLooks.render(pose, buffers, camera, partial);
         for (Running r : ALL) {
             float t = r.age + partial, k = Math.min(1, t / r.life);
             if (r.s.kind() == Net.Show.RING) ringLook(pose, buffers, camera, r.s.a(), r.s.b(), r.s.color(), r.s.size() * (1 - (1 - k) * (1 - k)), 1 - k);

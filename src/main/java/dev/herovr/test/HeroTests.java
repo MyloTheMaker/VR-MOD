@@ -1496,6 +1496,79 @@ public final class HeroTests {
         });
     }
 
+    /** Whoever is worthy can still use what's on their wrists: the hammer only comes to a free one. */
+    @GameTest(batch = "hammer_wrists", template = "empty", timeoutTicks = 200)
+    public static void hammerNeedsAFreeWrist(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        p.addTag("worthy");
+        dev.herovr.norse.HammerWorld.of(p.server).holder = null;
+        h.onEachTick(() -> { dev.herovr.ability.Hammer.tick(p); PowerServer.tick(p); });
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.WEB_SHOOTER.toStack());
+        StrengthAbilities.gesture(p, 6, Side.RIGHT, p.getEyePosition(), AHEAD, 1);
+        java.util.function.Supplier<Integer> coming = () -> p.level().getEntitiesOfClass(dev.herovr.entity.MjolnirEntity.class, p.getBoundingBox().inflate(90)).size();
+        h.assertTrue(coming.get() == 0, "came to a hand with a web shooter");
+        wear(p, GearSlot.LEFT_WRIST, ModContent.REPULSOR.toStack());
+        h.runAfterDelay(20, () -> { dev.herovr.ability.Hammer.summon(p, Side.RIGHT, true); h.assertTrue(coming.get() == 0, "both are taken"); wear(p, GearSlot.LEFT_WRIST, ItemStack.EMPTY); });
+        h.runAfterDelay(40, () -> dev.herovr.ability.Hammer.summon(p, Side.RIGHT, true));
+        h.runAfterDelay(110, () -> {
+            h.assertTrue(dev.herovr.ability.Hammer.side(p) == Side.LEFT && Loadout.of(p).own(GearSlot.RIGHT_WRIST).is(ModContent.WEB_SHOOTER.get()), "with the key it goes to the free one: " + Loadout.of(p).gear());
+            h.succeed();
+        });
+    }
+
+    @GameTest(batch = "bifrost", template = "empty", timeoutTicks = 200)
+    public static void bifrostTakesYouThere(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.BELT, ModContent.GJALLARHORN.toStack());
+        for (int x = 2; x < 7; x++) for (int z = 9; z < 13; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        Vec3 goal = h.absoluteVec(new Vec3(4.5, 2, 11)), eye = p.getEyePosition(), from = p.position();
+        var wolf = h.spawn(EntityType.WOLF, new BlockPos(5, 2, 2));
+        wolf.setOwnerUUID(p.getUUID());
+        wolf.setTame(true, false);
+        wolf.setNoAi(true);
+        PowerServer.use(p, Abilities.BIFROST.id, Side.RIGHT, true, eye, goal.subtract(eye).normalize());
+        h.runAfterDelay(8, () -> h.assertTrue(p.position().distanceTo(from) < 1, "it takes a moment"));
+        h.runAfterDelay(25, () -> {
+            h.assertTrue(p.position().distanceTo(goal) < 1.6, "should be there, is " + p.position().subtract(goal));
+            h.assertTrue(wolf.distanceTo(p) < 2, "and the dog");
+            wolf.discard();
+            h.assertTrue(p.getData(ModContent.BIFROST_FROM).isEmpty(), "only for going home");
+            h.succeed();
+        });
+    }
+
+    @GameTest(batch = "norse", template = "empty", timeoutTicks = 200)
+    public static void ravensRingsAndRoad(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.BACK, ModContent.RAVEN_MANTLE.toStack());
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.DRAUPNIR.toStack());
+        wear(p, GearSlot.BELT, ModContent.GJALLARHORN.toStack());
+        h.onEachTick(() -> PowerServer.tick(p));
+        LivingEntity z = target(h, p, 4);
+        z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+        z.setHealth(100);
+        press(p, Side.LEFT, Abilities.RAVEN_HARRY, true);
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(lost(z) >= 8 && z.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS), "pecked: " + lost(z));
+            z.setHealth(100);
+            press(p, Side.RIGHT, Abilities.NINE_RINGS, true);
+        });
+        h.runAfterDelay(75, () -> {
+            h.assertTrue(lost(z) >= 8, "rings: " + lost(z));
+            press(p, Side.RIGHT, Abilities.HORN_CALL, true);
+            h.assertTrue(z.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING) && p.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST), "the horn");
+            p.moveTo(p.getX(), p.getY() + 3, p.getZ());
+            PowerServer.toggle(p, Abilities.RAINBOW_ROAD);
+        });
+        h.runAfterDelay(80, () -> {
+            h.assertTrue(p.level().getBlockState(BlockPos.containing(p.getX(), p.getY() - 0.4, p.getZ())).is(ModContent.RAINBOW.get()), "a road");
+            PowerServer.toggle(p, Abilities.RAINBOW_ROAD);
+            dev.herovr.ability.NorseAbilities.drip(p);
+            h.assertTrue(p.getInventory().countItem(net.minecraft.world.item.Items.GOLD_INGOT) == 8, "eight");
+        });
+        h.runAfterDelay(196, () -> { h.assertFalse(p.level().getBlockState(BlockPos.containing(p.getX(), p.getY() - 0.4, p.getZ())).is(ModContent.RAINBOW.get()), "and gone again"); h.succeed(); });
+    }
+
     @GameTest(batch = "hallow", template = "empty", timeoutTicks = 100)
     public static void bonesBecomeGoats(GameTestHelper h) {
         ServerPlayer p = player(h);
@@ -1519,6 +1592,7 @@ public final class HeroTests {
         h.assertTrue(dev.herovr.vr.Motion.reaching(head, look, new Vec3(-0.2, 1.4, 0.55), AHEAD, Side.RIGHT, 1), "out in front");
         h.assertTrue(dev.herovr.vr.Motion.reaching(head, look, new Vec3(-0.72, 1.4, 0.05), new Vec3(-1, 0, 0), Side.RIGHT, 1), "out to the side");
         h.assertTrue(dev.herovr.vr.Motion.reaching(head, look, new Vec3(0.2, 1.3, 0.55), AHEAD, Side.LEFT, 1), "the left one");
+        h.assertTrue(dev.herovr.vr.Motion.atMouth(head, look, new Vec3(-0.05, 1.45, 0.16), 1) && !dev.herovr.vr.Motion.atMouth(head, look, new Vec3(-0.2, 1.3, 0.35), 1), "hand at the mouth");
         h.assertFalse(dev.herovr.vr.Motion.reaching(head, look, new Vec3(-0.2, 1.2, 0.3), AHEAD, Side.RIGHT, 1), "bent, like holding a sword");
         h.assertFalse(dev.herovr.vr.Motion.reaching(head, look, new Vec3(-0.2, 0.8, 0.1), new Vec3(0, -1, 0), Side.RIGHT, 1), "hanging down");
         h.assertFalse(dev.herovr.vr.Motion.reaching(head, look, new Vec3(-0.2, 1.4, 0.55), new Vec3(0, 1, 0), Side.RIGHT, 1), "pointing elsewhere");

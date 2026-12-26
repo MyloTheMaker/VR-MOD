@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "along_x=false,part=0": {
+      "model": "herovr:block/rainbow_0"
+    },
+    "along_x=false,part=1": {
+      "model": "herovr:block/rainbow_1"
+    },
+    "along_x=false,part=2": {
+      "model": "herovr:block/rainbow_2"
+    },
+    "along_x=true,part=0": {
+      "model": "herovr:block/rainbow_0",
+      "y": 90
+    },
+    "along_x=true,part=1": {
+      "model": "herovr:block/rainbow_1",
+      "y": 90
+    },
+    "along_x=true,part=2": {
+      "model": "herovr:block/rainbow_2",
+      "y": 90
+    }
+  }
+}

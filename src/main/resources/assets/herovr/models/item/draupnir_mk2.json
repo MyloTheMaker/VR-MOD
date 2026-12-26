@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/draupnir",
+    "layer1": "herovr:item/draupnir_1",
+    "layer2": "herovr:item/draupnir_2",
+    "layer3": "herovr:item/draupnir_3",
+    "layer4": "herovr:item/mk2"
+  }
+}

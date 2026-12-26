@@ -31,7 +31,7 @@ public class MjolnirRenderer extends EntityRenderer<MjolnirEntity> {
             pose.mulPose(Axis.XP.rotationDegrees(-(e.tickCount + partial) * 48));
         }
         pose.translate(0, 5.4 / 16f, 7 / 16f); // round the middle of its head, see models/worn/mjolnir.json
-        GearRender.draw(e.getItem(), pose, buffers, light);
+        GearRender.bare(e.getItem(), pose, buffers, light);
         pose.popPose();
         super.render(e, yaw, partial, pose, buffers, light);
     }
