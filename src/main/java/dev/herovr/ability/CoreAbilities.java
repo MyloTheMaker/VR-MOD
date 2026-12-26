@@ -622,9 +622,11 @@ public final class CoreAbilities {
         for (int tries = 0; tries < 24; tries++) {
             double a = tries == 0 ? Math.toRadians(p.getYRot() + 90) : p.getRandom().nextDouble() * Math.PI * 2; // in front of you, so you see it
             int x = (int) Math.floor(p.getX() + Math.cos(a) * far), z = (int) Math.floor(p.getZ() + Math.sin(a) * far);
-            if (!l.isPositionEntityTicking(new BlockPos(x, p.getBlockY(), z)) || !l.isPositionEntityTicking(BlockPos.containing(x + Math.cos(a) * 14, p.getBlockY(), z + Math.sin(a) * 14))) continue; // where it ends and where it starts
+            if (!l.isPositionEntityTicking(new BlockPos(x, p.getBlockY(), z))) continue;
+            double off = 14; // steeper where it would start in a part of the world that's standing still
+            while (off > 0 && !l.isPositionEntityTicking(BlockPos.containing(x + Math.cos(a) * off, p.getBlockY(), z + Math.sin(a) * off))) off -= 3.5;
             Vec3 ground = new Vec3(x + 0.5, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5);
-            Vec3 from = ground.add(Math.cos(a) * 14, 50, Math.sin(a) * 14), dir = ground.subtract(from).normalize();
+            Vec3 from = ground.add(Math.cos(a) * off, 50, Math.sin(a) * off), dir = ground.subtract(from).normalize();
             PowerShot rock = PowerShot.spell(p, core.item(), from, dir, 1.7f, at -> landed(p, l, at, core));
             Fx.sound(p, from, SoundEvents.TRIDENT_RIPTIDE_3.value(), 4f, 0.6f);
             Later.repeat(p, 1, n -> {

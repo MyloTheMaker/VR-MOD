@@ -153,8 +153,10 @@ public final class Symbiotes {
         int x = (int) Math.floor(p.getX() + Math.cos(a) * far), z = (int) Math.floor(p.getZ() + Math.sin(a) * far);
         if (!l.isPositionEntityTicking(new BlockPos(x, p.getBlockY(), z))) return false;
         Vec3 ground = new Vec3(x + 0.5, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5);
-        Vec3 from = ground.add(-Math.cos(a + 1) * 22, 46, -Math.sin(a + 1) * 22), dir = ground.subtract(from).normalize();
-        if (!l.isPositionEntityTicking(BlockPos.containing(from.x, p.getBlockY(), from.z))) return false; // it would hang in the air there
+        // slanting in, but steeper where it would start in a part of the world that's standing still
+        double off = 22;
+        while (off > 0 && !l.isPositionEntityTicking(BlockPos.containing(ground.x - Math.cos(a + 1) * off, p.getBlockY(), ground.z - Math.sin(a + 1) * off))) off -= 5.5;
+        Vec3 from = ground.add(-Math.cos(a + 1) * off, 46, -Math.sin(a + 1) * off), dir = ground.subtract(from).normalize();
         PowerShot rock = PowerShot.spell(p, new ItemStack(Items.MAGMA_BLOCK), from, dir, 1.5f, at -> crash(p, l, at));
         p.displayClientMessage(Component.translatable("message.herovr.meteor").withStyle(ChatFormatting.GOLD), true);
         Fx.sound(p, from, SoundEvents.TRIDENT_RIPTIDE_3.value(), 4f, 0.4f);
