@@ -1,0 +1,412 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Fabric Loom: 1.13.6
+
+> Task :sharedMain
+> Task :compileJava FROM-CACHE
+> Task :processResources
+> Task :classes
+> Task :sharedLegacy
+> Task :compileLegacyJava FROM-CACHE
+> Task :processLegacyResources NO-SOURCE
+> Task :legacyClasses UP-TO-DATE
+> Task :jar
+> Task :processIncludeJars
+> Task :remapJar
+
+> Task :packedServer
+Downloading Minecraft server
+Installing Fabric Loader 0.16.14(1.21.1) on the server
+Downloading required files
+Downloading library org.ow2.asm:asm:9.8
+Downloading library org.ow2.asm:asm-analysis:9.8
+Downloading library org.ow2.asm:asm-commons:9.8
+Downloading library org.ow2.asm:asm-tree:9.8
+Downloading library org.ow2.asm:asm-util:9.8
+Downloading library net.fabricmc:sponge-mixin:0.15.5+mixin.0.8.7
+Downloading library net.fabricmc:intermediary:1.21.1
+Downloading library net.fabricmc:fabric-loader:0.16.14
+Generating server launch JAR
+Unpacking 1.21.1/server-1.21.1.jar (versions:1.21.1) to versions/1.21.1/server-1.21.1.jar
+Unpacking com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar (libraries:com.github.oshi:oshi-core:6.4.10) to libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar
+Unpacking com/google/code/gson/gson/2.10.1/gson-2.10.1.jar (libraries:com.google.code.gson:gson:2.10.1) to libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar
+Unpacking com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar (libraries:com.google.guava:failureaccess:1.0.1) to libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar
+Unpacking com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar (libraries:com.google.guava:guava:32.1.2-jre) to libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar
+Unpacking com/mojang/authlib/6.0.54/authlib-6.0.54.jar (libraries:com.mojang:authlib:6.0.54) to libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar
+Unpacking com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar (libraries:com.mojang:brigadier:1.3.10) to libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar
+Unpacking com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar (libraries:com.mojang:datafixerupper:8.0.16) to libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar
+Unpacking com/mojang/logging/1.2.7/logging-1.2.7.jar (libraries:com.mojang:logging:1.2.7) to libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar
+Unpacking commons-io/commons-io/2.15.1/commons-io-2.15.1.jar (libraries:commons-io:commons-io:2.15.1) to libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar
+Unpacking io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar (libraries:io.netty:netty-buffer:4.1.97.Final) to libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar
+Unpacking io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar (libraries:io.netty:netty-codec:4.1.97.Final) to libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar
+Unpacking io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar (libraries:io.netty:netty-common:4.1.97.Final) to libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar
+Unpacking io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar (libraries:io.netty:netty-handler:4.1.97.Final) to libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar
+Unpacking io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar (libraries:io.netty:netty-resolver:4.1.97.Final) to libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar
+Unpacking io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar (libraries:io.netty:netty-transport:4.1.97.Final) to libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar
+Unpacking io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar (libraries:io.netty:netty-transport-classes-epoll:4.1.97.Final) to libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar
+Unpacking io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar (libraries:io.netty:netty-transport-native-epoll:4.1.97.Final:linux-x86_64) to libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar
+Unpacking io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar (libraries:io.netty:netty-transport-native-epoll:4.1.97.Final:linux-aarch_64) to libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar
+Unpacking io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar (libraries:io.netty:netty-transport-native-unix-common:4.1.97.Final) to libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar
+Unpacking it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar (libraries:it.unimi.dsi:fastutil:8.5.12) to libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar
+Unpacking net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar (libraries:net.java.dev.jna:jna:5.14.0) to libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar
+Unpacking net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar (libraries:net.java.dev.jna:jna-platform:5.14.0) to libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar
+Unpacking net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar (libraries:net.sf.jopt-simple:jopt-simple:5.0.4) to libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar
+Unpacking org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar (libraries:org.apache.commons:commons-lang3:3.14.0) to libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar
+Unpacking org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar (libraries:org.apache.logging.log4j:log4j-api:2.22.1) to libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar
+Unpacking org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar (libraries:org.apache.logging.log4j:log4j-core:2.22.1) to libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar
+Unpacking org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar (libraries:org.apache.logging.log4j:log4j-slf4j2-impl:2.22.1) to libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar
+Unpacking org/joml/joml/1.10.5/joml-1.10.5.jar (libraries:org.joml:joml:1.10.5) to libraries/org/joml/joml/1.10.5/joml-1.10.5.jar
+Unpacking org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar (libraries:org.lz4:lz4-java:1.8.0) to libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar
+Unpacking org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar (libraries:org.slf4j:slf4j-api:2.0.9) to libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar
+Starting net.fabricmc.loader.impl.game.minecraft.BundlerClassPathCapture
+[03:59:05] [main/INFO]: Loading Minecraft 1.21.1 with Fabric Loader 0.16.14
+[03:59:05] [main/INFO]: Fabric is preparing JARs on first launch, this may take a few seconds...
+[03:59:05] [main/INFO]: Loading 49 mods:
+	- chaossuper 1.9.197
+	   |-- cloth-config 15.0.140
+	   |    \-- cloth-basic-math 0.6.1
+	   |-- fantasy 0.6.4+1.21
+	   |-- gravityengine 0.1.0+fabric
+	   \-- timecontrol 1.1.0+1.21
+	- fabric-api 0.116.4+1.21.1
+	   |-- fabric-blockrenderlayer-v1 1.1.52+0af3f5a719
+	   |-- fabric-client-tags-api-v1 1.1.15+6573ed8c19
+	   |-- fabric-key-binding-api-v1 1.0.47+0af3f5a719
+	   |-- fabric-keybindings-v0 0.2.45+df3654b319
+	   |-- fabric-model-loading-api-v1 2.0.0+fe474d6b19
+	   |-- fabric-renderer-api-v1 3.4.0+c705a49c19
+	   |-- fabric-renderer-indigo 1.7.0+c705a49c19
+	   |-- fabric-renderer-registries-v1 3.2.69+df3654b319
+	   |-- fabric-rendering-v0 1.1.72+df3654b319
+	   |-- fabric-rendering-v1 5.1.0+ab4c25a019
+	   |-- fabric-screen-api-v1 2.0.25+8b68f1c719
+	   \-- fabric-sound-api-v1 1.0.23+6573ed8c19
+	- fabric-api-base 0.4.42+6573ed8c19
+	- fabric-api-lookup-api-v1 1.6.71+b559734419
+	- fabric-biome-api-v1 13.0.31+d527f9fd19
+	- fabric-block-api-v1 1.1.0+0bc3503219
+	- fabric-block-view-api-v2 1.0.11+ebb2264e19
+	- fabric-command-api-v1 1.2.49+f71b366f19
+	- fabric-command-api-v2 2.2.28+6ced4dd919
+	- fabric-commands-v0 0.2.66+df3654b319
+	- fabric-content-registries-v0 8.0.19+b559734419
+	- fabric-convention-tags-v1 2.1.5+7f945d5b19
+	- fabric-convention-tags-v2 2.11.1+a406e79519
+	- fabric-crash-report-info-v1 0.2.29+0af3f5a719
+	- fabric-data-attachment-api-v1 1.4.5+6116a37819
+	- fabric-data-generation-api-v1 20.2.32+5b9dea2e19
+	- fabric-dimensions-v1 4.0.0+6fc22b9919
+	- fabric-entity-events-v1 1.8.0+2b27e0a419
+	- fabric-events-interaction-v0 0.7.13+ba9dae0619
+	- fabric-game-rule-api-v1 1.0.53+6ced4dd919
+	- fabric-gametest-api-v1 2.0.5+6fc22b9919
+	- fabric-item-api-v1 11.1.1+d5debaed19
+	- fabric-item-group-api-v1 4.1.7+def88e3a19
+	- fabric-lifecycle-events-v1 2.6.0+0865547519
+	- fabric-loot-api-v2 3.0.15+3f89f5a519
+	- fabric-loot-api-v3 1.0.3+3f89f5a519
+	- fabric-message-api-v1 6.0.14+8aaf3aca19
+	- fabric-networking-api-v1 4.3.0+c7469b2119
+	- fabric-object-builder-api-v1 15.2.1+40875a9319
+	- fabric-particles-v1 4.0.2+6573ed8c19
+	- fabric-recipe-api-v1 5.0.14+248df81c19
+	- fabric-registry-sync-v0 5.3.1+e3eddc2119
+	- fabric-rendering-data-attachment-v1 0.3.49+73761d2e19
+	- fabric-rendering-fluids-v1 3.1.6+1daea21519
+	- fabric-resource-conditions-api-v1 4.3.0+8dc279b119
+	- fabric-resource-loader-v0 1.3.1+5b5275af19
+	- fabric-screen-handler-api-v1 1.3.90+b559734419
+	- fabric-transfer-api-v1 5.4.3+c24bd99419
+	- fabric-transitive-access-wideners-v1 6.2.0+45b9699719
+	- fabricloader 0.16.14
+	   \-- mixinextras 0.4.1
+	- herovr 0.13.1
+	- java 21
+	- minecraft 1.21.1
+[03:59:05] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/tmp/srv/fabric/run/libraries/net/fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/sponge-mixin-0.15.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[03:59:05] [main/INFO]: Compatibility level set to JAVA_21
+[03:59:05] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+[03:59:12] [main/ERROR]: No data fixer registered for snowboard
+[03:59:12] [main/ERROR]: No data fixer registered for motobug
+[03:59:12] [main/ERROR]: No data fixer registered for portal_ring
+[03:59:12] [main/ERROR]: No data fixer registered for eggman_drone
+[03:59:12] [main/ERROR]: No data fixer registered for chrome_comet
+[03:59:12] [main/ERROR]: No data fixer registered for comet_bot
+[03:59:12] [main/ERROR]: No data fixer registered for emp_grenade
+[03:59:12] [main/ERROR]: No data fixer registered for mirror_double
+[03:59:12] [main/ERROR]: No data fixer registered for shard_echo
+[03:59:12] [main/ERROR]: No data fixer registered for time_warden
+[03:59:12] [main/ERROR]: No data fixer registered for dummy_ring_bomb
+[03:59:12] [main/INFO]: [ChaosSuper] The servers are the seven Chaos. Ready.
+[03:59:12] [main/INFO]: Registered gravity and body-attitude state payloads
+[03:59:12] [main/ERROR]: No data fixer registered for web_shot
+[03:59:12] [main/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[03:59:13] [main/INFO]: No existing world data, creating new world
+[03:59:13] [main/ERROR]: No key layers in MapLike[{}]
+[03:59:14] [main/INFO]: Loaded 1622 recipes
+[03:59:14] [main/INFO]: Loaded 1471 advancements
+[03:59:14] [main/INFO]: Applied 16 biome modifications to 11 of 64 new biomes in 5.857 ms
+[03:59:14] [Server thread/INFO]: Starting minecraft server version 1.21.1
+[03:59:14] [Server thread/INFO]: Loading properties
+[03:59:14] [Server thread/INFO]: Default game type: SURVIVAL
+[03:59:14] [Server thread/INFO]: Generating keypair
+[03:59:14] [Server thread/INFO]: Starting Minecraft server on *:25565
+[03:59:14] [Server thread/INFO]: Using epoll channel type
+[03:59:15] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[03:59:15] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[03:59:15] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[03:59:15] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[03:59:15] [Server thread/INFO]: Preparing level "world"
+[03:59:34] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[03:59:34] [Worker-Main-3/INFO]: Preparing spawn area: 2%
+[03:59:34] [Server thread/INFO]: Time elapsed: 225 ms
+[03:59:34] [Server thread/INFO]: Done (19.234s)! For help, type "help"
+[03:59:34] [Server thread/INFO]: Starting remote control listener
+[03:59:34] [Server thread/INFO]: Thread RCON Listener started
+[03:59:34] [Server thread/INFO]: RCON running on 0.0.0.0:25575
+[03:59:34] [Server thread/INFO]: [ChaosSuper] 9 custom robot part(s) loaded
+[03:59:35] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[03:59:35] [Server thread/INFO]: [Rcon: Marked 24 chunks in minecraft:overworld from [-1, 0] to [1, 7] to be force loaded]
+[03:59:35] [RCON Client /127.0.0.1 #2/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[03:59:40] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[03:59:40] [Server thread/INFO]: [Rcon: Gamerule doDaylightCycle is now set to: false]
+[03:59:40] [Server thread/INFO]: [Rcon: Gamerule doMobSpawning is now set to: false]
+[03:59:40] [Server thread/INFO]: [Rcon: Gamerule doWeatherCycle is now set to: false]
+[03:59:40] [Server thread/INFO]: [Rcon: Set the time to 2000]
+[03:59:40] [Server thread/INFO]: [Rcon: Set the world spawn point to 0, -60, 0 [0.0]]
+[03:59:40] [Server thread/INFO]: [Rcon: Gamerule spawnRadius is now set to: 0]
+[03:59:40] [Server thread/INFO]: [Rcon: Successfully filled 7347 block(s)]
+[03:59:40] [Server thread/INFO]: [Rcon: Successfully filled 7347 block(s)]
+[03:59:40] [Server thread/INFO]: [Rcon: Successfully filled 57 block(s)]
+[03:59:40] [Server thread/INFO]: [Rcon: Successfully filled 57 block(s)]
+[03:59:40] [Server thread/INFO]: [Rcon: Successfully filled 57 block(s)]
+[03:59:40] [RCON Client /127.0.0.1 #3/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:26] [Server thread/INFO]: Tester[/127.0.0.1:42018] logged in with entity id 1 at (0.5, -60.0, 0.5)
+[04:00:26] [Server thread/INFO]: Tester joined the game
+[04:00:53] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:53] [Server thread/INFO]: [Rcon: Teleported Tester to 0.500000, -60.000000, 0.500000]
+[04:00:53] [RCON Client /127.0.0.1 #4/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:53] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:54] [Server thread/INFO]: [Rcon: Removed 2 item(s) from player Tester]
+[04:00:54] [RCON Client /127.0.0.1 #5/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:54] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:54] [Server thread/INFO]: [Rcon: Applied effect Resistance to Tester]
+[04:00:54] [RCON Client /127.0.0.1 #6/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:54] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:54] [RCON Client /127.0.0.1 #7/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:54] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:54] [RCON Client /127.0.0.1 #8/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:54] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:54] [RCON Client /127.0.0.1 #9/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:54] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:54] [RCON Client /127.0.0.1 #10/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:54] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:54] [RCON Client /127.0.0.1 #11/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:54] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:54] [RCON Client /127.0.0.1 #12/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:54] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:54] [RCON Client /127.0.0.1 #13/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:55] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:55] [RCON Client /127.0.0.1 #14/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:55] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:55] [RCON Client /127.0.0.1 #15/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:55] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:55] [RCON Client /127.0.0.1 #16/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:55] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:55] [RCON Client /127.0.0.1 #17/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:56] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:56] [RCON Client /127.0.0.1 #18/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:58] [Server thread/INFO]: Tester has made the advancement [Suit Up]
+[04:00:59] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:59] [RCON Client /127.0.0.1 #19/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:00:59] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:00:59] [RCON Client /127.0.0.1 #20/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:00] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:00] [Server thread/INFO]: [Not Secure] [Rcon] MARK normal-web1
+[04:01:00] [RCON Client /127.0.0.1 #21/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:00] [Server thread/INFO]: Tester has made the advancement [Hang Time]
+[04:01:01] [Server thread/INFO]: Tester has reached the goal [Hero Landing]
+[04:01:06] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:06] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:01:06] [RCON Client /127.0.0.1 #22/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:06] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:06] [RCON Client /127.0.0.1 #23/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:07] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:07] [Server thread/INFO]: [Not Secure] [Rcon] MARK normal-web2
+[04:01:07] [RCON Client /127.0.0.1 #24/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:13] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:13] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:01:13] [RCON Client /127.0.0.1 #25/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:14] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:14] [RCON Client /127.0.0.1 #26/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:14] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:14] [Server thread/INFO]: [Not Secure] [Rcon] MARK normal-web3
+[04:01:14] [RCON Client /127.0.0.1 #27/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:21] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:21] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:01:21] [RCON Client /127.0.0.1 #28/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:21] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:21] [RCON Client /127.0.0.1 #29/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:21] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:21] [RCON Client /127.0.0.1 #30/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:21] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:21] [RCON Client /127.0.0.1 #31/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:25] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:25] [RCON Client /127.0.0.1 #32/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:27] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:27] [RCON Client /127.0.0.1 #33/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:27] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:27] [Server thread/INFO]: [Not Secure] [Rcon] MARK normal-jet
+[04:01:27] [RCON Client /127.0.0.1 #34/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:33] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:33] [Server thread/INFO]: [Not Secure] [Rcon] MARK normal-jet-released
+[04:01:33] [RCON Client /127.0.0.1 #35/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:35] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:35] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:01:35] [RCON Client /127.0.0.1 #36/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:35] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:35] [RCON Client /127.0.0.1 #37/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:36] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:36] [RCON Client /127.0.0.1 #38/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:39] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:39] [RCON Client /127.0.0.1 #39/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:39] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:39] [Server thread/INFO]: [Not Secure] [Rcon] MARK normal-thrust
+[04:01:39] [RCON Client /127.0.0.1 #40/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:46] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:46] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:01:46] [RCON Client /127.0.0.1 #41/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:47] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:47] [RCON Client /127.0.0.1 #42/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:48] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:48] [RCON Client /127.0.0.1 #43/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:49] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:49] [RCON Client /127.0.0.1 #44/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:52] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:52] [RCON Client /127.0.0.1 #45/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:52] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:52] [RCON Client /127.0.0.1 #46/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:52] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:52] [Server thread/INFO]: [Not Secure] [Rcon] MARK speedy-web1
+[04:01:52] [RCON Client /127.0.0.1 #47/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:59] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:59] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:01:59] [RCON Client /127.0.0.1 #48/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:59] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:59] [RCON Client /127.0.0.1 #49/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:01:59] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:01:59] [Server thread/INFO]: [Not Secure] [Rcon] MARK speedy-web2
+[04:01:59] [RCON Client /127.0.0.1 #50/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:06] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:06] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:02:06] [RCON Client /127.0.0.1 #51/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:06] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:06] [RCON Client /127.0.0.1 #52/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:07] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:07] [Server thread/INFO]: [Not Secure] [Rcon] MARK speedy-web3
+[04:02:07] [RCON Client /127.0.0.1 #53/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:13] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:13] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:02:13] [RCON Client /127.0.0.1 #54/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:13] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:13] [RCON Client /127.0.0.1 #55/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:14] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:14] [RCON Client /127.0.0.1 #56/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:14] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:14] [RCON Client /127.0.0.1 #57/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:17] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:17] [RCON Client /127.0.0.1 #58/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:20] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:20] [RCON Client /127.0.0.1 #59/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:20] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:20] [Server thread/INFO]: [Not Secure] [Rcon] MARK speedy-jet
+[04:02:20] [RCON Client /127.0.0.1 #60/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:25] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:25] [Server thread/INFO]: [Not Secure] [Rcon] MARK speedy-jet-released
+[04:02:25] [RCON Client /127.0.0.1 #61/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:28] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:28] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:02:28] [RCON Client /127.0.0.1 #62/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:28] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:28] [RCON Client /127.0.0.1 #63/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:28] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:28] [RCON Client /127.0.0.1 #64/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:32] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:32] [RCON Client /127.0.0.1 #65/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:32] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:32] [Server thread/INFO]: [Not Secure] [Rcon] MARK speedy-thrust
+[04:02:32] [RCON Client /127.0.0.1 #66/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:39] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:39] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:02:39] [RCON Client /127.0.0.1 #67/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:39] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:39] [Server thread/INFO]: Tester has completed the challenge [The Seven Chaos]
+[04:02:39] [Server thread/INFO]: Tester has made the advancement [Chaos is Power]
+[04:02:39] [Server thread/INFO]: Tester has made the advancement [ChaosSuper]
+[04:02:39] [RCON Client /127.0.0.1 #68/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:41] [Server thread/INFO]: Tester has completed the challenge [Super!]
+[04:02:45] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:45] [RCON Client /127.0.0.1 #69/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:46] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:46] [RCON Client /127.0.0.1 #70/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:50] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:50] [RCON Client /127.0.0.1 #71/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:50] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:50] [RCON Client /127.0.0.1 #72/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:50] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:50] [Server thread/INFO]: [Not Secure] [Rcon] MARK super-web1
+[04:02:50] [RCON Client /127.0.0.1 #73/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:56] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:56] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:02:56] [RCON Client /127.0.0.1 #74/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:57] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:57] [RCON Client /127.0.0.1 #75/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:02:57] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:02:57] [Server thread/INFO]: [Not Secure] [Rcon] MARK super-web2
+[04:02:57] [RCON Client /127.0.0.1 #76/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:04] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:04] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:03:04] [RCON Client /127.0.0.1 #77/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:04] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:04] [RCON Client /127.0.0.1 #78/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:04] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:04] [Server thread/INFO]: [Not Secure] [Rcon] MARK super-web3
+[04:03:04] [RCON Client /127.0.0.1 #79/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:11] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:11] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:03:11] [RCON Client /127.0.0.1 #80/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:11] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:11] [RCON Client /127.0.0.1 #81/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:11] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:11] [RCON Client /127.0.0.1 #82/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:12] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:12] [RCON Client /127.0.0.1 #83/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:15] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:15] [RCON Client /127.0.0.1 #84/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:18] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:18] [RCON Client /127.0.0.1 #85/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:18] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:18] [Server thread/INFO]: [Not Secure] [Rcon] MARK super-jet
+[04:03:18] [RCON Client /127.0.0.1 #86/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:23] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:23] [Server thread/INFO]: [Not Secure] [Rcon] MARK super-jet-released
+[04:03:23] [RCON Client /127.0.0.1 #87/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:25] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:25] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:03:25] [RCON Client /127.0.0.1 #88/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:26] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:26] [RCON Client /127.0.0.1 #89/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:26] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:26] [RCON Client /127.0.0.1 #90/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:29] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:29] [RCON Client /127.0.0.1 #91/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:29] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:29] [Server thread/INFO]: [Not Secure] [Rcon] MARK super-thrust
+[04:03:29] [RCON Client /127.0.0.1 #92/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:37] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:37] [Server thread/INFO]: [Not Secure] [Rcon] MARK end
+[04:03:37] [RCON Client /127.0.0.1 #93/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[04:03:37] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[04:03:37] [RCON Client /127.0.0.1 #94/INFO]: Thread RCON Client /127.0.0.1 shutting down
