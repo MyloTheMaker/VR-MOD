@@ -1,0 +1,79 @@
+> forceload add -16 0 16 112 => Marked 24 chunks in minecraft:overworld from [-1, 0] to [1, 7] to be force loaded
+> gamerule doDaylightCycle false => Gamerule doDaylightCycle is now set to: false
+> gamerule doMobSpawning false => Gamerule doMobSpawning is now set to: false
+> gamerule doWeatherCycle false => Gamerule doWeatherCycle is now set to: false
+> time set 2000 => Set the time to 2000
+> setworldspawn 0 -60 0 => Set the world spawn point to 0, -60, 0 [0.0]
+> gamerule spawnRadius 0 => Gamerule spawnRadius is now set to: 0
+> fill -9 -60 12 -7 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill 7 -60 12 9 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill -9 -30 12 9 -30 14 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 40 9 -30 42 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 70 9 -30 72 smooth_stone => Successfully filled 57 block(s)
+shot 00-joined
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:web_shooter => Replaced a slot on Tester with [Web Shooter]
+> item replace entity Tester weapon.mainhand with herovr:web_shooter => Replaced a slot on Tester with [Web Shooter]
+> item replace entity Tester weapon.mainhand with herovr:ricochet_shield => Replaced a slot on Tester with [Ricochet Shield]
+> item replace entity Tester weapon.mainhand with herovr:sense_mask => Replaced a slot on Tester with [Danger Sense Mask]
+> data get entity Tester fabric:attachments => Tester has the following entity data: {"herovr:loadout": {left: "herovr:web_swing", right2: "herovr:shield_charge", left2: "herovr:web_zip", right: "herovr:shield_throw", gear: [{count: 1, id: "herovr:sense_mask"}, {}, {}, {count: 1, id: "herovr:web_shooter"}, {count: 1, id: "herovr:ricochet_shield"}, {}, {}]}}
+> item replace entity Tester weapon.mainhand with air => Replaced a slot on Tester with [Air]
+shot 01-hands
+> tp Tester 0 -44 14 0 0 => Teleported Tester to 0.500000, -44.000000, 14.500000
+shot 03-swing-1
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -52.584354139212536d, 14.5d]
+> data get entity Tester Rotation => Tester has the following entity data: [-176.63354f, -39.04735f]
+shot 03-swing-2
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 14.5d]
+> data get entity Tester Rotation => Tester has the following entity data: [-176.63354f, 4.437429f]
+shot 03-swing-3
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 14.5d]
+> data get entity Tester Rotation => Tester has the following entity data: [-176.63354f, 4.6997643f]
+shot 03-swing-4
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 14.5d]
+> data get entity Tester Rotation => Tester has the following entity data: [-176.63354f, 4.6997643f]
+shot 04-fling
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 14.5d]
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 14.5d]
+> data get entity Tester Health => Tester has the following entity data: 10.500001f
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 05-wheel
+shot 06-wheel-hover
+> data get entity Tester fabric:attachments => Tester has the following entity data: {"herovr:loadout": {left: "herovr:web_swing", right2: "herovr:shield_charge", left2: "herovr:web_zip", right: "herovr:shield_throw", powers: 0b, gear: [{count: 1, id: "herovr:sense_mask"}, {}, {}, {count: 1, id: "herovr:web_shooter"}, {count: 1, id: "herovr:ricochet_shield"}, {}, {}]}}
+shot 07-after
+> item replace entity Tester weapon.mainhand with herovr:core_staff[herovr:cores=["forge"]] => Replaced a slot on Tester with [Astral Staff]
+> item replace entity Tester weapon.mainhand with herovr:core_staff[herovr:cores=["tether"]] => Replaced a slot on Tester with [Astral Staff]
+> item replace entity Tester weapon.mainhand with air => Replaced a slot on Tester with [Air]
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> summon husk 0 -60 2 {NoAI:1b} => Summoned new Husk
+shot 08-armed
+MOVES armed
+> data get entity @e[type=husk,limit=1] Health => Husk has the following entity data: 20.0f
+shot 08-slam
+MOVES slammed
+> data get entity @e[type=husk,limit=1] Health => Husk has the following entity data: 20.0f
+> item replace entity Tester weapon.mainhand with herovr:storm_axe[herovr:cores=["nova"]] => Replaced a slot on Tester with [Skysplitter]
+> item replace entity Tester weapon.mainhand with air => Replaced a slot on Tester with [Air]
+> kill @e[type=!player] => Killed Husk
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> summon husk 0 -60 2 {NoAI:1b} => Summoned new Husk
+shot 09-axe
+MOVES axe
+> data get entity @e[type=husk,limit=1] Health => Husk has the following entity data: 20.0f
+shot 09-swing
+MOVES swung
+> data get entity @e[type=husk,limit=1] Health => Husk has the following entity data: 20.0f
+> list => There are 1 of a max of 20 players online: Tester
+---- problems in the client log
+75:	   \-- mixinextras 0.4.1
+76:	- herovr 0.15.0
+86:[06:44:14] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service
+93:[06:44:15] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+97:[06:44:21] [Render thread/ERROR]: No data fixer registered for web_shot
+163:[06:44:33] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, f
+186:[06:44:35] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+304:[06:44:36] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+---- problems in the server log
+72:[06:43:35] [main/ERROR] (Minecraft) No data fixer registered for web_shot
+75:[06:43:36] [main/ERROR] (Minecraft) No key layers in MapLike[{}]
