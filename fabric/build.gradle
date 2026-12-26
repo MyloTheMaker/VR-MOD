@@ -27,9 +27,9 @@ def words = [
     'private HeroTests() {}': 'public HeroTests() {}',
     'template = "empty"': 'template = "herovr:empty"'
 ]
-def translate = { String from, String to ->
+def translate = { String half, String to ->
     tasks.register(to, Sync) {
-        from("../src/$from/java")
+        from("../src/${half}/java")
         into layout.buildDirectory.dir(to)
         inputs.property 'words', words
         filteringCharset = 'UTF-8'
