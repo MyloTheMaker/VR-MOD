@@ -214,6 +214,7 @@ public final class PowerServer {
         HeroMeter.forget(p);
         HeroAbilities.forget(p);
         CoreAbilities.forget(p);
+        Hammer.forget(p);
         STATES.remove(p.getUUID());
     }
 }

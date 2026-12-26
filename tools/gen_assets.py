@@ -415,6 +415,27 @@ worn("storm_axe", (150, 190, 210), box([5.6, 6.6, 5.6], [10.4, 8.4, 10.4], "a"),
      turned(box([7.45, -3.4, .4], [8.55, 0, 3.6], "a"), "x", -22.5, (8, -1, .4)), turned(box([7.65, -5, .4], [8.35, -3.4, 4.6], "d"), "x", -22.5, (8, -1, .4)),
      *[turned(box([7.6, 5.4, z], [8.4, 11, z + .8], "b"), "x", a, (8, 5.4, z)) for z, a in ((-6, -22.5), (-1.6, 22.5))], box([7.6, 5.4, -3.8], [8.4, 9.6, -3], "b"), *[box([7.8, y, z], [8.2, y + .5, z + 1.4], "c") for y, z in ((7.4, -5.6), (7.4, -2.4))])
 
+# ---- Mjölnir: the shape of the hammer pendants people really wore, flaring out from a handle that came out too short
+def knot(x0, x1): # a braid and a few staves on either face
+    return [*[turned(box([x0, y - .3, -.6], [x1, y + .3, 1.6], "b"), "x", a, (8, y, .5)) for y in (-1.6, .6, 4.6, 6.8) for a in (45, -45)], *[box([x0, y, -.9], [x1, y + .5, 1.9], "c") for y in (2, 2.75)], box([x0, .9, -1.9], [x1, 4.3, -1.5], "b")]
+worn("mjolnir", STEEL, box([5.8, 6.6, 5.8], [10.2, 8.2, 10.2], "b"), box([7.3, 1.9, 3], [8.7, 3.3, 13], "b"), *[turned(box([7.1, 1.7, z], [8.9, 3.5, z + .6], "d"), "z", 0) for z in (5, 6.6, 8.2, 9.8, 11.4)], box([6.9, 1.5, 12.8], [9.1, 3.7, 13.8], "a"), *[box([x, 2, 13.6], [x + .6, 3.2, 15.4], "a") for x in (7, 8.4)], box([7, 2, 15], [9, 3.2, 15.6], "a"),
+     box([5.9, -.6, 2.4], [10.1, 5.8, 3.7], "a"), box([5.6, -3, 1], [10.4, 8.2, 2.5], "a"), box([5.4, -4.6, -.8], [10.6, 9.8, 1.1], "a"), box([5.6, -2.6, -1.9], [10.4, 7.8, -.7], "a"), box([5.9, .2, -2.9], [10.1, 5, -1.8], "a"),
+     *[box([5.1, y, -1], [10.9, y + .8, 1.3], "b") for y in (-4.9, 9.3)], *[box([6.4, y, -.5], [9.6, y + .3, .8], "c") for y in (-5.1, 10)], *knot(5.25, 5.45), *knot(10.55, 10.75))
+worn("megingjord", (90, 60, 36), box([3.4, 6.6, 5.4], [12.6, 9.4, 10.6], "a"), box([3.2, 6.4, 5.2], [12.8, 6.9, 10.8], "b"), box([3.2, 9.1, 5.2], [12.8, 9.6, 10.8], "b"), disc(8, 8, 4.4, 4.4, 5.6, "b"), disc(8, 8, 3.2, 4.1, 4.8, "a"), turned(box([7.2, 7.2, 3.9], [8.8, 8.8, 4.4], "c"), "z", 45, (8, 8, 4)), *[box([x, 7.4, 5], [x + 1.2, 8.6, 5.7], "b") for x in (3.8, 11)], *[box([x, 4, 5.2], [x + 1, 6.6, 5.7], "a") for x in (4.4, 6, 9, 10.6)], *[box([x, 3.6, 5.1], [x + 1, 4.2, 5.8], "b") for x in (4.4, 6, 9, 10.6)])
+worn("jarngreipr", STEEL, box([5.5, 5.6, 5.5], [10.5, 12.4, 10.5], "a"), *[box([5.2, y, 5.2], [10.8, y + .7, 10.8], "b") for y in (6.4, 9, 11.6)], *[box([5.5 + i * 1.3, 2.8, 5], [6.6 + i * 1.3, 5.8, 6.4], "a") for i in range(4)], *[box([5.6 + i * 1.3, 4.6, 4.7], [6.5 + i * 1.3, 5.4, 5.1], "b") for i in range(4)], box([7.6, 7.3, 4.9], [8.4, 8.8, 5.5], "c"), box([7.6, 9.9, 4.9], [8.4, 11.4, 5.5], "c"))
+# ---- the armor it brings: a helmet with guards round the eyes, a coat of mail, wolf fur and a short cloak
+def fur(x0, y0, z0, x1, y1, z1, n): # tufts along x
+    w = (x1 - x0) / n; return [turned(box([x0 + i * w, y0 - (i % 2) * .7, z0], [x0 + (i + 1) * w - .1, y1, z1], "d"), "x", (0, 22.5)[i % 2] if False else 0) for i in range(n)]
+bits("thunder", light=[turned(box([7.2, 9.2, 4.2], [8.8, 10.8, 4.8], "c"), "z", 45, (8, 10, 4.5)), box([7.7, 6.6, 4.5], [8.3, 9, 4.9], "c")],
+     helmet=[box([3.5, 10.2, 3.3], [12.5, 11.5, 12.7], "b"), box([4.4, 12.4, 4.4], [11.6, 13.4, 11.6], "a"), box([5.8, 13.3, 5.8], [10.2, 14.2, 10.2], "a"), box([7.5, 11.4, 3.4], [8.5, 13.8, 12.6], "b"), box([3.4, 13, 7.5], [12.6, 13.7, 8.5], "b"), box([7.4, 14.1, 7.4], [8.6, 15.2, 8.6], "b"),
+             box([7.5, 6.2, 2.9], [8.5, 10.4, 3.6], "a"), *[e for x in (4.4, 8.6) for e in (box([x, 9.6, 3], [x + 3, 10.3, 3.6], "a"), box([x + (0 if x < 8 else 2.4), 7.8, 3], [x + (.6 if x < 8 else 3), 9.8, 3.6], "a"), box([x + .3, 7.4, 3], [x + 2.7, 8, 3.6], "a"))], *[box([x, 4, 6], [x + .6, 10.4, 11], "a") for x in (3, 12.4)]],
+     chest=[disc(8, 10, 3.6, 4.5, 5.3, "b"), *[turned(box([7.5, 2, 4.7], [8.5, 13, 5.3], "b"), "z", a, (8, 7, 5)) for a in (45, -45)], box([3.6, -4.2, 4.6], [12.4, -2.4, 5.6], "b"), box([6.8, -4.6, 4.2], [9.2, -2, 5], "a"), *fur(3.6, 11, 4.2, 12.4, 12.8, 5.6, 7)],
+     back=[*fur(2.8, 9.4, 9.8, 13.2, 13, 12.4, 8), box([3.8, -4, 10.6], [12.2, 10, 11.2], "b"), box([4.2, -8.4, 10.8], [11.8, -4, 11.4], "b"), *[box([x, -8.8, 10.7], [x + .5, 10, 11.6], "a") for x in (4, 11.5)]],
+     shoulder=[*fur(4.6, 11, 4.4, 11.8, 13.6, 11.6, 5), box([5, 9.4, 4.6], [12, 11.2, 11.4], "a"), turned(disc(8.6, 11, 3, 4, 4.7, "b"), "y", 0) if False else box([7, 9.6, 4.1], [9.6, 12, 4.8], "b"), box([7.8, 10.4, 3.8], [8.8, 11.4, 4.3], "c"), box([11.8, 9, 5.4], [12.6, 12, 10.6], "b")],
+     gauntlet=[box([5, 6.4, 5], [11, 10.6, 11], "a"), *[box([4.8, y, 4.8], [11.2, y + .6, 11.2], "b") for y in (6.2, 8.2, 10.2)], box([10.9, 6.8, 7.4], [11.4, 10, 8.6], "c")],
+     boot=[*[box([4.8, y, 4.8], [11.2, y + .7, 11.2], "b") for y in (6, 7.8)], *[box([4.6 + i * 1.4, 9.4 - (i % 2) * .6, 4.4], [5.9 + i * 1.4, 11.2, 11.6], "d") for i in range(5)], box([4.9, 3.6, 4], [11.1, 4.6, 11.5], "b")])
+worn("thunder_armor", STEEL, *BUST, *HEADP, *LEGS2, **PM)
+
 # ---------------------------------------------------------------- inventory icons: layer 0 keeps its colors, 1 to 3 are tinted
 def icon(name, fn):
     none = (0, 0, 0, 0)
@@ -748,6 +769,15 @@ def cosmic(style):
         if style == "axe": d.line([(2, 15), (11, 5)], fill=p, width=2); d.point([(4, 13), (6, 10), (8, 8)], fill=s); d.polygon([(3, 1), (8, 3), (6, 7), (2, 7)], fill=p); d.line([(2, 1), (1, 7)], fill=g); d.line([(1, 8), (3, 10)], fill=g); d.line([(4, 0), (8, 0)], fill=g); d.rectangle([8, 3, 11, 6], fill=s); d.rectangle([9, 4, 10, 5], fill=g); d.line([(12, 5), (15, 8)], fill=s); d.line([(12, 3), (15, 5)], fill=s); d.line([(11, 2), (14, 1)], fill=s)
     return f
 for n, q in dict(orrery_bracer="bracer", core_staff="staff", star_diadem="diadem", orbit_mantle="mantle", storm_axe="axe").items(): icon(n, cosmic(q))
+def norse(style):
+    def f(d, p, s, g, k):
+        w = k((255, 255, 255)); fu = k((92, 84, 76))
+        if style == "hammer": d.polygon([(6, 5), (9, 5), (15, 9), (15, 12), (10, 13), (8, 15), (7, 15), (5, 13), (0, 12), (0, 9)], fill=p); d.rectangle([7, 0, 8, 6], fill=s); d.rectangle([6, 0, 9, 1], fill=p); d.line([(2, 10), (5, 12)], fill=s); d.line([(2, 12), (5, 9)], fill=s); d.line([(10, 9), (13, 12)], fill=s); d.line([(10, 12), (13, 10)], fill=s); d.line([(7, 9), (7, 13)], fill=g); d.line([(8, 9), (8, 13)], fill=g)
+        if style == "belt": d.rectangle([0, 6, 15, 10], fill=p); d.rectangle([0, 6, 15, 6], fill=s); d.rectangle([0, 10, 15, 10], fill=s); d.ellipse([4, 4, 11, 12], fill=s); d.ellipse([5, 5, 10, 11], fill=p); d.rectangle([7, 7, 8, 9], fill=g); [d.rectangle([x, 11, x + 1, 14], fill=s) for x in (2, 12)]
+        if style == "glove": d.rectangle([4, 7, 11, 14], fill=p); [d.rectangle([3 + i * 2, 2 + (i == 0 or i == 4), 4 + i * 2, 7], fill=p) for i in range(5)]; [d.line([(4, y), (11, y)], fill=s) for y in (8, 11, 14)]; [d.point((4 + i * 2, 5), fill=s) for i in range(5)]; d.rectangle([7, 9, 8, 10], fill=g)
+        if style == "armor": d.polygon([(4, 4), (11, 4), (14, 8), (12, 15), (3, 15), (1, 8)], fill=p); d.rectangle([2, 5, 13, 7], fill=fu); d.polygon([(5, 4), (5, 1), (7, 0), (8, 0), (10, 1), (10, 4)], fill=p); d.line([(5, 3), (10, 3)], fill=s); d.line([(4, 8), (11, 14)], fill=s); d.line([(11, 8), (4, 14)], fill=s); d.rectangle([7, 10, 8, 11], fill=g)
+    return f
+for n, q in dict(mjolnir="hammer", megingjord="belt", jarngreipr="glove", thunder_armor="armor").items(): icon(n, norse(q))
 def glyph(name, fn):
     im = Image.new("RGBA", (128, 128))
     fn(ImageDraw.Draw(im))
@@ -1081,6 +1111,12 @@ def axe(d, c=W): d.line([(20, 118), (84, 36)], fill=O, width=11); d.polygon([(34
 def g_athrow(d): axe(d); d.arc([40, 40, 122, 122], 0, 90, fill=C, width=8); d.polygon([(66, 108), (84, 124), (62, 126)], fill=C)
 def g_astrike(d): bolt(d, 80, 58, 1.12, Y); axe(d); d.ellipse([52, 104, 116, 124], outline=Y, width=6)
 def g_aride(d): axe(d); [d.line([(72, y), (120, y)], fill=C, width=7) for y in (78, 94, 110)]
+def hammer(d, cx, cy, q, c=W): f = lambda *a: [(cx + x * q, cy + y * q) for x, y in a]; d.polygon(f((-4, -44), (4, -44), (4, -6), (-4, -6)), fill=O); d.polygon(f((-10, -8), (10, -8), (40, 8), (40, 26), (16, 30), (0, 42), (-16, 30), (-40, 26), (-40, 8)), fill=c); d.line(f((-28, 12), (-12, 26)), fill=S, width=max(3, int(5 * q))); d.line(f((-28, 24), (-12, 12)), fill=S, width=max(3, int(5 * q))); d.line(f((28, 12), (12, 26)), fill=S, width=max(3, int(5 * q))); d.line(f((28, 24), (12, 12)), fill=S, width=max(3, int(5 * q)))
+def g_hthrow(d): hammer(d, 78, 58, 1.05); [d.line([(4 + i * 8, y), (34 + i * 4, y)], fill=C, width=7) for i, y in enumerate((40, 62, 84))]; d.arc([20, 66, 112, 124], 20, 150, fill=C, width=7); d.polygon([(18, 94), (40, 100), (26, 114)], fill=C)
+def g_hstrike(d): bolt(d, 64, 34, 1.0, Y); hammer(d, 64, 74, 1.0); d.line([(6, 122), (122, 122)], fill=Y, width=7)
+def g_hallow(d): d.ellipse([10, 10, 118, 118], outline=Y, width=6); hammer(d, 64, 62, .9); [star(d, x, y, 12, 4, W, 5) for x, y in ((20, 24), (108, 24), (64, 118))]
+def g_htuck(d): d.line([(16, 6), (64, 58)], fill=O, width=6); d.line([(112, 6), (64, 58)], fill=O, width=6); hammer(d, 64, 82, .62)
+def g_might(d): d.rectangle([4, 48, 124, 84], fill=O); d.line([(4, 50), (124, 50)], fill=Y, width=6); d.line([(4, 82), (124, 82)], fill=Y, width=6); dot(d, 64, 66, 30, Y); bolt(d, 64, 66, .52, W); [arrow(d, (x, 40), (x, 8), C, 8, 20) for x in (24, 104)]
 def g_gear(d):
     for i in range(8):
         t = i * math.pi / 4; d.line([(64 + 34 * math.cos(t), 64 + 34 * math.sin(t)), (64 + 54 * math.cos(t), 64 + 54 * math.sin(t))], fill=W, width=18)
@@ -1094,6 +1130,7 @@ for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_y
                  light_bridge=g_bridge, light_hammer=g_lhammer, shrink_ray=g_shray, grow_ray=g_gray, metal_pull=g_mpull, scrap_shot=g_scrap, vine_snare=g_vsnare, thorn_wall=g_thorn, sand_blast=g_sandb, sandstorm=g_sands, mind_blast=g_mblast, mind_control=g_mctrl,
                  tether_step=g_tstep, tether_orbit=g_torbit, echo_strike=g_estrike, echo_field=g_efield, mirage_swap=g_mswap, mirage_morph=g_mmorph, forge_beam=g_fbeam, forge_shatter=g_fshat, dream_sleep=g_dsleep, dream_fright=g_dfright,
                  bloom_burst=g_bburst, bloom_drain=g_bdrain, nova_orb=g_norb, nova_halo=g_nhalo, core_bolt=g_cbolt, staff_slam=g_sslam, core_orbit=g_corbit, convergence=g_conv, axe_throw=g_athrow, axe_strike=g_astrike, axe_ride=g_aride,
+                 hammer_throw=g_hthrow, hammer_strike=g_hstrike, hallow=g_hallow, hammer_tuck=g_htuck, gods_might=g_might,
                  suit_up=g_suit, chest_beam=g_beamc, faceplate=g_plate, tendrils=g_tendr, devour=g_devour, piston_fist=g_piston, titan_slam=g_tslam, phase_strike=g_phase, emp_pulse=g_emp, eruption=g_erupt, heat_wave=g_heat, sky_strike=g_thclap, bolt_ride=g_ride, crystal_spikes=g_cspike, crystal_prison=g_prison, leg_flurry=g_legs, web_trap=g_wtrap, blade_storm=g_blades, counter=g_counter,
                  engulf=g_engulf, radar=g_radar, holo_map=g_map, target_scan=g_scan, visor_hud=g_visor, waypoint=g_waypt, drone=g_drone, drone_strike=g_dstrike, drill=g_drill, ore_scan=g_ores, sonic_wave=g_sonic, bass_drop=g_bass, low_gravity=g_lowg, gravity_crush=g_gcrush, arrow_rain=g_arain, blast_arrow=g_barrow, hoverboard=g_board, kickflip=g_flip, heal_field=g_hfield, adrenaline=g_adren, decoy=g_decoy, flashbang=g_flash, whip_crack=g_whip, whip_grab=g_wgrab, venom_spit=g_venom, toxic_cloud=g_toxic,
                  laser_eyes=g_leyes, optic_blast=g_oblast, spirit_wave=g_swave, spirit_flurry=g_flurry, long_punch=g_lpunch, slingshot=g_sling, claw_slash=g_claw, pounce=g_pounce, throwing_stars=g_stars, shadow_clones=g_clones,
@@ -1405,7 +1442,32 @@ def hive():  # violet, eyes all over
     s.save()
 def remedy():  # bone white with pale veins, calm blue eyes
     slimy("remedy", (226, 232, 230), (166, 182, 186), (255, 255, 255), ["BBBBBBBB", "BBBBBBBB", "BBBBBBBB", "BBBBBBBB", "BBBBBBBB", "BBBBBBBB", "BBVVVVBB", "BBBBBBBB"], ["........", "........", "LL....LL", ".LL..LL."], (110, 226, 255), ["...LL...", "...LL...", ".LLLLLL.", ".LLLLLL.", "...LL...", "...LL..."]).save()
-for f in (dusk, voltage, riptide, ember, bulwark, stardust, vanguard, courier, scatter, swarm, symbiote, titan, phantom, magma, storm, crystal, weaver, ronin, arsenal, skyhawk, leviathan, excavator, railgun, clockwork, rampage, blight, brute, hive, remedy): f()
+def thunder():  # mail over a blue tunic, leather, iron; where nothing is painted you see yourself
+    s = Skin("thunder"); mail, iron, leather, blue, gold = (132, 142, 152), (164, 174, 184), (84, 60, 40), (44, 62, 92), (200, 164, 84)
+    def links(part, y0, y1):
+        for f in ("front", "back", "left", "right"):
+            _, _, w, _ = s.face(part, f)
+            for x in range(w):
+                for y in range(y0, y1): s.px(part, f, x, y, shade(mail, (1.12, .8)[(x + y) % 2] * random.uniform(.94, 1.06)))
+    for f in ("top", "left", "right", "back"): # the helmet; the front stays open
+        _, _, w, h = s.face("head", f)
+        for x in range(w):
+            for y in range(h if f == "top" else 4): s.px("head", f, x, y, shade(iron, .9 + .02 * x - .03 * y))
+    s.art("head", "front", 0, 0, ["IIIGGIII", "GGGGGGGG"], I=iron, G=gold)
+    for f in ("left", "right", "back"): s.art("head", f, 0, 4, ["GGGGGGGG", "MNMNMNMN", "NMNMNMNM"], G=gold, M=mail, N=shade(mail, .76)[:3])
+    s.art("body", "top", 0, 0, ["LLLLLLLL"] * 4, L=leather); s.art("body", "bottom", 0, 0, ["BBBBBBBB"] * 4, B=blue)
+    links("body", 0, 9)
+    s.art("body", "front", 0, 0, ["LL....LL", ".LL..LL.", "..LGGL..", "...GG...", "..LGGL..", ".LL..LL."], L=leather, G=gold); s.lit("body", "front", 3, 3, ["CC"], C=(191, 228, 255))
+    for f in ("front", "back", "left", "right"): s.art("body", f, 0, 9, ["LLLGGLLL" if f == "front" else "LLLLLLLL", "BBBBBBBB", "GBGBGBGB"], L=leather, G=gold, B=blue)
+    for a in ARMS: # bare upper arms under short mail sleeves, iron bracers, bare hands
+        s.art(a, "top", 0, 0, ["MNMN", "NMNM"] * 2, M=mail, N=shade(mail, .76)[:3]); links(a, 0, 4)
+        for f in ("front", "back", "left", "right"): s.art(a, f, 0, 4, ["GGGG", "....", "LLLL", "IIII", "IGGI", "LLLL"], G=gold, L=leather, I=iron)
+    for l in LEGS:
+        links(l, 0, 3)
+        for f in ("front", "back", "left", "right"): s.art(l, f, 0, 3, ["GGGG", "BBBB", "BBBB", "BbbB", "LLLL", "BLBL", "LBLB", "LLLL", "LLLL"], G=gold, B=blue, b=shade(blue, .8)[:3], L=leather)
+        s.art(l, "bottom", 0, 0, ["LLLL"] * 4, L=shade(leather, .6)[:3])
+    s.save()
+for f in (dusk, voltage, riptide, ember, bulwark, stardust, vanguard, courier, scatter, swarm, symbiote, titan, phantom, magma, storm, crystal, weaver, ronin, arsenal, skyhawk, leviathan, excavator, railgun, clockwork, rampage, blight, brute, hive, remedy, thunder): f()
 # shade form: only a shape
 sh = Skin("shade"); [sh.fill(q, (3, 2, 5)) for q in ("head", "body") + ARMS + LEGS]; sh.save()
 
@@ -1505,6 +1567,8 @@ make("core_staff", iron_ingot=8, amethyst_shard=12, blaze_rod=2, diamond=2)
 make("star_diadem", iron_ingot=6, gold_ingot=4, amethyst_shard=8, diamond=2)
 make("orbit_mantle", copper_ingot=16, gold_ingot=8, amethyst_shard=16, ender_eye=4, diamond=4)
 make("storm_axe", iron_block=3, copper_block=4, lightning_rod=4, diamond=4, breeze_rod=2)
+make("megingjord", leather=6, gold_ingot=8, iron_ingot=4, blaze_powder=4)
+make("jarngreipr", iron_block=2, leather=4, gold_ingot=2, lightning_rod=1)
 make("super_suit", wool=8, iron_ingot=6, diamond=2, amethyst_shard=4)
 make("spell_tome", book=1, lapis_lazuli=8, amethyst_shard=4, gold_ingot=2)
 
@@ -1523,6 +1587,8 @@ adv("core", "nova_core", "suit_up", "goal")
 adv("all_cores", "orbit_mantle", "core", "challenge")
 adv("convergence", "minecraft:nether_star", "all_cores", "challenge")
 adv("axe", "storm_axe", "suit_up", "goal")
+adv("worthy", "mjolnir", "suit_up", "challenge")
+adv("goats", "minecraft:goat_horn", "worthy", "goal")
 adv("bond", "symbiote_suit", "suit_up", "challenge")
 adv("meteor", "symbiote_sample", "suit_up", "goal")
 adv("rift", "rift_bracer", "suit_up")

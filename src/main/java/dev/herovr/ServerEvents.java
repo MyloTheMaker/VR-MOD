@@ -50,7 +50,7 @@ public final class ServerEvents {
 
     /** On both sides. */
     @SubscribeEvent
-    public static void shadows(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) { dev.herovr.ability.Shadowed.tick(e); dev.herovr.ability.ChronoAbilities.tick(e); dev.herovr.ability.Infected.tick(e.getEntity()); }
+    public static void shadows(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) { dev.herovr.ability.Shadowed.tick(e); dev.herovr.ability.ChronoAbilities.tick(e); dev.herovr.ability.Infected.tick(e.getEntity()); dev.herovr.ability.Hammer.item(e.getEntity()); }
 
     @SubscribeEvent
     public static void chickens(net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) { dev.herovr.ability.SpellEffects.unchicken(e.getEntity()); }

@@ -23,9 +23,10 @@ public class GearMenu extends AbstractContainerMenu {
         }
         for (GearSlot s : GearSlot.values()) addSlot(new Slot(box, s.ordinal(), x(s), y(s)) {
             @Override public boolean mayPlace(ItemStack stack) {
-                if (!(stack.getItem() instanceof GearItem g) || g.type != s.type) return false;
+                if (!(stack.getItem() instanceof GearItem g) || g.type != s.type || g instanceof dev.herovr.norse.HammerItem || g instanceof dev.herovr.norse.ThunderArmor) return false; // you lift that one with your hand
                 return s.side == null || !g.onlyOne() || !box.getItem(GearSlot.wrist(s.side.opposite()).ordinal()).is(g);
             }
+            @Override public boolean mayPickup(Player who) { return !(getItem().getItem() instanceof dev.herovr.norse.ThunderArmor); }
             @Override public int getMaxStackSize() { return 1; }
         });
         for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 96 + r * 18));

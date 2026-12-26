@@ -86,6 +86,7 @@ public final class HeroVRClient {
             e.registerEntityRenderer(ModContent.POWER_SHOT.get(), c -> new ThrownItemRenderer<>(c, 1f, true));
             e.registerEntityRenderer(ModContent.THROWN_SHIELD.get(), ShieldRenderer::new);
             e.registerEntityRenderer(ModContent.THROWN_AXE.get(), AxeRenderer::new);
+            e.registerEntityRenderer(ModContent.MJOLNIR_ENTITY.get(), MjolnirRenderer::new);
         });
         bus.addListener(EntityRenderersEvent.AddLayers.class, e -> {
             for (var skin : e.getSkins()) if (e.getSkin(skin) instanceof PlayerRenderer r) r.addLayer(new GearLayer(r));
@@ -188,6 +189,7 @@ public final class HeroVRClient {
         if (reading != wasReading) PacketDistributor.sendToServer(new Net.Action(reading ? 3 : 4));
         wasReading = reading;
         while (Keys.SURGE.consumeClick()) surge(mc.player);
+        while (Keys.HAMMER.consumeClick()) PacketDistributor.sendToServer(new Net.Action(7));
         while (Keys.GEAR.consumeClick()) PacketDistributor.sendToServer(new Net.Action(0));
         while (Keys.SETTINGS.consumeClick()) mc.setScreen(new SettingsScreen(null));
         while (Keys.SUIT.consumeClick()) {

@@ -226,6 +226,11 @@ public final class Abilities {
     public static final Ability AXE_THROW = register(new AxeAbilities.Throw());
     public static final Ability AXE_STRIKE = register(new AxeAbilities.Strike());
     public static final Ability AXE_RIDE = register(new AxeAbilities.Ride());
+    public static final Ability HAMMER_THROW = register(new Hammer.Throw());
+    public static final Ability HAMMER_STRIKE = register(new Hammer.Strike());
+    public static final Ability HALLOW = register(new Hammer.Hallow());
+    public static final Ability HAMMER_TUCK = register(new Hammer.Tuck());
+    public static final Ability GODS_MIGHT = register(new Hammer.Might());
     public static final Ability MECH_SENTRY = register(new MechAbilities.Call("sentry"));
     public static final Ability MECH_CASE = register(new MechAbilities.Call("case"));
     public static final Ability MECH_PARTS = register(new MechAbilities.Call("parts"));

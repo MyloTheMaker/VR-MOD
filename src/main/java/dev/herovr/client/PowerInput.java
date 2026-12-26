@@ -131,6 +131,11 @@ public final class PowerInput {
     /** The move for a power was made: off it goes, from there. */
     static void moved(LocalPlayer p, Side side, Ability a, int slot, Aim from) {
         VRClient.trace("moved " + a.id);
+        if (a == Abilities.HAMMER_THROW) { // your arm throws it, and only your hand calls it back
+            if (Loadout.of(p).isOn(a) || !Cooling.press(p, side, a)) return;
+            PacketDistributor.sendToServer(new Net.Gesture(7, side, from.pos(), from.dir(), (float) Math.clamp((VRClient.handVelocity(side).length() / VRClient.worldScale() - 0.08) / 0.2, 0.1, 1)));
+            return;
+        }
         if (!Cooling.press(p, side, a)) return;
         if (ACTIVE[side.ordinal()] != null) stop(p, side);
         moved = from;

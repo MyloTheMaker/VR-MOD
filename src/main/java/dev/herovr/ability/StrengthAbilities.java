@@ -47,6 +47,7 @@ public final class StrengthAbilities {
             for (var h : net.minecraft.world.InteractionHand.values()) if (dev.herovr.cosmic.CoreItem.set(p, p.getItemInHand(h), slot)) return;
             return;
         }
+        if (kind >= 6 || kind >= 4 && Hammer.side(p) != null) { Hammer.gesture(p, kind, side, PowerServer.checkedAim(p, pos, dir), strength); return; }
         if (kind == 4 || kind == 5) { // the axe: swung, or called
             if (!l.powers() || !l.wears(dev.herovr.gear.ModContent.STORM_AXE.get()) || !Float.isFinite(strength)) return;
             Aim a = PowerServer.checkedAim(p, pos, dir);

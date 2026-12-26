@@ -1275,7 +1275,7 @@ public final class HeroTests {
             h.assertTrue(m.made((Vec3) o[1], hand, head) == should, o[0] + " taken for " + m + ": " + !should);
             h.assertFalse(m.made(((Vec3) o[1]).scale(0.3), hand, head), "too slow for " + m);
         }
-        for (var e : dev.herovr.vr.Motion.all().entrySet()) h.assertTrue(e.getKey().kind == Ability.Kind.TAP, e.getKey().id + " isn't a tap");
+        for (var e : dev.herovr.vr.Motion.all().entrySet()) h.assertTrue(e.getKey().kind == Ability.Kind.TAP || e.getKey() == Abilities.HAMMER_THROW, e.getKey().id + " isn't a tap");
         h.succeed();
     }
 
@@ -1291,6 +1291,105 @@ public final class HeroTests {
             for (var m : p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Stray.class, p.getBoundingBox().inflate(24))) m.discard();
             h.succeed();
         });
+    }
+
+    /** Lying there it's too heavy for most; whoever is worthy gets the armor with it, and their own things back afterwards. */
+    @GameTest(batch = "hammer", template = "empty", timeoutTicks = 200)
+    public static void onlyTheWorthyLiftIt(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        h.onEachTick(() -> dev.herovr.ability.Hammer.tick(p));
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.WEB_SHOOTER.toStack());
+        wear(p, GearSlot.SUIT, ModContent.SUPER_SUIT.toStack());
+        var e = dev.herovr.ability.Hammer.layDown(p.serverLevel(), p.position().add(0, 0.5, 1), ModContent.MJOLNIR.toStack());
+        h.runAfterDelay(12, () -> {
+            e.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            h.assertTrue(!e.isRemoved() && dev.herovr.ability.Hammer.side(p) == null, "anyone can take it?");
+            p.addTag("worthy");
+            e.interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+            Loadout l = Loadout.of(p);
+            h.assertTrue(e.isRemoved() && l.own(GearSlot.RIGHT_WRIST).is(ModContent.MJOLNIR.get()) && l.own(GearSlot.SUIT).is(ModContent.THUNDER_ARMOR.get()), "lifted, with armor");
+        });
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(Loadout.of(p).armored() && p.getArmorValue() >= 18, "armor is on: " + p.getArmorValue());
+            press(p, Side.RIGHT, Abilities.HAMMER_TUCK, true);
+        });
+        h.runAfterDelay(64, () -> { h.assertTrue(!Loadout.of(p).armored() && Loadout.of(p).isOn(Abilities.HAMMER_TUCK), "tucked away"); press(p, Side.RIGHT, Abilities.HAMMER_TUCK, true); });
+        h.runAfterDelay(110, () -> { h.assertTrue(Loadout.of(p).armored(), "and out again"); p.removeTag("worthy"); });
+        h.runAfterDelay(150, () -> {
+            Loadout l = Loadout.of(p);
+            h.assertTrue(l.own(GearSlot.RIGHT_WRIST).is(ModContent.WEB_SHOOTER.get()) && l.own(GearSlot.SUIT).is(ModContent.SUPER_SUIT.get()), "own things back: " + l.gear());
+            var there = p.level().getEntitiesOfClass(dev.herovr.entity.MjolnirEntity.class, p.getBoundingBox().inflate(8));
+            h.assertTrue(there.size() == 1 && there.getFirst().real(), "it lies there: " + there.size());
+            there.forEach(net.minecraft.world.entity.Entity::discard);
+            h.succeed();
+        });
+    }
+
+    @GameTest(batch = "hammer_call", template = "empty", timeoutTicks = 300)
+    public static void hammerComesAndFlies(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        h.onEachTick(() -> { dev.herovr.ability.Hammer.tick(p); PowerServer.tick(p); });
+        dev.herovr.norse.HammerWorld.of(p.server).holder = null;
+        dev.herovr.ability.Hammer.summon(p, Side.RIGHT, false);
+        h.assertTrue(p.level().getEntitiesOfClass(dev.herovr.entity.MjolnirEntity.class, p.getBoundingBox().inflate(90)).isEmpty(), "comes to anyone?");
+        p.addTag("worthy");
+        h.runAfterDelay(15, () -> dev.herovr.ability.Hammer.summon(p, Side.RIGHT, false));
+        h.runAfterDelay(80, () -> h.assertTrue(dev.herovr.ability.Hammer.side(p) == Side.RIGHT, "didn't come"));
+        LivingEntity[] z = new LivingEntity[1];
+        h.runAfterDelay(120, () -> {
+            z[0] = target(h, p, 4);
+            z[0].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60);
+            z[0].setHealth(60);
+            // thrown by hand, and a bit off: it finds its way
+            StrengthAbilities.gesture(p, 7, Side.RIGHT, p.getEyePosition().add(0, -0.4, 0), new Vec3(0.2, 0.1, 1), 1);
+            h.assertTrue(Loadout.of(p).isOn(Abilities.HAMMER_THROW), "should be out");
+        });
+        h.runAfterDelay(150, () -> {
+            h.assertTrue(lost(z[0]) >= 12, "missed: " + lost(z[0]));
+            h.assertTrue(Loadout.of(p).isOn(Abilities.HAMMER_THROW), "waits for the hand that threw it");
+            StrengthAbilities.gesture(p, 6, Side.RIGHT, p.getEyePosition().add(0, -0.4, 0), AHEAD, 1);
+        });
+        h.runAfterDelay(190, () -> {
+            h.assertFalse(Loadout.of(p).isOn(Abilities.HAMMER_THROW), "should be back");
+            z[0].setHealth(60);
+            z[0].setDeltaMovement(Vec3.ZERO);
+            z[0].moveTo(p.getX(), p.getY(), p.getZ() + 4);
+            press(p, Side.RIGHT, Abilities.HAMMER_THROW, true);
+        });
+        h.runAfterDelay(200, () -> press(p, Side.RIGHT, Abilities.HAMMER_THROW, false));
+        h.runAfterDelay(260, () -> {
+            h.assertTrue(lost(z[0]) >= 12 && !Loadout.of(p).isOn(Abilities.HAMMER_THROW), "from a button it comes back by itself: " + lost(z[0]));
+            h.succeed();
+        });
+    }
+
+    @GameTest(batch = "hallow", template = "empty", timeoutTicks = 100)
+    public static void bonesBecomeGoats(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        p.addTag("worthy");
+        dev.herovr.ability.Hammer.lift(p, ModContent.MJOLNIR.toStack(), Side.RIGHT);
+        p.setHealth(4);
+        var bones = new net.minecraft.world.entity.item.ItemEntity(p.level(), p.getX() + 1, p.getY() + 0.2, p.getZ() + 1, new ItemStack(net.minecraft.world.item.Items.BONE, 5));
+        p.level().addFreshEntity(bones);
+        press(p, Side.RIGHT, Abilities.HALLOW, true);
+        var goats = p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.goat.Goat.class, p.getBoundingBox().inflate(9));
+        h.assertTrue(goats.size() == 1 && bones.getItem().getCount() == 1 && p.getHealth() >= 13, goats.size() + " goats, " + bones.getItem() + ", health " + p.getHealth());
+        goats.forEach(net.minecraft.world.entity.Entity::discard);
+        bones.discard();
+        h.succeed();
+    }
+
+    /** An arm held out straight, told from one that hangs, is bent, or points at the ground. */
+    @GameTest(template = "empty")
+    public static void armsHeldOutAreSeen(GameTestHelper h) {
+        Vec3 head = new Vec3(0, 1.6, 0), look = new Vec3(0, -0.1, 1).normalize();
+        h.assertTrue(dev.herovr.vr.Motion.reaching(head, look, new Vec3(-0.2, 1.4, 0.55), AHEAD, Side.RIGHT, 1), "out in front");
+        h.assertTrue(dev.herovr.vr.Motion.reaching(head, look, new Vec3(-0.72, 1.4, 0.05), new Vec3(-1, 0, 0), Side.RIGHT, 1), "out to the side");
+        h.assertTrue(dev.herovr.vr.Motion.reaching(head, look, new Vec3(0.2, 1.3, 0.55), AHEAD, Side.LEFT, 1), "the left one");
+        h.assertFalse(dev.herovr.vr.Motion.reaching(head, look, new Vec3(-0.2, 1.2, 0.3), AHEAD, Side.RIGHT, 1), "bent, like holding a sword");
+        h.assertFalse(dev.herovr.vr.Motion.reaching(head, look, new Vec3(-0.2, 0.8, 0.1), new Vec3(0, -1, 0), Side.RIGHT, 1), "hanging down");
+        h.assertFalse(dev.herovr.vr.Motion.reaching(head, look, new Vec3(-0.2, 1.4, 0.55), new Vec3(0, 1, 0), Side.RIGHT, 1), "pointing elsewhere");
+        h.succeed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 260)
@@ -1319,7 +1418,7 @@ public final class HeroTests {
     public static void suitsHaveTheirWays(GameTestHelper h) {
         ServerPlayer p = player(h);
         var z = target(h, p, 2);
-        for (var i : ModContent.ITEMS.getEntries()) if (i.get() instanceof dev.herovr.suit.MechItem m) {
+        for (var i : ModContent.ITEMS.getEntries()) if (i.get() instanceof dev.herovr.suit.MechItem m && m != ModContent.THUNDER_ARMOR.get()) {
             suited(p, new ItemStack(m));
             Loadout l = Loadout.of(p);
             h.assertTrue(l.armored() && m.abilities.size() >= 3 && l.item(GearSlot.LEFT_WRIST) != null, i.getId() + " is all there");

@@ -82,5 +82,8 @@ public final class HeroConfig {
     public static final ModConfigSpec.BooleanValue WILD_SYMBIOTES = S
         .comment("At night a monster near a player sometimes catches a symbiote, and now and then a meteor brings some. Meteors break nothing.")
         .define("wildSymbiotes", true);
+    public static final ModConfigSpec.BooleanValue WILD_HAMMER = S
+        .comment("A thunderstorm can bring Mjolnir down somewhere near a player, if nobody has it yet. Only players tagged worthy (/tag Name add worthy) can lift or call it.")
+        .define("wildHammer", true);
     public static final ModConfigSpec SERVER_SPEC = S.build();
 }
