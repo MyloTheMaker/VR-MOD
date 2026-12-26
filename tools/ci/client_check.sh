@@ -107,7 +107,7 @@ elif [ "$MODE" = flat ]; then
   rcon "fill -2 -60 2 2 -60 4 herovr:symbiote_goo"; sleep 0.5; shot 24-goo
   # light bridge over a gap, and light hammer; shrunk and grown
   rcon "clear Tester" "fill -3 -60 1 3 -60 5 air"; rcon "fill -2 -50 -2 2 -50 0 stone"; wear construct_gauntlet; rcon "clear Tester" "tp Tester 0 -49 0 0 -8"; sleep 0.8; tap; sleep 1.5; shot 24-bridge; one 9; alt; sleep 0.35; shot 24-hammer; unalt; sleep 1
-  quiet; wear size_blaster; rcon "clear Tester"; alt() { hold Alt_L; sleep 0.06; hold b; sleep ${1:-0.12}; }; one 5; tap; sleep 1; shot 24-shrunk; one 5; alt; unalt; sleep 1.2; shot 24-grown
+  quiet; wear size_blaster; rcon "clear Tester"; one 5; hold v; sleep 0.12; up v; sleep 1; shot 24-shrunk; one 5; hold Alt_L; hold v; sleep 0.15; up v; up Alt_L; sleep 1.2; shot 24-grown
   # gadgets: both powers, then the gadget itself from the front
   for g in construct_gauntlet size_blaster magnet_gauntlet vine_bracer sand_gauntlet psychic_crown; do quiet; wear $g; one 5; rcon "summon zombie -2 -60 7 {NoAI:1b,HandItems:[{id:\"minecraft:iron_sword\"},{}],ArmorItems:[{},{},{},{id:\"minecraft:iron_helmet\"}]}"
     [ $g = psychic_crown ] && pick 0 4 3; sleep 0.5; hold b; sleep 0.35; shot 25-$g-a1; sleep 0.3; up b; sleep 0.2; shot 25-$g-a2; sleep 1; [ $g = psychic_crown ] && pick 1 4 3
