@@ -110,3 +110,9 @@ download it from **Artifacts**. `./gradlew runClient -PwithVivecraft=1.21.1-1.1.
 work. So new gadgets need nothing extra. If the shared code starts to use another part of NeoForge, the Fabric build stops at it
 by name: add it to the stand-ins, or to the word list in `fabric/build.gradle`. Listeners have to name their event:
 `bus.addListener(SomeEvent.class, e -> ...)`. The tests run on both, and on the packed Fabric jar.
+
+### Together with ChaosSuper
+
+`dev.herovr.fabric.ChaosSuper` keeps the two from adding up. In every client tick ours runs last, and while one of our powers
+moves you, what ChaosSuper did to your speed is undone. **client-check** with mode `chaos` (loader `fabric`) swings with both
+installed and writes down the speed of every tick; `chaos-off` does the same without the override.
