@@ -133,7 +133,7 @@ public class SettingsScreen extends Screen {
         set(r, Mth.clamp(Math.round(v / r.step) * r.step, r.min, r.max));
     }
 
-    private void click(float pitch) { minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.25f, pitch); }
+    private void click(float pitch) { minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch)); }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {

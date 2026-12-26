@@ -1,0 +1,29 @@
+{
+  "required": true,
+  "package": "dev.herovr.fabric.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntityMixin",
+    "LivingEntityMixin",
+    "MobMixin",
+    "PlayerListMixin",
+    "PlayerMixin",
+    "ServerEntityMixin",
+    "ServerLevelMixin",
+    "ServerPlayerMixin",
+    "StartAttackingMixin"
+  ],
+  "client": [
+    "client.ArmsMixin",
+    "client.CameraMixin",
+    "client.ClicksMixin",
+    "client.ClientLevelMixin",
+    "client.FovMixin",
+    "client.HandsMixin",
+    "client.LivingRendererMixin",
+    "client.RespawnMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
