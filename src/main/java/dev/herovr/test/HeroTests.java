@@ -788,7 +788,7 @@ public final class HeroTests {
         h.succeedWhen(() -> h.assertTrue(z.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION) && lost(z) > 0, "frozen and floating"));
     }
 
-    @GameTest(template = "empty", timeoutTicks = 260)
+    @GameTest(batch = "chicken", template = "empty", timeoutTicks = 260)
     public static void chickensTurnBack(GameTestHelper h) {
         ServerPlayer p = player(h);
         wear(p, GearSlot.TOME, ModContent.TOME.toStack());
