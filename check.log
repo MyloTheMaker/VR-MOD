@@ -1,0 +1,154 @@
+> forceload add -16 0 16 112 => Marked 24 chunks in Overworld from [-1, 0] to [1, 7] to be force loaded
+
+> gamerule doDaylightCycle false => Gamerule doDaylightCycle is now set to: false
+
+> gamerule doMobSpawning false => Gamerule doMobSpawning is now set to: false
+
+> gamerule doWeatherCycle false => Gamerule doWeatherCycle is now set to: false
+
+> time set 2000 => Set the time to 2000
+
+> setworldspawn 0 -60 0 => Set the world spawn point to 0, -60, 0 [0.0]
+
+> gamerule spawnRadius 0 => Gamerule spawnRadius is now set to: 0
+
+> fill -9 -60 12 -7 -30 90 stone_bricks => Successfully filled 7347 block(s)
+
+> fill 7 -60 12 9 -30 90 stone_bricks => Successfully filled 7347 block(s)
+
+> fill -9 -30 12 9 -30 14 smooth_stone => Successfully filled 57 block(s)
+
+> fill -9 -30 40 9 -30 42 smooth_stone => Successfully filled 57 block(s)
+
+> fill -9 -30 70 9 -30 72 smooth_stone => Successfully filled 57 block(s)
+
+shot 00-joined
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+> setblock 0 -59 2 herovr:heros_bench => Changed the block at 0, -59, 2
+
+shot 01-bench
+shot 02-bench-sets
+> setblock 0 -59 2 air => Changed the block at 0, -59, 2
+
+> effect give Tester resistance infinite 4 true => Applied effect Resistance to Tester
+
+> fill -40 -60 20 -14 -56 60 grass_block => Successfully filled 5535 block(s)
+
+> fill -34 -55 26 -20 -51 50 stone => Successfully filled 1875 block(s)
+
+> fill 14 -61 10 40 -61 50 water => Successfully filled 1107 block(s)
+
+> fill 20 -60 60 40 -48 70 oak_log => Successfully filled 3003 block(s)
+
+> summon cow -6 -60 3 {NoAI:1b} => Summoned new Cow
+
+> clear Tester => No items were found on player Tester
+
+> kill @e[type=!player] => Killed Cow
+
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+> item replace entity Tester weapon.mainhand with herovr:storm_axe[herovr:upgrades=["mk2","mk3"]] => Replaced a slot on Tester with [Skysplitter Mk III]
+
+> clear Tester => No items were found on player Tester
+
+> kill @e[type=!player] => Killed 2 entities
+
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+shot 74-axe-self
+shot 74-axe-held
+> clear Tester => No items were found on player Tester
+
+> kill @e[type=!player] => No entity was found
+
+> tp Tester 0 -60 0 0 6 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+> summon husk 0 -60 40 {Health:200f,attributes:[{id:"minecraft:generic.movement_speed",base:0.0d},{id:"minecraft:generic.max_health",base:200.0d}],Rotation:[180f,0f]} => Summoned new Husk
+
+shot 74-axe-t1
+shot 74-axe-t2
+shot 74-axe-t3
+shot 74-axe-t4
+> clear Tester => No items were found on player Tester
+
+> kill @e[type=!player] => Killed Husk
+
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+> item replace entity Tester weapon.mainhand with herovr:gjallarhorn => Replaced a slot on Tester with [Gjallarhorn]
+
+> clear Tester => No items were found on player Tester
+
+> item replace entity Tester weapon.mainhand with herovr:raven_mantle => Replaced a slot on Tester with [Raven Mantle]
+
+> clear Tester => No items were found on player Tester
+
+> clear Tester => No items were found on player Tester
+
+> kill @e[type=!player] => No entity was found
+
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+shot 70-back
+shot 70-front
+shot 71-pick2
+> clear Tester => No items were found on player Tester
+
+> kill @e[type=!player] => No entity was found
+
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+shot 72-bridge1
+shot 72-bridge2
+shot 72-bridge3
+shot 72-bridge4
+shot 72-bridge5
+shot 72-bridge6
+shot 72-bridge7
+shot 72-bridge8
+> tp Tester 0 -48 100 0 4 => Teleported Tester to 0.500000, -48.000000, 100.500000
+
+shot 71-pick4
+> tp Tester 0 -48 100 0 4 => Teleported Tester to 0.500000, -48.000000, 100.500000
+
+shot 73-road1
+shot 73-road2
+shot 73-road3
+> tp Tester 0 -48 100 0 -25 => Teleported Tester to 0.500000, -48.000000, 100.500000
+
+shot 73-road4
+shot 73-road5
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -43.0d, 110.81487621922805d]
+
+> tp Tester 0 -48 130 90 4 => Teleported Tester to 0.500000, -48.000000, 130.500000
+
+shot 73-road6
+> list => There are 1 of a max of 20 players online: Tester
+
+---- problems in the client log
+32:[22:56:13] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.j
+39:		HeroVR 0.18.0 (herovr)
+42:[22:56:14] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+44:[22:56:15] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+57:[22:56:22] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [herovr]
+64:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+102:		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+131:		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+160:		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+180:[22:56:23] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/herovr, mod/neoforge
+185:[22:56:26] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+197:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstra
+198:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,re:computing_frames,re:classloading}
+199:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstran
+200:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesst
+201:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+202:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+---- problems in the server log
+84:[22:55:54] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+182:[22:57:28] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Tester moved too quickly! -5.551115123125783E-17,0.00999999999999801,23.172755426945525
+189:[22:57:36] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Tester moved too quickly! 0.0,12.0,0.0
+192:[22:57:39] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Tester moved too quickly! 0.0,0.0,-14.78111546351873
+198:[22:57:42] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Tester moved too quickly! 0.0,-5.0,19.685123780771946
+200:[22:57:42] [Server thread/WARN] [minecraft/ServerGamePacketListenerImpl]: Tester moved too quickly! 0.0,-5.0,19.685123780771946
