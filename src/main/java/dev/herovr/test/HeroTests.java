@@ -887,7 +887,7 @@ public final class HeroTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(batch = "decoy", template = "empty")
     public static void monstersFallForDecoys(GameTestHelper h) {
         ServerPlayer p = player(h);
         var z = (net.minecraft.world.entity.Mob) target(h, p, 7);
