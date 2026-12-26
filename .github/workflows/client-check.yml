@@ -7,6 +7,9 @@ on:
       modes:
         description: 'Which ones: ["flat"], ["vr"], ["vr-old"] or several'
         default: '["flat"]'
+      loader:
+        description: 'neoforge or fabric'
+        default: neoforge
 permissions:
   contents: write
 jobs:
@@ -23,8 +26,8 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri >/dev/null
-      - run: ./gradlew build --no-daemon
-      - run: set -o pipefail; tools/ci/client_check.sh ${{ matrix.mode }} 2>&1 | tee check.log
+      - run: ./gradlew ${{ inputs.loader == 'fabric' && '-p fabric' || '' }} build --no-daemon
+      - run: set -o pipefail; tools/ci/client_check.sh ${{ matrix.mode }} ${{ inputs.loader }} 2>&1 | tee check.log
       - if: always()
         uses: actions/upload-artifact@v4
         with:
