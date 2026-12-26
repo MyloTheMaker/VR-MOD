@@ -277,7 +277,7 @@ public final class Mechs {
         };
     }
 
-    private static void armor(ServerPlayer p, boolean on) {
+    static void armor(ServerPlayer p, boolean on) {
         MechMode m = on && Loadout.of(p).own(GearSlot.SUIT).getItem() instanceof MechItem i ? i.mode : null;
         double[] s = m == null ? new double[4] : stats(m);
         if (m != null && m.symbiote()) { int more = Symbiotes.level(p) - 1; s[2] += more; s[3] += more * 2; } // the better you know each other

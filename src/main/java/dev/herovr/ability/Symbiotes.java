@@ -73,6 +73,7 @@ public final class Symbiotes {
         p.setData(ModContent.BOND, now);
         int n = level(now);
         if (n == level(was)) return;
+        Mechs.armor(p, true); // stronger right away
         p.sendSystemMessage(Component.translatable("message.herovr.bond_up", n, LEVELS.length).withStyle(ChatFormatting.GREEN));
         Fx.sound(p, SoundEvents.WARDEN_ROAR, 0.5f, 1.7f);
         Fx.sound(p, SoundEvents.PLAYER_LEVELUP, 0.6f, 0.6f);

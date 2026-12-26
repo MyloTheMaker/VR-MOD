@@ -56,7 +56,7 @@ public record Infected(Optional<UUID> owner, int color, long until) {
     }
 
     /** ticks 0 = for good. */
-    static void infect(Mob e, ServerPlayer owner, int color, int ticks) {
+    public static void infect(Mob e, ServerPlayer owner, int color, int ticks) {
         e.setData(ModContent.INFECTED, new Infected(Optional.ofNullable(owner).map(Entity::getUUID), color, ticks == 0 ? 0 : e.level().getGameTime() + ticks));
         if (color >= 0) {
             set(e, Attributes.MAX_HEALTH, 14, AttributeModifier.Operation.ADD_VALUE);
