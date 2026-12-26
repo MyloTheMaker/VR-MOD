@@ -72,6 +72,25 @@ public final class GearRender {
     static final java.util.Map<dev.herovr.cosmic.Core, ModelResourceLocation> CORE = new java.util.EnumMap<>(dev.herovr.cosmic.Core.class);
     static { for (var c : dev.herovr.cosmic.Core.values()) CORE.put(c, ModelResourceLocation.standalone(dev.herovr.HeroVR.id("worn/" + c.getSerializedName() + "_core"))); }
 
+    /** Core Orbit: they circle whoever switched it on, where CoreAbilities hits with them. */
+    static void orbit(PoseStack pose, MultiBufferSource buffers, net.minecraft.client.Camera camera, float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        for (var p : mc.level.players()) {
+            if (!Loadout.of(p).isOn(Abilities.CORE_ORBIT)) continue;
+            var all = java.util.List.copyOf(dev.herovr.cosmic.CoreDevice.worn(p));
+            var c = (p == mc.player ? VRClient.feet(mc.player, partial) : p.getPosition(partial)).subtract(camera.getPosition());
+            float n = p.tickCount + partial;
+            for (int i = 0; i < all.size(); i++) {
+                double a = n * 0.22 + i * Math.PI * 2 / all.size();
+                pose.pushPose();
+                pose.translate(c.x + Math.cos(a) * 2, c.y + 0.9 * p.getScale() + Math.sin(n * 0.1 + i) * 0.3, c.z + Math.sin(a) * 2);
+                pose.mulPose(Axis.YP.rotationDegrees(n * 9));
+                draw(all.get(i).item(), CORE.get(all.get(i)), pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+                pose.popPose();
+            }
+        }
+    }
+
     /** The star cores in it, turning in their sockets. They always shine. */
     private static void cores(ItemStack stack, dev.herovr.cosmic.CoreDevice d, PoseStack pose, MultiBufferSource buffers) {
         var all = dev.herovr.cosmic.Core.in(stack);
@@ -119,7 +138,7 @@ public final class GearRender {
             // on the back of a real hand, where you can see it; on the outside of the arm for everyone else
             if (shield && !onTop) pose.mulPose(Axis.YP.rotationDegrees(side == Side.RIGHT ? -90 : 90));
             // on a flat screen what you hold would lie across the middle of the view: turn it upright, beside it
-            if (flat && (stack.is(ModContent.STORM_AXE.get()) || stack.is(ModContent.CORE_STAFF.get()))) { pose.mulPose(Axis.YP.rotationDegrees(side == Side.RIGHT ? -62 : 62)); pose.scale(0.8f, 0.8f, 0.8f); }
+            if (flat && (stack.is(ModContent.STORM_AXE.get()) || stack.is(ModContent.CORE_STAFF.get()))) { pose.mulPose(Axis.YP.rotationDegrees(side == Side.RIGHT ? -90 : 90)); pose.scale(0.8f, 0.8f, 0.8f); }
             draw(stack, pose, buffers, light);
             pose.popPose();
         }

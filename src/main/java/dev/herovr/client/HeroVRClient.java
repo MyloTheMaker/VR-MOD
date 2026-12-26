@@ -234,6 +234,7 @@ public final class HeroVRClient {
             Beams.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             ArmLooks.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             HeldLooks.render(e.getPoseStack(), buffers, e.getCamera(), partial);
+            GearRender.orbit(e.getPoseStack(), buffers, e.getCamera(), partial);
             Trails.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             dev.herovr.client.magic.Runes.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             Shows.render(e.getPoseStack(), buffers, e.getCamera(), partial);

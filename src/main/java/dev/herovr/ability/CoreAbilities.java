@@ -503,11 +503,11 @@ public final class CoreAbilities {
             List<Core> all = new ArrayList<>(CoreDevice.worn(p));
             if (all.isEmpty()) return;
             int n = p.tickCount;
-            Vec3 c = p.position().add(0, 1.1 * p.getScale(), 0);
+            Vec3 c = p.position().add(0, 0.9 * p.getScale(), 0);
             for (int i = 0; i < all.size(); i++) {
                 double a = n * 0.22 + i * Math.PI * 2 / all.size();
                 Vec3 at = c.add(Math.cos(a) * 2, Math.sin(n * 0.1 + i) * 0.35, Math.sin(a) * 2);
-                Fx.puff(p, Fx.dust(all.get(i).color, 1.7f), at, 2, 0.04, 0);
+                if ((n + i) % 7 == 0) Fx.puff(p, Fx.dust(all.get(i).color, 0.8f), at, 1, 0.04, 0); // the cores themselves: client/GearRender
                 if (n % 3 != 0) continue;
                 for (Entity e : Shock.near(p, at, 0.9)) {
                     if (e instanceof Projectile s && s.getOwner() != p) { s.setDeltaMovement(at.subtract(c).normalize().scale(0.8)); s.hurtMarked = true; dust(p, all.get(i), s.position(), 8, 0.2); }

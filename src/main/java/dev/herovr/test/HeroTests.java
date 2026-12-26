@@ -1210,7 +1210,7 @@ public final class HeroTests {
         h.runAfterDelay(at, h::succeed);
     }
 
-    @GameTest(template = "empty", timeoutTicks = 200)
+    @GameTest(batch = "convergence", template = "empty", timeoutTicks = 200)
     public static void convergenceNeedsAllSeven(GameTestHelper h) {
         ServerPlayer p = player(h);
         h.onEachTick(() -> PowerServer.tick(p));
@@ -1279,7 +1279,7 @@ public final class HeroTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 100)
+    @GameTest(batch = "stars", template = "empty", timeoutTicks = 100)
     public static void starsBringCores(GameTestHelper h) {
         ServerPlayer p = player(h);
         wear(p, GearSlot.BACK, with(ModContent.ORBIT_MANTLE.toStack(), java.util.Arrays.copyOf(dev.herovr.cosmic.Core.values(), 6)));

@@ -109,7 +109,7 @@ elif [ "$MODE" = flat ]; then
   xdotool key r; sleep 0.8; shot 31-wheel; xdotool key Escape; sleep 0.5
   # powers by name, straight on the right hand
   try() { one ${3:-5}; rcon "summon zombie 2 -60 8 {NoAI:1b}" "summon husk -2 -60 7"; xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*$2/$N;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 32-$1-0; xdotool click 3; sleep 0.8; hold b; sleep ${4:-0.35}; shot 32-$1-1; up b; sleep 0.3; shot 32-$1-2; sleep 0.8; shot 32-$1-3; sleep 0.4; }
-  N=26; for k in 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21; do try s$k $k 5 0.7; done
+  N=26; for k in 2 3 4 14 15 22; do try s$k $k 5 0.7; done
   # the axe
   quiet; wear 'storm_axe[herovr:cores=["nova"]]'; look axe; one 7; hold b; sleep 0.1; up b; sleep 0.15; shot 33-swing; sleep 1; one 9; hold b; sleep 0.6; up b; sleep 0.15; shot 33-throw1; sleep 0.5; shot 33-throw2; sleep 0.6; f5; tap; sleep 0.1; shot 33-back1; sleep 0.15; shot 33-back2; f5; f5; sleep 1.5; shot 33-caught
   one 7; alt 0.3; shot 33-strike; unalt; sleep 1
@@ -124,11 +124,11 @@ else
   up u; sleep 0.7; shot 04-fling; rcon "data get entity Tester Pos"; sleep 3; rcon "data get entity Tester Pos" "data get entity Tester Health" "tp Tester 0 -60 0 0 0"; sleep 2
   hold r; sleep 2; shot 05-wheel; hold i; sleep 2; shot 06-wheel-hover; up r; sleep 0.5; up i; sleep 1.5
   rcon "data get entity Tester $DATA"; shot 07-after
-  # real moves: the staff's slam waits for one (O = hand goes down, P = forwards), and the axe is swung
+  # real moves: the staff's slam waits for one ([ = hand goes down, ] = forwards), and the axe is swung
   mob() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0" "summon husk 0 -60 2 {NoAI:1b}"; sleep 0.6; }
   hp() { rcon "data get entity @e[type=husk,limit=1] Health"; }
-  wear 'core_staff[herovr:cores=["forge"]]'; wear 'core_staff[herovr:cores=["tether"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; hold u; sleep 1; shot 08-armed; echo "MOVES armed"; hp; hold o; sleep 0.4; shot 08-slam; up o; echo "MOVES slammed"; hp; up u; sleep 1.5
-  wear 'storm_axe[herovr:cores=["nova"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; shot 09-axe; echo "MOVES axe"; hp; hold p; sleep 0.5; shot 09-swing; up p; echo "MOVES swung"; hp
+  wear 'core_staff[herovr:cores=["forge"]]'; wear 'core_staff[herovr:cores=["tether"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; hold u; sleep 1; shot 08-armed; echo "MOVES armed"; hp; hold bracketleft; sleep 0.4; shot 08-slam; up bracketleft; echo "MOVES slammed"; hp; up u; sleep 1.5
+  wear 'storm_axe[herovr:cores=["nova"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; shot 09-axe; echo "MOVES axe"; hp; hold bracketright; sleep 0.5; shot 09-swing; up bracketright; echo "MOVES swung"; hp
 fi
 rcon "list"
 echo "---- problems in the client log"; grep -nE "herovr|HeroVR|ERROR|Exception|mixin" client.log | grep -viE "realms|oshi|telemetry|authlib|narrator|openal|Mixing|REMAP|refmap" | cut -c1-260 | head -60
