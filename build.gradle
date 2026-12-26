@@ -30,6 +30,7 @@ neoForge {
             client()
             // used by the in-game check (tools/ci)
             if (project.hasProperty('vrTest')) systemProperty 'herovr.vrtest', 'true'
+            if (project.hasProperty('solo')) programArguments.addAll '--username', 'Tester', '--quickPlaySingleplayer', 'solo', '--width', '1280', '--height', '720'
             if (project.hasProperty('joinServer')) {
                 programArguments.addAll '--username', 'Tester', '--width', '1280', '--height', '720'
                 systemProperty 'herovr.join', project.joinServer.toString()

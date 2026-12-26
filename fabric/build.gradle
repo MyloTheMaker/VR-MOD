@@ -109,6 +109,7 @@ tasks.register('packedClient', net.fabricmc.loom.task.prod.ClientProductionRunTa
     useXVFB = false
     runDir = file('run')
     if (project.hasProperty('vrTest')) jvmArgs.add '-Dherovr.vrtest=true'
+    if (project.hasProperty('solo')) programArgs.addAll '--username', 'Tester', '--quickPlaySingleplayer', 'solo', '--width', '1280', '--height', '720'
     if (project.hasProperty('joinServer')) {
         programArgs.addAll '--username', 'Tester', '--width', '1280', '--height', '720'
         jvmArgs.add '-Dherovr.join=' + project.joinServer

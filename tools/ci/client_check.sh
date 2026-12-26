@@ -1,6 +1,6 @@
 #!/bin/bash
 # Starts a server and a real client without a screen, plays a few seconds with every gadget and takes pictures (shots/).
-# client_check.sh flat|vr|vr-old [fabric]   (vr = Vivecraft's pretend headset)
+# client_check.sh flat|solo|vr|vr-old [fabric]   (solo = single player, vr = Vivecraft's pretend headset)
 MODE=$1; LOADER=${2:-neoforge}; ROOT=$PWD; mkdir -p shots
 # each loader has its own Gradle build and its own run folder
 if [ "$LOADER" = fabric ]; then G="-p fabric"; RUN=fabric/run; DATA=fabric:attachments; CLIENT=packedClient; else G=; RUN=run; DATA=neoforge:attachments; CLIENT=runClient; fi
@@ -24,13 +24,22 @@ rcon "gamerule doDaylightCycle false" "gamerule doMobSpawning false" "gamerule d
 mkdir -p $RUN/config
 printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\nrenderDistance:8\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\nmaxFps:60\n' > $RUN/options.txt
 EXTRA=
-if [ "$MODE" != flat ]; then
+if [ "$MODE" = vr ] || [ "$MODE" = vr-old ]; then
   V=$(grep "^vivecraft_version" gradle.properties | cut -d= -f2); [ "$MODE" = vr-old ] && V=$(grep "^vivecraft_legacy" gradle.properties | cut -d= -f2)
   [ "$LOADER" = fabric ] && V=${V/neoforge/fabric}
   EXTRA="-PwithVivecraft=$V -PvrTest"
   echo '{"stereoProviderPluginID":"NULLVR","vrEnabled":"true","displayMirrorMode":"SINGLE","seated":"false"}' > $RUN/config/vivecraft-client-config.json
   # the older one keeps them elsewhere
   echo '{"selectedProfile":"Default","Profiles":{"Default":{"Mc":{},"Of":{},"Controller":{},"Vr":{"stereoProviderPluginID":"NULLVR","vrEnabled":"true","displayMirrorMode":"SINGLE","seated":"false","disableGarbageCollectorMessage":"true"}}}}' > $RUN/optionsviveprofiles.txt
+fi
+if [ "$MODE" = solo ]; then # the same world, but in your own game; what you need lies on the ground
+  rcon 'summon item 0 -60 0 {Item:{id:"herovr:titan_suit",count:1}}' "summon husk 0 -60 7 {NoAI:1b,PersistenceRequired:1b}" "save-all flush"; sleep 3
+  mkdir -p $RUN/saves; cp -r /tmp/srv/$RUN/world $RUN/saves/solo; rm -f $RUN/saves/solo/session.lock
+  (./gradlew $G $CLIENT -Psolo --no-daemon > client.log 2>&1) &
+  for i in $(seq 200); do grep -q "Tester joined the game" client.log && break; sleep 2; done
+  sleep 25; xdotool mousemove 646 364; sleep 1; shot 00-joined; xdotool click 3; sleep 2; shot 01-worn; xdotool key u; sleep 7; shot 02-suited; xdotool key F5; sleep 1; shot 03-back; xdotool key F5; sleep 1; shot 04-front; xdotool key F5; sleep 1
+  xdotool click 1; sleep 0.3; shot 05-click; sleep 1; xdotool keydown w; sleep 1.5; xdotool keyup w; xdotool click 3; sleep 0.3; shot 06-click; sleep 1; xdotool key Escape; sleep 2; shot 07-paused; xdotool key Escape; sleep 1; xdotool key u; sleep 6; shot 08-off
+  grep -nE "ERROR|Exception|joined" client.log | cut -c1-240 | head -40; C=0; grep -qE 'Reported exception thrown|Crash report saved' client.log && C=1; pkill -f minecraft; pkill java; pkill Xvfb; exit $C
 fi
 (./gradlew $G $CLIENT $EXTRA -PjoinServer=localhost --no-daemon > client.log 2>&1) &
 for i in $(seq 200); do grep -q "Tester joined the game" server.log && break; sleep 2; done
