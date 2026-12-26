@@ -16,7 +16,7 @@ public class MjolnirRenderer extends EntityRenderer<MjolnirEntity> {
 
     @Override
     public void render(MjolnirEntity e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-        if (e.tickCount < 3 && !e.lies() && entityRenderDispatcher.camera != null && entityRenderDispatcher.camera.getPosition().distanceToSqr(e.position()) < 5) return; // not right in the thrower's face
+        if (e.tickCount < 6 && !e.lies() && entityRenderDispatcher.camera != null && entityRenderDispatcher.camera.getPosition().distanceToSqr(e.position()) < 7 && e.mode() == MjolnirEntity.FLY) return; // not right in the thrower's face
         Vec3 v = e.getDeltaMovement();
         pose.pushPose();
         if (e.lies()) {

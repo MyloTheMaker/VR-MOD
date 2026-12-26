@@ -50,14 +50,14 @@ public final class VRClient {
         } catch (Throwable t) { fail(t); }
     }
 
-    /** Only for the in-game check, which has no hands: U = both triggers, I = right hand 10 cm to the right, [ = right hand moving down fast, ] = forwards, O = right arm hanging down (it is held out otherwise). */
+    /** Only for the in-game check, which has no hands: U = both triggers, I = right hand 10 cm to the right, [ = right hand moving down fast, ] = forwards, apostrophe = right arm hanging down (it is held out otherwise). */
     private static void test() {
         var mc = net.minecraft.client.Minecraft.getInstance();
         long w = mc.getWindow().getWindow();
         if (!bridge.active() || mc.screen != null) return;
         bridge.testPress(com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 85));
         testMove = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 91) ? new Vec3(0, -0.2, 0) : com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 93) ? bridge.hand(Side.RIGHT, false).dir().scale(0.2) : Vec3.ZERO;
-        testDown = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 79);
+        testDown = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 39);
         testShift = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 73) ? new Vec3(-0.1, 0, 0) : Vec3.ZERO;
     }
 
