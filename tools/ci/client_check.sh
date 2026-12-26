@@ -64,12 +64,16 @@ if [[ "$MODE" == chaos* ]]; then
   try() {
     rcon "clear Tester" "tp Tester 0 -60 0 0 0"; sleep 0.5; wear $2; rcon "clear Tester"; sleep 0.3
     pick 0 4 1; rcon "data get entity Tester $DATA" "tp Tester 0 $3 100 0 0"; sleep 0.1; hold w; hold Control_L; [ "$1" = levitate ] || true; mark $1; sleep 5; shot 02-$1; up w; up Control_L; mark "$1-released"; sleep 2; mark end; }
-  try jet jet_pack 60; try comet comet_mantle 60; try glide blaze_wings 60; try levitate levitation_cloak 60; try hoverboard hoverboard -60
-  # hands: repulsors straight up (Alt = the second power), then webs
-  rcon "clear Tester" "tp Tester 0 -60 0 0 0"; wear repulsor_gauntlet; rcon "clear Tester" "tp Tester 0 -55 100 0 0"; hold Alt_L; sleep 0.1; hold w; mark thrust; xdotool mousedown 3; sleep 5; shot 02-thrust; xdotool mouseup 3; up Alt_L; mark thrust-released; sleep 3; up w; mark end
-  rcon "clear Tester" "tp Tester 0 -60 0 0 0"; wear web_shooter; rcon "clear Tester" "fill -9 -60 112 -7 -30 180 stone_bricks" "fill 7 -60 112 9 -30 180 stone_bricks"
-  for n in 1 2; do rcon "tp Tester 0 -40 113 0 -20"; sleep 0.3; mark web$n; xdotool mousedown 3; sleep 1; xdotool mouseup 3; mark web$n-released; sleep 4; mark end; done
-  rcon "tp Tester 0 -60 0 180 0"; sleep 1; mark run; hold Control_L; hold w; sleep 3; up w; up Control_L; mark end
+  walls() { rcon "fill -9 -60 112 -7 -30 180 stone_bricks" "fill 7 -60 112 9 -30 180 stone_bricks" "fill -9 -60 180 -7 -30 240 stone_bricks" "fill 7 -60 180 9 -30 240 stone_bricks"; }
+  tour() { # as whom
+    rcon "clear Tester" "tp Tester 0 -60 0 0 0"; sleep 1; wear web_shooter; rcon "clear Tester"
+    for n in 1 2 3; do rcon "tp Tester 0 -40 113 0 -25"; sleep 0.3; mark $1-web$n; xdotool mousedown 3; sleep 1.1; xdotool mouseup 3; sleep 0.25; xdotool mousedown 3; sleep 1; xdotool mouseup 3; sleep 4; mark end; done; shot 03-$1
+    rcon "data get entity Tester abilities"
+    try $1-jet jet_pack 60
+    rcon "clear Tester" "tp Tester 0 -60 0 0 0"; sleep 0.5; wear repulsor_gauntlet; rcon "clear Tester" "tp Tester 0 -55 100 0 0"; hold Alt_L; sleep 0.1; mark $1-thrust; xdotool mousedown 3; sleep 4; xdotool mouseup 3; up Alt_L; sleep 3; mark end; }
+  for z in 0 1 2 3 4 5 6 7 8; do rcon "forceload add -16 $((z*48)) 16 $((z*48+47))"; done; walls
+  tour normal; rcon "chaossuper personality set Tester speedy"; sleep 1; tour speedy
+  rcon "chaossuper personality clear Tester" "chaossuper emeralds Tester chaos" "give Tester chaossuper:ring 99" "chaossuper super Tester"; sleep 6; tour super
   grep -E "trace|MARK" client.log | sed 's/.*trace/trace/; s/.*MARK/MARK/' > trace.log; cp trace.log shots/
 elif [ "$MODE" = flat ]; then
   click() { xdotool mousemove $1 $2; sleep 0.25; xdotool click ${3:-1}; sleep 0.7; }

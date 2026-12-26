@@ -87,7 +87,7 @@ public final class Flight {
             Vec3 v = p.getDeltaMovement(), next = drag(v, 0.982);
             // this gives back what the air took. If another mod already did, you'd only ever get faster
             double most = Math.max(v.horizontalDistance(), coastSpeed), now = next.horizontalDistance();
-            if (now > most) next = new Vec3(next.x * most / now, next.y, next.z * most / now);
+            if (now > most && !Boolean.getBoolean("herovr.nochaoscompat")) next = new Vec3(next.x * most / now, next.y, next.z * most / now);
             coastSpeed = next.horizontalDistance();
             p.setDeltaMovement(next);
         }
