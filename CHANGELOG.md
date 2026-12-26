@@ -2,6 +2,22 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge and Fabric). The newest is at the top.
 
+## [0.17.0]
+### Added
+- **An upgrade tree for every gadget and suit.** Open it with Upgrades at the Hero's Bench; it works on what you wear and what you carry.
+  - It starts with **Mk II**, then there's a branch for each of its powers (force, reach, area, recharge, speed, duration), one for its **signature** and one for how it **fits**. Every branch ends in a choice: one or the other.
+  - Signatures suit the gadget: burning, freezing, chain lightning, poison, life leech, stagger, shockwaves, marks, pulling, weakening or knockback on whoever its powers hit, or high jumps, recovery, quick hands, soft landings, gills or fireproofing for you.
+  - Fit gives armor and a heart, and then more armor or a lighter frame.
+  - With two branches finished it can become a **Mk III**.
+  - Reset takes everything out again and gives half of the cost back.
+- **Seventeen gadgets have a new, sleeker model as a Mk II** and do something new: webs and hooks reach 70% further, the drill digs three by three, the shield bounces twice as often, the missile rack fires twelve, and so on. The others get bands of light.
+- **Thunder Armor** in the ability wheel calls Mjölnir's armor or sends it away.
+- A setting for whether Mjölnir brings its armor by itself (Settings > Mjölnir brings its armor). Off: you keep what you wear.
+### Changed
+- Mjölnir works together with any suit you have on.
+
+Server and players both need this version.
+
 ## [0.16.0]
 ### Added
 - **Mjölnir**, from the old stories: a square block of iron on a handle that came out too short. There is only one in the world. It can fall in a thunderstorm, and it's too heavy for anyone who isn't tagged worthy (`/tag Name add worthy`).

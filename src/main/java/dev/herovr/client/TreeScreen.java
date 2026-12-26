@@ -140,8 +140,8 @@ public class TreeScreen extends AbstractContainerScreen<TreeMenu> {
             }
             var pose = g.pose();
             pose.pushPose();
-            pose.translate(x + LIST + (imageWidth - LIST) / 2f + s * 60, y + 36, 150);
-            float size = stack.is(dev.herovr.gear.ModContent.SHIELD.get()) ? 30 : ((GearItem) stack.getItem()).type == GearSlot.Type.BACK ? 20 : 46;
+            pose.translate(x + LIST + (imageWidth - LIST) / 2f + s * 60, y + (((GearItem) stack.getItem()).type == GearSlot.Type.BACK ? 26 : 36), 150);
+            float size = stack.is(dev.herovr.gear.ModContent.SHIELD.get()) ? 30 : ((GearItem) stack.getItem()).type == GearSlot.Type.BACK ? 24 : 46;
             pose.scale(size, -size, size);
             pose.mulPose(Axis.XP.rotationDegrees(16));
             pose.mulPose(Axis.YP.rotationDegrees(spin * 1.4f * s + (s < 0 ? 180 : 0)));
@@ -159,12 +159,13 @@ public class TreeScreen extends AbstractContainerScreen<TreeMenu> {
             g.fill(x + cx - 8, y + 55, x + cx + 8, y + 71, PANEL);
             g.blit(a != null ? a.icon() : icon(c == t.columns.size() - 2 ? "sig" : "fit"), x + cx - 7, y + 56, 14, 14, 0, 0, 32, 32, 32, 32);
         }
+        for (int pass = 0; pass < 2; pass++) for (Tree.Node n : t.nodes) // the lit ones on top
+            if (n.row() == 3 && has.contains(n.id()) == (pass == 1)) line(g, nodeX(t, n) + NODE / 2, Y[3] + NODE, center, Y[4], pass == 1 ? GOLD : 0xFF202A33);
         for (Tree.Node n : t.nodes) {
             int nx = nodeX(t, n) + NODE / 2;
             boolean lit = has.contains(n.id());
             if (n.row() == 1) line(g, nx, 72, nx, Y[1], lit ? GOLD : LINE);
             if (n.row() == 2 || n.row() == 3) line(g, LIST + 4 + w * n.column() + w / 2, Y[n.row() - 1] + NODE, nx, Y[n.row()], lit ? GOLD : LINE);
-            if (n.row() == 3) line(g, nx, Y[3] + NODE, center, Y[4], lit ? GOLD : 0xFF202A33);
         }
         Tree.Node over = nodeAt(t, mx, my);
         for (Tree.Node n : t.nodes) {
