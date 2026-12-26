@@ -1,0 +1,31 @@
+> forceload add -16 0 16 112 => Marked 24 chunks in minecraft:overworld from [-1, 0] to [1, 7] to be force loaded
+> gamerule doDaylightCycle false => Gamerule doDaylightCycle is now set to: false
+> gamerule doMobSpawning false => Gamerule doMobSpawning is now set to: false
+> gamerule doWeatherCycle false => Gamerule doWeatherCycle is now set to: false
+> time set 2000 => Set the time to 2000
+> setworldspawn 0 -60 0 => Set the world spawn point to 0, -60, 0 [0.0]
+> gamerule spawnRadius 0 => Gamerule spawnRadius is now set to: 0
+> fill -9 -60 12 -7 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill 7 -60 12 9 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill -9 -30 12 9 -30 14 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 40 9 -30 42 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 70 9 -30 72 smooth_stone => Successfully filled 57 block(s)
+> summon item 0 -60 0 {Item:{id:"herovr:titan_suit",count:1}} => Summoned new Titan Suit
+> summon husk 0 -60 7 {NoAI:1b,PersistenceRequired:1b} => Summoned new Husk
+> save-all flush => Saving the game (this may take a moment!)Saved the game
+shot 00-joined
+shot 01-worn
+shot 02-suited
+shot 03-back
+shot 04-front
+shot 05-click
+shot 06-click
+shot 07-paused
+shot 08-off
+86:[02:21:35] [Render thread/ERROR]: No data fixer registered for web_shot
+89:[02:21:36] [Render thread/ERROR]: Error while loading the narrator
+90:com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+137:	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/.gradle/caches/fabric-loom/1.21.1/minecraft-client.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fab
+172:[02:21:38] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+173:java.lang.IllegalStateException: Failed to open OpenAL device
+221:[02:21:41] [Server thread/INFO]: Tester joined the game
