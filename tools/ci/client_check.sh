@@ -104,14 +104,17 @@ elif [ "$MODE" = flat ]; then
   UP='herovr:upgrades'
   quiet; give gjallarhorn; give raven_mantle; wear draupnir; quiet; sleep 0.4; shot 70-self; f5; shot 70-back; f5; shot 70-front; f5
   spin() { rcon "tp Tester 0 -60 0 $1 4"; sleep 0.4; f5; shot 70-side$1; f5; f5; }
-  N=11 # wheel: rings, bind, scout, harry, bridge, horn, road, powers, gear
-  use() { xdotool key r; sleep 0.7; [ "$1" = 0 ] && shot 71-wheel; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$N;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 71-pick$1; xdotool click ${2:-3}; sleep 0.8; }
-  N=$(( $(rcon "data get entity Tester $DATA" | wc -c) > 0 ? 9 : 9 ))
-  for k in 0 1 2 3 4 5 6 7 8; do use $k; xdotool key Escape; sleep 0.2; done
-elif [ "$MODE" = never ]; then
+  use() { xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*$1/9;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 71-pick$1; xdotool click ${2:-3}; sleep 0.8; }
+  for k in 0 1 2 3 4 5 6; do
+    one 9; use $k; tap; for n in 1 2 3 4 5 6; do shot 72-p$k-$n; sleep 0.25; done
+    if [ $k = 0 ]; then rcon "data get entity Tester Pos"; fi; sleep 1.5
+    rcon "data get entity Tester Pos" "data get entity Tester $DATA"
+  done
+  # from outside: the bridge, and the birds at work
+  quiet; hold w; sleep 2.5; up w; shot 73-road1; f5; shot 73-road2; f5; f5
+  bare; quiet; wear "mjolnir[$UP=[\"mk2\",\"mk3\"]]"; rcon "tag Tester add worthy" "clear Tester"; quiet; wear "storm_axe[$UP=[\"mk2\",\"mk3\"]]"; quiet; f5; shot 74-held; f5; f5
+  one 14; hold b; sleep 0.6; up b; sleep 0.25; shot 74-thrown1; f5; shot 74-thrown2; f5; f5; sleep 0.3
 else
-  quietly() { xdotool key n; sleep 0.4; }
-  DATA=${DATA:-neoforge:attachments}
   mob() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0" "summon husk 1.4 -60 0 {NoAI:1b,Tags:[a]}" "summon husk -1.4 -60 0 {NoAI:1b,Tags:[b]}" "summon husk 0 -60 1.4 {NoAI:1b,Tags:[c]}" "summon husk 0 -60 -1.4 {NoAI:1b,Tags:[d]}"; sleep 0.6; }
   echo "MOVES hammer"
   rcon "gamerule doMobLoot false" "kill @e[type=item]" "clear Tester"

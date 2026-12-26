@@ -284,8 +284,8 @@ public final class NorseAbilities {
         public void start(ServerPlayer p, Side side, Aim aim) {
             Vec3 r = aim.dir().cross(Math.abs(aim.dir().y) > 0.98 ? new Vec3(1, 0, 0) : UP).normalize(), u = r.cross(aim.dir());
             for (int i = 0; i < 9; i++) { // eight new ones, round the first
-                double a = i * Math.PI / 4, k = i == 8 ? 0 : 0.11;
-                PowerShot.fire(p, PowerShot.Kind.BLADE, ModContent.GOLD_RING.toStack(), aim.pos().add(aim.dir().scale(0.5)).add(r.scale(Math.cos(a) * k * 2)).add(u.scale(Math.sin(a) * k * 2)), aim.dir().add(r.scale(Math.cos(a) * k)).add(u.scale(Math.sin(a) * k)).normalize(), 1.7f);
+                double a = i * Math.PI / 4, k = i == 8 ? 0 : 0.075;
+                PowerShot.fire(p, PowerShot.Kind.BLADE, ModContent.GOLD_RING.toStack(), aim.pos().add(aim.dir().scale(0.5)).add(r.scale(Math.cos(a) * k * 3)).add(u.scale(Math.sin(a) * k * 3)), aim.dir().add(r.scale(Math.cos(a) * k)).add(u.scale(Math.sin(a) * k)).normalize(), 1.7f);
             }
             Fx.sound(p, SoundEvents.TRIDENT_THROW.value(), 0.8f, 1.5f);
             Fx.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.6f);
