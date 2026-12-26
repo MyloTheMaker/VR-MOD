@@ -21,7 +21,8 @@ public final class Shock {
     }
 
     /** A ring on the ground: hurts and throws up. */
-    public static void ring(ServerPlayer p, Vec3 at, double radius, float damage, double up) {
+    public static void ring(ServerPlayer p, Vec3 at, double size, float damage, double up) {
+        double radius = size * dev.herovr.gear.Upgrades.wide();
         for (Entity e : near(p, at, radius)) {
             if (!(e instanceof LivingEntity)) continue;
             double fall = 1 - Math.min(0.7, e.position().distanceTo(at) / radius * 0.7);
@@ -57,7 +58,9 @@ public final class Shock {
     /** Vivecraft's own hand hits may land in the same moment, so don't let their hurt time swallow this one. */
     public static void hurt(ServerPlayer p, Entity e, float damage) {
         e.invulnerableTime = 0;
-        e.hurt(p.damageSources().playerAttack(p), damage * dev.herovr.gear.Upgrades.power());
+        float all = damage * dev.herovr.gear.Upgrades.power();
+        e.hurt(p.damageSources().playerAttack(p), all);
+        PerkEffects.hit(p, e, all);
     }
 
     public static void shove(Entity e, Vec3 v) {

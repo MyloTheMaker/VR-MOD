@@ -39,7 +39,8 @@ public final class StrengthAbilities {
 
     /** From the network: a real movement. */
     public static void gesture(ServerPlayer p, int kind, Side side, Vec3 pos, Vec3 dir, float strength) {
-        dev.herovr.gear.Upgrades.run(kind <= 2 && dev.herovr.gear.Upgrades.on(p, kind == 2 ? Abilities.THUNDERCLAP : Abilities.POWER_PUNCH, side), () -> made(p, kind, side, pos, dir, strength));
+        Ability a = kind == 2 ? Abilities.THUNDERCLAP : kind < 2 ? Abilities.POWER_PUNCH : Hammer.side(p) != null ? Abilities.HAMMER_THROW : Abilities.AXE_THROW;
+        dev.herovr.gear.Upgrades.run(dev.herovr.gear.Upgrades.boost(p, a, side), () -> made(p, kind, side, pos, dir, strength));
     }
 
     private static void made(ServerPlayer p, int kind, Side side, Vec3 pos, Vec3 dir, float strength) {

@@ -9,9 +9,15 @@
   "overrides": [
     {
       "predicate": {
-        "herovr:mk2": 1
+        "herovr:mk": 0.5
       },
       "model": "herovr:item/strength_bracer_mk2"
+    },
+    {
+      "predicate": {
+        "herovr:mk": 1
+      },
+      "model": "herovr:item/strength_bracer_mk3"
     }
   ]
 }

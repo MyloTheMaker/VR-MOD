@@ -35,7 +35,7 @@ public final class RiptideAbilities {
         @Override
         public void start(ServerPlayer p, Side side, Aim aim) {
             int n = 0;
-            for (LivingEntity e : Fx.living(p, p.position(), 40)) { e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 140, 0, false, false), p); n++; }
+            for (LivingEntity e : Fx.living(p, p.position(), 40)) { e.addEffect(new MobEffectInstance(MobEffects.GLOWING, dev.herovr.gear.Upgrades.last(140), 0, false, false), p); n++; }
             p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.herovr.sonar", n), true);
             var dust = Fx.dust(Fx.color(p, GearSlot.HEAD, GLOW), 1.1f);
             Later.repeat(p, 2, r -> {

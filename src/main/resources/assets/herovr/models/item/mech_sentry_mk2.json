@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/mech_sentry",
+    "layer1": "herovr:item/mech_sentry_1",
+    "layer2": "herovr:item/mech_sentry_2",
+    "layer3": "herovr:item/mech_sentry_3",
+    "layer4": "herovr:item/mk2"
+  }
+}

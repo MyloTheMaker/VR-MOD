@@ -427,7 +427,7 @@ public final class Hammer {
                 if (!(e == p || e instanceof Player o && !p.canHarmPlayer(o) || e instanceof TamableAnimal t && t.isTame() || e instanceof Animal || e instanceof net.minecraft.world.entity.npc.AbstractVillager)) continue;
                 e.heal(10);
                 for (var fx : List.copyOf(e.getActiveEffects())) if (fx.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) e.removeEffect(fx.getEffect());
-                if (e instanceof Player) { e.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 1), p); e.addEffect(new MobEffectInstance(MobEffects.LUCK, 1200, 0), p); }
+                if (e instanceof Player) { e.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, dev.herovr.gear.Upgrades.last(600), 1), p); e.addEffect(new MobEffectInstance(MobEffects.LUCK, dev.herovr.gear.Upgrades.last(1200), 0), p); }
                 if (e instanceof Animal a && a.getAge() == 0 && a.canFallInLove()) a.setInLove(p); // weddings, too
             }
             int goats = 0;
@@ -473,7 +473,7 @@ public final class Hammer {
 
         @Override
         public void start(ServerPlayer p, Side side, Aim aim) {
-            for (var e : List.of(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 240, 2), new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 240, 0), new MobEffectInstance(MobEffects.DIG_SPEED, 240, 1))) p.addEffect(e);
+            for (var e : List.of(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dev.herovr.gear.Upgrades.last(240), 2), new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dev.herovr.gear.Upgrades.last(240), 0), new MobEffectInstance(MobEffects.DIG_SPEED, dev.herovr.gear.Upgrades.last(240), 1))) p.addEffect(e);
             Fx.sound(p, SoundEvents.RAVAGER_ROAR, 0.8f, 0.8f);
             Fx.sound(p, SoundEvents.TRIDENT_THUNDER.value(), 0.6f, 1.2f);
             ring(p, 3);

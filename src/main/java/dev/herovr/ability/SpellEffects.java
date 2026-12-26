@@ -69,7 +69,7 @@ public final class SpellEffects {
     /** Where the aim ends, or where the spell landed. */
     private static Vec3 point(ServerPlayer p, Aim aim, double range, double wide) { return Spells.landed() ? Spells.spot(p, aim) : Ray.cast(p, aim, range, wide).at(); }
 
-    private static void effect(LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> what, int ticks, int level, ServerPlayer by) { e.addEffect(new MobEffectInstance(what, ticks, level, false, false, true), by); }
+    private static void effect(LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> what, int ticks, int level, ServerPlayer by) { e.addEffect(new MobEffectInstance(what, dev.herovr.gear.Upgrades.last(ticks), level, false, false, true), by); }
 
     // ---------------------------------------------------------------- flying ones
 

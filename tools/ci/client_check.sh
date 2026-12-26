@@ -100,15 +100,17 @@ elif [ "$MODE" = flat ]; then
     quiet; give ${6:-$1_suit}; quiet; f5; f5; u; for i in 1 2 3 4 5 6; do sleep $(python3 -c "print(max(0.05, $2 / 7 - 0.12))"); shot 21-$1-$i; done; sleep 2.2; rcon "summon husk 2 -60 0 {NoAI:1b}"; sleep 0.4; shot 21-$1-on; f5; shot 21-$1-self; f5; shot 21-$1-back; f5; f5
     one 5; pick $4 $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-a1; up b; sleep 0.3; shot 22-$1-a2; sleep 0.6; shot 22-$1-a3; sleep 0.8
     one 5; pick $(( $4 + 1 )) $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-b1; up b; sleep 0.3; shot 22-$1-b2; sleep 1; on; u; sleep 4; }
-  # Mk II next to the ordinary ones: worn (front, back) and from your eyes
-  pair() { quiet; wear "$1"; quiet; sleep 0.4; shot 60-$1-self; f5; shot 60-$1-back; f5; shot 60-$1-front; f5; quiet; wear "$1[herovr:mk=2]"; quiet; sleep 0.4; shot 60-$1-self2; f5; shot 60-$1-back2; f5; shot 60-$1-front2; f5; }
-  for i in web_shooter repulsor_gauntlet ricochet_shield strength_bracer gravity_glove frost_gauntlet photon_bracer grapple_launcher energy_whip sonic_cannon drill_gauntlet; do pair $i; done
-  bare; for i in sense_mask laser_visor levitation_cloak jet_pack hoverboard missile_rack; do pair $i; done
-  # the bench: every one turning in the slot, and an upgrade
-  rcon "clear Tester" "gamemode survival Tester" "give Tester herovr:web_shooter" "give Tester minecraft:diamond 2" "give Tester minecraft:string 16" "give Tester minecraft:redstone 8" "give Tester minecraft:quartz 8" "setblock 0 -59 2 herovr:heros_bench"; sleep 1
-  xdotool key 9; sleep 0.3; xdotool click 3; sleep 1.2; hold Shift_L; click $((640 - 250 + 47 * 2)) $((360 - 214 + 198 * 2)); up Shift_L; sleep 0.5; xdotool mousemove $((640 - 250 + 164 * 2)) $((360 - 214 + 11 * 2)); sleep 0.5; shot 61-bench-before; xdotool click 1; sleep 0.8; shot 61-bench-after; xdotool key Escape; rcon "setblock 0 -59 2 air"; sleep 0.5
-  # far webs, and the hammer without its armor
-  quiet; xdotool key o; sleep 1; for i in $(seq 8); do xdotool click 5; sleep 0.05; done; sleep 0.4; shot 62-settings; xdotool key Escape
+  # upgrade trees: what a Mk II and III look like, and the page
+  UP='herovr:upgrades'
+  pair() { bare; for k in '"mk2"' '"mk2","mk3"'; do n=$((${#k} / 5)); quiet; wear "$1[$UP=[$k]]"; quiet; sleep 0.4; shot 60-$1-self$n; f5; shot 60-$1-back$n; f5; shot 60-$1-front$n; f5; done; }
+  for i in web_shooter chrono_gauntlet psychic_crown storm_cape medic_belt; do pair $i; done
+  bare; give titan_suit; give jet_pack; wear repulsor_gauntlet; wear "web_shooter[$UP=[\"mk2\",\"web_swing/1\"]]"; wear sense_mask
+  rcon "clear Tester" "gamemode survival Tester" "give Tester herovr:energy_whip[$UP=[\"mk2\",\"whip_crack/1\",\"whip_crack/2\",\"whip_crack/3a\",\"sig/1\",\"sig/2\",\"sig/3b\"]]" "give Tester herovr:spell_tome" "give Tester minecraft:diamond 20" "give Tester minecraft:string 40" "give Tester minecraft:redstone 64" "give Tester minecraft:iron_ingot 40" "give Tester minecraft:gold_ingot 40" "give Tester minecraft:blaze_powder 40" "give Tester minecraft:netherite_ingot 2" "setblock 0 -59 2 herovr:heros_bench"; sleep 1
+  xdotool key 9; sleep 0.3; xdotool click 3; sleep 1.2; shot 61-bench; xdotool mousemove $((640 - 250 + 164 * 2)) $((360 - 214 + 11 * 2)); sleep 0.3; xdotool click 1; sleep 1.2
+  # the page is 316 x 206 in the middle; X Y are places on it
+  on_() { xdotool mousemove $((640 - 316 + $1 * 2)) $((360 - 206 + $2 * 2)); sleep 0.3; }
+  for i in 0 1 2 3 4 5 6; do on_ $((15 + i % 2 * 20)) $((33 + i / 2 * 20)); shot 62-list-$i; xdotool click 1; sleep 0.4; on_ 300 200; shot 62-tree-$i; done
+  on_ 184 180; shot 63-mk3; xdotool click 1; sleep 0.6; shot 63-mk3-done; xdotool key Escape; sleep 0.5; shot 64-after; rcon "setblock 0 -59 2 air"
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester $DATA" "item replace entity Tester weapon.mainhand with air"; sleep 2

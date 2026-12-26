@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/magnet_gauntlet",
+    "layer1": "herovr:item/magnet_gauntlet_1",
+    "layer2": "herovr:item/magnet_gauntlet_2",
+    "layer3": "herovr:item/magnet_gauntlet_3",
+    "layer4": "herovr:item/mk3"
+  }
+}

@@ -54,7 +54,7 @@ final class Fx {
 
     static List<LivingEntity> living(ServerPlayer p, Vec3 at, double radius) {
         List<LivingEntity> out = new ArrayList<>();
-        for (Entity e : Shock.near(p, at, radius)) if (e instanceof LivingEntity l) out.add(l);
+        for (Entity e : Shock.near(p, at, radius * dev.herovr.gear.Upgrades.wide())) if (e instanceof LivingEntity l) out.add(l);
         return out;
     }
 

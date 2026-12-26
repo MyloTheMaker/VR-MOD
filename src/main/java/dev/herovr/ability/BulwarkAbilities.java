@@ -46,7 +46,7 @@ final class BulwarkAbilities {
         @Override
         void during(ServerPlayer p) {
             MobEffectInstance now = p.getEffect(MobEffects.DAMAGE_RESISTANCE);
-            if (now == null || now.getDuration() < 20) p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 1, true, false, false));
+            if (now == null || now.getDuration() < 20) p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, dev.herovr.gear.Upgrades.last(60), 1, true, false, false));
             if (p.tickCount % 10 == 0 && !p.isCreative()) for (LivingEntity e : Fx.living(p, p.position(), 16)) if (e instanceof Monster m && m.getTarget() != p) m.setTarget(p);
             var dust = Fx.dust(Fx.color(p, GearSlot.HEAD, GLOW), 0.9f);
             for (int i = 0; i < 2; i++) {

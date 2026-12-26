@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/psychic_crown",
+    "layer1": "herovr:item/psychic_crown_1",
+    "layer2": "herovr:item/psychic_crown_2",
+    "layer3": "herovr:item/psychic_crown_3",
+    "layer4": "herovr:item/mk3"
+  }
+}

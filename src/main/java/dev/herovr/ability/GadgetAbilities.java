@@ -45,7 +45,7 @@ final class GadgetAbilities {
     private abstract static class Tap extends Ability { Tap(String id, int cooldown) { super(HeroVR.id(id), Kind.TAP, cooldown); } }
 
     private static Vec3 middle(LivingEntity e) { return e.getBoundingBox().getCenter(); }
-    private static void effect(ServerPlayer p, LivingEntity e, Holder<MobEffect> what, int ticks, int level) { e.addEffect(new MobEffectInstance(what, ticks, level, false, false, true), p); }
+    private static void effect(ServerPlayer p, LivingEntity e, Holder<MobEffect> what, int ticks, int level) { e.addEffect(new MobEffectInstance(what, dev.herovr.gear.Upgrades.last(ticks), level, false, false, true), p); }
     private static void ring(ServerPlayer p, Vec3 at, Vec3 facing, int color, double size) { Net.show(p, new Net.Show(Net.Show.RING, p.getId(), at, facing, color, (float) size)); }
 
     // ---------------------------------------------------------------- construct gauntlet

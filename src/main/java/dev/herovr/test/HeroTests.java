@@ -1385,42 +1385,89 @@ public final class HeroTests {
         h.runAfterDelay(500, () -> { h.assertFalse(Loadout.of(p).isOn(Abilities.AXE_THROW), "should come from there"); h.succeed(); });
     }
 
-    /** Every upgrade can be made, keeps what the gadget was, and makes its powers reach further, hit harder and recharge sooner. */
+    /** Every gadget has a tree, with a branch for what it does, and every step in it says what it is. */
+    @GameTest(template = "empty")
+    public static void everythingHasATree(GameTestHelper h) {
+        var words = net.minecraft.locale.Language.getInstance();
+        for (var i : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            if (!(i instanceof GearItem) || i == ModContent.SUIT.get()) continue; // what's in that suit has its own
+            var t = dev.herovr.gear.Tree.of(i);
+            h.assertTrue(t != null && t.nodes.size() >= 10, "no tree for " + i);
+            List<String> has = new ArrayList<>();
+            boolean more = true;
+            while (more) { // everything you can have at once
+                more = false;
+                for (var n : t.nodes) if (t.open(has, n)) {
+                    h.assertTrue(t.cost(n).cost().size() >= 2 && t.cost(n).cost().stream().allMatch(c -> c.getItems().length > 0 && !c.getItems()[0].is(net.minecraft.world.item.Items.AIR) && c.count() <= c.getItems()[0].getMaxStackSize()), i + " " + n.id() + " costs something odd");
+                    has.add(n.id());
+                    more = true;
+                }
+            }
+            h.assertTrue(has.contains("mk3") && has.size() == t.nodes.stream().filter(n -> n.side() != 1).count(), "stuck in the tree of " + i + ": " + has);
+        }
+        for (var k : dev.herovr.gear.Perk.values()) h.assertTrue(words.has("perk.herovr." + k.key()) && words.has("perk.herovr." + k.key() + ".desc") && words.has("perk.herovr." + k.key() + ".desc2") == k.steps(), "no words for " + k);
+        h.succeed();
+    }
+
+    /** Buying steps on the Upgrades page, and what they do. */
     @GameTest(batch = "upgrades", template = "empty", timeoutTicks = 100)
     public static void upgradesDoSomething(GameTestHelper h) {
         ServerPlayer p = player(h);
-        for (var i : dev.herovr.gear.Upgrades.ITEMS) {
-            ItemStack old = i.get().getDefaultInstance();
-            var r = dev.herovr.bench.BenchRecipe.upgrade(p.level(), old);
-            h.assertTrue(r != null && dev.herovr.gear.Upgrades.is(r.result()), "no upgrade for " + old);
-            h.assertTrue(dev.herovr.bench.BenchRecipe.upgrade(p.level(), dev.herovr.gear.Upgrades.upgraded(old)) == null, "only once: " + old);
-        }
-        var menu = new dev.herovr.bench.BenchMenu(1, p.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.NULL);
         ItemStack painted = ModContent.REPULSOR.toStack();
         painted.set(ModContent.COLORS.get(), new GearColors(1, 2, 3));
-        menu.getSlot(0).set(painted);
+        wear(p, GearSlot.RIGHT_WRIST, painted);
+        wear(p, GearSlot.LEFT_WRIST, ModContent.REPULSOR.toStack());
         p.getInventory().clearContent();
-        h.assertFalse(menu.clickMenuButton(p, dev.herovr.bench.BenchMenu.UPGRADE), "for nothing?");
-        for (var s : dev.herovr.bench.BenchRecipe.upgrade(p.level(), painted).cost()) p.getInventory().add(s.getItems()[0].copyWithCount(s.count()));
-        h.assertTrue(menu.clickMenuButton(p, dev.herovr.bench.BenchMenu.UPGRADE), "should work now");
-        ItemStack two = menu.painting().copy();
-        h.assertTrue(dev.herovr.gear.Upgrades.is(two) && GearItem.colors(two).main() == 1 && p.getInventory().isEmpty(), "upgraded, same colors, paid: " + two);
-        // the same shot with both
+        var menu = new dev.herovr.bench.TreeMenu(1, p.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.NULL, -1);
+        var t = dev.herovr.gear.Tree.of(ModContent.REPULSOR.get());
+        int at = GearSlot.RIGHT_WRIST.ordinal() * dev.herovr.bench.TreeMenu.STEP;
+        java.util.function.Predicate<String> buy = id -> { for (int i = 0; i < t.nodes.size(); i++) if (t.nodes.get(i).id().equals(id)) return menu.clickMenuButton(p, at + i); throw new IllegalArgumentException(id); };
+        java.util.function.Consumer<String> give = id -> { for (var n : t.nodes) if (n.id().equals(id)) for (var c : t.cost(n).cost()) p.getInventory().add(c.getItems()[0].copyWithCount(c.count())); };
+        java.util.function.Supplier<ItemStack> now = () -> Loadout.of(p).own(GearSlot.RIGHT_WRIST);
+        h.assertFalse(buy.test("mk2"), "for nothing?");
+        give.accept("mk2");
+        give.accept("repulsor_blast/1");
+        h.assertFalse(buy.test("repulsor_blast/1"), "Mk II comes first");
+        h.assertTrue(buy.test("mk2") && buy.test("repulsor_blast/1") && p.getInventory().isEmpty(), "paid for both: " + now.get());
+        h.assertTrue(dev.herovr.gear.Upgrades.mk(now.get()) == 2 && GearItem.colors(now.get()).main() == 1, "a Mk II in the same colors");
+        for (String s : new String[]{"repulsor_blast/2", "repulsor_blast/3a"}) { give.accept(s); h.assertTrue(buy.test(s), s); }
+        give.accept("repulsor_blast/3b");
+        h.assertFalse(buy.test("repulsor_blast/3b"), "one or the other");
+        p.getInventory().clearContent();
+        // the same shot with either hand
         float[] did = new float[2];
-        for (int n = 0; n < 2; n++) {
+        for (Side side : Side.values()) {
             LivingEntity z = target(h, p, 3);
             z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(80);
             z.setHealth(80);
-            wear(p, n == 0 ? GearSlot.LEFT_WRIST : GearSlot.RIGHT_WRIST, n == 0 ? ModContent.REPULSOR.toStack() : two);
-            press(p, n == 0 ? Side.LEFT : Side.RIGHT, Abilities.REPULSOR_BLAST, true);
-            press(p, n == 0 ? Side.LEFT : Side.RIGHT, Abilities.REPULSOR_BLAST, false);
-            did[n] = 80 - z.getHealth();
+            press(p, side, Abilities.REPULSOR_BLAST, true);
+            press(p, side, Abilities.REPULSOR_BLAST, false);
+            did[side.ordinal()] = 80 - z.getHealth();
             z.discard();
         }
-        h.assertTrue(did[0] > 0 && did[1] > did[0] * 1.2, "stronger: " + did[0] + " and " + did[1]);
-        h.assertTrue(dev.herovr.gear.Upgrades.range(p, Abilities.REPULSOR_BLAST, Side.RIGHT) > 1 && dev.herovr.gear.Upgrades.range(p, Abilities.REPULSOR_BLAST, Side.LEFT) == 1, "only the upgraded hand");
-        h.assertFalse(dev.herovr.gear.Upgrades.now(), "forgot to switch it off");
+        h.assertTrue(did[0] > 0 && did[1] > did[0] * 1.5, "stronger: " + did[0] + " and " + did[1]);
+        h.assertTrue(dev.herovr.gear.Upgrades.range(p, Abilities.REPULSOR_BLAST, Side.RIGHT) > 1.2 && dev.herovr.gear.Upgrades.range(p, Abilities.REPULSOR_BLAST, Side.LEFT) == 1, "only the upgraded hand");
+        h.assertTrue(dev.herovr.gear.Upgrades.boost() == dev.herovr.gear.Upgrades.Boost.NONE, "forgot to switch it off");
+        h.assertTrue(menu.clickMenuButton(p, at + dev.herovr.bench.TreeMenu.RESET) && !dev.herovr.gear.Upgrades.is(now.get()) && !p.getInventory().isEmpty(), "back to plain, with some of it back");
         h.succeed();
+    }
+
+    /** The perks: on whoever is hit, and on you. */
+    @GameTest(batch = "perks", template = "empty", timeoutTicks = 100)
+    public static void perksWork(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        LivingEntity z = target(h, p, 3);
+        z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+        z.setHealth(200);
+        for (var k : dev.herovr.gear.Perk.values()) if (k.onHit()) dev.herovr.gear.Upgrades.run(new dev.herovr.gear.Upgrades.Boost(2, new float[dev.herovr.gear.Tree.Stat.values().length], java.util.Map.of(k, 2)), () -> dev.herovr.ability.Shock.hurt(p, z, 4));
+        h.assertTrue(z.isOnFire() && z.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN) && z.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS) && z.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "they should have noticed: " + z.getActiveEffects());
+        wear(p, GearSlot.BACK, dev.herovr.gear.Upgrades.with(ModContent.HOVERBOARD.toStack(), "mk2", "sig/1", "fit/1", "fit/2", "fit/3b"));
+        h.onEachTick(() -> { p.tickCount++; PowerServer.tick(p); });
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(p.getMaxHealth() == 22 && p.getArmorValue() == 2 && p.hasEffect(net.minecraft.world.effect.MobEffects.JUMP), "worn ones: " + p.getMaxHealth() + ", " + p.getArmorValue() + ", " + p.getActiveEffects());
+            wear(p, GearSlot.BACK, ItemStack.EMPTY);
+        });
+        h.runAfterDelay(60, () -> { h.assertTrue(p.getMaxHealth() == 20 && p.getArmorValue() == 0, "and gone with it"); h.succeed(); });
     }
 
     /** With the setting off the hammer comes alone, and the armor when it's called. */

@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/nebula_glove",
+    "layer1": "herovr:item/nebula_glove_1",
+    "layer2": "herovr:item/nebula_glove_2",
+    "layer3": "herovr:item/nebula_glove_3",
+    "layer4": "herovr:item/mk2"
+  }
+}

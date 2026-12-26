@@ -5,5 +5,19 @@
     "layer1": "herovr:item/moon_launcher_1",
     "layer2": "herovr:item/moon_launcher_2",
     "layer3": "herovr:item/moon_launcher_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk": 0.5
+      },
+      "model": "herovr:item/moon_launcher_mk2"
+    },
+    {
+      "predicate": {
+        "herovr:mk": 1
+      },
+      "model": "herovr:item/moon_launcher_mk3"
+    }
+  ]
 }

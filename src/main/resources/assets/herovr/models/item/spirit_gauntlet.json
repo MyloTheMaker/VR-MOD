@@ -5,5 +5,19 @@
     "layer1": "herovr:item/spirit_gauntlet_1",
     "layer2": "herovr:item/spirit_gauntlet_2",
     "layer3": "herovr:item/spirit_gauntlet_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk": 0.5
+      },
+      "model": "herovr:item/spirit_gauntlet_mk2"
+    },
+    {
+      "predicate": {
+        "herovr:mk": 1
+      },
+      "model": "herovr:item/spirit_gauntlet_mk3"
+    }
+  ]
 }

@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/thunder_armor",
+    "layer1": "herovr:item/thunder_armor_1",
+    "layer2": "herovr:item/thunder_armor_2",
+    "layer3": "herovr:item/thunder_armor_3",
+    "layer4": "herovr:item/mk3"
+  }
+}

@@ -53,6 +53,10 @@ public final class Swing {
         Vec3 pivot() { return pts.get(pts.size() - 1); }
     }
 
+    /** From the upgrades of whatever shoots it: a web shooter or a grapple launcher. */
+    private static double reach(LocalPlayer p, Side side) { return Math.min(2.6, Math.max(dev.herovr.gear.Upgrades.range(p, dev.herovr.ability.Abilities.WEB_SWING, side), dev.herovr.gear.Upgrades.range(p, dev.herovr.ability.Abilities.GRAPPLE, side)) * (dev.herovr.gear.Upgrades.on(p, side) ? 1.2 : 1)); }
+    private static double fast(LocalPlayer p, Side side) { return Math.max(dev.herovr.gear.Upgrades.speed(p, dev.herovr.ability.Abilities.WEB_SWING, side), Math.max(dev.herovr.gear.Upgrades.speed(p, dev.herovr.ability.Abilities.WEB_ZIP, side), dev.herovr.gear.Upgrades.speed(p, dev.herovr.ability.Abilities.GRAPPLE, side))); }
+
     public static final Line[] LINES = {new Line(Side.LEFT), new Line(Side.RIGHT)};
     /** Everyone else's: entity id -> lines by side. */
     public static final Map<Integer, Map<Side, List<Vec3>>> OTHERS = new HashMap<>();
@@ -93,7 +97,7 @@ public final class Swing {
     private static Vec3 findAnchor(LocalPlayer p, Side side) {
         Aim a = PowerInput.aim(p, side);
         Vec3 from = a.pos();
-        double far = dev.herovr.gear.Upgrades.on(p, side) ? 1.7 : 1;
+        double far = reach(p, side);
         BlockHitResult b = ray(p, from, a.dir(), 72 * far);
         if (b != null) return b.getLocation();
         if (!HeroConfig.AIM_ASSIST.get()) return null;
@@ -168,7 +172,7 @@ public final class Swing {
         PacketDistributor.sendToServer(new Net.Line(0, side, List.of(a)));
         PacketDistributor.sendToServer(new Net.Line(0, side, List.of()));
         dev.herovr.client.Beams.add(PowerInput.aim(p, side).pos(), a, 0xFF000000 | dev.herovr.gear.GearItem.glow(dev.herovr.gear.Loadout.of(p), dev.herovr.gear.GearSlot.wrist(side), 0xF5F5FA), 0.03f, 8);
-        launch(p, a);
+        launch(p, a, fast(p, side));
         VRClient.rumble(side, 0.12f, 1f);
     }
 
@@ -177,9 +181,9 @@ public final class Swing {
     private static double zipSpeed;
     private static int zipTicks;
 
-    private static void launch(LocalPlayer p, Vec3 at) {
+    private static void launch(LocalPlayer p, Vec3 at, double fast) {
         zipTo = at;
-        zipSpeed = Math.min(HeroConfig.SWING_MAX_SPEED.get(), 1.1 + at.distanceTo(p.getEyePosition()) * 0.05);
+        zipSpeed = Math.min(HeroConfig.SWING_MAX_SPEED.get(), (1.1 + at.distanceTo(p.getEyePosition()) * 0.05) * fast);
         zipTicks = 0;
         if (p.onGround()) p.setDeltaMovement(p.getDeltaMovement().add(0, 0.42, 0));
         p.playSound(SoundEvents.CROSSBOW_SHOOT, 0.8f, 1.6f);
@@ -262,9 +266,9 @@ public final class Swing {
             if (l.age > 3) wrap(p, l, eye);
             Vec3 d = l.pivot().subtract(eye);
             double dist = d.length(), fixed = caught(l);
-            if (dist + fixed > (dev.herovr.gear.Upgrades.on(p, l.side) ? 190 : 130)) { drop(p, l); continue; }
+            if (dist + fixed > 130 * Math.max(1, reach(p, l.side) * 0.8)) { drop(p, l); continue; }
             Vec3 dir = d.scale(1 / Math.max(dist, 1e-4));
-            l.length = Math.max(fixed + 2.5, l.length - (p.input.shiftKeyDown ? dev.herovr.gear.Upgrades.on(p, l.side) ? 1.1 : 0.7 : pullMode ? 0 : 0.06));
+            l.length = Math.max(fixed + 2.5, l.length - (p.input.shiftKeyDown ? 0.7 * fast(p, l.side) : pullMode ? 0 : 0.06));
             double free = l.length - fixed;
             if (dist > free) {
                 double out = v.dot(dir);
@@ -293,7 +297,7 @@ public final class Swing {
                 if (l.zip) {
                     Vec3 at = l.pivot();
                     drop(p, l);
-                    launch(p, at);
+                    launch(p, at, fast(p, l.side));
                     zipSpeed = Math.min(max, zipSpeed * Mth.clamp(0.8 + yank * 3, 0.9, 1.4));
                     continue;
                 }

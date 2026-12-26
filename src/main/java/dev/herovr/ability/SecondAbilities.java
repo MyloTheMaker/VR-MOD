@@ -183,8 +183,8 @@ final class SecondAbilities {
             for (LivingEntity e : bound) {
                 Shock.hurt(p, e, 2);
                 e.setDeltaMovement(0, Math.min(0, e.getDeltaMovement().y), 0);
-                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 9, false, false), p);
-                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 1, false, false), p);
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dev.herovr.gear.Upgrades.last(80), 9, false, false), p);
+                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, dev.herovr.gear.Upgrades.last(80), 1, false, false), p);
             }
             Fx.sound(p, at, SoundEvents.SOUL_ESCAPE.value(), 1.5f, 0.6f);
             Later.repeat(p, 4, n -> {
@@ -279,8 +279,8 @@ final class SecondAbilities {
             Shock.hurt(p, e, 5);
             e.setDeltaMovement(Vec3.ZERO);
             e.hurtMarked = true;
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 9, false, false), p);
-            e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 50, 3, false, false), p);
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dev.herovr.gear.Upgrades.last(50), 9, false, false), p);
+            e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, dev.herovr.gear.Upgrades.last(50), 3, false, false), p);
             Later.repeat(p, 3, n -> { Fx.puff(p, ParticleTypes.ELECTRIC_SPARK, middle(e), 5, 0.35, 0.1); return e.isAlive() && n < 15; });
         }
     }
@@ -321,8 +321,8 @@ final class SecondAbilities {
             var in = Fx.living(p, at, 2.2);
             for (LivingEntity e : in) {
                 e.clearFire();
-                e.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 60, 1, false, false), p);
-                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 5, false, false), p);
+                e.addEffect(new MobEffectInstance(MobEffects.LEVITATION, dev.herovr.gear.Upgrades.last(60), 1, false, false), p);
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dev.herovr.gear.Upgrades.last(60), 5, false, false), p);
             }
             if (in.isEmpty()) Fx.puff(p, ParticleTypes.SPLASH, at, 30, 0.4, 0.1);
             else Later.repeat(p, 2, n -> {
@@ -348,7 +348,7 @@ final class SecondAbilities {
             Fx.puff(p, ParticleTypes.SQUID_INK, p.getEyePosition(), 40, 0.6, 0.12);
             var all = Fx.living(p, p.position(), 13);
             all.removeIf(e -> !(e instanceof Mob) || !BackAbilities.foe(p, e) || e.getMaxHealth() >= 100);
-            for (LivingEntity e : all) e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 1, false, false), p);
+            for (LivingEntity e : all) e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, dev.herovr.gear.Upgrades.last(120), 1, false, false), p);
             Later.repeat(p, 5, n -> {
                 for (LivingEntity e : all) if (e instanceof Mob m && m.isAlive()) {
                     Vec3 to = m.position().add(ShieldBlock.flat(m.position().subtract(p.position())).scale(9));
@@ -370,9 +370,9 @@ final class SecondAbilities {
             Fx.sound(p, SoundEvents.BELL_RESONATE, 0.7f, 1.4f);
             for (ServerPlayer o : p.serverLevel().players()) {
                 if (o.distanceTo(p) > 14 || !o.isAlive()) continue;
-                o.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 240, 0), p);
-                o.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 240, 1), p);
-                o.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 240, 0), p);
+                o.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dev.herovr.gear.Upgrades.last(240), 0), p);
+                o.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, dev.herovr.gear.Upgrades.last(240), 1), p);
+                o.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dev.herovr.gear.Upgrades.last(240), 0), p);
                 Fx.puff(p, ParticleTypes.HAPPY_VILLAGER, o.position().add(0, 1, 0), 14, 0.5, 0.1);
             }
             var dust = Fx.dust(Fx.color(p, GearSlot.HEAD, 0x8CF0A8), 1.4f);
@@ -411,7 +411,7 @@ final class SecondAbilities {
             for (LivingEntity e : Fx.living(p, c, 6)) {
                 if (n++ < 10) Fx.zigzag(p, c, middle(e), color);
                 Shock.hurt(p, e, 6);
-                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 3, false, false), p);
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dev.herovr.gear.Upgrades.last(30), 3, false, false), p);
             }
             for (int i = 0; i < 5; i++) { double a = i * Math.PI * 0.4 + p.getRandom().nextDouble(); Fx.zigzag(p, c, p.position().add(Math.cos(a) * 3.5, 0.1, Math.sin(a) * 3.5), color); }
             Later.repeat(p, 1, k -> { ring(p, p.position().add(0, 0.2, 0), 1 + k * 1.2, ParticleTypes.ELECTRIC_SPARK); return k < 4; });

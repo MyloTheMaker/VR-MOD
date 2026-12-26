@@ -468,6 +468,20 @@ mk2("jet_pack", CARBON, box([6, -1.6, 8], [10, 7.4, 9.2], "b"), box([6.8, -.4, 9
     turned(box([min(8 + m * 5, 8 + m * 10.5), 2.6, 9.3], [max(8 + m * 5, 8 + m * 10.5), 4.6, 9.7], "b"), "z", m * -22.5, (8 + m * 5, 3.6, 9.5)), turned(box([min(8 + m * 5, 8 + m * 10.5), 2.4, 9.35], [max(8 + m * 5, 8 + m * 10.5), 2.65, 9.65], "c"), "z", m * -22.5, (8 + m * 5, 3.6, 9.5)))])
 mk2("hoverboard", CARBON, box([5.7, -8, 9], [10.3, 8.6, 9.5], "a"), box([6.3, 8.5, 9], [9.7, 10.2, 9.5], "a"), box([7.1, 10.1, 9], [8.9, 11.4, 9.5], "a"), box([6.3, -9.6, 9], [9.7, -7.9, 9.5], "a"), box([7.7, -9.2, 9.45], [8.3, 11, 9.7], "c"), box([5.45, -7.6, 9.1], [5.75, 8.2, 9.4], "c"), box([10.25, -7.6, 9.1], [10.55, 8.2, 9.4], "c"), *[box([6.4, y, 9.45], [7.5, y + 3.4, 9.7], "b") for y in (-6.6, 3.6)], *[box([8.5, y, 9.45], [9.6, y + 3.4, 9.7], "b") for y in (-6.6, 3.6)], *[disc(8, y, 2.2, 9.55, 10.15, "c") for y in (-5, 5.4)], *[disc(8, y, 1.5, 9.6, 10.4, "d") for y in (-5, 5.4)], box([4.8, 1.6, 7.8], [11.2, 2.4, 9.8], "d"))
 mk2("missile_rack", CARBON, box([5, -1, 8], [11, 7, 9.2], "a"), box([6.4, .2, 9.1], [9.6, 6, 9.7], "b"), box([7.8, .8, 9.6], [8.2, 5.4, 9.9], "c"), box([4.8, 6.8, 8.2], [11.2, 7.8, 9.4], "b"), *[e for x in (1, 11) for e in (tilt(box([x, 6, 7.4], [x + 4, 12.6, 10.6], "a"), -22.5, (8, 7, 9)), tilt(box([x + (3.9 if x < 8 else -.2), 6.4, 7.8], [x + (4.2 if x < 8 else .1), 12.2, 8.2], "c"), -22.5, (8, 7, 9)), *[tilt(box([x + .35 + i * 1.2, 12.5, 7.7 + j * 1.45], [x + 1.25 + i * 1.2, 13, 8.7 + j * 1.45], "c"), -22.5, (8, 7, 9)) for i in range(3) for j in (0, 1)])])
+# every other gadget gets bands of light round it as a Mk II, and all of them more as a Mk III
+def band(x0, x1, y, z0, z1, h=.35, t=.25): return [box([x0, y, z0], [x1, y + h, z0 + t], "c"), box([x0, y, z1 - t], [x1, y + h, z1], "c"), box([x0, y, z0], [x0 + t, y + h, z1], "c"), box([x1 - t, y, z0], [x1, y + h, z1], "c")]
+def mark(name, *els): worn(name, DARK, *els, texture="mk")
+material("mk", DARK)
+mark("mk2_wrist", band(4.95, 11.05, 12.5, 4.95, 11.05), band(4.95, 11.05, 13.2, 4.95, 11.05, .15))
+mark("mk3_wrist", band(4.75, 11.25, 13.8, 4.75, 11.25, .5), *[turned(box([x, 13, z], [x + .5, 15.4, z + .5], "c"), "x", 0) for x, z in ((4.7, 7.75), (10.8, 7.75), (7.75, 4.7), (7.75, 10.8))])
+mark("mk2_head", band(3.3, 12.7, 10.4, 3.3, 12.7, .3))
+mark("mk3_head", band(3.2, 12.8, 11.2, 3.2, 12.8, .4), turned(box([7.4, 10.8, 2.8], [8.6, 12, 3.4], "c"), "z", 45, (8, 11.4, 3)))
+mark("mk2_back", *[box([x, -3, 7.7], [x + .4, 7.6, 8.1], "c") for x in (3.4, 12.2)])
+mark("mk3_back", *[turned(box([x, 4, 8], [x + .4, 13, 8.5], "c"), "z", q, (8, 7, 8)) for x, q in ((3.2, 22.5), (12.4, -22.5))], turned(box([7.3, 8.6, 7.8], [8.7, 10, 8.5], "c"), "z", 45, (8, 9.3, 8)))
+mark("mk2_belt", band(3.1, 12.9, 6.2, 5.1, 10.9, .3))
+mark("mk3_belt", band(3, 13, 9.7, 5, 11, .4), *[box([x, 6, 7.6], [x + .4, 10.2, 8.4], "c") for x in (2.8, 12.8)])
+mark("mk2_tome", box([5, 5.6, 7], [11, 5.9, 9], "c"))
+mark("mk3_tome", box([5, 10.2, 7], [11, 10.6, 9], "c"), box([4.6, 5.6, 7.6], [5, 10.6, 8.4], "c"), box([11, 5.6, 7.6], [11.4, 10.6, 8.4], "c"))
 MK2 = "web_shooter repulsor_gauntlet ricochet_shield strength_bracer gravity_glove frost_gauntlet photon_bracer grapple_launcher energy_whip sonic_cannon drill_gauntlet sense_mask laser_visor levitation_cloak jet_pack hoverboard missile_rack".split()
 
 # ---------------------------------------------------------------- inventory icons: layer 0 keeps its colors, 1 to 3 are tinted
@@ -812,16 +826,13 @@ def norse(style):
         if style == "armor": d.polygon([(4, 4), (11, 4), (14, 8), (12, 15), (3, 15), (1, 8)], fill=p); d.rectangle([2, 5, 13, 7], fill=fu); d.polygon([(5, 4), (5, 1), (7, 0), (8, 0), (10, 1), (10, 4)], fill=p); d.line([(5, 3), (10, 3)], fill=s); d.line([(4, 8), (11, 14)], fill=s); d.line([(11, 8), (4, 14)], fill=s); d.rectangle([7, 10, 8, 11], fill=g)
     return f
 for n, q in dict(mjolnir="hammer", megingjord="belt", jarngreipr="glove", thunder_armor="armor").items(): icon(n, norse(q))
-# Mk II: the same icon with two gold bars
-def bars():
-    im = Image.new("RGBA", (16, 16)); d = ImageDraw.Draw(im); d.rectangle([9, 9, 15, 15], fill=(22, 26, 34, 255))
-    for x in (10, 13): d.rectangle([x, 10, x + 1, 14], fill=(255, 196, 64, 255)); d.point((x, 10), fill=(255, 240, 190, 255))
-    im.save(path(f"{A}/textures/item/mk2.png"))
-bars()
-for n in MK2:
-    m = json.load(open(f"{A}/models/item/{n}.json"))
-    js(f"{A}/models/item/{n}_mk2.json", {"parent": m["parent"], "textures": m["textures"] | {"layer4": "herovr:item/mk2"}})
-    js(f"{A}/models/item/{n}.json", m | {"overrides": [{"predicate": {"herovr:mk2": 1}, "model": f"herovr:item/{n}_mk2"}]})
+# Mk II and III: the same icon with two or three gold bars. Every gadget has them, see the end of this file
+def bars(n):
+    im = Image.new("RGBA", (16, 16)); d = ImageDraw.Draw(im); d.rectangle([16 - n * 3, 9, 15, 15], fill=(22, 26, 34, 255))
+    for i in range(n): x = 16 - n * 3 + i * 3; d.rectangle([x, 10, x + 1, 14], fill=(255, 196, 64, 255) if n == 2 else (127, 233, 255, 255)); d.point((x, 10), fill=(255, 250, 220, 255))
+    im.save(path(f"{A}/textures/item/mk{n}.png"))
+bars(2); bars(3)
+
 def glyph(name, fn):
     im = Image.new("RGBA", (128, 128))
     fn(ImageDraw.Draw(im))
@@ -1632,26 +1643,8 @@ adv("core", "nova_core", "suit_up", "goal")
 adv("all_cores", "orbit_mantle", "core", "challenge")
 adv("convergence", "minecraft:nether_star", "all_cores", "challenge")
 adv("axe", "storm_axe", "suit_up", "goal")
-def upgrade(name, **cost):
-    js(f"{D}/recipe/upgrade/{name}.json", {"type": "herovr:hero_bench", "cost": [{"item": "minecraft:" + k, "count": n} for k, n in cost.items()], "result": {"id": "herovr:" + name, "count": 1, "components": {"herovr:mk": 2}}})
-upgrade("web_shooter", diamond=2, string=16, redstone=8, quartz=8)
-upgrade("repulsor_gauntlet", diamond=4, redstone_block=2, glowstone=4)
-upgrade("ricochet_shield", diamond=4, slime_ball=8, netherite_scrap=1)
-upgrade("strength_bracer", diamond=2, blaze_powder=8, gold_ingot=6)
-upgrade("gravity_glove", diamond=2, ender_pearl=6, amethyst_shard=12)
-upgrade("frost_gauntlet", diamond=2, blue_ice=2, quartz=8)
-upgrade("photon_bracer", diamond=3, glowstone=4, amethyst_shard=8)
-upgrade("grapple_launcher", diamond=2, chain=6, redstone=8)
-upgrade("energy_whip", diamond=2, blaze_rod=4, redstone=12)
-upgrade("sonic_cannon", diamond=2, echo_shard=1, note_block=4)
-upgrade("drill_gauntlet", diamond=6, iron_block=2, redstone=8)
-upgrade("sense_mask", diamond=2, ender_eye=2, glowstone_dust=8)
-upgrade("laser_visor", diamond=2, blaze_rod=3, redstone_block=1)
-upgrade("levitation_cloak", diamond=2, phantom_membrane=4, feather=16)
-upgrade("jet_pack", diamond=3, blaze_powder=12, iron_block=1)
-upgrade("hoverboard", diamond=3, phantom_membrane=2, redstone_block=2)
-upgrade("missile_rack", diamond=2, gunpowder=24, iron_block=1)
 adv("upgrade", "minecraft:smithing_table", "suit_up", "goal")
+adv("mk3", "minecraft:netherite_ingot", "upgrade", "challenge")
 adv("worthy", "mjolnir", "suit_up", "challenge")
 adv("goats", "minecraft:goat_horn", "worthy", "goal")
 adv("bond", "symbiote_suit", "suit_up", "challenge")
@@ -1678,3 +1671,54 @@ air = tag(8, "Name", nbt_str("minecraft:air")) + b"\0"
 root = tag(3, "DataVersion", struct.pack(">i", 3955)) + tag(9, "size", ints([9, 7, 24])) + tag(9, "palette", bytes([10]) + struct.pack(">i", 1) + air) \
     + tag(9, "blocks", bytes([10]) + struct.pack(">i", 0)) + tag(9, "entities", bytes([10]) + struct.pack(">i", 0)) + b"\0"
 with open(path(f"{D}/structure/empty.nbt"), "wb") as f: f.write(gzip.compress(bytes([10]) + nbt_str("") + root, mtime=0))
+
+# ---------------------------------------------------------------- upgrade trees: icons for the steps (textures/upgrade), and how the gadgets look with them
+def step(name, fn):
+    im = Image.new("RGBA", (128, 128)); fn(ImageDraw.Draw(im)); im.resize((32, 32), Image.LANCZOS).save(path(f"{A}/textures/upgrade/{name}.png"))
+RED, BLUE, PURPLE = (255, 96, 80, 255), (110, 170, 255, 255), (190, 120, 255, 255)
+def up(d, x, y, c): d.polygon([(x, y - 30), (x + 34, y + 6), (x + 16, y + 6), (x + 16, y + 34), (x - 16, y + 34), (x - 16, y + 6), (x - 34, y + 6)], fill=c)
+def drop(d, x, y, r, c): d.ellipse([x - r, y - r * .4, x + r, y + r * 1.6], fill=c); d.polygon([(x, y - r * 1.8), (x - r * .9, y + r * .3), (x + r * .9, y + r * .3)], fill=c)
+def flame(d, x, y, q, c): d.polygon([(x + a * q, y + b * q) for a, b in ((0, -56), (16, -24), (26, -36), (38, 6), (30, 36), (0, 50), (-30, 36), (-38, 4), (-22, -12), (-14, -2))], fill=c)
+def heart(d, x, y, r, c): d.ellipse([x - r, y - r, x, y], fill=c); d.ellipse([x, y - r, x + r, y], fill=c); d.polygon([(x - r * .94, y - r * .32), (x + r * .94, y - r * .32), (x, y + r * .9)], fill=c)
+def shieldy(d, c, e): d.polygon([(64, 8), (112, 24), (108, 74), (64, 120), (20, 74), (16, 24)], fill=c); d.polygon([(64, 26), (96, 36), (92, 70), (64, 100), (36, 70), (32, 36)], fill=e)
+def bars_(n, c):
+    def f(d): [d.rectangle([64 - n * 17 + i * 34 + 6, 24, 64 - n * 17 + i * 34 + 28, 104], fill=c) for i in range(n)]
+    return f
+STEPS = dict(
+    mk2=bars_(2, O), mk3=bars_(3, C),
+    power=lambda d: (d.polygon([(100, 12), (116, 28), (62, 82), (46, 66)], fill=W), d.line([(34, 60), (68, 94)], fill=O, width=12), d.line([(46, 82), (18, 110)], fill=O, width=14)),
+    reach=lambda d: (arrow(d, (14, 64), (92, 64), C, 13, 30), d.line([(118, 24), (118, 104)], fill=W, width=9)),
+    area=lambda d: (ring(d, 64, 64, 54, C, 8), ring(d, 64, 64, 34, C, 8), dot(d, 64, 64, 13, W)),
+    quick=lambda d: (ring(d, 64, 68, 46, W, 10), d.line([(64, 68), (64, 38)], fill=O, width=10), d.line([(64, 68), (86, 78)], fill=O, width=10), d.rectangle([52, 6, 76, 18], fill=W)),
+    speed=lambda d: [d.line([(22 + i * 34, 24), (56 + i * 34, 64), (22 + i * 34, 104)], fill=(C, W, C)[i], width=14) for i in range(3)][:0] or [d.line([(20 + i * 32, 24), (50 + i * 32, 64), (20 + i * 32, 104)], fill=c, width=14) for i, c in enumerate((BLUE, C, W))],
+    lasts=lambda d: (d.polygon([(26, 14), (102, 14), (64, 64)], fill=W), d.polygon([(64, 64), (102, 114), (26, 114)], fill=O), d.line([(20, 12), (108, 12)], fill=O, width=10), d.line([(20, 116), (108, 116)], fill=O, width=10)),
+    burn=lambda d: (flame(d, 64, 68, 1.05, O), flame(d, 64, 86, .55, (255, 236, 140, 255))),
+    freeze=lambda d: [d.line([(64 - 52 * math.cos(t), 64 - 52 * math.sin(t)), (64 + 52 * math.cos(t), 64 + 52 * math.sin(t))], fill=C, width=11) for t in (math.pi / 2, math.pi / 6, -math.pi / 6)] and ring(d, 64, 64, 22, W, 7),
+    chain=lambda d: (bolt(d, 46, 64, .95, (255, 233, 90, 255)), bolt(d, 92, 72, .6, W)),
+    poison=lambda d: (drop(d, 56, 66, 28, G), drop(d, 98, 36, 13, G), dot(d, 48, 80, 8, W)),
+    leech=lambda d: (drop(d, 64, 62, 34, RED), up(d, 64, 84, W)),
+    stun=lambda d: [star(d, x, y, r, 5, c, 9) for x, y, r, c in ((44, 74, 34, (255, 233, 90, 255)), (94, 38, 22, W), (98, 98, 16, W))],
+    blast=lambda d: (d.polygon([(64 + (58 if i % 2 == 0 else 32) * math.cos(i * math.pi / 8), 64 + (58 if i % 2 == 0 else 32) * math.sin(i * math.pi / 8)) for i in range(16)], fill=O), dot(d, 64, 64, 20, W)),
+    mark=lambda d: (ring(d, 64, 64, 40, RED, 9), [d.line(q, fill=RED, width=9) for q in ([(64, 4), (64, 40)], [(64, 88), (64, 124)], [(4, 64), (40, 64)], [(88, 64), (124, 64)])], dot(d, 64, 64, 9, W)),
+    pull=lambda d: (dot(d, 64, 64, 15, PURPLE), [arrow(d, a, b, W, 9, 20) for a, b in (((6, 6), (38, 38)), ((122, 6), (90, 38)), ((6, 122), (38, 90)), ((122, 122), (90, 90)))]),
+    weaken=lambda d: (d.polygon([(78, 8), (94, 24), (66, 52), (50, 36)], fill=W), d.polygon([(58, 62), (42, 46), (30, 74), (42, 86)], fill=(150, 156, 170, 255)), arrow(d, (98, 62), (98, 108), PURPLE, 11, 24)),
+    knock=lambda d: (d.rounded_rectangle([8, 38, 62, 92], 14, fill=O), [d.line([(20 + i * 12, 40), (20 + i * 12, 62)], fill=(150, 90, 20, 255), width=5) for i in range(3)], arrow(d, (72, 65), (108, 65), W, 12, 28)),
+    jump=lambda d: (up(d, 64, 46, G), d.line([(20, 112), (108, 112)], fill=W, width=10), d.line([(40, 94), (88, 94)], fill=G, width=8)),
+    regen=lambda d: (heart(d, 64, 64, 50, RED), d.rectangle([56, 32, 72, 82], fill=W), d.rectangle([39, 49, 89, 65], fill=W)),
+    haste=lambda d: (d.arc([14, 10, 114, 110], 200, 330, fill=W, width=15), d.line([(72, 40), (28, 110)], fill=O, width=14)),
+    feather=lambda d: (d.polygon([(110, 10), (100, 62), (58, 94), (34, 94), (36, 66), (66, 28)], fill=W), d.line([(104, 18), (18, 114)], fill=(130, 146, 160, 255), width=8)),
+    gills=lambda d: (d.polygon([(8, 64), (40, 34), (82, 40), (120, 26), (108, 64), (120, 102), (82, 88), (40, 94)], fill=BLUE), dot(d, 36, 60, 7, W), d.arc([44, 44, 72, 84], 280, 80, fill=W, width=7)),
+    fireproof=lambda d: (shieldy(d, W, (60, 66, 80, 255)), flame(d, 64, 66, .55, O)),
+    plating=lambda d: shieldy(d, W, (120, 132, 146, 255)),
+    bulwark=lambda d: (shieldy(d, O, (120, 86, 30, 255)), d.rectangle([57, 30, 71, 92], fill=W), d.rectangle([38, 48, 90, 62], fill=W)),
+    heart=lambda d: heart(d, 64, 64, 54, RED),
+    swift=lambda d: (d.polygon([(38, 10), (72, 10), (74, 66), (116, 86), (116, 108), (30, 108), (30, 60)], fill=C), [d.line([(4, y), (24, y)], fill=W, width=8) for y in (50, 72, 94)]),
+    sig=lambda d: (d.polygon([(64, 6), (82, 46), (122, 64), (82, 82), (64, 122), (46, 82), (6, 64), (46, 46)], fill=O), dot(d, 64, 64, 14, W)),
+    fit=lambda d: (d.polygon([(34, 14), (52, 24), (76, 24), (94, 14), (122, 38), (104, 58), (98, 52), (98, 114), (30, 114), (30, 52), (24, 58), (6, 38)], fill=C)))
+for n, q in STEPS.items(): step(n, q)
+
+GADGETS = [l.split()[0] for l in open("src/main/java/dev/herovr/gear/Trees.java").read().split('GEAR = """')[1].split('"""')[0].strip().splitlines()]
+for n in GADGETS:
+    m = json.load(open(f"{A}/models/item/{n}.json"))
+    for k in (2, 3): js(f"{A}/models/item/{n}_mk{k}.json", {"parent": m["parent"], "textures": m["textures"] | {f"layer{len([x for x in m['textures'] if x.startswith('layer')])}": f"herovr:item/mk{k}"}})
+    js(f"{A}/models/item/{n}.json", m | {"overrides": [{"predicate": {"herovr:mk": .5}, "model": f"herovr:item/{n}_mk2"}, {"predicate": {"herovr:mk": 1}, "model": f"herovr:item/{n}_mk3"}]})

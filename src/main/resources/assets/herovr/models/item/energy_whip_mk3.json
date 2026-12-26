@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/energy_whip",
+    "layer1": "herovr:item/energy_whip_1",
+    "layer2": "herovr:item/energy_whip_2",
+    "layer3": "herovr:item/energy_whip_3",
+    "layer4": "herovr:item/mk3"
+  }
+}

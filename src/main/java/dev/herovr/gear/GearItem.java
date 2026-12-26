@@ -34,7 +34,7 @@ public class GearItem extends Item {
     public List<Ability> abilities(ItemStack stack) { return abilities; }
 
     @Override
-    public Component getName(ItemStack stack) { return Upgrades.is(stack) ? Component.translatable("item.herovr.mk2", super.getName(stack)) : super.getName(stack); }
+    public Component getName(ItemStack stack) { return Upgrades.is(stack) ? Component.translatable("item.herovr.mk" + Upgrades.mk(stack), super.getName(stack)) : super.getName(stack); }
 
     private GearSet set;
 
@@ -96,8 +96,12 @@ public class GearItem extends Item {
         String extra = getDescriptionId() + ".passive";
         if (net.minecraft.locale.Language.getInstance().has(extra)) tip.add(Component.translatable(extra).withStyle(ChatFormatting.DARK_AQUA));
         if (Upgrades.is(stack)) {
-            tip.add(Component.translatable("tooltip.herovr.upgraded").withStyle(ChatFormatting.GOLD));
-            tip.add(perk(this).withStyle(ChatFormatting.YELLOW));
+            if (Upgrades.can(this)) tip.add(perk(this).withStyle(ChatFormatting.YELLOW));
+            Tree tree = Tree.of(this);
+            if (tree != null) for (Tree.Node n : tree.nodes) if (n.row() > 0 && n.row() < 4 && Upgrades.has(stack).contains(n.id())) {
+                if (!flag.hasShiftDown()) { tip.add(Component.translatable("tooltip.herovr.upgraded", Upgrades.has(stack).size()).withStyle(ChatFormatting.GOLD)); break; }
+                tip.add(Component.literal("+ ").append(n.says(this)).withStyle(ChatFormatting.GOLD));
+            }
         }
         if (set != null) {
             tip.add(Component.translatable("tooltip.herovr.set", set.label()).withStyle(ChatFormatting.GOLD));

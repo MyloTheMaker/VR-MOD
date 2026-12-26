@@ -54,9 +54,9 @@ public final class ModContent {
     private static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, HeroVR.ID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, HeroVR.ID);
 
-    /** Which make it is: 2 = upgraded (gear/Upgrades). */
-    public static final Supplier<DataComponentType<Integer>> MK = COMPONENTS.registerComponentType("mk", b ->
-        b.persistent(net.minecraft.util.ExtraCodecs.intRange(1, 9)).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+    /** The steps of its upgrade tree a gadget has (gear/Tree). */
+    public static final Supplier<DataComponentType<java.util.List<String>>> UPGRADES = COMPONENTS.registerComponentType("upgrades", b ->
+        b.persistent(com.mojang.serialization.Codec.STRING.listOf(0, 64)).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.stringUtf8(64).apply(net.minecraft.network.codec.ByteBufCodecs.list(64))));
     /** Recolored parts of a gadget. */
     public static final Supplier<DataComponentType<GearColors>> COLORS = COMPONENTS.registerComponentType("colors", b ->
         b.persistent(GearColors.CODEC).networkSynchronized(GearColors.STREAM_CODEC));
@@ -288,6 +288,8 @@ public final class ModContent {
     // ---- the bench ----
     public static final Supplier<RecipeType<BenchRecipe>> BENCH_RECIPE = RECIPE_TYPES.register("hero_bench", () -> RecipeType.simple(HeroVR.id("hero_bench")));
     public static final Supplier<RecipeSerializer<BenchRecipe>> BENCH_SERIALIZER = RECIPE_SERIALIZERS.register("hero_bench", BenchRecipe.Serializer::new);
+    public static final Supplier<MenuType<dev.herovr.bench.TreeMenu>> TREE_MENU = MENUS.register("upgrades", () ->
+        new MenuType<>((id, inv) -> new dev.herovr.bench.TreeMenu(id, inv, ContainerLevelAccess.NULL, -1), FeatureFlags.VANILLA_SET));
     public static final Supplier<MenuType<BenchMenu>> BENCH_MENU = MENUS.register("hero_bench", () ->
         new MenuType<>((id, inv) -> new BenchMenu(id, inv, ContainerLevelAccess.NULL), FeatureFlags.VANILLA_SET));
 
@@ -350,7 +352,7 @@ public final class ModContent {
         TABS.register("gear", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.herovr"))
             .icon(() -> WEB_SHOOTER.get().getDefaultInstance())
-            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get(), THUNDER_ARMOR.get()).contains(e.get())) out.accept((Item) e.get()); if (e.get() instanceof Item i && Upgrades.can(i)) out.accept(Upgrades.upgraded(i.getDefaultInstance())); }))
+            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get(), THUNDER_ARMOR.get()).contains(e.get())) out.accept((Item) e.get()); }))
             .build());
     }
 

@@ -5,5 +5,19 @@
     "layer1": "herovr:item/bulwark_helm_1",
     "layer2": "herovr:item/bulwark_helm_2",
     "layer3": "herovr:item/bulwark_helm_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk": 0.5
+      },
+      "model": "herovr:item/bulwark_helm_mk2"
+    },
+    {
+      "predicate": {
+        "herovr:mk": 1
+      },
+      "model": "herovr:item/bulwark_helm_mk3"
+    }
+  ]
 }

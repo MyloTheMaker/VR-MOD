@@ -41,6 +41,10 @@ public final class GearRender {
         return ModelResourceLocation.standalone(BuiltInRegistries.ITEM.getKey(item).withPath(s -> "worn/" + s + "_mk2"));
     }
 
+    private static String mark(GearSlot.Type t) { return t.name().toLowerCase(java.util.Locale.ROOT); }
+    private static final java.util.Map<String, ModelResourceLocation> MARKS = new java.util.HashMap<>();
+    static { for (var t : GearSlot.Type.values()) if (t != GearSlot.Type.SUIT) for (String m : new String[]{"mk2_", "mk3_"}) MARKS.put(m + mark(t), ModelResourceLocation.standalone(dev.herovr.HeroVR.id("worn/" + m + mark(t)))); }
+
     private static final ModelResourceLocation FLYING2 = ModelResourceLocation.standalone(dev.herovr.HeroVR.id("worn/ricochet_shield_mk2_flying"));
     /** The shield without its arm straps. */
     private static final ModelResourceLocation FLYING = ModelResourceLocation.standalone(dev.herovr.HeroVR.id("worn/ricochet_shield_flying"));
@@ -51,6 +55,7 @@ public final class GearRender {
     static void models(ModelEvent.RegisterAdditional e) {
         e.register(FLYING);
         e.register(FLYING2);
+        MARKS.values().forEach(e::register);
         for (var u : dev.herovr.gear.Upgrades.ITEMS) e.register(mk2(u.get()));
         for (var m : CORE.values()) e.register(m);
         e.register(ARM);
@@ -65,7 +70,7 @@ public final class GearRender {
 
     /** Tint 1, 2 and 3 in a gear model are its main, trim and glow colors; anything else keeps its texture's. */
     static void tints(RegisterColorHandlersEvent.Item e) {
-        for (var u : dev.herovr.gear.Upgrades.ITEMS) net.minecraft.client.renderer.item.ItemProperties.register(u.get(), dev.herovr.HeroVR.id("mk2"), (stack, level, who, seed) -> dev.herovr.gear.Upgrades.is(stack) ? 1 : 0);
+        for (Item i : BuiltInRegistries.ITEM) if (i instanceof GearItem) net.minecraft.client.renderer.item.ItemProperties.register(i, dev.herovr.HeroVR.id("mk"), (stack, level, who, seed) -> (dev.herovr.gear.Upgrades.mk(stack) - 1) / 2f);
         for (Item i : BuiltInRegistries.ITEM) if (i instanceof GearItem)
             e.register((stack, tint) -> tint < 1 || tint > GearColors.PARTS ? -1 : 0xFF000000 | GearItem.colors(stack).get(tint - 1), i);
     }
@@ -74,6 +79,11 @@ public final class GearRender {
 
     public static void draw(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) {
         draw(stack, dev.herovr.gear.Upgrades.is(stack) && dev.herovr.gear.Upgrades.can(stack.getItem()) ? mk2(stack.getItem()) : worn(stack.getItem()), pose, buffers, light);
+        int mk = dev.herovr.gear.Upgrades.mk(stack);
+        if (mk > 1 && stack.getItem() instanceof GearItem g && g.type != GearSlot.Type.SUIT) { // bands of light, for those without a model of their own, and for every Mk III
+            if (!dev.herovr.gear.Upgrades.can(g)) draw(stack, MARKS.get("mk2_" + mark(g.type)), pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+            if (mk > 2) draw(stack, MARKS.get("mk3_" + mark(g.type)), pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+        }
         if (stack.getItem() instanceof dev.herovr.cosmic.CoreDevice d) cores(stack, d, pose, buffers);
     }
 

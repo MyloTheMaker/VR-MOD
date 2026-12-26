@@ -5,5 +5,19 @@
     "layer1": "herovr:item/hive_symbiote_1",
     "layer2": "herovr:item/hive_symbiote_2",
     "layer3": "herovr:item/hive_symbiote_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk": 0.5
+      },
+      "model": "herovr:item/hive_symbiote_mk2"
+    },
+    {
+      "predicate": {
+        "herovr:mk": 1
+      },
+      "model": "herovr:item/hive_symbiote_mk3"
+    }
+  ]
 }

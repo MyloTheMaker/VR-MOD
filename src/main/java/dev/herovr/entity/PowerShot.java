@@ -26,7 +26,7 @@ public class PowerShot extends ThrowableItemProjectile {
 
     private Kind kind = Kind.STAR;
     /** Thrown by something upgraded? */
-    private final boolean upgraded = dev.herovr.gear.Upgrades.now();
+    private final dev.herovr.gear.Upgrades.Boost upgraded = dev.herovr.gear.Upgrades.boost();
     private final java.util.Set<Integer> hit = new java.util.HashSet<>();
 
     public PowerShot(EntityType<? extends PowerShot> type, Level level) { super(type, level); }

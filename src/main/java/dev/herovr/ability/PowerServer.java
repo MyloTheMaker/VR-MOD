@@ -53,7 +53,7 @@ public final class PowerServer {
                 s.held[i] = null;
                 Net.holding(p, side, null);
                 int held = (int) Math.max(0, now - s.since[i]);
-                Upgrades.run(Upgrades.on(p, a, side), () -> a.release(p, side, aim, held));
+                Upgrades.run(Upgrades.boost(p, a, side), () -> a.release(p, side, aim, held));
             }
             return;
         }
@@ -70,7 +70,7 @@ public final class PowerServer {
             Net.holding(p, side, a);
             s.since[i] = now;
         } else Net.acted(p, side, a, false);
-        Upgrades.run(Upgrades.on(p, a, side), () -> a.start(p, side, aim));
+        Upgrades.run(Upgrades.boost(p, a, side), () -> a.start(p, side, aim));
     }
 
     /** Where a held power's hand is now, from the player themselves (so it works without Vivecraft on the server). */
@@ -173,7 +173,7 @@ public final class PowerServer {
         for (Side side : Side.values()) {
             int i = side.ordinal();
             Ability h = s.held[i];
-            if (h != null) Upgrades.run(Upgrades.on(p, h, side), () -> h.hold(p, side, (int) (now - s.since[i])));
+            if (h != null) Upgrades.run(Upgrades.boost(p, h, side), () -> h.hold(p, side, (int) (now - s.since[i])));
             if (s.line[i]) {
                 if (Loadout.of(p).item(GearSlot.wrist(side)) == null) s.line[i] = false;
                 else cushion(p, 100);
@@ -181,9 +181,10 @@ public final class PowerServer {
         }
         for (ResourceLocation id : Loadout.of(p).on()) {
             Ability a = Abilities.get(id);
-            if (a != null) Upgrades.run(Upgrades.on(p, a, Side.LEFT) || Upgrades.on(p, a, Side.RIGHT), () -> a.onTick(p));
+            if (a != null) Upgrades.run(Upgrades.boost(p, a, Side.RIGHT), () -> a.onTick(p));
         }
         SizeAbility.tick(p);
+        PerkEffects.tick(p);
         landing(p, s);
         if (now <= s.safeUntil) {
             p.fallDistance = 0;

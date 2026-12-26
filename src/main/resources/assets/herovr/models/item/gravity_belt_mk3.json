@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/gravity_belt",
+    "layer1": "herovr:item/gravity_belt_1",
+    "layer2": "herovr:item/gravity_belt_2",
+    "layer3": "herovr:item/gravity_belt_3",
+    "layer4": "herovr:item/mk3"
+  }
+}

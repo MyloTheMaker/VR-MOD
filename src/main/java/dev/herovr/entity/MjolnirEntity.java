@@ -47,6 +47,7 @@ public class MjolnirEntity extends ThrowableItemProjectile {
     private int age, serial = -1, target = -1;
     private long mine = -1;
     private Side side = Side.RIGHT;
+    private final dev.herovr.gear.Upgrades.Boost upgraded = dev.herovr.gear.Upgrades.boost();
     private java.util.UUID thrower;
     /** Who threw it, or null for the real one that nobody has. */
     public java.util.UUID thrower() { return real() ? null : thrower; }
@@ -114,7 +115,7 @@ public class MjolnirEntity extends ThrowableItemProjectile {
                 if (getOwner() instanceof ServerPlayer p && p.isAlive() && p.level() == l && Hammer.worthy(p) && age < 400) fly(l, p, true);
                 else { setOwner(null); mode(REST); }
             }
-            default -> away(l);
+            default -> dev.herovr.gear.Upgrades.run(upgraded, () -> away(l));
         }
     }
 

@@ -5,5 +5,19 @@
     "layer1": "herovr:item/blaze_wings_1",
     "layer2": "herovr:item/blaze_wings_2",
     "layer3": "herovr:item/blaze_wings_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk": 0.5
+      },
+      "model": "herovr:item/blaze_wings_mk2"
+    },
+    {
+      "predicate": {
+        "herovr:mk": 1
+      },
+      "model": "herovr:item/blaze_wings_mk3"
+    }
+  ]
 }

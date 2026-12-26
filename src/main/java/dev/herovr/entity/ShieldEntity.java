@@ -35,8 +35,10 @@ public class ShieldEntity extends ThrowableItemProjectile {
     @Override protected Item getDefaultItem() { return ModContent.SHIELD.get(); }
     @Override protected double getDefaultGravity() { return 0; }
 
-    @Override
-    public void tick() {
+    private final dev.herovr.gear.Upgrades.Boost upgraded = dev.herovr.gear.Upgrades.boost();
+    @Override public void tick() { if (level().isClientSide) move(); else dev.herovr.gear.Upgrades.run(upgraded, this::move); }
+
+    private void move() {
         if (!level().isClientSide) {
             Entity owner = getOwner();
             if (!(owner instanceof ServerPlayer p) || !p.isAlive() || p.level() != level() || tickCount > 160) {
@@ -87,7 +89,9 @@ public class ShieldEntity extends ThrowableItemProjectile {
         if (level().isClientSide) return;
         Entity e = h.getEntity();
         hit.add(e.getId());
-        e.hurt(damageSources().thrown(this, getOwner()), mk2() ? 9.5f : 7f);
+        float hard = (mk2() ? 8.5f : 7f) * dev.herovr.gear.Upgrades.power();
+        e.hurt(damageSources().thrown(this, getOwner()), hard);
+        if (getOwner() instanceof ServerPlayer p) dev.herovr.ability.PerkEffects.hit(p, e, hard);
         playSound(SoundEvents.SHIELD_BLOCK, 1f, 1.1f);
         bounce(null);
     }

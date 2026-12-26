@@ -55,13 +55,16 @@ public class BenchMenu extends AbstractContainerMenu {
             access.execute((l, pos) -> l.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 0.7f, 1.2f));
             return true;
         }
-        if (id == UPGRADE) {
-            BenchRecipe up = BenchRecipe.upgrade(p.level(), painting());
-            if (up == null || !up.canMake(p.getInventory())) return false;
-            if (!p.level().isClientSide) up.pay(p.getInventory());
-            box.setItem(0, dev.herovr.gear.Upgrades.upgraded(painting())); // colors and all
-            if (p instanceof net.minecraft.server.level.ServerPlayer sp) dev.herovr.gear.Awards.give(sp, "upgrade");
-            access.execute((l, pos) -> { l.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1f, 0.8f); l.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.6f, 1.8f); });
+        if (id == UPGRADE) { // over to the upgrade trees, with this one open
+            ItemStack it = painting().copy();
+            if (p.level().isClientSide) return true;
+            access.execute((l, pos) -> {
+                if (!it.isEmpty()) { box.setItem(0, ItemStack.EMPTY); if (!p.getInventory().add(it)) { p.drop(it, false); } }
+                int at = -1;
+                for (int i = 0; i < p.getInventory().items.size() && at < 0 ; i++) if (ItemStack.isSameItemSameComponents(p.getInventory().items.get(i), it)) at = TreeMenu.CARRIED + i;
+                int open = at;
+                p.openMenu(new net.minecraft.world.SimpleMenuProvider((i, inv, pl) -> new TreeMenu(i, inv, ContainerLevelAccess.create(l, pos), open), net.minecraft.network.chat.Component.translatable("container.herovr.upgrades")));
+            });
             return true;
         }
         var all = BenchRecipe.all(p.level());

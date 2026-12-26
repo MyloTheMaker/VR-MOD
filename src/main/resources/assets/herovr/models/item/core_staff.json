@@ -5,5 +5,19 @@
     "layer1": "herovr:item/core_staff_1",
     "layer2": "herovr:item/core_staff_2",
     "layer3": "herovr:item/core_staff_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk": 0.5
+      },
+      "model": "herovr:item/core_staff_mk2"
+    },
+    {
+      "predicate": {
+        "herovr:mk": 1
+      },
+      "model": "herovr:item/core_staff_mk3"
+    }
+  ]
 }

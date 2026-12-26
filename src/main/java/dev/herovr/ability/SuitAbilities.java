@@ -44,7 +44,7 @@ final class SuitAbilities {
 
     private static int glow(ServerPlayer p, int fallback) { return Fx.color(p, GearSlot.SUIT, fallback); }
     private static Vec3 middle(Entity e) { return e.getBoundingBox().getCenter(); }
-    private static void effect(ServerPlayer p, LivingEntity e, Holder<MobEffect> what, int ticks, int level) { e.addEffect(new MobEffectInstance(what, ticks, level, false, false, true), p); }
+    private static void effect(ServerPlayer p, LivingEntity e, Holder<MobEffect> what, int ticks, int level) { e.addEffect(new MobEffectInstance(what, dev.herovr.gear.Upgrades.last(ticks), level, false, false, true), p); }
     private static void ring(ServerPlayer p, Vec3 at, int color, double size) { Net.show(p, new Net.Show(Net.Show.RING, p.getId(), at, UP, color, (float) size)); }
     private static void spike(ServerPlayer p, Vec3 at, Vec3 lean, int color, double tall) { Net.show(p, new Net.Show(Net.Show.SPIKE, p.getId(), at, lean, color, (float) tall)); }
 

@@ -280,7 +280,7 @@ public final class Net {
     }
 
     private static void onLine(Line p, ServerPlayer sp) {
-        for (Vec3 v : p.points) if (!PowerServer.finite(v) || v.distanceToSqr(sp.position()) > 220 * 220) return;
+        for (Vec3 v : p.points) if (!PowerServer.finite(v) || v.distanceToSqr(sp.position()) > 260 * 260) return;
         if (!PowerServer.line(sp, p.side, !p.points.isEmpty())) return;
         PacketDistributor.sendToPlayersTrackingEntity(sp, new Line(sp.getId(), p.side, p.points));
     }
@@ -306,7 +306,11 @@ public final class Net {
     public static void rune(ServerPlayer p, Rune r) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, r); }
 
     /** For everyone who can see this entity. */
-    public static void show(net.minecraft.world.entity.Entity near, Show s) { PacketDistributor.sendToPlayersTrackingEntityAndSelf(near, s); }
+    public static void show(net.minecraft.world.entity.Entity near, Show s) {
+        // what reaches wider looks it, too
+        if (s.kind == Show.RING && dev.herovr.gear.Upgrades.wide() != 1) s = new Show(s.kind, s.id, s.a, s.b, s.color, (float) (s.size * dev.herovr.gear.Upgrades.wide()));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(near, s);
+    }
     public static void meter(ServerPlayer to, float value, int surge) { PacketDistributor.sendToPlayer(to, new Meter(value, surge)); }
 
     public static void danger(ServerPlayer to, Vec3 at) { PacketDistributor.sendToPlayer(to, new Danger(at)); }

@@ -76,6 +76,7 @@ public final class HeroVRClient {
             e.register(ModContent.GEAR_MENU.get(), GearScreen::new);
             e.register(ModContent.BENCH_MENU.get(), BenchScreen::new);
             e.register(ModContent.SUIT_MENU.get(), SuitScreen::new);
+            e.register(ModContent.TREE_MENU.get(), TreeScreen::new);
         });
         bus.addListener(RegisterGuiLayersEvent.class, e -> e.registerAboveAll(HeroVR.id("hud"), Hud::render));
         bus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {

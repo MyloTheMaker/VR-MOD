@@ -42,7 +42,7 @@ public final class SymbioteAbilities {
     private static int glow(ServerPlayer p) { return Fx.color(p, GearSlot.SUIT, 0xFFFFFF); }
     private static Vec3 middle(LivingEntity e) { return e.getBoundingBox().getCenter(); }
     private static void show(ServerPlayer p, int kind, Vec3 a, Vec3 b, int color, double size) { Net.show(p, new Net.Show(kind, p.getId(), a, b, color, (float) size)); }
-    private static void effect(ServerPlayer p, LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> what, int ticks, int level) { e.addEffect(new MobEffectInstance(what, ticks, level, false, false, true), p); }
+    private static void effect(ServerPlayer p, LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> what, int ticks, int level) { e.addEffect(new MobEffectInstance(what, dev.herovr.gear.Upgrades.last(ticks), level, false, false, true), p); }
 
     private static Vec3 ground(ServerPlayer p, Vec3 at) {
         var hit = p.level().clip(new ClipContext(at.add(0, 1.4, 0), at.add(0, -4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));

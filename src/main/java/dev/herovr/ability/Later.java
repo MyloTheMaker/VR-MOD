@@ -14,7 +14,7 @@ public final class Later {
     private static final class Job {
         final ServerPlayer p; final ServerLevel level; final int every; final IntPredicate step;
         int wait, n;
-        final boolean upgraded = dev.herovr.gear.Upgrades.now();
+        final dev.herovr.gear.Upgrades.Boost upgraded = dev.herovr.gear.Upgrades.boost();
         Job(ServerPlayer p, int every, IntPredicate step) { this.p = p; this.level = p.serverLevel(); this.every = every; this.step = step; }
     }
 

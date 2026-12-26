@@ -5,5 +5,19 @@
     "layer1": "herovr:item/dusk_hood_1",
     "layer2": "herovr:item/dusk_hood_2",
     "layer3": "herovr:item/dusk_hood_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk": 0.5
+      },
+      "model": "herovr:item/dusk_hood_mk2"
+    },
+    {
+      "predicate": {
+        "herovr:mk": 1
+      },
+      "model": "herovr:item/dusk_hood_mk3"
+    }
+  ]
 }

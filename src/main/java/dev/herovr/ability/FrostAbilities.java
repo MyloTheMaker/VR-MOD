@@ -28,7 +28,7 @@ public final class FrostAbilities {
         e.clearFire();
         e.setTicksFrozen(Math.min(e.getTicksRequiredToFreeze() + 120, e.getTicksFrozen() + ticks));
         boolean solid = e.isFullyFrozen();
-        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, solid ? 60 : 20, solid ? 9 : 2, false, false), p);
+        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dev.herovr.gear.Upgrades.last(solid ? 60 : 20), solid ? 9 : 2, false, false), p);
         if (solid && PowerServer.ready(p, HeroVR.id("frozen/" + e.getId()), 60)) {
             Fx.sound(p, e.position(), SoundEvents.GLASS_PLACE, 1f, 0.6f);
             Fx.puff(p, ParticleTypes.SNOWFLAKE, e.getBoundingBox().getCenter(), 20, 0.4, 0.05);

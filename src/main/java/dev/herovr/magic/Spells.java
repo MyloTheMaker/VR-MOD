@@ -127,6 +127,10 @@ public final class Spells {
 
     /** From the network. */
     public static void cast(ServerPlayer p, ResourceLocation id, Side side, Vec3 pos, Vec3 dir) {
+        dev.herovr.gear.Upgrades.run(dev.herovr.gear.Upgrades.boost(p, Abilities.CAST, side), () -> drawn(p, id, side, pos, dir));
+    }
+
+    private static void drawn(ServerPlayer p, ResourceLocation id, Side side, Vec3 pos, Vec3 dir) {
         Spell s = get(p, id);
         if (s == null || !p.isAlive() || p.isSpectator() || !Loadout.of(p).provides(Abilities.CAST, side)) return;
         // a sigil recharges by what's in it, so drawing the same thing twice doesn't help

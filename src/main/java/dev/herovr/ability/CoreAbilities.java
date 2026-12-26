@@ -67,7 +67,7 @@ public final class CoreAbilities {
     private static void hurt(ServerPlayer p, LivingEntity e, float damage) { Shock.hurt(p, e, damage * strong(p)); }
 
     static Vec3 middle(Entity e) { return e.getBoundingBox().getCenter(); }
-    static void effect(ServerPlayer p, LivingEntity e, Holder<MobEffect> what, int ticks, int level) { e.addEffect(new MobEffectInstance(what, ticks, level, false, false, true), p); }
+    static void effect(ServerPlayer p, LivingEntity e, Holder<MobEffect> what, int ticks, int level) { e.addEffect(new MobEffectInstance(what, dev.herovr.gear.Upgrades.last(ticks), level, false, false, true), p); }
     static void ring(ServerPlayer p, Vec3 at, Vec3 facing, int color, double size) { Net.show(p, new Net.Show(Net.Show.RING, p.getId(), at, facing, color, (float) size)); }
     private static boolean boss(LivingEntity e) { return e.getMaxHealth() >= 100; }
     private static void dust(ServerPlayer p, Core c, Vec3 at, int n, double spread) { Fx.puff(p, Fx.dust(c.color, 1.3f), at, n, spread, 0); }
