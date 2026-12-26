@@ -1062,6 +1062,7 @@ public final class HeroTests {
     @GameTest(template = "empty", timeoutTicks = 500)
     public static void moreSuitsHurt(GameTestHelper h) {
         ServerPlayer p = player(h);
+        h.onEachTick(() -> PowerServer.tick(p)); // for what you hold
         for (int x = 1; x < 8; x++) for (int z = 1; z < 9; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
         LivingEntity z = target(h, p, 3);
         Object[][] all = {{ModContent.ARSENAL_SUIT, Abilities.MINIGUN, 14}, {ModContent.ARSENAL_SUIT, Abilities.BARRAGE, 32}, {ModContent.SKYHAWK_SUIT, Abilities.AIRSTRIKE, 36}, {ModContent.SKYHAWK_SUIT, Abilities.SONIC_DASH, 6}, {ModContent.LEVIATHAN_SUIT, Abilities.HARPOON, 3}, {ModContent.LEVIATHAN_SUIT, Abilities.DEPTH_CHARGE, 34}, {ModContent.EXCAVATOR_SUIT, Abilities.ROCK_BREAKER, 8}, {ModContent.EXCAVATOR_SUIT, Abilities.TUNNEL_BORE, 8}, {ModContent.RAILGUN_SUIT, Abilities.MAGNET_STORM, 34}, {ModContent.CLOCKWORK_SUIT, Abilities.STEAM_BURST, 8}, {ModContent.RAMPAGE_SUIT, Abilities.BLADE_ARMS, 3}, {ModContent.RAMPAGE_SUIT, Abilities.SPIKE_BURST, 3}, {ModContent.BLIGHT_SUIT, Abilities.ACID_SPIT, 8}, {ModContent.BLIGHT_SUIT, Abilities.CORRODE, 8}, {ModContent.BRUTE_SUIT, Abilities.HAMMER_ARMS, 8}, {ModContent.REMEDY_SUIT, Abilities.CLEANSE, 3}, {ModContent.REMEDY_SUIT, Abilities.PURGE, 3}};
@@ -1089,10 +1090,11 @@ public final class HeroTests {
     @GameTest(template = "empty", timeoutTicks = 300)
     public static void sixGadgetsWork(GameTestHelper h) {
         ServerPlayer p = player(h);
+        h.onEachTick(() -> PowerServer.tick(p)); // for what you hold
         for (int x = 1; x < 8; x++) for (int z = 1; z < 9; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
         LivingEntity z = target(h, p, 3);
-        Object[][] all = {{ModContent.CONSTRUCT_GAUNTLET, Abilities.LIGHT_HAMMER, 16}, {ModContent.SIZE_BLASTER, Abilities.SHRINK_RAY, 12}, {ModContent.MAGNET_GAUNTLET, Abilities.SCRAP_SHOT, 3}, {ModContent.VINE_BRACER, Abilities.VINE_SNARE, 30},
-            {ModContent.SAND_GAUNTLET, Abilities.SAND_BLAST, 8}, {ModContent.SAND_GAUNTLET, Abilities.SANDSTORM, 14}, {ModContent.PSYCHIC_CROWN, Abilities.MIND_BLAST, 3}};
+        Object[][] all = {{ModContent.CONSTRUCT_GAUNTLET, Abilities.LIGHT_HAMMER, 16}, {ModContent.MAGNET_GAUNTLET, Abilities.SCRAP_SHOT, 3}, {ModContent.VINE_BRACER, Abilities.VINE_SNARE, 30},
+            {ModContent.SAND_GAUNTLET, Abilities.SAND_BLAST, 8}, {ModContent.SAND_GAUNTLET, Abilities.SANDSTORM, 14}, {ModContent.PSYCHIC_CROWN, Abilities.MIND_BLAST, 3}, {ModContent.SIZE_BLASTER, Abilities.SHRINK_RAY, 12}};
         Vec3 here = p.position();
         int at = 1;
         for (Object[] o : all) {
@@ -1152,7 +1154,9 @@ public final class HeroTests {
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void meteorsBringSlime(GameTestHelper h) {
         ServerPlayer p = player(h);
-        h.assertTrue(dev.herovr.ability.Symbiotes.meteor(p, 9), "none came");
+        boolean came = false;
+        for (int i = 0; i < 40 && !came; i++) came = dev.herovr.ability.Symbiotes.meteor(p, 9); // not every side is loaded
+        h.assertTrue(came, "none came");
         h.runAfterDelay(60, () -> {
             BlockPos c = p.blockPosition();
             boolean goo = false;

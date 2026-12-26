@@ -46,7 +46,8 @@ public record Infected(Optional<UUID> owner, int color, long until) {
 
     /** Null if it isn't. */
     public static Infected of(Entity e) { return e instanceof Mob ? e.getExistingDataOrNull(ModContent.INFECTED) : null; }
-    public static boolean allied(Entity e, Entity to) { Infected i = of(e); return i != null && i.owner.isPresent() && (i.owner.get().equals(to.getUUID()) || of(to) != null && of(to).owner.equals(i.owner)); }
+    public static boolean allied(Entity a, Entity b) { return serves(a, b) || serves(b, a); }
+    private static boolean serves(Entity e, Entity to) { Infected i = of(e); return i != null && i.owner.isPresent() && (i.owner.get().equals(to.getUUID()) || of(to) != null && of(to).owner.equals(i.owner)); }
 
     private static void set(LivingEntity e, Holder<Attribute> what, double by, AttributeModifier.Operation op) {
         var a = e.getAttribute(what);
