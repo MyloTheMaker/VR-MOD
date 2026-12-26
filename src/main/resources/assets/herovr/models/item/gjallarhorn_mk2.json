@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/gjallarhorn",
+    "layer1": "herovr:item/gjallarhorn_1",
+    "layer2": "herovr:item/gjallarhorn_2",
+    "layer3": "herovr:item/gjallarhorn_3",
+    "layer4": "herovr:item/mk2"
+  }
+}

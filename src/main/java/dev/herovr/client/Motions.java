@@ -49,12 +49,13 @@ final class Motions {
         if (a == dev.herovr.ability.Abilities.HAMMER_THROW && dev.herovr.gear.Loadout.of(p).isOn(a)) { CALM[i] = false; return; } // it's out there: hold your hand out
         Motion m = Motion.of(a);
         Vec3 v = VRClient.handVelocity(side).scale(1 / VRClient.worldScale());
-        if (v.length() < Motion.SPEED * 0.55) { CALM[i] = true; STEADY[i] = hand; }
+        boolean lips = m == Motion.MOUTH && Motion.atMouth(head.pos(), head.dir(), hand.pos(), VRClient.worldScale());
+        if (m == Motion.MOUTH ? !lips : v.length() < Motion.SPEED * 0.55) { CALM[i] = true; STEADY[i] = hand; }
         if (++AGE[i] % 3 == 0) VRClient.rumble(side, 0.03f, 0.12f);
         if (AGE[i] == 9 || AGE[i] % 40 == 39) p.displayClientMessage(Component.translatable("motion.herovr.do", m.label(), a.displayName()), true);
-        mark(p, m.before ? STEADY[i] : hand, dev.herovr.gear.GearItem.glow(dev.herovr.gear.Loadout.of(p), dev.herovr.gear.GearSlot.wrist(side), 0x9FE8FF));
+        if (m != Motion.MOUTH) mark(p, m.before ? STEADY[i] : hand, dev.herovr.gear.GearItem.glow(dev.herovr.gear.Loadout.of(p), dev.herovr.gear.GearSlot.wrist(side), 0x9FE8FF));
         if (AGE[i] % 5 == 0) VRClient.trace(m + " v " + v + " hand " + hand.dir() + " calm " + CALM[i]);
-        if (!CALM[i] || !m.made(v, hand.dir(), head.dir())) return;
+        if (!CALM[i] || !lips && !m.made(v, hand.dir(), head.dir())) return;
         CALM[i] = false;
         AGE[i] = 10;
         Vec3 dir = m.before && STEADY[i] != null ? STEADY[i].dir() : m == Motion.THROW ? hand.dir().scale(0.65).add(v.normalize().scale(0.35)).normalize() : hand.dir();

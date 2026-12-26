@@ -22,7 +22,7 @@ public class AxeRenderer extends EntityRenderer<AxeEntity> {
         pose.mulPose(Axis.YP.rotationDegrees((float) Math.toDegrees(Math.atan2(v.x, v.z)) + 180));
         pose.mulPose(Axis.XP.rotationDegrees(e.stuck() ? -50 : -(e.tickCount + partial) * 42));
         pose.translate(0, 5.4 / 16f, 2 / 16f); // round its middle, see models/worn/storm_axe.json
-        GearRender.draw(e.getItem(), pose, buffers, light);
+        GearRender.bare(e.getItem(), pose, buffers, light);
         pose.popPose();
         super.render(e, yaw, partial, pose, buffers, light);
     }

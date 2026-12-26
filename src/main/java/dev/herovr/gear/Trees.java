@@ -34,6 +34,7 @@ final class Trees {
         railgun PR magnet_storm PWQ steam_burst PWQ stop_clock WLQ blade_arms PW spike_burst PWQ
         acid_spit PQ corrode PWQ hammer_arms PW goo_shield Q infect Q call_spawn Q
         cleanse WQ purge PRQ
+        bifrost QR horn_call WLQ rainbow_road S raven_scout WLQ raven_harry PRQ nine_rings PQ ring_bind RLQ
         """;
 
     /** Gadget, what its upgrades are made with, and the three perks of its signature branch (the first comes in two steps, then it's one of the others). */
@@ -84,6 +85,9 @@ final class Trees {
         mjolnir lightning_rod CHAIN STUN BLAST
         megingjord gold_ingot KNOCK HASTE REGEN
         jarngreipr iron_ingot KNOCK CHAIN STUN
+        gjallarhorn gold_ingot HASTE FEATHER REGEN
+        raven_mantle feather MARK FEATHER WEAKEN
+        draupnir gold_ingot PULL STUN MARK
         thunder_armor lightning_rod CHAIN REGEN KNOCK
         orrery_bracer amethyst_shard MARK PULL BLAST
         core_staff amethyst_shard BLAST LEECH KNOCK

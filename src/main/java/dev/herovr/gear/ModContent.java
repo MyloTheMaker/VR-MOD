@@ -159,6 +159,20 @@ public final class ModContent {
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x5E3C22, 0xC9A24C, 0xFFD98A), Abilities.GODS_MIGHT, Abilities.GROUND_POUND));
     public static final DeferredItem<GearItem> JARNGREIPR = ITEMS.registerItem("jarngreipr", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x6B737C, 0x4A3222, 0xBFE4FF), Abilities.POWER_PUNCH, Abilities.THUNDERCLAP));
+    public static final DeferredItem<GearItem> GJALLARHORN = ITEMS.registerItem("gjallarhorn", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BELT, new GearColors(0xE8D9B4, 0xC9A24C, 0x8CD8FF), Abilities.BIFROST, Abilities.HORN_CALL, Abilities.RAINBOW_ROAD));
+    public static final DeferredItem<GearItem> RAVEN_MANTLE = ITEMS.registerItem("raven_mantle", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.BACK, new GearColors(0x23262F, 0x8A949E, 0x9AD0FF), Abilities.RAVEN_SCOUT, Abilities.RAVEN_HARRY));
+    public static final DeferredItem<GearItem> DRAUPNIR = ITEMS.registerItem("draupnir", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.WRIST, new GearColors(0xE8B23C, 0xB07A24, 0xFFE9A0), Abilities.NINE_RINGS, Abilities.RING_BIND));
+    /** Only thrown. */
+    public static final DeferredItem<Item> GOLD_RING = ITEMS.registerSimpleItem("gold_ring");
+    /** What the rainbow road is made of. It has no item. */
+    public static final DeferredBlock<dev.herovr.norse.RainbowBlock> RAINBOW = BLOCKS.registerBlock("rainbow", dev.herovr.norse.RainbowBlock::new,
+        BlockBehaviour.Properties.of().strength(0.3f).sound(SoundType.AMETHYST).noOcclusion().noLootTable().lightLevel(s -> 11).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).isValidSpawn((s, l, at, t) -> false));
+    /** Where the bridge took you home from. */
+    public static final Supplier<AttachmentType<java.util.List<net.minecraft.core.GlobalPos>>> BIFROST_FROM = ATTACHMENTS.register("bifrost_from", () ->
+        AttachmentType.<java.util.List<net.minecraft.core.GlobalPos>>builder(() -> java.util.List.of()).serialize(net.minecraft.core.GlobalPos.CODEC.listOf()).copyOnDeath().build());
     /** Comes with the hammer and goes with it. */
     public static final DeferredItem<dev.herovr.suit.MechItem> THUNDER_ARMOR = ITEMS.registerItem("thunder_armor", p ->
         new dev.herovr.norse.ThunderArmor(p.rarity(Rarity.EPIC).fireResistant(), new GearColors(0x8A949E, 0x54402C, 0xBFE4FF), Abilities.BATTLE_CRY, Abilities.GROUND_POUND));
@@ -352,7 +366,7 @@ public final class ModContent {
         TABS.register("gear", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.herovr"))
             .icon(() -> WEB_SHOOTER.get().getDefaultInstance())
-            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get(), THUNDER_ARMOR.get()).contains(e.get())) out.accept((Item) e.get()); }))
+            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get(), GOLD_RING.get(), THUNDER_ARMOR.get()).contains(e.get())) out.accept((Item) e.get()); }))
             .build());
     }
 

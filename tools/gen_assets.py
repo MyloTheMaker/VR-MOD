@@ -423,6 +423,17 @@ worn("mjolnir", STEEL, box([7.3, 1.9, 3], [8.7, 3.3, 9.8], "b"), *[turned(box([7
      *[box([5.1, y, -2.2], [10.9, y + 1.1, 3.6], "b") for y in (-4.6, 8.7)], *[box([6.2, y, -1.1], [9.8, y + .3, 2.5], "c") for y in (-4.8, 9.7)], *knot(5.2, 5.45), *knot(10.55, 10.8))
 worn("megingjord", (90, 60, 36), box([3.4, 6.6, 5.4], [12.6, 9.4, 10.6], "a"), box([3.2, 6.4, 5.2], [12.8, 6.9, 10.8], "b"), box([3.2, 9.1, 5.2], [12.8, 9.6, 10.8], "b"), disc(8, 8, 4.4, 4.4, 5.6, "b"), disc(8, 8, 3.2, 4.1, 4.8, "a"), turned(box([7.2, 7.2, 3.9], [8.8, 8.8, 4.4], "c"), "z", 45, (8, 8, 4)), *[box([x, 7.4, 5], [x + 1.2, 8.6, 5.7], "b") for x in (3.8, 11)], *[box([x, 4, 5.2], [x + 1, 6.6, 5.7], "a") for x in (4.4, 6, 9, 10.6)], *[box([x, 3.6, 5.1], [x + 1, 4.2, 5.8], "b") for x in (4.4, 6, 9, 10.6)])
 worn("jarngreipr", STEEL, box([5.5, 5.6, 5.5], [10.5, 12.4, 10.5], "a"), *[box([5.2, y, 5.2], [10.8, y + .7, 10.8], "b") for y in (6.4, 9, 11.6)], *[box([5.5 + i * 1.3, 2.8, 5], [6.6 + i * 1.3, 5.8, 6.4], "a") for i in range(4)], *[box([5.6 + i * 1.3, 4.6, 4.7], [6.5 + i * 1.3, 5.4, 5.1], "b") for i in range(4)], box([7.6, 7.3, 4.9], [8.4, 8.8, 5.5], "c"), box([7.6, 9.9, 4.9], [8.4, 11.4, 5.5], "c"))
+# ---- the horn, bound in gold, on a strap at your side; two ravens and what they sit on; a ring made of three twisted ones
+HORN = [((3.4, 9.4), 1.0), ((2.6, 7.6), 1.25), ((2.3, 5.6), 1.5), ((2.7, 3.6), 1.8), ((3.9, 1.8), 2.15), ((5.7, .6), 2.5), ((7.9, .2), 2.9)]
+worn("gjallarhorn", (90, 60, 36), box([3.5, 7.2, 5.5], [12.5, 8.8, 10.5], "d"), box([7, 6.9, 5.1], [9, 9.1, 5.8], "b"), *[turned(box([12.3 - .1, y - w * .5, 8 - 4.4 + x - 2 - w * .5 + 1.6], [12.3 + w * .9, y + w * .5 + .9, 8 - 4.4 + x - 2 + w * .5 + 1.6], c), "x", a) for ((x, y), w), c, a in zip(HORN, "baababa", (0, 0, 0, 0, 0, 0, 0))],
+     box([12.4, 8.6, 5], [13, 10.6, 5.6], "b"), box([12.5, -.6, 10], [15, 2.2, 10.7], "c"), *[box([12.2, y, z], [12.7, 8, z + .5], "d") for y, z in ((3.4, 4.6), (1.8, 7.8))])
+worn("raven_mantle", DARK, box([2.6, 6.8, 5], [13.4, 8.6, 9.2], "a"), *[box([2.6 + i * 1.35, 5.2 - (i % 2) * .8, 8.2], [3.8 + i * 1.35, 7.2, 9], "a") for i in range(8)], *[box([3 + i * 1.25, 1.4 - (i % 3) * .9, 8.1], [4.1 + i * 1.25, 5.8, 8.7], "a") for i in range(8)], *[box([3.6 + i * 1.5, -3 - (i % 2) * 1.4, 8], [4.8 + i * 1.5, 2.6, 8.5], "a") for i in range(6)], *[box([x, 8.3, 5.4], [x + 2.6, 9, 8.8], "b") for x in (1.4, 12)], disc(8, 7.6, 1.8, 4.4, 5.1, "b"), disc(8, 7.6, 1, 4.2, 4.8, "c"))
+def raven_wing(m):
+    f = lambda x0, x1: ([8 + x0, 8 + x1] if m > 0 else [8 - x1, 8 - x0])
+    return [box([f(a, b)[0], y, z0], [f(a, b)[1], y + .3, z1], "a") for a, b, y, z0, z1 in ((0, 3, 7.9, 6.2, 10), (3, 5.6, 7.95, 6.4, 10.6), (5.6, 7.8, 8, 7, 11.2))] + [box([f(a, b)[0], 7.98, 10], [f(a, b)[1], 8.15, 11.6 + a * .1], "b") for a, b in ((.4, 1.2), (1.7, 2.5), (3.2, 4), (4.5, 5.3))]
+worn("raven_body", (24, 26, 34), box([6.9, 6.8, 6], [9.1, 8.7, 10.2], "a"), box([7.1, 7.9, 4.2], [8.9, 9.6, 6.4], "a"), box([7.6, 8.2, 2.4], [8.4, 8.9, 4.3], "b"), box([7.2, 7.4, 10], [8.8, 7.8, 13], "a"), box([6.95, 8.7, 4.8], [7.15, 9.1, 5.2], "c"), box([8.85, 8.7, 4.8], [9.05, 9.1, 5.2], "c"), *[box([x, 5.6, 7.6], [x + .4, 6.9, 8], "b") for x in (7.2, 8.4)], *[box([x - .1, 5.4, 6.9], [x + .5, 5.65, 8.2], "b") for x in (7.2, 8.4)])
+worn("raven_wing_l", (24, 26, 34), *raven_wing(-1)); worn("raven_wing_r", (24, 26, 34), *raven_wing(1))
+worn("draupnir", DARK, *[box([5.4, y, 5.4], [10.6, y + .8, 10.6], c) for y, c in ((7, "a"), (8.1, "b"), (9.2, "a"), (10.3, "b"), (11.4, "a"))], *[turned(box([x, 6.9, 5.2], [x + .7, 12.3, 5.6], "a"), "z", q, (8, 9.6, 5.4)) for x, q in ((7.65, 22.5), (7.65, -22.5))], *[box([x, 6, 5], [x + 1.5, 7.4, 6.4], "a") for x in (5.6, 8.9)], *[box([x, 6.6, 4.8], [x + .4, 7, 5.1], "c") for x in (6.1, 9.4)], disc(8, 9.6, 1.5, 4.8, 5.4, "b"), disc(8, 9.6, .9, 4.6, 5.2, "c"))
 # ---- the armor it brings: a helmet with guards round the eyes, a coat of mail, wolf fur and a short cloak
 def fur(x0, y0, z0, x1, y1, z1, n): # tufts along x
     w = (x1 - x0) / n; return [turned(box([x0 + i * w, y0 - (i % 2) * .7, z0], [x0 + (i + 1) * w - .1, y1, z1], "d"), "x", (0, 22.5)[i % 2] if False else 0) for i in range(n)]
@@ -833,6 +844,27 @@ def bars(n):
     im.save(path(f"{A}/textures/item/mk{n}.png"))
 bars(2); bars(3)
 
+def norse2(style):
+    def f(d, p, s, g, k):
+        if style == "horn": d.arc([1, -3, 15, 11], 20, 175, fill=p, width=3); d.polygon([(12, 5), (15, 2), (15, 10), (11, 9)], fill=p); d.line([(15, 2), (15, 10)], fill=s); d.rectangle([1, 3, 3, 4], fill=s); d.line([(6, 9), (6, 12)], fill=s); d.line([(10, 9), (10, 12)], fill=s); d.line([(4, 13), (12, 13)], fill=g); d.line([(5, 14), (11, 14)], fill=g)
+        if style == "ravens": d.polygon([(1, 4), (4, 2), (7, 5), (7, 11), (4, 9)], fill=p); d.polygon([(14, 4), (11, 2), (8, 5), (8, 11), (11, 9)], fill=p); d.line([(0, 4), (1, 4)], fill=s); d.line([(14, 4), (15, 4)], fill=s); d.point((3, 4), fill=g); d.point((12, 4), fill=g); d.polygon([(2, 11), (13, 11), (11, 15), (4, 15)], fill=p); d.rectangle([7, 11, 8, 12], fill=s)
+        if style == "ring": d.ellipse([1, 2, 14, 14], outline=p, width=3); d.arc([1, 2, 14, 14], 200, 300, fill=s, width=2); d.arc([1, 2, 14, 14], 20, 120, fill=s, width=2); d.rectangle([5, 1, 6, 4], fill=p); d.rectangle([9, 1, 10, 4], fill=p); d.rectangle([7, 2, 8, 3], fill=g)
+    return f
+for n, q in dict(gjallarhorn="horn", raven_mantle="ravens", draupnir="ring").items(): icon(n, norse2(q))
+small("gold_ring", lambda d: (d.ellipse([1, 1, 14, 14], outline=(232, 178, 60, 255), width=3), d.arc([1, 1, 14, 14], 180, 280, fill=(255, 233, 160, 255), width=2)))
+# the rainbow road: seven stripes over three blocks
+BOW = [(255, 90, 74), (255, 154, 60), (255, 226, 74), (90, 224, 106), (74, 208, 240), (90, 124, 255), (184, 106, 255)]
+random.seed("bow")
+for q in range(3):
+    im = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        c = BOW[min(6, (q * 16 + x) * 7 // 48)]
+        for y in range(16): im.putpixel((x, y), shade(c, 1 + random.uniform(-.05, .09))[:3] + (205 if random.random() > .04 else 245,))
+    im.save(path(f"{A}/textures/block/rainbow_{q}.png"))
+
+    t = {"top": f"herovr:block/rainbow_{q}", "particle": f"herovr:block/rainbow_{q}"}
+    js(f"{A}/models/block/rainbow_{q}.json", {"parent": "minecraft:block/block", "render_type": "minecraft:translucent", "textures": t, "elements": [{"from": [0, 12, 0], "to": [16, 16, 16], "faces": {n_: {"texture": "#top", "uv": [0, 0, 16, 16] if n_ in ("up", "down") else [0, 0, 16, 4] if n_ in ("north", "south") else ([0, 0, 1, 4] if n_ == "west" else [15, 0, 16, 4]), **({} if n_ in ("up", "down") else {"cullface": n_})} for n_ in ("up", "down", "north", "south", "east", "west")}}]})
+js(f"{A}/blockstates/rainbow.json", {"variants": {f"along_x={str(a).lower()},part={q}": {"model": f"herovr:block/rainbow_{q}"} | ({"y": 90} if a else {}) for a in (False, True) for q in range(3)}})
 def glyph(name, fn):
     im = Image.new("RGBA", (128, 128))
     fn(ImageDraw.Draw(im))
@@ -1172,6 +1204,16 @@ def g_hstrike(d): bolt(d, 64, 34, 1.0, Y); hammer(d, 64, 74, 1.0); d.line([(6, 1
 def g_hallow(d): d.ellipse([10, 10, 118, 118], outline=Y, width=6); hammer(d, 64, 62, .9); [star(d, x, y, 12, 4, W, 5) for x, y in ((20, 24), (108, 24), (64, 118))]
 def g_htuck(d): d.line([(16, 6), (64, 58)], fill=O, width=6); d.line([(112, 6), (64, 58)], fill=O, width=6); hammer(d, 64, 82, .62)
 def g_tcall(d): d.polygon([(30, 34), (98, 34), (112, 64), (98, 116), (30, 116), (16, 64)], fill=S); d.polygon([(44, 34), (84, 34), (64, 56)], fill=O); bolt(d, 64, 76, .62, Y); d.line([(64, 2), (56, 16), (70, 18), (62, 32)], fill=Y, width=8)
+def bow(d, x, y, r, w=7): [d.arc([x - r + i * w, y - r + i * w, x + r - i * w, y + r - i * w], 180, 360, fill=c + (255,), width=w + 1) for i, c in enumerate(BOW_)]
+BOW_ = [(255, 90, 74), (255, 154, 60), (255, 226, 74), (90, 224, 106), (74, 208, 240), (110, 140, 255), (184, 106, 255)]
+def bird(d, x, y, q, c=W): d.polygon([(x + a * q, y + b * q) for a, b in ((-52, -18), (-22, -26), (0, -4), (22, -26), (52, -18), (24, -4), (10, 14), (4, 34), (-4, 34), (-10, 14), (-24, -4))], fill=c)
+def g_bifrost(d): [d.line([(28 + i * 12, 4), (28 + i * 12, 104)], fill=c + (255,), width=12) for i, c in enumerate(BOW_)]; d.ellipse([14, 94, 114, 122], outline=W, width=7)
+def g_rroad(d): [d.polygon([(52 + i * 3.6, 16), (55.6 + i * 3.6, 16), (6 + (i + 1) * 16.6, 118), (6 + i * 16.6, 118)], fill=c + (255,)) for i, c in enumerate(BOW_)]
+def g_horn(d): d.arc([0, -34, 104, 78], 10, 130, fill=O, width=18); d.polygon([(82, 34), (106, 14), (108, 70), (84, 58)], fill=O); [d.arc([84 - i * 12, 20 - i * 14, 116 + i * 6, 64 + i * 14], -50, 50, fill=C, width=7) for i in range(2)]; d.line([(14, 100), (60, 100)], fill=W, width=8)
+def g_rscout(d): bird(d, 64, 46, 1.05); d.arc([16, 74, 112, 130], 200, 340, fill=C, width=8); dot(d, 64, 98, 11, C)
+def g_rharry(d): bird(d, 42, 40, .72); bird(d, 90, 62, .62); star(d, 48, 98, 22, 6, (255, 96, 80, 255), 8)
+def g_nine(d): [ring(d, 64 + 44 * math.cos(i * math.pi / 4), 64 + 44 * math.sin(i * math.pi / 4), 14, O, 7) for i in range(8)]; ring(d, 64, 64, 18, W, 8)
+def g_rbind(d): dot(d, 64, 26, 16, W); d.rounded_rectangle([44, 44, 84, 116], 12, fill=W); [d.ellipse([22, y, 106, y + 24], outline=O, width=9) for y in (52, 82)]
 def g_might(d): d.rectangle([4, 48, 124, 84], fill=O); d.line([(4, 50), (124, 50)], fill=Y, width=6); d.line([(4, 82), (124, 82)], fill=Y, width=6); dot(d, 64, 66, 30, Y); bolt(d, 64, 66, .52, W); [arrow(d, (x, 40), (x, 8), C, 8, 20) for x in (24, 104)]
 def g_gear(d):
     for i in range(8):
@@ -1186,7 +1228,7 @@ for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_y
                  light_bridge=g_bridge, light_hammer=g_lhammer, shrink_ray=g_shray, grow_ray=g_gray, metal_pull=g_mpull, scrap_shot=g_scrap, vine_snare=g_vsnare, thorn_wall=g_thorn, sand_blast=g_sandb, sandstorm=g_sands, mind_blast=g_mblast, mind_control=g_mctrl,
                  tether_step=g_tstep, tether_orbit=g_torbit, echo_strike=g_estrike, echo_field=g_efield, mirage_swap=g_mswap, mirage_morph=g_mmorph, forge_beam=g_fbeam, forge_shatter=g_fshat, dream_sleep=g_dsleep, dream_fright=g_dfright,
                  bloom_burst=g_bburst, bloom_drain=g_bdrain, nova_orb=g_norb, nova_halo=g_nhalo, core_bolt=g_cbolt, staff_slam=g_sslam, core_orbit=g_corbit, convergence=g_conv, axe_throw=g_athrow, axe_strike=g_astrike, axe_ride=g_aride,
-                 hammer_throw=g_hthrow, hammer_strike=g_hstrike, hallow=g_hallow, hammer_tuck=g_htuck, thunder_call=g_tcall, gods_might=g_might,
+                 hammer_throw=g_hthrow, hammer_strike=g_hstrike, hallow=g_hallow, hammer_tuck=g_htuck, thunder_call=g_tcall, bifrost=g_bifrost, rainbow_road=g_rroad, horn_call=g_horn, raven_scout=g_rscout, raven_harry=g_rharry, nine_rings=g_nine, ring_bind=g_rbind, gods_might=g_might,
                  suit_up=g_suit, chest_beam=g_beamc, faceplate=g_plate, tendrils=g_tendr, devour=g_devour, piston_fist=g_piston, titan_slam=g_tslam, phase_strike=g_phase, emp_pulse=g_emp, eruption=g_erupt, heat_wave=g_heat, sky_strike=g_thclap, bolt_ride=g_ride, crystal_spikes=g_cspike, crystal_prison=g_prison, leg_flurry=g_legs, web_trap=g_wtrap, blade_storm=g_blades, counter=g_counter,
                  engulf=g_engulf, radar=g_radar, holo_map=g_map, target_scan=g_scan, visor_hud=g_visor, waypoint=g_waypt, drone=g_drone, drone_strike=g_dstrike, drill=g_drill, ore_scan=g_ores, sonic_wave=g_sonic, bass_drop=g_bass, low_gravity=g_lowg, gravity_crush=g_gcrush, arrow_rain=g_arain, blast_arrow=g_barrow, hoverboard=g_board, kickflip=g_flip, heal_field=g_hfield, adrenaline=g_adren, decoy=g_decoy, flashbang=g_flash, whip_crack=g_whip, whip_grab=g_wgrab, venom_spit=g_venom, toxic_cloud=g_toxic,
                  laser_eyes=g_leyes, optic_blast=g_oblast, spirit_wave=g_swave, spirit_flurry=g_flurry, long_punch=g_lpunch, slingshot=g_sling, claw_slash=g_claw, pounce=g_pounce, throwing_stars=g_stars, shadow_clones=g_clones,
@@ -1623,6 +1665,9 @@ make("core_staff", iron_ingot=8, amethyst_shard=12, blaze_rod=2, diamond=2)
 make("star_diadem", iron_ingot=6, gold_ingot=4, amethyst_shard=8, diamond=2)
 make("orbit_mantle", copper_ingot=16, gold_ingot=8, amethyst_shard=16, ender_eye=4, diamond=4)
 make("storm_axe", iron_block=3, copper_block=4, lightning_rod=4, diamond=4, breeze_rod=2)
+make("gjallarhorn", goat_horn=1, gold_ingot=6, lapis_lazuli=7, amethyst_shard=7)
+make("raven_mantle", feather=24, ink_sac=6, leather=4, ender_eye=2)
+make("draupnir", gold_block=2, gold_ingot=8, emerald=1)
 make("megingjord", leather=6, gold_ingot=8, iron_ingot=4, blaze_powder=4)
 make("jarngreipr", iron_block=2, leather=4, gold_ingot=2, lightning_rod=1)
 make("super_suit", wool=8, iron_ingot=6, diamond=2, amethyst_shard=4)
@@ -1645,6 +1690,7 @@ adv("convergence", "minecraft:nether_star", "all_cores", "challenge")
 adv("axe", "storm_axe", "suit_up", "goal")
 adv("upgrade", "minecraft:smithing_table", "suit_up", "goal")
 adv("mk3", "minecraft:netherite_ingot", "upgrade", "challenge")
+adv("bifrost", "gjallarhorn", "suit_up", "goal")
 adv("worthy", "mjolnir", "suit_up", "challenge")
 adv("goats", "minecraft:goat_horn", "worthy", "goal")
 adv("bond", "symbiote_suit", "suit_up", "challenge")
