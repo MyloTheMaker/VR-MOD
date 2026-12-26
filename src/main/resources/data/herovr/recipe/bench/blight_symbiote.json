@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "herovr:symbiote_sample",
+      "count": 8
+    },
+    {
+      "item": "minecraft:slime_ball",
+      "count": 16
+    },
+    {
+      "item": "minecraft:fermented_spider_eye",
+      "count": 6
+    },
+    {
+      "item": "minecraft:poisonous_potato",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "herovr:blight_symbiote",
+    "count": 1
+  }
+}

@@ -50,7 +50,7 @@ public final class ServerEvents {
 
     /** On both sides. */
     @SubscribeEvent
-    public static void shadows(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) { dev.herovr.ability.Shadowed.tick(e); dev.herovr.ability.ChronoAbilities.tick(e); }
+    public static void shadows(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre e) { dev.herovr.ability.Shadowed.tick(e); dev.herovr.ability.ChronoAbilities.tick(e); dev.herovr.ability.Infected.tick(e.getEntity()); }
 
     @SubscribeEvent
     public static void chickens(net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) { dev.herovr.ability.SpellEffects.unchicken(e.getEntity()); }
@@ -59,6 +59,7 @@ public final class ServerEvents {
     @SubscribeEvent
     public static void death(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) {
         if (e.getEntity() instanceof ServerPlayer p && !e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && dev.herovr.ability.SpellEffects.rise(p)) e.setCanceled(true);
+        else dev.herovr.ability.Symbiotes.died(e.getEntity());
     }
 
     @SubscribeEvent

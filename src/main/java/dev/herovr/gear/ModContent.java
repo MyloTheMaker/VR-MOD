@@ -137,6 +137,28 @@ public final class ModContent {
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x3A2620, 0x9C7A4A, 0xFF6A3A), Abilities.WHIP_CRACK, Abilities.WHIP_GRAB));
     public static final DeferredItem<GearItem> VENOM_GAUNTLET = ITEMS.registerItem("venom_gauntlet", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x2C3A2A, 0x5E7A3C, 0x8CFF3A), Abilities.VENOM_SPIT, Abilities.TOXIC_CLOUD));
+    public static final DeferredItem<GearItem> CONSTRUCT_GAUNTLET = ITEMS.registerItem("construct_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.WRIST, new GearColors(0x2A3A4A, 0xC8D4DE, 0x7FE9FF), Abilities.LIGHT_BRIDGE, Abilities.LIGHT_HAMMER));
+    public static final DeferredItem<GearItem> SIZE_BLASTER = ITEMS.registerItem("size_blaster", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.WRIST, new GearColors(0xC83A3A, 0x2A2E38, 0x6AB4FF), Abilities.SHRINK_RAY, Abilities.GROW_RAY));
+    public static final DeferredItem<GearItem> MAGNET_GAUNTLET = ITEMS.registerItem("magnet_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x7A1E2E, 0x5A2E6A, 0xFF5A5A), Abilities.METAL_PULL, Abilities.SCRAP_SHOT));
+    public static final DeferredItem<GearItem> VINE_BRACER = ITEMS.registerItem("vine_bracer", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x5A4028, 0x3E7A2A, 0xC8F06A), Abilities.VINE_SNARE, Abilities.THORN_WALL));
+    public static final DeferredItem<GearItem> SAND_GAUNTLET = ITEMS.registerItem("sand_gauntlet", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0xC8A86A, 0x7A5A34, 0xFFE2A0), Abilities.SAND_BLAST, Abilities.SANDSTORM));
+    public static final DeferredItem<GearItem> PSYCHIC_CROWN = ITEMS.registerItem("psychic_crown", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.HEAD, new GearColors(0x3A2A5A, 0xD8B45A, 0xFF6AE0), Abilities.MIND_BLAST, Abilities.MIND_CONTROL));
+    /** Stairs and bridges of light, gone after a while. */
+    public static final DeferredBlock<dev.herovr.ability.HardLight> HARD_LIGHT = BLOCKS.registerBlock("hard_light", dev.herovr.ability.HardLight::new,
+        BlockBehaviour.Properties.of().strength(0.3f).sound(SoundType.AMETHYST).noOcclusion().noLootTable().lightLevel(s -> 9).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).isValidSpawn((s, l, at, t) -> false));
+
+    // ---- symbiotes ----
+    public static final DeferredItem<dev.herovr.symbiote.SampleItem> SAMPLE = ITEMS.registerItem("symbiote_sample", p -> new dev.herovr.symbiote.SampleItem(p.rarity(Rarity.UNCOMMON).stacksTo(16)));
+    public static final DeferredBlock<dev.herovr.symbiote.GooBlock> GOO = BLOCKS.registerBlock("symbiote_goo", dev.herovr.symbiote.GooBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.6f).sound(SoundType.SLIME_BLOCK).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
+    public static final DeferredItem<BlockItem> GOO_ITEM = ITEMS.registerSimpleBlockItem(GOO);
+
     /** Ice that melts by itself, from the Frost Gauntlet. It has no item. */
     public static final DeferredBlock<dev.herovr.ability.FrostBlock> FROST = BLOCKS.registerBlock("frost", dev.herovr.ability.FrostBlock::new,
         BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.ICE).friction(0.98f).strength(0.2f).sound(SoundType.GLASS).noOcclusion().noLootTable()
@@ -200,6 +222,17 @@ public final class ModContent {
     public static final DeferredItem<dev.herovr.suit.MechItem> CRYSTAL_SUIT = mech("crystal_suit", dev.herovr.suit.MechMode.CRYSTAL, 0xC88CE8, 0x6A4A9A, 0xF4C8FF, Abilities.CRYSTAL_SPIKES, Abilities.CRYSTAL_PRISON);
     public static final DeferredItem<dev.herovr.suit.MechItem> WEAVER_SUIT = mech("weaver_suit", dev.herovr.suit.MechMode.WEAVER, 0x5A1E3A, 0x24202C, 0xFF6AA8, Abilities.LEG_FLURRY, Abilities.WEB_TRAP);
     public static final DeferredItem<dev.herovr.suit.MechItem> RONIN_SUIT = mech("ronin_suit", dev.herovr.suit.MechMode.RONIN, 0xB02A2E, 0x26242A, 0xFFD98A, Abilities.BLADE_STORM, Abilities.COUNTER);
+    public static final DeferredItem<dev.herovr.suit.MechItem> ARSENAL_SUIT = mech("arsenal_suit", dev.herovr.suit.MechMode.ARSENAL, 0x5A6446, 0x2E3228, 0xFFB03A, Abilities.MINIGUN, Abilities.BARRAGE, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> SKYHAWK_SUIT = mech("skyhawk_suit", dev.herovr.suit.MechMode.SKYHAWK, 0xDCE4EC, 0x2A5AA8, 0x5AE0FF, Abilities.AIRSTRIKE, Abilities.SONIC_DASH, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> LEVIATHAN_SUIT = mech("leviathan_suit", dev.herovr.suit.MechMode.LEVIATHAN, 0x9A6A34, 0x24505A, 0x6AFFD8, Abilities.HARPOON, Abilities.DEPTH_CHARGE, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> EXCAVATOR_SUIT = mech("excavator_suit", dev.herovr.suit.MechMode.EXCAVATOR, 0xE8761E, 0x3E3E42, 0xFFE27A, Abilities.TUNNEL_BORE, Abilities.ROCK_BREAKER, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> RAILGUN_SUIT = mech("railgun_suit", dev.herovr.suit.MechMode.RAILGUN, 0x2C2F3A, 0xA8B4C4, 0xFF4A6A, Abilities.RAILGUN, Abilities.MAGNET_STORM, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> CLOCKWORK_SUIT = mech("clockwork_suit", dev.herovr.suit.MechMode.CLOCKWORK, 0xB08A3E, 0x5A3A26, 0xFFD27A, Abilities.STEAM_BURST, Abilities.STOP_CLOCK, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> RAMPAGE_SUIT = mech("rampage_symbiote", dev.herovr.suit.MechMode.RAMPAGE, 0x5A1C14, 0xE6D8BC, 0xFFA02E, Abilities.BLADE_ARMS, Abilities.SPIKE_BURST);
+    public static final DeferredItem<dev.herovr.suit.MechItem> BLIGHT_SUIT = mech("blight_symbiote", dev.herovr.suit.MechMode.BLIGHT, 0x3E7A1E, 0x1C3A14, 0xD8FF5A, Abilities.ACID_SPIT, Abilities.CORRODE);
+    public static final DeferredItem<dev.herovr.suit.MechItem> BRUTE_SUIT = mech("brute_symbiote", dev.herovr.suit.MechMode.BRUTE, 0x3A4A66, 0x1A2232, 0x8AD8FF, Abilities.HAMMER_ARMS, Abilities.GOO_SHIELD);
+    public static final DeferredItem<dev.herovr.suit.MechItem> HIVE_SUIT = mech("hive_symbiote", dev.herovr.suit.MechMode.HIVE, 0x5A2A8A, 0x24123C, 0xFF9AF0, Abilities.INFECT, Abilities.CALL_SPAWN);
+    public static final DeferredItem<dev.herovr.suit.MechItem> REMEDY_SUIT = mech("remedy_symbiote", dev.herovr.suit.MechMode.REMEDY, 0xE4E8E6, 0x9AA6A8, 0x7AE8FF, Abilities.CLEANSE, Abilities.PURGE);
 
     private static DeferredItem<dev.herovr.suit.MechItem> mech(String name, dev.herovr.suit.MechMode mode, int main, int trim, int glow, dev.herovr.ability.Ability... special) {
         return ITEMS.registerItem(name, p -> new dev.herovr.suit.MechItem(p.rarity(Rarity.EPIC).fireResistant(), mode, new GearColors(main, trim, glow), special));
@@ -229,6 +262,14 @@ public final class ModContent {
     /** The sigils a player drew. Only they need to know. */
     public static final Supplier<AttachmentType<dev.herovr.magic.Sigils>> SIGILS = ATTACHMENTS.register("sigils", () ->
         AttachmentType.builder(() -> dev.herovr.magic.Sigils.EMPTY).serialize(dev.herovr.magic.Sigils.CODEC).copyOnDeath().sync((holder, to) -> holder == to, dev.herovr.magic.Sigils.STREAM_CODEC).build());
+
+    /** On creatures with a symbiote, or under mind control. */
+    public static final Supplier<AttachmentType<dev.herovr.ability.Infected>> INFECTED = ATTACHMENTS.register("infected", () ->
+        AttachmentType.<dev.herovr.ability.Infected>builder(() -> new dev.herovr.ability.Infected(java.util.Optional.empty(), -1, 0)).serialize(dev.herovr.ability.Infected.CODEC).sync(dev.herovr.ability.Infected.STREAM_CODEC).build());
+
+    /** How well a player and their symbiotes know each other, see Symbiotes.level. */
+    public static final Supplier<AttachmentType<Integer>> BOND = ATTACHMENTS.register("bond", () ->
+        AttachmentType.<Integer>builder(() -> 0).serialize(com.mojang.serialization.Codec.INT).copyOnDeath().build());
 
     /** On creatures that have been turned into a shadow. */
     public static final Supplier<AttachmentType<dev.herovr.ability.Shadowed>> SHADOWED = ATTACHMENTS.register("shadowed", () ->

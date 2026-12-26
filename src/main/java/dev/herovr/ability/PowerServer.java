@@ -165,6 +165,7 @@ public final class PowerServer {
     }
 
     public static void tick(ServerPlayer p) {
+        Symbiotes.wild(p);
         State s = state(p);
         long now = p.level().getGameTime();
         for (Side side : Side.values()) {

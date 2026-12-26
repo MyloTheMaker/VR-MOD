@@ -13,6 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
@@ -24,6 +25,13 @@ public class LivingEntityMixin {
         if (me.level().isClientSide || me.isDeadOrDying() || me.isInvulnerableTo(source) || source.is(DamageTypeTags.IS_FIRE) && me.hasEffect(MobEffects.FIRE_RESISTANCE)) return hurt.call(source, amount);
         DamageContainer d = new DamageContainer(source, amount);
         return !CommonHooks.onEntityIncomingDamage(me, d) && hurt.call(source, d.getNewDamage());
+    }
+
+    /** Players have their own (ServerPlayerMixin). */
+    @Inject(method = "die", at = @At("HEAD"), cancellable = true)
+    private void herovr$die(DamageSource source, CallbackInfo ci) {
+        LivingEntity me = (LivingEntity) (Object) this;
+        if (!(me instanceof net.minecraft.world.entity.player.Player) && NeoForge.EVENT_BUS.post(new dev.herovr.neo.neoforge.event.entity.living.LivingDeathEvent(me, source)).isCanceled()) ci.cancel();
     }
 
     @Inject(method = "causeFallDamage", at = @At("HEAD"), cancellable = true)

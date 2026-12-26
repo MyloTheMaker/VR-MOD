@@ -73,6 +73,8 @@ public final class SetPowers {
     }
 
     public static void hurt(LivingIncomingDamageEvent e) {
+        if (e.getSource().getEntity() != null && Infected.allied(e.getSource().getEntity(), e.getEntity())) { e.setCanceled(true); return; } // they're on your side
+        e.setAmount(Symbiotes.hurt(e.getEntity(), e.getSource(), e.getAmount()));
         if (e.getEntity() instanceof ServerPlayer p) {
             Loadout l = Loadout.of(p);
             if (e.getSource().is(DamageTypeTags.IS_FIRE) && l.gear(GearSlot.HEAD).is(ModContent.EMBER_MASK.get()) || BulwarkAbilities.stops(p, e.getSource())
@@ -99,11 +101,13 @@ public final class SetPowers {
             }
             if (hidden) PowerServer.toggle(p, Abilities.VANISH);
             e.setAmount(HeroMeter.hit(p, v, e.getAmount()));
+            Symbiotes.fought(p, e.getAmount());
         }
     }
 
     /** Nobody finds a vanished player, and a shade in the dark only from close by. */
     public static void target(LivingChangeTargetEvent e) {
+        if (e.getNewAboutToBeSetTarget() != null && Infected.allied(e.getEntity(), e.getNewAboutToBeSetTarget())) { e.setCanceled(true); return; }
         if (e.getNewAboutToBeSetTarget() instanceof ServerPlayer p && (Loadout.of(p).isOn(Abilities.VANISH) || UmbralAbilities.dark(p) && e.getEntity().distanceTo(p) > 8 || TechAbilities.faking(e.getEntity(), p))) e.setCanceled(true);
     }
 

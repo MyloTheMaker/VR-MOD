@@ -1058,6 +1058,116 @@ public final class HeroTests {
         h.runAfterDelay(at, h::succeed);
     }
 
+    /** The machines and symbiotes that came later. */
+    @GameTest(template = "empty", timeoutTicks = 500)
+    public static void moreSuitsHurt(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        h.onEachTick(() -> PowerServer.tick(p)); // for what you hold
+        for (int x = 1; x < 8; x++) for (int z = 1; z < 9; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        LivingEntity z = target(h, p, 3);
+        z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(90); // a barrage would be the end of it
+        Object[][] all = {{ModContent.ARSENAL_SUIT, Abilities.MINIGUN, 14}, {ModContent.ARSENAL_SUIT, Abilities.BARRAGE, 32}, {ModContent.SKYHAWK_SUIT, Abilities.AIRSTRIKE, 50}, {ModContent.SKYHAWK_SUIT, Abilities.SONIC_DASH, 6}, {ModContent.LEVIATHAN_SUIT, Abilities.HARPOON, 3}, {ModContent.LEVIATHAN_SUIT, Abilities.DEPTH_CHARGE, 34}, {ModContent.EXCAVATOR_SUIT, Abilities.ROCK_BREAKER, 8}, {ModContent.EXCAVATOR_SUIT, Abilities.TUNNEL_BORE, 8}, {ModContent.RAILGUN_SUIT, Abilities.MAGNET_STORM, 34}, {ModContent.CLOCKWORK_SUIT, Abilities.STEAM_BURST, 8}, {ModContent.RAMPAGE_SUIT, Abilities.BLADE_ARMS, 3}, {ModContent.RAMPAGE_SUIT, Abilities.SPIKE_BURST, 3}, {ModContent.BLIGHT_SUIT, Abilities.ACID_SPIT, 8}, {ModContent.BLIGHT_SUIT, Abilities.CORRODE, 8}, {ModContent.BRUTE_SUIT, Abilities.HAMMER_ARMS, 8}, {ModContent.REMEDY_SUIT, Abilities.CLEANSE, 3}, {ModContent.REMEDY_SUIT, Abilities.PURGE, 3}};
+        Vec3 here = p.position();
+        int at = 1;
+        for (Object[] o : all) {
+            var item = (net.neoforged.neoforge.registries.DeferredItem<?>) o[0];
+            Ability a = (Ability) o[1];
+            h.runAfterDelay(at, () -> {
+                p.moveTo(here.x, here.y, here.z, 0, 0);
+                again(p, z, ItemStack.EMPTY, GearSlot.SUIT);
+                z.moveTo(here.x, here.y, here.z + 3);
+                z.setDeltaMovement(Vec3.ZERO);
+                z.clearFire();
+                z.removeAllEffects();
+                suited(p, item.toStack());
+                PowerServer.use(p, a.id, Side.RIGHT, true, p.getEyePosition().add(0, -0.4, 0), AHEAD);
+            });
+            h.runAfterDelay(at += (int) o[2], () -> { h.assertTrue(lost(z) >= 1.5, a.id + " did " + lost(z)); PowerServer.use(p, a.id, Side.RIGHT, false, p.getEyePosition().add(0, -0.4, 0), AHEAD); });
+            at += 5;
+        }
+        h.runAfterDelay(at, h::succeed);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 300)
+    public static void sixGadgetsWork(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        h.onEachTick(() -> PowerServer.tick(p)); // for what you hold
+        for (int x = 1; x < 8; x++) for (int z = 1; z < 9; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        LivingEntity z = target(h, p, 3);
+        Object[][] all = {{ModContent.CONSTRUCT_GAUNTLET, Abilities.LIGHT_HAMMER, 16}, {ModContent.MAGNET_GAUNTLET, Abilities.SCRAP_SHOT, 3}, {ModContent.VINE_BRACER, Abilities.VINE_SNARE, 30},
+            {ModContent.SAND_GAUNTLET, Abilities.SAND_BLAST, 8}, {ModContent.SAND_GAUNTLET, Abilities.SANDSTORM, 14}, {ModContent.PSYCHIC_CROWN, Abilities.MIND_BLAST, 3}, {ModContent.SIZE_BLASTER, Abilities.SHRINK_RAY, 12}};
+        Vec3 here = p.position();
+        int at = 1;
+        for (Object[] o : all) {
+            var item = (net.neoforged.neoforge.registries.DeferredItem<?>) o[0];
+            Ability a = (Ability) o[1];
+            h.runAfterDelay(at, () -> {
+                p.moveTo(here.x, here.y, here.z, 0, 0);
+                again(p, z, item.toStack(), item == ModContent.PSYCHIC_CROWN ? GearSlot.HEAD : GearSlot.RIGHT_WRIST);
+                z.moveTo(here.x, here.y, here.z + 3);
+                z.setDeltaMovement(Vec3.ZERO);
+                PowerServer.use(p, a.id, Side.RIGHT, true, p.getEyePosition().add(0, -0.4, 0), AHEAD);
+            });
+            h.runAfterDelay(at += (int) o[2], () -> {
+                h.assertTrue(lost(z) >= 1.5, a.id + " did " + lost(z));
+                if (a == Abilities.SHRINK_RAY) h.assertTrue(z.getScale() < 0.5f, "still " + z.getScale());
+                PowerServer.use(p, a.id, Side.RIGHT, false, p.getEyePosition().add(0, -0.4, 0), AHEAD);
+            });
+            at += 3;
+        }
+        h.runAfterDelay(at, h::succeed);
+    }
+
+    /** On your side it doesn't go for you and you can't hurt each other; a wild one leaves a sample. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void symbiotesTakeSides(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        var mine = (net.minecraft.world.entity.Mob) target(h, p, 3);
+        h.assertTrue(dev.herovr.ability.SymbioteAbilities.give(p, mine, 30), "didn't take");
+        h.assertTrue(dev.herovr.ability.Infected.allied(mine, p), "not on our side");
+        mine.setTarget(p);
+        h.assertTrue(mine.getTarget() != p, "goes for its friend");
+        mine.hurt(p.damageSources().playerAttack(p), 5);
+        h.assertTrue(lost(mine) == 0, "hurt its friend");
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(dev.herovr.ability.Infected.of(mine) == null || mine.isRemoved(), "still has it");
+            var wild = (net.minecraft.world.entity.Mob) target(h, p, 3);
+            dev.herovr.ability.Infected.infect(wild, null, 0x8A1420, 0);
+            h.assertTrue(wild.getMaxHealth() > 0 && !dev.herovr.ability.Infected.allied(wild, p), "wild ones are nobody's");
+            wild.hurt(p.damageSources().genericKill(), Float.MAX_VALUE);
+            h.assertTrue(!p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, wild.getBoundingBox().inflate(3), i -> i.getItem().is(ModContent.SAMPLE.get())).isEmpty(), "left nothing");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void bondGrows(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        LivingEntity z = target(h, p, 3);
+        suited(p, ModContent.RAMPAGE_SUIT.toStack());
+        int was = p.getData(ModContent.BOND);
+        z.hurt(p.damageSources().playerAttack(p), 8);
+        h.assertTrue(p.getData(ModContent.BOND) > was, "nothing learned");
+        h.assertTrue(dev.herovr.ability.Symbiotes.level(0) == 1 && dev.herovr.ability.Symbiotes.level(1800) == 5, "levels");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void meteorsBringSlime(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        boolean came = false;
+        for (int i = 0; i < 40 && !came; i++) came = dev.herovr.ability.Symbiotes.meteor(p, 9); // not every side is loaded
+        h.assertTrue(came, "none came");
+        h.runAfterDelay(60, () -> {
+            BlockPos c = p.blockPosition();
+            boolean goo = false;
+            for (BlockPos b : BlockPos.betweenClosed(c.offset(-20, -8, -20), c.offset(20, 12, 20))) if (p.level().getBlockState(b).is(ModContent.GOO.get())) { goo = true; p.level().removeBlock(b, false); }
+            for (var m : p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(24), m -> dev.herovr.ability.Infected.of(m) != null)) m.discard();
+            h.assertTrue(goo, "no slime");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 260)
     public static void titanIsBig(GameTestHelper h) {
         ServerPlayer p = player(h);

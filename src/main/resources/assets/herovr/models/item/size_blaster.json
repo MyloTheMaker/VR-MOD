@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/size_blaster",
+    "layer1": "herovr:item/size_blaster_1",
+    "layer2": "herovr:item/size_blaster_2",
+    "layer3": "herovr:item/size_blaster_3"
+  }
+}

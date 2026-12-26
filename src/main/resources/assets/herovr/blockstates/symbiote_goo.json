@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "herovr:block/symbiote_goo",
+        "y": 0
+      },
+      {
+        "model": "herovr:block/symbiote_goo",
+        "y": 90
+      },
+      {
+        "model": "herovr:block/symbiote_goo",
+        "y": 180
+      },
+      {
+        "model": "herovr:block/symbiote_goo",
+        "y": 270
+      }
+    ]
+  }
+}

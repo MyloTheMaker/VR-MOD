@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "herovr:symbiote_sample",
+      "count": 10
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 16
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 1
+    },
+    {
+      "item": "minecraft:honeycomb",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "herovr:hive_symbiote",
+    "count": 1
+  }
+}

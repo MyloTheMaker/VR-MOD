@@ -1,0 +1,29 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:gold_block",
+      "count": 2
+    },
+    {
+      "item": "minecraft:copper_block",
+      "count": 6
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 8
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 6
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "herovr:clockwork_suit",
+    "count": 1
+  }
+}

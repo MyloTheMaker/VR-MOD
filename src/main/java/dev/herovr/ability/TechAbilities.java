@@ -136,6 +136,15 @@ public final class TechAbilities {
     private record Hole(BlockPos at, float done) {}
     private static final Map<UUID, Hole> HOLES = new HashMap<>();
 
+    /** Takes a block out as if you'd mined it with a diamond pickaxe. False where you may not, or it's too hard. */
+    static boolean dig(ServerPlayer p, BlockPos at) {
+        BlockState s = p.level().getBlockState(at);
+        float hard = s.getDestroySpeed(p.level(), at);
+        if (s.isAir() || hard < 0 || !p.mayBuild() || !p.level().mayInteract(p, at) || CommonHooks.fireBlockBreak(p.level(), p.gameMode.getGameModeForPlayer(), p, at, s).isCanceled()) return false;
+        if (!p.isCreative()) Block.dropResources(s, p.level(), at, p.level().getBlockEntity(at), p, new ItemStack(Items.DIAMOND_PICKAXE));
+        return p.level().destroyBlock(at, false, p);
+    }
+
     /** Goes through a block like a diamond pickaxe would, just quicker. Only where you may dig. */
     static final class Drill extends Ability {
         Drill() { super(HeroVR.id("drill"), Kind.HOLD, 0); }
@@ -171,9 +180,7 @@ public final class TechAbilities {
                 return;
             }
             stop(p);
-            if (CommonHooks.fireBlockBreak(p.level(), p.gameMode.getGameModeForPlayer(), p, at, s).isCanceled()) return;
-            if (!p.isCreative()) Block.dropResources(s, p.level(), at, p.level().getBlockEntity(at), p, new ItemStack(Items.DIAMOND_PICKAXE));
-            p.level().destroyBlock(at, false, p);
+            dig(p, at);
         }
     }
 
@@ -212,6 +219,7 @@ public final class TechAbilities {
             int color = Fx.color(p, side, 0xFF5AC8), step = ticks / 5 % 4;
             for (int i = 0; i < 2; i++) ring(p, a.pos().add(a.dir().scale(1.6 + i * 2.6)), a.dir(), color, 0.7 + i * 0.9);
             Shock.cone(p, a.pos(), a.dir(), 11, 2.5f, 0.7);
+            Symbiotes.noise(p, a.pos().add(a.dir().scale(5)), 5);
             for (Entity e : Shock.near(p, a.pos(), 6)) if (e instanceof Projectile pr && pr.getOwner() != p) { pr.setDeltaMovement(a.dir().scale(0.8)); pr.hurtMarked = true; }
             Fx.sound(p, SoundEvents.NOTE_BLOCK_BASS.value(), 1.5f, new float[]{0.7f, 0.84f, 0.94f, 0.84f}[step]);
             Fx.sound(p, SoundEvents.NOTE_BLOCK_SNARE.value(), 0.6f, 0.8f);
@@ -229,6 +237,7 @@ public final class TechAbilities {
             Later.repeat(p, 2, n -> {
                 if (n < 7) { Fx.sound(p, SoundEvents.NOTE_BLOCK_SNARE.value(), 0.7f, 0.8f + n * 0.17f); Net.buzz(p, 2, 0.05f, 0.1f + n * 0.08f); return true; }
                 Vec3 c = p.position();
+                Symbiotes.noise(p, c, 11);
                 for (LivingEntity e : Fx.living(p, c, 9)) {
                     Shock.hurt(p, e, 8);
                     Shock.shove(e, ShieldBlock.flat(e.position().subtract(c)).scale(0.6).add(0, 0.75, 0));

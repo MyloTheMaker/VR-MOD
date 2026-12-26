@@ -49,6 +49,8 @@ public final class HeroVRFabricClient implements ClientModInitializer {
         ModelLoadingPlugin.register(c -> c.addModels(HeroVRFabric.BUS.post(new ModelEvent.RegisterAdditional()).all));
         // NeoForge reads this from the model file
         BlockRenderLayerMap.INSTANCE.putBlock(ModContent.FROST.get(), RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModContent.HARD_LIGHT.get(), RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModContent.GOO.get(), RenderType.translucent());
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerRenderer r) HeroVRFabric.BUS.post(new EntityRenderersEvent.AddLayers(r));
         });

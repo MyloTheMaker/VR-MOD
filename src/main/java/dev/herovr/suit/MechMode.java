@@ -28,13 +28,36 @@ public enum MechMode {
     /** Spun from your hands inwards. */
     WEAVER(56, Way.SPIN),
     /** The plates circle you, then fall into place one after the other. */
-    RONIN(62, Way.ORBIT);
+    RONIN(62, Way.ORBIT),
+    // ---- six more machines
+    /** A supply crate drops from the sky and bursts open. */
+    ARSENAL(80, Way.CRATE),
+    /** The pieces fly past in formation, loop round and dock. */
+    SKYHAWK(76, Way.FLYBY),
+    /** Swept in by a whirlpool. */
+    LEVIATHAN(70, Way.WHIRL),
+    /** Digs itself out of the ground around you. */
+    EXCAVATOR(78, Way.BURROW),
+    /** Hangs in the air all around you, trembling, until the magnets go on. */
+    RAILGUN(66, Way.MAGNET),
+    /** Goes round you like the hands of a clock, one tick at a time. */
+    CLOCKWORK(76, Way.CLOCK),
+    // ---- the other symbiotes: they all creep up from your feet
+    RAMPAGE(64, Way.CREEP), BLIGHT(64, Way.CREEP), BRUTE(72, Way.CREEP), HIVE(64, Way.CREEP), REMEDY(64, Way.CREEP);
+
+    /** Alive: it bonds with you, and can't stand noise or fire. */
+    public boolean symbiote() { return way == Way.CREEP; }
 
     /** The last ones are all pixels, in different orders (client/mech/Shell). */
-    public enum Way { SENTRY, CASE, PARTS, DROP, ORBIT, CHEST, CREEP, FLICKER, RISE, STRIKE, GROW, SPIN;
+    public enum Way { SENTRY, CASE, PARTS, DROP, ORBIT, CRATE, FLYBY, WHIRL, BURROW, MAGNET, CLOCK, CHEST, CREEP, FLICKER, RISE, STRIKE, GROW, SPIN;
         public boolean pixels() { return ordinal() >= CHEST.ordinal(); }
-        public boolean flies() { return this == PARTS || this == DROP || this == ORBIT; }
+        public boolean flies() { return ordinal() >= PARTS.ordinal() && !pixels(); }
     }
+
+    /** How much bigger it makes you. */
+    public double grows() { return switch (this) { case TITAN -> 1.15; case EXCAVATOR -> 0.35; case ARSENAL -> 0.3; case LEVIATHAN -> 0.25; case BRUTE -> 0.45; default -> 0; }; }
+    /** How far it is from a slim suit (0) to a titan's build (1). */
+    public float bulk() { return switch (this) { case TITAN -> 1; case EXCAVATOR, BRUTE -> 0.6f; case ARSENAL, LEVIATHAN -> 0.5f; case CLOCKWORK -> 0.3f; default -> 0; }; }
 
     /** Ticks until it's all on. */
     public final int total;
@@ -67,8 +90,8 @@ public enum MechMode {
         public boolean arm() { return part == Part.ARM_R || part == Part.ARM_L; }
     }
 
-    private int starts(Piece q) { return switch (way) { case PARTS -> 3 + q.ordinal() * 5; case DROP -> 6 + q.ordinal() * 6; case CASE -> q.unfolds; default -> 0; }; }
-    private int takes(Piece q) { return switch (way) { case PARTS -> 22; case DROP -> 18; case CASE -> 9; case ORBIT -> 36 + q.ordinal() * 2; default -> total; }; }
+    private int starts(Piece q) { return switch (way) { case PARTS -> 3 + q.ordinal() * 5; case DROP -> 6 + q.ordinal() * 6; case CASE -> q.unfolds; case CRATE -> 17 + q.ordinal() * 4; case FLYBY -> q.ordinal() * 2; case WHIRL -> q.ordinal() * 2; case BURROW -> 4 + q.ordinal() * 4; default -> 0; }; }
+    private int takes(Piece q) { return switch (way) { case PARTS -> 22; case DROP -> 18; case CASE -> 9; case ORBIT -> 36 + q.ordinal() * 2; case CRATE -> 15; case FLYBY -> 50; case WHIRL -> 44; case BURROW -> 26; case MAGNET -> 38 + q.ordinal() * 2; case CLOCK -> 36 + q.ordinal() * 3; default -> total; }; }
 
     /** 0 = not here yet, 1 = on. t: ticks since the start. */
     public float amount(Piece q, float t) { return Math.clamp((t - starts(q)) / takes(q), 0f, 1f); }

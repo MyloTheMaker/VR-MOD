@@ -17,7 +17,7 @@ public final class Shock {
 
     public static List<Entity> near(ServerPlayer p, Vec3 at, double radius) {
         return p.level().getEntities(p, new AABB(at, at).inflate(radius), e -> e.isAlive() && !e.isSpectator()
-            && !(e instanceof Player o && !p.canHarmPlayer(o)) && e.getBoundingBox().getCenter().distanceTo(at) <= radius + 1);
+            && !(e instanceof Player o && !p.canHarmPlayer(o)) && !Infected.allied(e, p) && e.getBoundingBox().getCenter().distanceTo(at) <= radius + 1);
     }
 
     /** A ring on the ground: hurts and throws up. */

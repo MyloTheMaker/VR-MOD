@@ -53,13 +53,21 @@ public class MechItem extends SuitItem {
         if (!(suit.getItem() instanceof MechItem m)) return ItemStack.EMPTY;
         boolean wrist = slot == GearSlot.LEFT_WRIST || slot == GearSlot.RIGHT_WRIST;
         Item item = !wrist && slot != GearSlot.HEAD && slot != GearSlot.BACK ? null : switch (m.mode) {
-            case SYMBIOTE -> wrist ? ModContent.WEB_SHOOTER.get() : null;
+            case SYMBIOTE, HIVE -> wrist ? ModContent.WEB_SHOOTER.get() : null;
+            case RAMPAGE -> wrist ? ModContent.BEAST_CLAWS.get() : null;
+            case BLIGHT -> wrist ? ModContent.VENOM_GAUNTLET.get() : null;
+            case BRUTE -> wrist ? ModContent.BRACERS.get() : null;
+            case REMEDY -> wrist ? ModContent.LIGHT_RING.get() : null;
             case PHANTOM -> wrist ? ModContent.NINJA_BRACER.get() : slot == GearSlot.HEAD ? ModContent.DUSK_HOOD.get() : null;
             case MAGMA -> wrist ? ModContent.FLAME_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.EMBER_MASK.get() : ModContent.JET_PACK.get();
             case STORM -> wrist ? ModContent.SHOCK_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.VOLT_GOGGLES.get() : ModContent.STORM_CAPE.get();
             case CRYSTAL -> wrist ? ModContent.BARRIER_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.COMET_MANTLE.get();
             case WEAVER -> wrist ? ModContent.WEB_SHOOTER.get() : slot == GearSlot.HEAD ? ModContent.MASK.get() : ModContent.HELPER_ARMS.get();
             case RONIN -> wrist ? ModContent.PHOTON_BRACER.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.JUMP_PACK.get();
+            case LEVIATHAN -> wrist ? ModContent.TIDE_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.TIDE_MASK.get() : ModContent.JET_PACK.get();
+            case EXCAVATOR -> wrist ? ModContent.DRILL_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.JUMP_PACK.get();
+            case RAILGUN -> wrist ? ModContent.GRAVITY_GLOVE.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.JET_PACK.get();
+            case CLOCKWORK -> wrist ? ModContent.CHRONO_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.JUMP_PACK.get();
             default -> wrist ? ModContent.REPULSOR.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.JET_PACK.get();
         };
         if (item == null) return ItemStack.EMPTY;
