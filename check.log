@@ -1,0 +1,182 @@
+> forceload add -16 0 16 112 => Marked 24 chunks in minecraft:overworld from [-1, 0] to [1, 7] to be force loaded
+> gamerule doDaylightCycle false => Gamerule doDaylightCycle is now set to: false
+> gamerule doMobSpawning false => Gamerule doMobSpawning is now set to: false
+> gamerule doWeatherCycle false => Gamerule doWeatherCycle is now set to: false
+> time set 2000 => Set the time to 2000
+> setworldspawn 0 -60 0 => Set the world spawn point to 0, -60, 0 [0.0]
+> gamerule spawnRadius 0 => Gamerule spawnRadius is now set to: 0
+> fill -9 -60 12 -7 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill 7 -60 12 9 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill -9 -30 12 9 -30 14 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 40 9 -30 42 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 70 9 -30 72 smooth_stone => Successfully filled 57 block(s)
+shot 00-joined
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> setblock 0 -59 2 herovr:heros_bench => Changed the block at 0, -59, 2
+shot 01-bench
+shot 02-bench-sets
+> setblock 0 -59 2 air => Changed the block at 0, -59, 2
+> effect give Tester resistance infinite 4 true => Applied effect Resistance to Tester
+> fill -40 -60 20 -14 -56 60 grass_block => Successfully filled 5535 block(s)
+> fill -34 -55 26 -20 -51 50 stone => Successfully filled 1875 block(s)
+> fill 14 -61 10 40 -61 50 water => Successfully filled 1107 block(s)
+> fill 20 -60 60 40 -48 70 oak_log => Successfully filled 3003 block(s)
+> summon cow -6 -60 3 {NoAI:1b} => Summoned new Cow
+tools/ci/client_check.sh: line 105: bare: command not found
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => Killed Cow
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:web_shooter[herovr:upgrades=["mk2"]] => Replaced a slot on Tester with [Web Shooter Mk II]
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => Killed Raw Beef
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 60-web_shooter-self1
+shot 60-web_shooter-back1
+shot 60-web_shooter-front1
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:web_shooter[herovr:upgrades=["mk2","mk3"]] => Replaced a slot on Tester with [Web Shooter Mk III]
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 60-web_shooter-self2
+shot 60-web_shooter-back2
+shot 60-web_shooter-front2
+tools/ci/client_check.sh: line 105: bare: command not found
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:chrono_gauntlet[herovr:upgrades=["mk2"]] => Replaced a slot on Tester with [Chrono Gauntlet Mk II]
+> clear Tester => Removed 1 item(s) from player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 60-chrono_gauntlet-self1
+shot 60-chrono_gauntlet-back1
+shot 60-chrono_gauntlet-front1
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:chrono_gauntlet[herovr:upgrades=["mk2","mk3"]] => Replaced a slot on Tester with [Chrono Gauntlet Mk III]
+> clear Tester => Removed 1 item(s) from player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 60-chrono_gauntlet-self2
+shot 60-chrono_gauntlet-back2
+shot 60-chrono_gauntlet-front2
+tools/ci/client_check.sh: line 105: bare: command not found
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:psychic_crown[herovr:upgrades=["mk2"]] => Replaced a slot on Tester with [Psychic Crown Mk II]
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 60-psychic_crown-self1
+shot 60-psychic_crown-back1
+shot 60-psychic_crown-front1
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:psychic_crown[herovr:upgrades=["mk2","mk3"]] => Replaced a slot on Tester with [Psychic Crown Mk III]
+> clear Tester => Removed 1 item(s) from player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 60-psychic_crown-self2
+shot 60-psychic_crown-back2
+shot 60-psychic_crown-front2
+tools/ci/client_check.sh: line 105: bare: command not found
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:storm_cape[herovr:upgrades=["mk2"]] => Replaced a slot on Tester with [Storm Cape Mk II]
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 60-storm_cape-self1
+shot 60-storm_cape-back1
+shot 60-storm_cape-front1
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:storm_cape[herovr:upgrades=["mk2","mk3"]] => Replaced a slot on Tester with [Storm Cape Mk III]
+> clear Tester => Removed 1 item(s) from player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 60-storm_cape-self2
+shot 60-storm_cape-back2
+shot 60-storm_cape-front2
+tools/ci/client_check.sh: line 105: bare: command not found
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:medic_belt[herovr:upgrades=["mk2"]] => Replaced a slot on Tester with [Medic Belt Mk II]
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 60-medic_belt-self1
+shot 60-medic_belt-back1
+shot 60-medic_belt-front1
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:medic_belt[herovr:upgrades=["mk2","mk3"]] => Replaced a slot on Tester with [Medic Belt Mk III]
+> clear Tester => Removed 1 item(s) from player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 60-medic_belt-self2
+shot 60-medic_belt-back2
+shot 60-medic_belt-front2
+tools/ci/client_check.sh: line 107: bare: command not found
+> item replace entity Tester weapon.mainhand with herovr:titan_suit => Replaced a slot on Tester with [Titan Suit]
+> clear Tester => No items were found on player Tester
+> item replace entity Tester weapon.mainhand with herovr:jet_pack => Replaced a slot on Tester with [Jet Pack]
+> clear Tester => Removed 1 item(s) from player Tester
+> item replace entity Tester weapon.mainhand with herovr:repulsor_gauntlet => Replaced a slot on Tester with [Repulsor Gauntlet]
+> item replace entity Tester weapon.mainhand with herovr:web_shooter[herovr:upgrades=["mk2","web_swing/1"]] => Replaced a slot on Tester with [Web Shooter Mk II]
+> item replace entity Tester weapon.mainhand with herovr:sense_mask => Replaced a slot on Tester with [Danger Sense Mask]
+> clear Tester => Removed 1 item(s) from player Tester
+> gamemode survival Tester => 
+> give Tester herovr:energy_whip[herovr:upgrades=["mk2","whip_crack/1","whip_crack/2","whip_crack/3a","sig/1","sig/2","sig/3b"]] => Gave 1 [Energy Whip Mk II] to Tester
+> give Tester herovr:spell_tome => Gave 1 [Spell Tome] to Tester
+> give Tester minecraft:diamond 20 => Gave 20 [Diamond] to Tester
+> give Tester minecraft:string 40 => Gave 40 [String] to Tester
+> give Tester minecraft:redstone 64 => Gave 64 [Redstone Dust] to Tester
+> give Tester minecraft:iron_ingot 40 => Gave 40 [Iron Ingot] to Tester
+> give Tester minecraft:gold_ingot 40 => Gave 40 [Gold Ingot] to Tester
+> give Tester minecraft:blaze_powder 40 => Gave 40 [Blaze Powder] to Tester
+> give Tester minecraft:netherite_ingot 2 => Gave 2 [Netherite Ingot] to Tester
+> setblock 0 -59 2 herovr:heros_bench => Changed the block at 0, -59, 2
+shot 61-bench
+shot 62-list-0
+shot 62-tree-0
+shot 62-list-1
+shot 62-tree-1
+shot 62-list-2
+shot 62-tree-2
+shot 62-list-3
+shot 62-tree-3
+shot 62-list-4
+shot 62-tree-4
+shot 62-list-5
+shot 62-tree-5
+shot 62-list-6
+shot 62-tree-6
+shot 63-mk3
+shot 63-mk3-done
+shot 64-after
+> setblock 0 -59 2 air => Changed the block at 0, -59, 2
+> list => There are 1 of a max of 20 players online: Tester
+---- problems in the client log
+75:	   \-- mixinextras 0.4.1
+76:	- herovr 0.17.0
+79:[21:16:13] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service
+82:[21:16:14] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+86:[21:16:20] [Render thread/ERROR]: No data fixer registered for web_shot
+87:[21:16:20] [Render thread/ERROR]: No data fixer registered for mjolnir
+152:[21:16:23] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, f
+173:[21:16:25] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+---- problems in the server log
+72:[21:15:37] [main/ERROR] (Minecraft) No data fixer registered for web_shot
+73:[21:15:37] [main/ERROR] (Minecraft) No data fixer registered for mjolnir
+76:[21:15:38] [main/ERROR] (Minecraft) No key layers in MapLike[{}]
