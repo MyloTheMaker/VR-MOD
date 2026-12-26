@@ -30,6 +30,9 @@ final class Shell {
         float at(int axis, float i, float j) { return o[axis] + a[axis] * i + b[axis] * j; }
     }
 
+    /** How many orders the pixels can come in. Has to be before the pieces are built. */
+    private static final int ORDERS = Way.values().length - Way.CHEST.ordinal();
+
     private static final Map<Piece, List<Face>> WIDE = new EnumMap<>(Piece.class), SLIM = new EnumMap<>(Piece.class);
 
     static { build(WIDE, 4); build(SLIM, 3); }
@@ -101,8 +104,6 @@ final class Shell {
             }
         }
     }
-
-    private static final int ORDERS = Way.values().length - Way.CHEST.ordinal();
 
     private static float noise(int seed) {
         int h = seed * 0x9E3779B1;

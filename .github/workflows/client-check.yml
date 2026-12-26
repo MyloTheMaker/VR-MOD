@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri >/dev/null
       - run: ./gradlew build --no-daemon
-      - run: tools/ci/client_check.sh ${{ matrix.mode }} 2>&1 | tee check.log
+      - run: set -o pipefail; tools/ci/client_check.sh ${{ matrix.mode }} 2>&1 | tee check.log
       - if: always()
         uses: actions/upload-artifact@v4
         with:

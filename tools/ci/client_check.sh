@@ -79,4 +79,6 @@ rcon "list"
 echo "---- problems in the client log"; grep -nE "herovr|HeroVR|ERROR|Exception|mixin" client.log | grep -viE "realms|oshi|telemetry|authlib|narrator|openal|Mixing|REMAP|refmap" | cut -c1-260 | head -60
 echo "---- problems in the server log"; grep -nE "ERROR|Exception|moved too quickly|wrongly" server.log | cut -c1-260 | head -30
 # leave nothing running, or the step never ends
-pkill -f minecraft; pkill java; pkill Xvfb; true
+CRASHED=0; grep -qE 'Reported exception thrown|Crash report saved|This crash report' client.log && { echo '---- THE GAME CRASHED'; CRASHED=1; }
+pkill -f minecraft; pkill java; pkill Xvfb
+exit $CRASHED
