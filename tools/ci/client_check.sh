@@ -63,7 +63,7 @@ if [ "$MODE" = flat ]; then
     quiet; give $1_suit; quiet; f5; f5; u; for i in 1 2 3 4 5 6; do sleep $(python3 -c "print(max(0.05, $2 / 7 - 0.12))"); shot 21-$1-$i; done; sleep 2.2; rcon "summon husk 2 -60 0 {NoAI:1b}"; sleep 0.4; shot 21-$1-on; f5; shot 21-$1-self; f5; shot 21-$1-back; f5; f5
     one 5; pick $4 $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-a1; up b; sleep 0.3; shot 22-$1-a2; sleep 1.2
     one 5; pick $(( $4 + 1 )) $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-b1; up b; sleep 0.3; shot 22-$1-b2; sleep 1; on; u; sleep 4; }
-  special titan 5 13 7; hold w; f5; sleep 0.4; shot 23-walk; up w; f5; f5; special ronin 3.1 12 7; special weaver 2.8 14 9
+  special titan 5 13 7; hold w; f5; sleep 0.4; shot 23-walk; up w; f5; f5; special symbiote 3.2 10 5
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2
