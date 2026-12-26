@@ -128,7 +128,7 @@ public final class NorseAbilities {
                 // whoever crouches beside you comes along, and so do your animals
                 List<Entity> along = new ArrayList<>();
                 for (Entity e : l0.getEntities(p, p.getBoundingBox().inflate(3), e -> e instanceof LivingEntity && e.isAlive() && !e.isPassenger()))
-                    if (e instanceof Player o ? o.isShiftKeyDown() && !o.isSpectator() : e instanceof OwnableEntity o && p.getUUID().equals(o.getOwnerUUID())) along.add(e);
+                    if (e instanceof Player o ? o.isShiftKeyDown() && !o.isSpectator() : e instanceof OwnableEntity own && p.getUUID().equals(own.getOwnerUUID())) along.add(e);
                 Shock.ring(p, p.position(), 3, 3, 0.6);
                 p.stopRiding();
                 p.teleportTo(to.level, to.at.x, to.at.y, to.at.z, p.getYRot(), p.getXRot());

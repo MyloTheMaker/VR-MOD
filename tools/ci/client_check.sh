@@ -100,18 +100,25 @@ elif [ "$MODE" = flat ]; then
     quiet; give ${6:-$1_suit}; quiet; f5; f5; u; for i in 1 2 3 4 5 6; do sleep $(python3 -c "print(max(0.05, $2 / 7 - 0.12))"); shot 21-$1-$i; done; sleep 2.2; rcon "summon husk 2 -60 0 {NoAI:1b}"; sleep 0.4; shot 21-$1-on; f5; shot 21-$1-self; f5; shot 21-$1-back; f5; f5
     one 5; pick $4 $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-a1; up b; sleep 0.3; shot 22-$1-a2; sleep 0.6; shot 22-$1-a3; sleep 0.8
     one 5; pick $(( $4 + 1 )) $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-b1; up b; sleep 0.3; shot 22-$1-b2; sleep 1; on; u; sleep 4; }
-  # upgrade trees: what a Mk II and III look like, and the page
+  # Norse things: how they look, the bridge, the road, the birds, the rings; and bands that stay on the arm
   UP='herovr:upgrades'
-  pair() { bare; for k in '"mk2"' '"mk2","mk3"'; do n=$((${#k} / 5)); quiet; wear "$1[$UP=[$k]]"; quiet; sleep 0.4; shot 60-$1-self$n; f5; shot 60-$1-back$n; f5; shot 60-$1-front$n; f5; done; }
-  for i in web_shooter chrono_gauntlet psychic_crown storm_cape medic_belt; do pair $i; done
-  bare; give titan_suit; give jet_pack; wear repulsor_gauntlet; wear "web_shooter[$UP=[\"mk2\",\"web_swing/1\"]]"; wear sense_mask
-  rcon "clear Tester" "gamemode survival Tester" "give Tester herovr:energy_whip[$UP=[\"mk2\",\"whip_crack/1\",\"whip_crack/2\",\"whip_crack/3a\",\"sig/1\",\"sig/2\",\"sig/3b\"]]" "give Tester herovr:spell_tome" "give Tester minecraft:diamond 20" "give Tester minecraft:string 40" "give Tester minecraft:redstone 64" "give Tester minecraft:iron_ingot 40" "give Tester minecraft:gold_ingot 40" "give Tester minecraft:blaze_powder 40" "give Tester minecraft:netherite_ingot 2" "setblock 0 -59 2 herovr:heros_bench"; sleep 1
-  xdotool key 9; sleep 0.3; xdotool click 3; sleep 1.2; shot 61-bench; xdotool mousemove $((640 - 250 + 164 * 2)) $((360 - 214 + 11 * 2)); sleep 0.3; xdotool click 1; sleep 1.2
-  # the page is 316 x 206 in the middle; X Y are places on it
-  on_() { xdotool mousemove $((640 - 316 + $1 * 2)) $((360 - 206 + $2 * 2)); sleep 0.3; }
-  for i in 0 1 2 3 4 5 6; do on_ $((15 + i % 2 * 20)) $((33 + i / 2 * 20)); shot 62-list-$i; xdotool click 1; sleep 0.4; on_ 300 200; shot 62-tree-$i; done
-  on_ 184 180; shot 63-mk3; xdotool click 1; sleep 0.6; shot 63-mk3-done; xdotool key Escape; sleep 0.5; shot 64-after; rcon "setblock 0 -59 2 air"
+  quiet; give gjallarhorn; give raven_mantle; wear draupnir; quiet; sleep 0.4; shot 70-self; f5; shot 70-back; f5; shot 70-front; f5
+  spin() { rcon "tp Tester 0 -60 0 $1 4"; sleep 0.4; f5; shot 70-side$1; f5; f5; }
+  N=11 # wheel: rings, bind, scout, harry, bridge, horn, road, powers, gear
+  use() { xdotool key r; sleep 0.7; [ "$1" = 0 ] && shot 71-wheel; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$N;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 71-pick$1; xdotool click ${2:-3}; sleep 0.8; }
+  N=$(( $(rcon "data get entity Tester $DATA" | wc -c) > 0 ? 9 : 9 ))
+  for k in 0 1 2 3 4 5 6 7 8; do use $k; xdotool key Escape; sleep 0.2; done
+elif [ "$MODE" = never ]; then
 else
+  quietly() { xdotool key n; sleep 0.4; }
+  DATA=${DATA:-neoforge:attachments}
+  mob() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0" "summon husk 1.4 -60 0 {NoAI:1b,Tags:[a]}" "summon husk -1.4 -60 0 {NoAI:1b,Tags:[b]}" "summon husk 0 -60 1.4 {NoAI:1b,Tags:[c]}" "summon husk 0 -60 -1.4 {NoAI:1b,Tags:[d]}"; sleep 0.6; }
+  echo "MOVES hammer"
+  rcon "gamerule doMobLoot false" "kill @e[type=item]" "clear Tester"
+  rcon "tag Tester add worthy"; mob; hold apostrophe; sleep 1; up apostrophe; sleep 0.8; shot 10-comes; sleep 3.5; shot 10-worn; rcon "data get entity Tester $DATA"
+  mob; rcon "summon husk 0 -60 9 {Tags:[f],NoAI:1b}"; hold u; sleep 0.8; hold bracketright; sleep 0.3; up bracketright; sleep 0.5; shot 11-thrown; up u; echo "MOVES thrown"; rcon "data get entity @e[tag=f,limit=1] Health"; sleep 2; shot 11-waits; rcon "data get entity Tester $DATA"
+  hold apostrophe; sleep 1; up apostrophe; sleep 0.9; shot 12-back; sleep 1.5; echo "MOVES caught"; rcon "data get entity Tester $DATA"
+  rcon "tag Tester remove worthy"; sleep 1.5; rcon "kill @e[type=herovr:mjolnir]" "data get entity Tester $DATA"
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester $DATA" "item replace entity Tester weapon.mainhand with air"; sleep 2
   shot 01-hands
@@ -126,11 +133,7 @@ else
   mob() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0" "summon husk 1.4 -60 0 {NoAI:1b,Tags:[a]}" "summon husk -1.4 -60 0 {NoAI:1b,Tags:[b]}" "summon husk 0 -60 1.4 {NoAI:1b,Tags:[c]}" "summon husk 0 -60 -1.4 {NoAI:1b,Tags:[d]}"; sleep 0.6; }
   hp() { for t in a b c d; do rcon "data get entity @e[tag=$t,limit=1] Health"; done; }
   wear 'core_staff[herovr:cores=["forge"]]'; wear 'core_staff[herovr:cores=["tether"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; hold u; sleep 1; shot 08-armed; echo "MOVES armed"; hp; hold bracketleft; sleep 0.4; shot 08-slam; up bracketleft; echo "MOVES slammed"; hp; up u; sleep 1.5
-  wear 'storm_axe[herovr:cores=["nova"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; shot 09-axe; echo "MOVES axe"; hp; hold bracketright; sleep 0.5; shot 09-swing; up bracketright; echo "MOVES swung"; hp; echo "MOVES hammer"
-  rcon "gamerule doMobLoot false" "kill @e[type=item]" "clear Tester"
-  rcon "tag Tester add worthy"; mob; hold apostrophe; sleep 1; up apostrophe; sleep 0.8; shot 10-comes; sleep 3.5; shot 10-worn; rcon "data get entity Tester $DATA"
-  mob; rcon "summon husk 0 -60 9 {Tags:[f],NoAI:1b}"; hold u; sleep 0.8; hold bracketright; sleep 0.3; up bracketright; sleep 0.5; shot 11-thrown; up u; echo "MOVES thrown"; rcon "data get entity @e[tag=f,limit=1] Health"; sleep 2; shot 11-waits; rcon "data get entity Tester $DATA"
-  hold apostrophe; sleep 1; up apostrophe; sleep 0.9; shot 12-back; sleep 1.5; echo "MOVES caught"; rcon "data get entity Tester $DATA"; echo "---- trace"; grep "trace" client.log | sed "s/.*trace/trace/" | tail -60
+  wear 'storm_axe[herovr:cores=["nova"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; shot 09-axe; echo "MOVES axe"; hp; hold bracketright; sleep 0.5; shot 09-swing; up bracketright; echo "MOVES swung"; hp; echo "MOVES occupied"; rcon "tag Tester add worthy" "gamerule doMobLoot false" "kill @e[type=item]" "clear Tester" "kill @e[type=!player]"; hold apostrophe; sleep 1; up apostrophe; sleep 1; shot 13-occupied; rcon "data get entity Tester $DATA"; echo "---- trace"; grep "trace" client.log | sed "s/.*trace/trace/" | tail -60
 fi
 rcon "list"
 echo "---- problems in the client log"; grep -nE "herovr|HeroVR|ERROR|Exception|mixin" client.log | grep -viE "realms|oshi|telemetry|authlib|narrator|openal|Mixing|REMAP|refmap" | cut -c1-260 | head -60
