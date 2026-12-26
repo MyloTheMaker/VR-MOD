@@ -1168,6 +1168,131 @@ public final class HeroTests {
         });
     }
 
+    private static ItemStack with(ItemStack device, dev.herovr.cosmic.Core... cores) { for (var c : cores) dev.herovr.cosmic.CoreDevice.add(device, c); return device; }
+
+    @GameTest(template = "empty")
+    public static void coresGoIntoDevices(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.CORE_STAFF.toStack());
+        for (var c : dev.herovr.cosmic.Core.values()) for (Ability a : c.powers()) h.assertFalse(Loadout.of(p).provides(a, Side.RIGHT), "nothing in it yet");
+        int in = 0;
+        for (var c : dev.herovr.cosmic.Core.values()) if (dev.herovr.cosmic.CoreItem.set(p, c.item(), GearSlot.RIGHT_WRIST)) in++;
+        h.assertTrue(in == 2 && Loadout.of(p).provides(Abilities.TETHER_STEP, Side.RIGHT) && Loadout.of(p).provides(Abilities.ECHO_FIELD, Side.RIGHT) && !Loadout.of(p).provides(Abilities.NOVA_ORB, Side.RIGHT), "two sockets, holds " + in);
+        ItemStack s = with(ModContent.ORBIT_MANTLE.toStack(), dev.herovr.cosmic.Core.values());
+        h.assertTrue(dev.herovr.cosmic.Core.in(s).size() == 7 && dev.herovr.cosmic.CoreDevice.pop(s) == dev.herovr.cosmic.Core.NOVA && dev.herovr.cosmic.Core.in(s).size() == 6, "in and out");
+        for (var c : dev.herovr.cosmic.Core.values()) for (Ability a : c.powers()) h.assertTrue(HeroTests.class.getResource("/assets/herovr/textures/ability/" + a.id.getPath() + ".png") != null, "no picture for " + a.id);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void corePowersHurt(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        h.onEachTick(() -> PowerServer.tick(p));
+        for (int x = 1; x < 8; x++) for (int z = 1; z < 9; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        LivingEntity z = target(h, p, 3);
+        z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(90);
+        ItemStack all = with(ModContent.ORBIT_MANTLE.toStack(), dev.herovr.cosmic.Core.values());
+        Object[][] what = {{Abilities.CORE_BOLT, 3}, {Abilities.STAFF_SLAM, 3}, {Abilities.FORGE_BEAM, 9}, {Abilities.FORGE_SHATTER, 3}, {Abilities.DREAM_FRIGHT, 3}, {Abilities.BLOOM_DRAIN, 9}, {Abilities.NOVA_HALO, 14}, {Abilities.AXE_STRIKE, 3}, {Abilities.MIRAGE_SWAP, 3}, {Abilities.TETHER_ORBIT, 90}};
+        Vec3 here = p.position();
+        wear(p, GearSlot.BACK, all);
+        int at = 1;
+        for (Object[] o : what) {
+            Ability a = (Ability) o[0];
+            h.runAfterDelay(at, () -> {
+                p.moveTo(here.x, here.y, here.z, 0, 0);
+                again(p, z, (a == Abilities.CORE_BOLT ? ModContent.ORRERY_BRACER : a == Abilities.AXE_STRIKE ? ModContent.STORM_AXE : ModContent.CORE_STAFF).toStack(), GearSlot.RIGHT_WRIST);
+                z.moveTo(here.x, here.y, here.z + 3);
+                PowerServer.use(p, a.id, Side.RIGHT, true, p.getEyePosition().add(0, -0.4, 0), AHEAD);
+            });
+            h.runAfterDelay(at += (int) o[1], () -> { h.assertTrue(lost(z) >= 1.5, a.id + " did " + lost(z)); PowerServer.use(p, a.id, Side.RIGHT, false, p.getEyePosition().add(0, -0.4, 0), AHEAD); });
+            at += 5;
+        }
+        h.runAfterDelay(at, h::succeed);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void convergenceNeedsAllSeven(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        h.onEachTick(() -> PowerServer.tick(p));
+        LivingEntity z = target(h, p, 3);
+        var some = java.util.Arrays.copyOf(dev.herovr.cosmic.Core.values(), 6);
+        wear(p, GearSlot.BACK, with(ModContent.ORBIT_MANTLE.toStack(), some));
+        press(p, Side.RIGHT, Abilities.CONVERGENCE, true);
+        h.runAfterDelay(76, () -> {
+            press(p, Side.RIGHT, Abilities.CONVERGENCE, false);
+            h.assertTrue(z.isAlive(), "six are enough?");
+            wear(p, GearSlot.RIGHT_WRIST, with(ModContent.STORM_AXE.toStack(), dev.herovr.cosmic.Core.NOVA));
+        });
+        h.runAfterDelay(100, () -> press(p, Side.RIGHT, Abilities.CONVERGENCE, true));
+        h.runAfterDelay(176, () -> {
+            p.setHealth(20);
+            press(p, Side.RIGHT, Abilities.CONVERGENCE, false);
+            h.assertTrue(!z.isAlive() && p.getHealth() == 10, "nothing happened: " + z.getHealth() + ", " + p.getHealth());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void axeFliesAndComesBack(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        LivingEntity z = target(h, p, 3);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.STORM_AXE.toStack());
+        press(p, Side.RIGHT, Abilities.AXE_THROW, true);
+        press(p, Side.RIGHT, Abilities.AXE_THROW, false);
+        h.assertTrue(lost(z) >= 1.5 && !Loadout.of(p).isOn(Abilities.AXE_THROW), "a click swings it");
+        z.setHealth(z.getMaxHealth());
+        z.moveTo(p.getX(), p.getY(), p.getZ() + 3);
+        h.runAfterDelay(8, () -> press(p, Side.RIGHT, Abilities.AXE_THROW, true));
+        h.runAfterDelay(18, () -> { press(p, Side.RIGHT, Abilities.AXE_THROW, false); h.assertTrue(Loadout.of(p).isOn(Abilities.AXE_THROW), "should be out"); });
+        h.runAfterDelay(30, () -> { h.assertTrue(lost(z) >= 5, "went by: " + lost(z)); press(p, Side.RIGHT, Abilities.AXE_THROW, true); });
+        h.runAfterDelay(110, () -> { h.assertFalse(Loadout.of(p).isOn(Abilities.AXE_THROW), "should be back"); h.succeed(); });
+    }
+
+    /** Harmless for fifteen seconds, then itself again, the same one. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void morphedOnesRemember(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        LivingEntity z = target(h, p, 3);
+        z.setHealth(11);
+        wear(p, GearSlot.RIGHT_WRIST, with(ModContent.CORE_STAFF.toStack(), dev.herovr.cosmic.Core.MIRAGE));
+        press(p, Side.RIGHT, Abilities.MIRAGE_MORPH, true);
+        h.assertTrue(z.isRemoved(), "still a husk");
+        h.runAfterDelay(310, () -> {
+            var back = p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(12), e -> Math.abs(e.getHealth() - 11) < 0.1);
+            h.assertTrue(back.size() == 1, "came back: " + back.size());
+            h.succeed();
+        });
+    }
+
+    /** A move is told from the others, and only taps wait for one. */
+    @GameTest(template = "empty")
+    public static void movesAreToldApart(GameTestHelper h) {
+        Vec3 hand = new Vec3(0, 0, 1), head = new Vec3(0, -0.2, 1).normalize();
+        var M = dev.herovr.vr.Motion.class;
+        Object[][] all = {{dev.herovr.vr.Motion.PUNCH, new Vec3(0, 0, 0.14)}, {dev.herovr.vr.Motion.THROW, new Vec3(0, -0.05, 0.14)}, {dev.herovr.vr.Motion.SLAM, new Vec3(0, -0.14, 0.03)}, {dev.herovr.vr.Motion.RAISE, new Vec3(0.02, 0.14, 0)}, {dev.herovr.vr.Motion.PULL, new Vec3(0, 0.02, -0.14)}, {dev.herovr.vr.Motion.SWEEP, new Vec3(-0.14, 0.02, 0)}};
+        for (Object[] o : all) for (var m : M.getEnumConstants()) {
+            boolean should = m == o[0] || o[0] == dev.herovr.vr.Motion.PUNCH && m == dev.herovr.vr.Motion.THROW || o[0] == dev.herovr.vr.Motion.THROW && m == dev.herovr.vr.Motion.PUNCH;
+            h.assertTrue(m.made((Vec3) o[1], hand, head) == should, o[0] + " taken for " + m + ": " + !should);
+            h.assertFalse(m.made(((Vec3) o[1]).scale(0.3), hand, head), "too slow for " + m);
+        }
+        for (var e : dev.herovr.vr.Motion.all().entrySet()) h.assertTrue(e.getKey().kind == Ability.Kind.TAP, e.getKey().id + " isn't a tap");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void starsBringCores(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        wear(p, GearSlot.BACK, with(ModContent.ORBIT_MANTLE.toStack(), java.util.Arrays.copyOf(dev.herovr.cosmic.Core.values(), 6)));
+        h.assertTrue(dev.herovr.ability.CoreAbilities.star(p, 9), "none came");
+        h.runAfterDelay(70, () -> {
+            var there = p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(24), i -> i.getItem().getItem() instanceof dev.herovr.cosmic.CoreItem);
+            h.assertTrue(there.stream().anyMatch(i -> ((dev.herovr.cosmic.CoreItem) i.getItem().getItem()).core == dev.herovr.cosmic.Core.NOVA), "not the missing one");
+            there.forEach(net.minecraft.world.entity.Entity::discard);
+            for (var m : p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Stray.class, p.getBoundingBox().inflate(24))) m.discard();
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 260)
     public static void titanIsBig(GameTestHelper h) {
         ServerPlayer p = player(h);

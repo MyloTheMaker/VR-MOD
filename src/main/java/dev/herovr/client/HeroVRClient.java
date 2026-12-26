@@ -85,6 +85,7 @@ public final class HeroVRClient {
             e.registerEntityRenderer(ModContent.MECH_SUIT.get(), dev.herovr.client.mech.MechRenderer::new);
             e.registerEntityRenderer(ModContent.POWER_SHOT.get(), c -> new ThrownItemRenderer<>(c, 1f, true));
             e.registerEntityRenderer(ModContent.THROWN_SHIELD.get(), ShieldRenderer::new);
+            e.registerEntityRenderer(ModContent.THROWN_AXE.get(), AxeRenderer::new);
         });
         bus.addListener(EntityRenderersEvent.AddLayers.class, e -> {
             for (var skin : e.getSkins()) if (e.getSkin(skin) instanceof PlayerRenderer r) r.addLayer(new GearLayer(r));

@@ -51,7 +51,7 @@ public final class Hud {
         if (a == null) return;
         boolean firing = PowerInput.active(side) == a || !a.handed && l.isOn(a);
         g.fill(x - 2, y - 2, x + size + 2, y + size + 2, firing ? 0xE02B8FB0 : 0x90141A22);
-        boolean away = l.isOn(dev.herovr.ability.Abilities.SHIELD_THROW) && (a == dev.herovr.ability.Abilities.SHIELD_THROW || a == dev.herovr.ability.Abilities.SHIELD_CHARGE); // thrown, not back yet
+        boolean away = l.isOn(dev.herovr.ability.Abilities.SHIELD_THROW) && (a == dev.herovr.ability.Abilities.SHIELD_THROW || a == dev.herovr.ability.Abilities.SHIELD_CHARGE); || l.isOn(dev.herovr.ability.Abilities.AXE_THROW) && (a == dev.herovr.ability.Abilities.AXE_RIDE); // thrown, not back yet
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         g.setColor(1, 1, 1, l.powers() && !away ? 1f : 0.35f);
         g.blit(a.icon(), x, y, size, size, 0, 0, 16, 16, 16, 16);

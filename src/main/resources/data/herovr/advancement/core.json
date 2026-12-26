@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:nova_core"
+    },
+    "title": {
+      "translate": "advancement.herovr.core"
+    },
+    "description": {
+      "translate": "advancement.herovr.core.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:suit_up"
+}

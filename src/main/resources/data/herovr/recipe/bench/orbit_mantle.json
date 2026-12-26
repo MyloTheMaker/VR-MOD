@@ -1,0 +1,29 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 16
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 8
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 16
+    },
+    {
+      "item": "minecraft:ender_eye",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "herovr:orbit_mantle",
+    "count": 1
+  }
+}

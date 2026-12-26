@@ -23,6 +23,8 @@ final class Gestures {
         if (clapWait > 0) clapWait--;
         if (!VRClient.standing() || p.isSpectator() || net.minecraft.client.Minecraft.getInstance().screen != null || dev.herovr.client.wheel.VrWheel.isOpen()) return;
         overhead(p);
+        cores(p);
+        axe(p);
         Loadout l = Loadout.of(p);
         if (!l.powers()) return;
         boolean left = l.provides(Abilities.POWER_PUNCH, Side.LEFT), right = l.provides(Abilities.POWER_PUNCH, Side.RIGHT);
@@ -58,6 +60,53 @@ final class Gestures {
                 WAIT[i] = 8;
                 send(0, side, h.pos(), way, (speed - 0.13) / 0.2);
             }
+        }
+    }
+
+    private static int pushed, calling;
+    private static final int[] SWUNG = new int[2];
+
+    /** A star core in one hand, brought to what you wear on the other arm or your head: it clicks in. */
+    private static void cores(LocalPlayer p) {
+        if (pushed > 0) { pushed--; return; }
+        Aim head = VRClient.head();
+        double s = VRClient.worldScale();
+        for (Side hand : Side.values()) {
+            if (!(p.getItemInHand(VR.handOf(p, hand)).getItem() instanceof dev.herovr.cosmic.CoreItem c)) continue;
+            Aim me = VRClient.hand(hand), arm = VRClient.hand(hand.opposite());
+            if (me == null || arm == null || head == null) return;
+            Loadout l = Loadout.of(p);
+            boolean wrist = me.pos().distanceTo(arm.pos().subtract(arm.dir().scale(0.1 * s))) < 0.2 * s && dev.herovr.cosmic.CoreDevice.room(l.own(dev.herovr.gear.GearSlot.wrist(hand.opposite())), c.core);
+            boolean brow = me.pos().distanceTo(head.pos()) < 0.24 * s && dev.herovr.cosmic.CoreDevice.room(l.own(dev.herovr.gear.GearSlot.HEAD), c.core);
+            if (!wrist && !brow) continue;
+            pushed = 15;
+            PacketDistributor.sendToServer(new Net.Gesture(3, hand.opposite(), me.pos(), me.dir(), wrist ? 0 : 1));
+            return;
+        }
+    }
+
+    /** Swing it for real; and when it's away, an open hand held up calls it. */
+    private static void axe(LocalPlayer p) {
+        Loadout l = Loadout.of(p);
+        Aim head = VRClient.head();
+        if (head == null || !l.powers()) return;
+        double s = VRClient.worldScale();
+        for (Side side : Side.values()) {
+            int i = side.ordinal();
+            if (SWUNG[i] > 0) SWUNG[i]--;
+            if (!l.gear(dev.herovr.gear.GearSlot.wrist(side)).is(dev.herovr.gear.ModContent.STORM_AXE.get())) continue;
+            Aim h = VRClient.hand(side);
+            if (h == null) return;
+            if (l.isOn(Abilities.AXE_THROW)) {
+                calling = h.pos().y > head.pos().y + 0.08 * s ? calling + 1 : 0;
+                if (calling > 0) VRClient.rumble(side, 0.05f, 0.15f + 0.1f * calling);
+                if (calling == 5) PacketDistributor.sendToServer(new Net.Gesture(5, side, h.pos(), h.dir(), 1));
+                return;
+            }
+            Vec3 v = VRClient.handVelocity(side).scale(1 / s);
+            if (SWUNG[i] > 0 || v.length() < 0.12 || PowerInput.active(side) != null || Motions.waiting(side)) continue;
+            SWUNG[i] = 9;
+            PacketDistributor.sendToServer(new Net.Gesture(4, side, h.pos(), v.normalize(), (float) Math.clamp((v.length() - 0.12) / 0.15 + 0.3, 0.3, 1)));
         }
     }
 

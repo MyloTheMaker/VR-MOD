@@ -1,0 +1,70 @@
+package dev.herovr.vr;
+
+import dev.herovr.ability.Abilities;
+import dev.herovr.ability.Ability;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * What your hand really has to do in VR for a power: hold its button and make the move. A new power gets one with a line
+ * in the list below; without one its button is enough. On a flat screen none of this matters.
+ */
+public enum Motion {
+    /** Out, the way you point. */ PUNCH(false),
+    /** Forwards from the shoulder or the wrist, like a ball. */ THROW(false),
+    /** Down hard. */ SLAM(true),
+    /** Up. */ RAISE(true),
+    /** Towards you. */ PULL(true),
+    /** Across, either way. */ SWEEP(true);
+
+    /** Blocks a tick your hand has to go for it: 0.085 is 1.7 metres a second, a brisk move but no workout. */
+    public static final double SPEED = 0.085;
+
+    /** Whether it goes where you pointed before the move, since the move itself points somewhere else. */
+    public final boolean before;
+
+    Motion(boolean before) { this.before = before; }
+
+    /** v: your hand's speed at your own size; hand: where it points; head: where you look. */
+    public boolean made(Vec3 v, Vec3 hand, Vec3 head) {
+        double speed = v.length();
+        if (speed < SPEED) return false;
+        Vec3 way = v.scale(1 / speed), flat = new Vec3(head.x, 0, head.z);
+        Vec3 f = flat.lengthSqr() < 1e-4 ? new Vec3(hand.x, 0, hand.z).normalize() : flat.normalize(), r = new Vec3(-f.z, 0, f.x);
+        return switch (this) {
+            case PUNCH -> way.dot(hand) > 0.6 || way.dot(f) > 0.7;
+            case THROW -> way.dot(f) > 0.35 || way.dot(hand) > 0.7;
+            case SLAM -> way.y < -0.7;
+            case RAISE -> way.y > 0.7;
+            case PULL -> way.dot(f) < -0.5 || way.dot(hand) < -0.6;
+            case SWEEP -> Math.abs(way.dot(r)) > 0.65;
+        };
+    }
+
+    public Component label() { return Component.translatable("motion.herovr." + name().toLowerCase(java.util.Locale.ROOT)); }
+
+    private static final Map<Ability, Motion> ALL = new HashMap<>();
+    private static void are(Motion m, Ability... all) { for (Ability a : all) ALL.put(a, m); }
+
+    /** Null: the button is enough. */
+    public static Motion of(Ability a) { return ALL.get(a); }
+    public static Map<Ability, Motion> all() { return java.util.Collections.unmodifiableMap(ALL); }
+
+    static {
+        are(PUNCH, Abilities.FORCE_PUSH, Abilities.LONG_PUNCH, Abilities.LIGHT_FIST, Abilities.PISTON_FIST, Abilities.SHIELD_CHARGE, Abilities.SONIC_DASH, Abilities.VOLT_DASH, Abilities.PHASE_STRIKE,
+            Abilities.MIND_BLAST, Abilities.PHOTON_LANCE, Abilities.SCRAP_SHOT, Abilities.TENDRILS, Abilities.INFECT, Abilities.DISCHARGE, Abilities.BOLT_RIDE, Abilities.DREAD, Abilities.MIRAGE_MORPH, Abilities.DREAM_FRIGHT);
+        are(THROW, Abilities.MOON_DISC, Abilities.SMOKE_BOMB, Abilities.THROWING_STARS, Abilities.STICKY_BOMB, Abilities.ACID_SPIT, Abilities.VENOM_SPIT, Abilities.DEPTH_CHARGE, Abilities.FLASHBANG, Abilities.HARPOON,
+            Abilities.BUBBLE_TRAP, Abilities.STAR_SHOT, Abilities.CHAIN_LIGHTNING, Abilities.GRAVITY_WELL, Abilities.GRAB_TOSS, Abilities.WEB_TRAP);
+        are(SLAM, Abilities.GRAVITY_CRUSH, Abilities.HAMMER_ARMS, Abilities.LIGHT_HAMMER, Abilities.TITAN_SLAM, Abilities.GROUND_POUND, Abilities.SKY_STRIKE, Abilities.ARROW_RAIN, Abilities.AIRSTRIKE, Abilities.STARFALL,
+            Abilities.FISSURE, Abilities.EMP_PULSE, Abilities.HEAL_FIELD, Abilities.FROST_BURST, Abilities.BASS_DROP, Abilities.ECHO_FIELD, Abilities.FORGE_SHATTER, Abilities.STAFF_SLAM, Abilities.AXE_STRIKE);
+        are(RAISE, Abilities.GEYSER, Abilities.ERUPTION, Abilities.ROCK_BREAKER, Abilities.CRYSTAL_SPIKES, Abilities.CRYSTAL_PRISON, Abilities.THORN_WALL, Abilities.VINE_SNARE, Abilities.LIGHT_BRIDGE, Abilities.UPDRAFT,
+            Abilities.ROCKET_LEAP, Abilities.KICKFLIP, Abilities.MAGNET_STORM, Abilities.BATTLE_CRY, Abilities.CALL_SPAWN, Abilities.FLAME_NOVA, Abilities.SUPERNOVA, Abilities.HEALING_LIGHT, Abilities.TEMPEST, Abilities.CLEANSE,
+            Abilities.SPIKE_BURST, Abilities.RELEASE_SHADOWS, Abilities.TETHER_ORBIT, Abilities.BLOOM_BURST, Abilities.NOVA_HALO);
+        are(PULL, Abilities.METAL_PULL, Abilities.WHIP_GRAB, Abilities.PURGE, Abilities.MIND_CONTROL, Abilities.DEVOUR, Abilities.SHADOW_BIND, Abilities.POUNCE, Abilities.TETHER_STEP, Abilities.MIRAGE_SWAP);
+        are(SWEEP, Abilities.TIDAL_WAVE, Abilities.CLAW_SLASH, Abilities.WHIP_CRACK, Abilities.CLOAK_SWEEP, Abilities.BLADE_ARMS, Abilities.EMBER_FEATHERS, Abilities.TOXIC_CLOUD, Abilities.LEG_FLURRY, Abilities.QUICK_DODGE,
+            Abilities.SANDSTORM, Abilities.REWIND, Abilities.STOP_CLOCK, Abilities.ECHO_STRIKE, Abilities.DREAM_SLEEP);
+    }
+}

@@ -51,6 +51,21 @@ public final class Flight {
         VRClient.rumble(side, 0.05f, 0.35f);
     }
 
+    /** The axe goes where you point it and takes you along. */
+    static void ride(LocalPlayer p, Side side) {
+        if (Loadout.of(p).isOn(Abilities.AXE_THROW)) return; // it isn't here
+        Aim hand = VRClient.standing() ? VRClient.hand(side) : null;
+        Vec3 way = hand != null ? hand.dir() : p.getLookAngle(), v = p.getDeltaMovement();
+        if (p.onGround() && way.y > -0.2) v = v.add(0, 0.3, 0);
+        v = v.add(way.scale(0.15)).add(0, p.getGravity(), 0);
+        v = v.scale(0.55).add(way.scale(v.length() * 0.45)); // it steers, too
+        if (v.length() > 1.9) v = v.scale(1.9 / v.length());
+        p.setDeltaMovement(v);
+        coast();
+        thrusting = true;
+        VRClient.rumble(side, 0.05f, 0.3f);
+    }
+
     /** A repulsor blast throws you the other way. Both hands at once add up. */
     static void recoil(LocalPlayer p, Side side, float charge) {
         Aim head = VRClient.head();

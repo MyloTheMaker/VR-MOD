@@ -143,11 +143,11 @@ public record Loadout(List<ItemStack> gear, Picks picks, boolean powers, List<Re
     public List<Ability> available(Side side) {
         List<Ability> out = new ArrayList<>();
         GearItem wrist = item(GearSlot.wrist(side));
-        if (wrist != null) out.addAll(wrist.abilities);
+        if (wrist != null) out.addAll(wrist.abilities(gear(GearSlot.wrist(side))));
         for (GearSlot s : GearSlot.values()) {
             GearItem g = s.side == null ? item(s) : null;
             if (g instanceof MechItem && !suited()) out.add(Abilities.SUIT_UP); // the rest is in the suit, not on you
-            else if (g != null) for (Ability a : g.abilities) if (!out.contains(a)) out.add(a);
+            else if (g != null) for (Ability a : g.abilities(gear(s))) if (!out.contains(a)) out.add(a);
         }
         return out;
     }
@@ -163,7 +163,7 @@ public record Loadout(List<ItemStack> gear, Picks picks, boolean powers, List<Re
         else if (slot == GearSlot.SUIT && !(stack.getItem() instanceof MechItem) && stack.getItem() instanceof SuitItem && !ItemStack.matches(own(slot), stack)) next = next.withOn(Abilities.SUIT_UP, true);
         // a new gadget on a wrist is what you want to use
         if (slot.side != null && stack.getItem() instanceof GearItem item && !own(slot).is(item))
-            for (Ability a : item.abilities) if (a.handed) return next.withPicks(picks.with(slot.side, false, Optional.of(a.id)).with(slot.side, true, Optional.empty())); // tidy finds the second
+            for (Ability a : item.abilities(stack)) if (a.handed) return next.withPicks(picks.with(slot.side, false, Optional.of(a.id)).with(slot.side, true, Optional.empty())); // tidy finds the second
         return next;
     }
 
@@ -226,7 +226,7 @@ public record Loadout(List<ItemStack> gear, Picks picks, boolean powers, List<Re
         if (first == null) return Optional.empty();
         for (GearSlot s : GearSlot.values()) {
             GearItem g = s.side == null || s.side == side ? item(s) : null;
-            if (g != null && g.abilities.contains(first)) for (Ability a : g.abilities) if (a != first) return Optional.of(a.id);
+            if (g != null && g.abilities(gear(s)).contains(first)) for (Ability a : g.abilities(gear(s))) if (a != first) return Optional.of(a.id);
         }
         return Optional.empty();
     }
@@ -237,7 +237,7 @@ public record Loadout(List<ItemStack> gear, Picks picks, boolean powers, List<Re
         // by itself a hand only takes its wrist's powers or spells; the rest you pick on the wheel, so a hood alone doesn't take over your clicks
         for (GearSlot s : new GearSlot[]{GearSlot.wrist(side), GearSlot.TOME}) {
             GearItem g = item(s);
-            if (g != null) for (Ability a : g.abilities) if (a.handed) return Optional.of(a.id);
+            if (g != null) for (Ability a : g.abilities(gear(s))) if (a.handed) return Optional.of(a.id);
         }
         return Optional.empty();
     }

@@ -30,6 +30,9 @@ public class GearItem extends Item {
         this.abilities = List.of(abilities);
     }
 
+    /** What this very one gives you: some hold things that give more. */
+    public List<Ability> abilities(ItemStack stack) { return abilities; }
+
     private GearSet set;
 
     /** Makes it part of a set. */
@@ -80,7 +83,7 @@ public class GearItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable("tooltip.herovr.type." + type.name().toLowerCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.GRAY));
-        for (Ability a : abilities) {
+        for (Ability a : abilities(stack)) {
             tip.add(Component.literal("- ").append(a.displayName()).withStyle(ChatFormatting.AQUA));
             if (flag.hasShiftDown()) tip.add(Component.literal("  ").append(a.description()).withStyle(ChatFormatting.DARK_GRAY));
         }

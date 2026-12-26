@@ -45,6 +45,7 @@ public final class GearRender {
 
     static void models(ModelEvent.RegisterAdditional e) {
         e.register(FLYING);
+        for (var m : CORE.values()) e.register(m);
         e.register(ARM);
         e.register(CLAW);
         for (var m : TechLooks.MODELS) e.register(m);
@@ -63,7 +64,38 @@ public final class GearRender {
 
     static void drawFlying(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) { draw(stack, FLYING, pose, buffers, light); }
 
-    public static void draw(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) { draw(stack, worn(stack.getItem()), pose, buffers, light); }
+    public static void draw(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) {
+        draw(stack, worn(stack.getItem()), pose, buffers, light);
+        if (stack.getItem() instanceof dev.herovr.cosmic.CoreDevice d) cores(stack, d, pose, buffers);
+    }
+
+    static final java.util.Map<dev.herovr.cosmic.Core, ModelResourceLocation> CORE = new java.util.EnumMap<>(dev.herovr.cosmic.Core.class);
+    static { for (var c : dev.herovr.cosmic.Core.values()) CORE.put(c, ModelResourceLocation.standalone(dev.herovr.HeroVR.id("worn/" + c.getSerializedName() + "_core"))); }
+
+    /** The star cores in it, turning in their sockets. They always shine. */
+    private static void cores(ItemStack stack, dev.herovr.cosmic.CoreDevice d, PoseStack pose, MultiBufferSource buffers) {
+        var all = dev.herovr.cosmic.Core.in(stack);
+        float time = net.minecraft.Util.getMillis() % 3600000 / 50f;
+        for (int i = 0; i < all.size(); i++) {
+            pose.pushPose();
+            float size = 1;
+            if (d == ModContent.ORRERY_BRACER.get()) { // on its rings, round your arm
+                double a = time * 0.05 + i * Math.PI * 2 / d.sockets;
+                pose.translate(Math.cos(a) * 4.6 / 16, (1.6 + Math.sin(a + i) * 0.8) / 16, Math.sin(a) * 4.6 / 16);
+                size = 0.62f;
+            } else if (d == ModContent.CORE_STAFF.get()) { pose.translate(0, -5.4 / 16, (-13.4 + i * 27.6) / 16); size = 1.05f; } // one at each end
+            else if (d == ModContent.STAR_DIADEM.get()) { pose.translate((i == 0 ? -2.5 : 2.5) / 16, (6.6 + Math.sin(time * 0.08 + i * 2) * 0.3) / 16, -4.2 / 16); size = 0.6f; }
+            else if (d == ModContent.STORM_AXE.get()) { pose.translate(0, -5.4 / 16, -11.4 / 16); size = 0.85f; }
+            else { // a wheel of seven behind you
+                double a = Math.PI / 2 + i * Math.PI * 2 / d.sockets + time * 0.01;
+                pose.translate(Math.cos(a) * 9 / 16, (-1 + Math.sin(a) * 9) / 16, 4.4 / 16);
+            }
+            pose.scale(size, size, size);
+            pose.mulPose(Axis.YP.rotationDegrees(time * 3 + i * 40));
+            draw(stack, CORE.get(all.get(i)), pose, buffers, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+            pose.popPose();
+        }
+    }
 
     public static void draw(ItemStack stack, ModelResourceLocation model, PoseStack pose, MultiBufferSource buffers, int light) {
         Minecraft mc = Minecraft.getInstance();
@@ -76,6 +108,7 @@ public final class GearRender {
         ItemStack stack = l.gear(GearSlot.wrist(side));
         if (!l.showsGear() || l.builtIn(GearSlot.wrist(side))) return;
         boolean shield = stack.is(ModContent.SHIELD.get());
+        if (stack.is(ModContent.STORM_AXE.get()) && l.isOn(Abilities.AXE_THROW)) return;
         if (shield && l.isOn(Abilities.SHIELD_THROW)) return; // it's flying around somewhere
         if (stack.getItem() instanceof GearItem) {
             pose.pushPose();
