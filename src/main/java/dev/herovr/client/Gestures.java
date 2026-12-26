@@ -25,6 +25,7 @@ final class Gestures {
         overhead(p);
         cores(p);
         axe(p);
+        hammer(p);
         Loadout l = Loadout.of(p);
         if (!l.powers()) return;
         boolean left = l.provides(Abilities.POWER_PUNCH, Side.LEFT), right = l.provides(Abilities.POWER_PUNCH, Side.RIGHT);
@@ -94,10 +95,11 @@ final class Gestures {
         for (Side side : Side.values()) {
             int i = side.ordinal();
             if (SWUNG[i] > 0) SWUNG[i]--;
-            if (!l.gear(dev.herovr.gear.GearSlot.wrist(side)).is(dev.herovr.gear.ModContent.STORM_AXE.get())) continue;
+            boolean mjolnir = l.gear(dev.herovr.gear.GearSlot.wrist(side)).is(dev.herovr.gear.ModContent.MJOLNIR.get());
+            if (mjolnir ? l.isOn(Abilities.HAMMER_THROW) || l.isOn(Abilities.HAMMER_TUCK) : !l.gear(dev.herovr.gear.GearSlot.wrist(side)).is(dev.herovr.gear.ModContent.STORM_AXE.get())) continue;
             Aim h = VRClient.hand(side);
             if (h == null) return;
-            if (l.isOn(Abilities.AXE_THROW)) {
+            if (!mjolnir && l.isOn(Abilities.AXE_THROW)) {
                 calling = h.pos().y > head.pos().y + 0.08 * s ? calling + 1 : 0;
                 if (calling > 0) VRClient.rumble(side, 0.05f, 0.15f + 0.1f * calling);
                 if (calling == 5) PacketDistributor.sendToServer(new Net.Gesture(5, side, h.pos(), h.dir(), 1));
@@ -108,6 +110,47 @@ final class Gestures {
             SWUNG[i] = 9;
             VRClient.trace("swung " + h.pos() + " " + v);
             PacketDistributor.sendToServer(new Net.Gesture(4, side, h.pos(), v.normalize(), (float) Math.clamp((v.length() - 0.12) / 0.15 + 0.3, 0.3, 1)));
+        }
+    }
+
+    private static final int[] OUT = new int[2], JUST = new int[2];
+
+    /** Your arm ends up out straight after a throw, too: that isn't a call yet. */
+    static void threw(Side side) { JUST[side.ordinal()] = 12; }
+
+    /** An empty hand held out straight and still calls Mjölnir. Whether it comes is up to the server: you have to be worthy. */
+    private static final int[] GRIPS = new int[2];
+    private static final boolean[] GRIPPED = new boolean[2];
+
+    private static void hammer(LocalPlayer p) {
+        VRClient.buttons(GRIPS);
+        for (Side side : Side.values()) { // take hold of it where it lies
+            int i = side.ordinal();
+            boolean grip = (GRIPS[i] & 2) != 0;
+            Aim h = VRClient.hand(side);
+            if (grip && !GRIPPED[i] && h != null) for (var e : p.level().getEntitiesOfClass(dev.herovr.entity.MjolnirEntity.class, new net.minecraft.world.phys.AABB(h.pos(), h.pos()).inflate(0.5 * VRClient.worldScale())))
+                if (e.lies()) { net.minecraft.client.Minecraft.getInstance().gameMode.interact(p, e, VR.handOf(p, side)); break; }
+            GRIPPED[i] = grip;
+        }
+        Loadout l = Loadout.of(p);
+        Side worn = dev.herovr.ability.Hammer.side(p);
+        Aim head = VRClient.head();
+        if (head == null) return;
+        double s = VRClient.worldScale();
+        for (Side side : Side.values()) {
+            int i = side.ordinal();
+            if (JUST[i] > 0) { JUST[i]--; OUT[i] = 8; continue; }
+            Aim h = VRClient.hand(side);
+            boolean straight = h != null && dev.herovr.vr.Motion.reaching(head.pos(), head.dir(), h.pos(), h.dir(), side, s);
+            if (!straight) { OUT[i] = 0; continue; }
+            boolean could = (worn == null || worn == side && (l.isOn(Abilities.HAMMER_THROW) || l.isOn(Abilities.HAMMER_TUCK))) && p.getItemInHand(VR.handOf(p, side)).isEmpty() && PowerInput.active(side) == null && (worn != null || !Motions.waiting(side));
+            if (!could) { OUT[i] = 8; continue; } // busy with something else: lower it first
+            if (OUT[i] < 8 && VRClient.handVelocity(side).length() >= 0.05 * s) { OUT[i] = 0; continue; }
+            OUT[i]++;
+            if (worn != null && OUT[i] < 8) VRClient.rumble(side, 0.05f, 0.1f + 0.08f * OUT[i]);
+            if (OUT[i] != 8) continue; // once, until you lower it
+            VRClient.trace("reached out " + side);
+            PacketDistributor.sendToServer(new Net.Gesture(6, side, h.pos(), h.dir(), 1));
         }
     }
 

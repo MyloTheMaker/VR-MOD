@@ -373,6 +373,11 @@ public final class Anims {
         ALL.put(Abilities.AXE_THROW, ALL.get(Abilities.SHIELD_THROW));
         ALL.put(Abilities.AXE_STRIKE, ALL.get(Abilities.STARFALL));
         ALL.put(Abilities.AXE_RIDE, ALL.get(Abilities.TELEKINESIS));
+        ALL.put(Abilities.HAMMER_THROW, ALL.get(Abilities.SHIELD_THROW));
+        ALL.put(Abilities.HAMMER_STRIKE, ALL.get(Abilities.STARFALL));
+        ALL.put(Abilities.HALLOW, ALL.get(Abilities.HEALING_LIGHT));
+        ALL.put(Abilities.HAMMER_TUCK, ALL.get(Abilities.FLAME_AURA));
+        ALL.put(Abilities.GODS_MIGHT, ALL.get(Abilities.BATTLE_CRY));
         ALL.put(Abilities.TENDRILS, ALL.get(Abilities.WHIP_GRAB));
         ALL.put(Abilities.DEVOUR, ALL.get(Abilities.WHIP_CRACK));
         ALL.put(Abilities.TITAN_SLAM, ALL.get(Abilities.ORE_SCAN));

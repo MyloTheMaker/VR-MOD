@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/mjolnir",
+    "layer1": "herovr:item/mjolnir_1",
+    "layer2": "herovr:item/mjolnir_2",
+    "layer3": "herovr:item/mjolnir_3"
+  }
+}

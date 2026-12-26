@@ -45,6 +45,7 @@ public final class SetPowers {
     public static void jumped(ServerPlayer p) { MOVED.remove(p.getUUID()); }
 
     public static void tick(ServerPlayer p) {
+        Hammer.tick(p);
         Went last = MOVED.get(p.getUUID());
         Vec3 v = last == null ? Vec3.ZERO : p.position().subtract(last.at);
         MOVED.put(p.getUUID(), new Went(p.position(), v.length() > 8 ? Vec3.ZERO : v));

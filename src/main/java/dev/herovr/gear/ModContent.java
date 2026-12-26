@@ -149,6 +149,20 @@ public final class ModContent {
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0xC8A86A, 0x7A5A34, 0xFFE2A0), Abilities.SAND_BLAST, Abilities.SANDSTORM));
     public static final DeferredItem<GearItem> PSYCHIC_CROWN = ITEMS.registerItem("psychic_crown", p ->
         new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.HEAD, new GearColors(0x3A2A5A, 0xD8B45A, 0xFF6AE0), Abilities.MIND_BLAST, Abilities.MIND_CONTROL));
+    // ---- from the old stories ----
+    public static final DeferredItem<GearItem> MJOLNIR = ITEMS.registerItem("mjolnir", p ->
+        new dev.herovr.norse.HammerItem(p.rarity(Rarity.EPIC).fireResistant(), new GearColors(0x7C8792, 0x6A4326, 0xBFE4FF), Abilities.HAMMER_THROW, Abilities.HAMMER_STRIKE, Abilities.HALLOW, Abilities.HAMMER_TUCK));
+    public static final DeferredItem<GearItem> MEGINGJORD = ITEMS.registerItem("megingjord", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x5E3C22, 0xC9A24C, 0xFFD98A), Abilities.GODS_MIGHT, Abilities.GROUND_POUND));
+    public static final DeferredItem<GearItem> JARNGREIPR = ITEMS.registerItem("jarngreipr", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x6B737C, 0x4A3222, 0xBFE4FF), Abilities.POWER_PUNCH, Abilities.THUNDERCLAP));
+    /** Comes with the hammer and goes with it. */
+    public static final DeferredItem<dev.herovr.suit.MechItem> THUNDER_ARMOR = ITEMS.registerItem("thunder_armor", p ->
+        new dev.herovr.norse.ThunderArmor(p.rarity(Rarity.EPIC).fireResistant(), new GearColors(0x8A949E, 0x54402C, 0xBFE4FF), Abilities.BATTLE_CRY, Abilities.GROUND_POUND));
+    /** What the hammer and its armor took the place of: the suit, the left wrist, the right wrist. */
+    public static final Supplier<AttachmentType<java.util.List<net.minecraft.world.item.ItemStack>>> KEPT = ATTACHMENTS.register("kept", () ->
+        AttachmentType.<java.util.List<net.minecraft.world.item.ItemStack>>builder(() -> java.util.List.of()).serialize(net.minecraft.world.item.ItemStack.OPTIONAL_CODEC.listOf()).copyOnDeath().build());
+
     // ---- star cores and what they go into ----
     public static final DeferredItem<GearItem> ORRERY_BRACER = ITEMS.registerItem("orrery_bracer", p ->
         new dev.herovr.cosmic.CoreDevice(p.rarity(Rarity.EPIC).fireResistant(), GearSlot.Type.WRIST, new GearColors(0x2A3048, 0xB88A4A, 0xBFD4FF), 3, Abilities.CORE_BOLT, Abilities.CONVERGENCE));
@@ -306,6 +320,9 @@ public final class ModContent {
     public static final DeferredHolder<EntityType<?>, EntityType<dev.herovr.entity.AxeEntity>> THROWN_AXE = ENTITIES.register("thrown_axe", () ->
         EntityType.Builder.<dev.herovr.entity.AxeEntity>of(dev.herovr.entity.AxeEntity::new, MobCategory.MISC).sized(0.7f, 0.7f)
             .clientTrackingRange(10).updateInterval(1).noSave().build("thrown_axe"));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.herovr.entity.MjolnirEntity>> MJOLNIR_ENTITY = ENTITIES.register("mjolnir", () ->
+        EntityType.Builder.<dev.herovr.entity.MjolnirEntity>of(dev.herovr.entity.MjolnirEntity::new, MobCategory.MISC).sized(0.7f, 0.8f)
+            .clientTrackingRange(10).updateInterval(1).fireImmune().build("mjolnir"));
     public static final DeferredHolder<EntityType<?>, EntityType<FireBoltEntity>> FIRE_BOLT = ENTITIES.register("fire_bolt", () ->
         EntityType.Builder.<FireBoltEntity>of(FireBoltEntity::new, MobCategory.MISC).sized(0.4f, 0.4f)
             .clientTrackingRange(6).updateInterval(5).noSave().build("fire_bolt"));
@@ -326,7 +343,7 @@ public final class ModContent {
         TABS.register("gear", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.herovr"))
             .icon(() -> WEB_SHOOTER.get().getDefaultInstance())
-            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get()).contains(e.get())) out.accept((Item) e.get()); }))
+            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get(), THUNDER_ARMOR.get()).contains(e.get())) out.accept((Item) e.get()); }))
             .build());
     }
 

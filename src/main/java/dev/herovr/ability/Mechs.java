@@ -134,6 +134,11 @@ public final class Mechs {
                 }
                 Fx.puff(p, ParticleTypes.ELECTRIC_SPARK, p.position().add(0, h * (1 - k), 0), 4, 0.35, 0.2);
             }
+            case THUNDER -> {
+                if (t == 1) { Fx.sound(p, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.5f, 1f); Fx.sound(p, SoundEvents.LIGHTNING_BOLT_IMPACT, 1f, 0.8f); }
+                if (t % 5 == 0) Fx.sound(p, SoundEvents.ARMOR_EQUIP_CHAIN.value(), 1f, 0.7f + (float) k * 0.4f);
+                Fx.puff(p, ParticleTypes.ELECTRIC_SPARK, p.position().add(0, h * (1 - k), 0), 5, 0.35, 0.25);
+            }
             case CRYSTAL -> {
                 if (t % 4 == 0) Fx.sound(p, SoundEvents.AMETHYST_CLUSTER_PLACE, 1f, 0.8f + (float) k * 0.7f);
                 if (t % 3 == 0) Fx.puff(p, ParticleTypes.END_ROD, edge, 1, 0.35, 0.01);
@@ -261,6 +266,7 @@ public final class Mechs {
             case TITAN -> new double[]{22, 12, 12, 20};
             case PHANTOM -> new double[]{10, 2, 4, 0};
             case STORM -> new double[]{12, 4, 4, 0};
+            case THUNDER -> new double[]{18, 9, 5, 10};
             case CRYSTAL -> new double[]{20, 10, 4, 0};
             case WEAVER -> new double[]{13, 6, 4, 0};
             case RONIN -> new double[]{14, 8, 8, 0};
@@ -307,7 +313,7 @@ public final class Mechs {
         if (m == null) return;
         var by = e.getSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity l && l != p ? l : null;
         switch (m) {
-            case STORM -> { if (e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_LIGHTNING)) e.setCanceled(true); }
+            case STORM, THUNDER -> { if (e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_LIGHTNING)) e.setCanceled(true); }
             case MAGMA -> { if (by != null && e.getSource().getDirectEntity() == by) by.igniteForSeconds(4); }
             case CRYSTAL -> { if (by != null && !e.getSource().is(net.minecraft.world.damagesource.DamageTypes.THORNS)) by.hurt(p.damageSources().thorns(p), Math.min(10, e.getAmount() * 0.4f)); }
             default -> {}

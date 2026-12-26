@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "herovr:mjolnir"
+    },
+    "title": {
+      "translate": "advancement.herovr.worthy"
+    },
+    "description": {
+      "translate": "advancement.herovr.worthy.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "herovr:suit_up"
+}

@@ -2,6 +2,20 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge and Fabric). The newest is at the top.
 
+## [0.16.0]
+### Added
+- **Mjölnir**, from the old stories: a square block of iron on a handle that came out too short. There is only one in the world. It can fall in a thunderstorm, and it's too heavy for anyone who isn't tagged worthy (`/tag Name add worthy`).
+  - The worthy can lift it or call it from anywhere, even if it has never been found: hold an empty hand out straight in VR, or press Y.
+  - Lightning strikes and puts **Thunder Armor** on you: mail, iron and wolf fur over your own skin, with your face free. What you wore in its place comes back when the hammer goes.
+  - Click to swing, hold and let go to throw. In VR you swing it yourself, or hold the trigger and throw with your arm. It doesn't miss, and giants feel it most.
+  - **Thunder:** lightning where you point. **Hallow:** heals and cleanses everyone good around you, burns the undead, makes animals fall in love, and turns four bones on the ground into a goat. **Tuck Away:** shrinks it to fit under your shirt.
+- **Megingjörð**, the belt (Might, Ground Pound): Mjölnir hits half as hard again. **Járngreipr**, the iron glove (Power Punch, Thunderclap): it flies faster.
+- Server setting `wildHammer`: whether thunderstorms can bring it.
+### Changed
+- **A thrown Skysplitter or Mjölnir flies until it hits a wall or the ground, however far away that is, and never comes back by itself.** Call it and it comes, also from places that aren't loaded.
+
+Server and players both need this version.
+
 ## [0.15.0]
 ### Added
 - **Seven star cores.** Each gives two powers once it's set into a device:

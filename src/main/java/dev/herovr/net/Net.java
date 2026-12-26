@@ -54,7 +54,7 @@ public final class Net {
         @Override public Type<Select> type() { return TYPE; }
     }
 
-    /** 0 = open the gear screen, 1 = powers on, 2 = powers off, 3 = reading the tome, 4 = done reading, 5 = holding on to a wall, 6 = hero surge. */
+    /** 0 = open the gear screen, 1 = powers on, 2 = powers off, 3 = reading the tome, 4 = done reading, 5 = holding on to a wall, 6 = hero surge, 7 = call the hammer. */
     public record Action(int what) implements CustomPacketPayload {
         public static final Type<Action> TYPE = Net.type("action");
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Action::what, Action::new);
@@ -114,7 +114,7 @@ public final class Net {
         @Override public Type<Rune> type() { return TYPE; }
     }
 
-    /** A real punch (0), ground slam (1) or clap (2) in VR, with how hard it was (0 to 1). */
+    /** Real movements in VR: punch 0, ground slam 1, clap 2, core pushed in 3, axe or hammer swung 4, axe called 5, hand held out 6, hammer thrown 7. strength: 0 to 1. */
     public record Gesture(int kind, Side side, Vec3 pos, Vec3 dir, float strength) implements CustomPacketPayload {
         public static final Type<Gesture> TYPE = Net.type("gesture");
         public static final StreamCodec<RegistryFriendlyByteBuf, Gesture> CODEC = StreamCodec.composite(
@@ -222,7 +222,7 @@ public final class Net {
     public static Consumer<CustomPacketPayload> toClient = p -> {};
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("14");
+        var r = e.registrar("15");
         r.playToServer(Use.TYPE, Use.CODEC, Net::onUse);
         r.playToServer(Select.TYPE, Select.CODEC, Net::onSelect);
         r.playToServer(Action.TYPE, Action.CODEC, Net::onAction);
@@ -272,6 +272,7 @@ public final class Net {
             case 4 -> holding(sp, Side.RIGHT, null);
             case 5 -> { if (Loadout.of(sp).wears(dev.herovr.gear.ModContent.WEB_SHOOTER.get())) PowerServer.cushion(sp, 40); }
             case 6 -> dev.herovr.ability.HeroMeter.surge(sp);
+            case 7 -> dev.herovr.ability.Hammer.summon(sp, Side.of(sp.getMainArm()), true);
             case 1, 2 -> Loadout.set(sp, Loadout.of(sp).withPowers(p.what == 1));
             default -> {}
         }

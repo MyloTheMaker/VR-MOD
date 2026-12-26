@@ -63,7 +63,7 @@ public final class SuitLooks {
     public static PlayerSkin resolve(String skin) {
         if (skin.startsWith("herovr:")) {
             String name = skin.substring(7);
-            return SuitSkins.BUILT_IN.contains(name) ? of(HeroVR.id("textures/suit/" + name + ".png"), false) : null;
+            return SuitSkins.BUILT_IN.contains(name) || name.equals(SuitSkins.THUNDER) ? of(HeroVR.id("textures/suit/" + name + ".png"), false) : null;
         }
         if (skin.startsWith("player:")) {
             var f = PLAYERS.computeIfAbsent(skin.substring(7).toLowerCase(java.util.Locale.ROOT), name -> SkullBlockEntity.fetchGameProfile(name)

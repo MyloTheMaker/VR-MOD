@@ -130,6 +130,7 @@ public final class GearRender {
         if (!l.showsGear() || l.builtIn(GearSlot.wrist(side))) return;
         boolean shield = stack.is(ModContent.SHIELD.get());
         if (stack.is(ModContent.STORM_AXE.get()) && l.isOn(Abilities.AXE_THROW)) return;
+        if (stack.is(ModContent.MJOLNIR.get()) && (l.isOn(Abilities.HAMMER_THROW) || l.isOn(Abilities.HAMMER_TUCK))) return;
         if (shield && l.isOn(Abilities.SHIELD_THROW)) return; // it's flying around somewhere
         if (stack.getItem() instanceof GearItem) {
             pose.pushPose();
@@ -138,7 +139,7 @@ public final class GearRender {
             // on the back of a real hand, where you can see it; on the outside of the arm for everyone else
             if (shield && !onTop) pose.mulPose(Axis.YP.rotationDegrees(side == Side.RIGHT ? -90 : 90));
             // on a flat screen what you hold would lie across the middle of the view: turn it upright, beside it
-            if (flat && (stack.is(ModContent.STORM_AXE.get()) || stack.is(ModContent.CORE_STAFF.get()))) { pose.mulPose(Axis.YP.rotationDegrees(side == Side.RIGHT ? -90 : 90)); pose.scale(0.8f, 0.8f, 0.8f); }
+            if (flat && (stack.is(ModContent.STORM_AXE.get()) || stack.is(ModContent.CORE_STAFF.get()) || stack.is(ModContent.MJOLNIR.get()))) { pose.mulPose(Axis.YP.rotationDegrees(side == Side.RIGHT ? -90 : 90)); pose.scale(0.8f, 0.8f, 0.8f); }
             draw(stack, pose, buffers, light);
             pose.popPose();
         }

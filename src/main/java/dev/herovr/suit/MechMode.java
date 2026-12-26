@@ -42,6 +42,8 @@ public enum MechMode {
     RAILGUN(66, Way.MAGNET),
     /** Goes round you like the hands of a clock, one tick at a time. */
     CLOCKWORK(76, Way.CLOCK),
+    /** Comes with Mjölnir, in the strike of lightning that brings it. Your face stays free. */
+    THUNDER(26, Way.STRIKE),
     // ---- the other symbiotes: they all creep up from your feet
     RAMPAGE(64, Way.CREEP), BLIGHT(64, Way.CREEP), BRUTE(72, Way.CREEP), HIVE(64, Way.CREEP), REMEDY(64, Way.CREEP);
 

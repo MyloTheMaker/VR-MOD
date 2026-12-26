@@ -46,6 +46,7 @@ final class Motions {
         if (a == null) return;
         Aim hand = VRClient.hand(side), head = VRClient.head();
         if (!down[SLOT[i]] || hand == null || head == null || !wants(a) || !dev.herovr.gear.Loadout.of(p).provides(a, side)) { ARMED[i] = null; return; }
+        if (a == dev.herovr.ability.Abilities.HAMMER_THROW && dev.herovr.gear.Loadout.of(p).isOn(a)) { CALM[i] = false; return; } // it's out there: hold your hand out
         Motion m = Motion.of(a);
         Vec3 v = VRClient.handVelocity(side).scale(1 / VRClient.worldScale());
         if (v.length() < Motion.SPEED * 0.55) { CALM[i] = true; STEADY[i] = hand; }

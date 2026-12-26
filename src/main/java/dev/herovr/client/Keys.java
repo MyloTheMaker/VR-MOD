@@ -32,9 +32,12 @@ public final class Keys {
     /** Let the full hero meter out. */
     public static final KeyMapping SURGE = key("surge", GLFW.GLFW_KEY_H);
 
+    /** Mjölnir, for whoever is worthy. In VR you hold your hand out. */
+    public static final KeyMapping HAMMER = key("hammer", GLFW.GLFW_KEY_Y);
+
     public static KeyMapping power(Side side) { return side == Side.LEFT ? LEFT : RIGHT; }
 
     static void register(RegisterKeyMappingsEvent e) {
-        for (KeyMapping k : new KeyMapping[]{WHEEL, GEAR, LEFT, RIGHT, SECOND, POWERS, TOME, SUIT, SETTINGS, SURGE}) e.register(k);
+        for (KeyMapping k : new KeyMapping[]{WHEEL, GEAR, LEFT, RIGHT, SECOND, POWERS, TOME, SUIT, SETTINGS, SURGE, HAMMER}) e.register(k);
     }
 }

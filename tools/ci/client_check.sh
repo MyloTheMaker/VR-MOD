@@ -100,20 +100,19 @@ elif [ "$MODE" = flat ]; then
     quiet; give ${6:-$1_suit}; quiet; f5; f5; u; for i in 1 2 3 4 5 6; do sleep $(python3 -c "print(max(0.05, $2 / 7 - 0.12))"); shot 21-$1-$i; done; sleep 2.2; rcon "summon husk 2 -60 0 {NoAI:1b}"; sleep 0.4; shot 21-$1-on; f5; shot 21-$1-self; f5; shot 21-$1-back; f5; f5
     one 5; pick $4 $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-a1; up b; sleep 0.3; shot 22-$1-a2; sleep 0.6; shot 22-$1-a3; sleep 0.8
     one 5; pick $(( $4 + 1 )) $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-b1; up b; sleep 0.3; shot 22-$1-b2; sleep 1; on; u; sleep 4; }
-  # star cores: each device from the front and the back, then every power from your eyes
-  ALL='["tether","echo","mirage","forge","dream","bloom","nova"]'
-  look() { quiet; f5; f5; sleep 0.3; shot 30-$1-front; f5; shot 30-$1-self; f5; shot 30-$1-back; f5; f5; }
-  bare() { rcon "kill Tester"; sleep 1; xdotool mousemove 640 345; xdotool click 1; sleep 1.5; }
-  quiet; wear 'orbit_mantle[herovr:cores='$ALL']'; wear 'star_diadem[herovr:cores=["dream","nova"]]'; wear 'core_staff[herovr:cores=["forge","tether"]]'; wear 'orrery_bracer[herovr:cores=["mirage","echo","bloom"]]'; look cores
-  quiet; hold b; sleep 0.25; shot 31-staff-slam; up b; sleep 1
-  xdotool key r; sleep 0.8; shot 31-wheel; xdotool key Escape; sleep 0.5
-  # powers by name, straight on the right hand
-  try() { one ${3:-5}; rcon "summon zombie 2 -60 8 {NoAI:1b}" "summon husk -2 -60 7"; xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*$2/$N;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 32-$1-0; xdotool click 3; sleep 0.8; hold b; sleep ${4:-0.35}; shot 32-$1-1; up b; sleep 0.3; shot 32-$1-2; sleep 0.8; shot 32-$1-3; sleep 0.4; }
-  N=26; for k in 2 3 4 14 15 22; do try s$k $k 5 0.7; done
-  # the axe
-  quiet; wear 'storm_axe[herovr:cores=["nova"]]'; look axe; one 7; hold b; sleep 0.1; up b; sleep 0.15; shot 33-swing; sleep 1; one 9; hold b; sleep 0.6; up b; sleep 0.15; shot 33-throw1; sleep 0.5; shot 33-throw2; sleep 0.6; f5; tap; sleep 0.1; shot 33-back1; sleep 0.15; shot 33-back2; f5; f5; sleep 1.5; shot 33-caught
-  one 7; alt 0.3; shot 33-strike; unalt; sleep 1
-  rcon "clear Tester" "item replace entity Tester weapon.mainhand with herovr:star_caller" "time set midnight"; sleep 1.5; xdotool click 3; sleep 0.9; shot 34-star1; sleep 0.6; shot 34-star2; sleep 1.5; shot 34-star3; rcon "time set noon" "clear Tester"
+  # Mjölnir: lying there, too heavy; then worthy, called out of the sky, armor, swing, throw, strike, hallow, tucked away
+  quiet; give megingjord; wear jarngreipr; quiet
+  rcon "tag Tester remove worthy" "summon item 0 -58 3 {Item:{id:\"herovr:mjolnir\",count:1}}"; sleep 1.5; rcon "tp Tester 0 -60 0 0 25"; sleep 0.5; shot 40-lying; xdotool click 3; sleep 0.4; shot 40-heavy
+  rcon "tag Tester add worthy" "tp Tester 0 -60 -9 0 4"; sleep 0.5; xdotool key y; sleep 0.25; shot 41-called; for i in 1 2 3 4 5 6 7 8; do sleep 0.12; shot 41-comes-$i; done; sleep 2.5; on
+  shot 42-worn; f5; shot 42-self; f5; shot 42-back; f5; xdotool key F5; xdotool key F5; sleep 0.5; shot 42-front; f5
+  one 5; tap; sleep 0.1; shot 43-swing1; sleep 0.1; shot 43-swing2; sleep 1
+  one 12; hold b; sleep 0.5; shot 44-wind; up b; sleep 0.1; for i in 1 2 3 4 5 6; do shot 44-throw-$i; sleep 0.12; done; sleep 2; shot 44-stays; xdotool key y; sleep 0.3; shot 44-comes; sleep 2.5; shot 44-caught
+  one 12; f5; hold b; sleep 0.5; up b; sleep 0.25; shot 45-throw; sleep 0.5; xdotool key y; sleep 0.3; shot 45-returns; sleep 2.5; f5; f5
+  one 8; alt 0.3; shot 46-strike1; unalt; sleep 0.2; shot 46-strike2; sleep 1.5
+  try() { xdotool key r; sleep 0.7; shot 47-wheel; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$2;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 47-pick; xdotool click ${3:-3}; sleep 0.8; }
+  quiet; rcon "summon item 1 -60 3 {Item:{id:\"minecraft:bone\",count:8}}" "summon sheep -2 -60 4" "summon sheep -3 -60 4"; sleep 0.5; try 6 10; tap; sleep 0.3; shot 48-hallow1; sleep 0.6; shot 48-hallow2
+  quiet; xdotool key g; sleep 1; shot 49-gear; xdotool key Escape; sleep 0.5
+  rcon "tp Tester 0 -60 0 0 0"; rcon "tag Tester remove worthy"; sleep 1.5; shot 50-dropped; on; rcon "tag Tester add worthy"
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester $DATA" "item replace entity Tester weapon.mainhand with air"; sleep 2
@@ -129,7 +128,11 @@ else
   mob() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0" "summon husk 1.4 -60 0 {NoAI:1b,Tags:[a]}" "summon husk -1.4 -60 0 {NoAI:1b,Tags:[b]}" "summon husk 0 -60 1.4 {NoAI:1b,Tags:[c]}" "summon husk 0 -60 -1.4 {NoAI:1b,Tags:[d]}"; sleep 0.6; }
   hp() { for t in a b c d; do rcon "data get entity @e[tag=$t,limit=1] Health"; done; }
   wear 'core_staff[herovr:cores=["forge"]]'; wear 'core_staff[herovr:cores=["tether"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; hold u; sleep 1; shot 08-armed; echo "MOVES armed"; hp; hold bracketleft; sleep 0.4; shot 08-slam; up bracketleft; echo "MOVES slammed"; hp; up u; sleep 1.5
-  wear 'storm_axe[herovr:cores=["nova"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; shot 09-axe; echo "MOVES axe"; hp; hold bracketright; sleep 0.5; shot 09-swing; up bracketright; echo "MOVES swung"; hp; echo "---- trace"; grep "trace" client.log | sed "s/.*trace/trace/" | tail -40
+  wear 'storm_axe[herovr:cores=["nova"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; shot 09-axe; echo "MOVES axe"; hp; hold bracketright; sleep 0.5; shot 09-swing; up bracketright; echo "MOVES swung"; hp; echo "MOVES hammer"
+  rcon "gamerule doMobLoot false" "kill @e[type=item]" "clear Tester"
+  rcon "tag Tester add worthy"; mob; hold apostrophe; sleep 1; up apostrophe; sleep 0.8; shot 10-comes; sleep 3.5; shot 10-worn; rcon "data get entity Tester $DATA"
+  mob; rcon "summon husk 0 -60 9 {Tags:[f],NoAI:1b}"; hold u; sleep 0.8; hold bracketright; sleep 0.3; up bracketright; sleep 0.5; shot 11-thrown; up u; echo "MOVES thrown"; rcon "data get entity @e[tag=f,limit=1] Health"; sleep 2; shot 11-waits; rcon "data get entity Tester $DATA"
+  hold apostrophe; sleep 1; up apostrophe; sleep 0.9; shot 12-back; sleep 1.5; echo "MOVES caught"; rcon "data get entity Tester $DATA"; echo "---- trace"; grep "trace" client.log | sed "s/.*trace/trace/" | tail -60
 fi
 rcon "list"
 echo "---- problems in the client log"; grep -nE "herovr|HeroVR|ERROR|Exception|mixin" client.log | grep -viE "realms|oshi|telemetry|authlib|narrator|openal|Mixing|REMAP|refmap" | cut -c1-260 | head -60

@@ -23,14 +23,14 @@ public class MechItem extends SuitItem {
     public final MechMode mode;
 
     public MechItem(Properties props, MechMode mode, GearColors look, dev.herovr.ability.Ability... special) {
-        super(props, look, all(special));
+        super(props, look, all(special, mode));
         this.mode = mode;
     }
 
-    private static dev.herovr.ability.Ability[] all(dev.herovr.ability.Ability[] special) {
+    private static dev.herovr.ability.Ability[] all(dev.herovr.ability.Ability[] special, MechMode mode) {
         var out = new java.util.ArrayList<>(List.of(Abilities.SUIT_UP));
         out.addAll(List.of(special));
-        out.add(Abilities.FACEPLATE);
+        if (mode != MechMode.THUNDER) out.add(Abilities.FACEPLATE); // that one has none
         return out.toArray(dev.herovr.ability.Ability[]::new);
     }
 
@@ -53,6 +53,7 @@ public class MechItem extends SuitItem {
         if (!(suit.getItem() instanceof MechItem m)) return ItemStack.EMPTY;
         boolean wrist = slot == GearSlot.LEFT_WRIST || slot == GearSlot.RIGHT_WRIST;
         Item item = !wrist && slot != GearSlot.HEAD && slot != GearSlot.BACK ? null : switch (m.mode) {
+            case THUNDER -> null; // the hammer is all it needs
             case SYMBIOTE, HIVE -> wrist ? ModContent.WEB_SHOOTER.get() : null;
             case RAMPAGE -> wrist ? ModContent.BEAST_CLAWS.get() : null;
             case BLIGHT -> wrist ? ModContent.VENOM_GAUNTLET.get() : null;
