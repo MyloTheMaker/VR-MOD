@@ -318,6 +318,18 @@ public final class Anims {
         register(Abilities.PISTON_FIST, // left, right, left, right
             Clip.start().key(3).arm(-90, 0, 0).other(-50, -20, 0).legs(-20, 20).fp(-0.12f, 0.2f, -0.5f, -6, 4, 0).fpOther(0, 0.1f, 0.05f, 0, 0, 0).key(6).arm(-50, -20, 0).other(-90, 0, 0).fp(0, 0.1f, 0.05f, 0, 0, 0).fpOther(-0.12f, 0.2f, -0.5f, -6, 4, 0).key(9).arm(-90, 0, 0).other(-50, -20, 0).fp(-0.12f, 0.2f, -0.5f, -6, 4, 0).fpOther(0, 0.1f, 0.05f, 0, 0, 0).loop(3).aims(),
             Clip.start().arm(-90, 0, 0).fp(-0.12f, 0.2f, -0.5f, -6, 4, 0).key(9).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0).aims());
+        ALL.put(Abilities.MINIGUN, ALL.get(Abilities.SONIC_WAVE));
+        ALL.put(Abilities.BARRAGE, ALL.get(Abilities.DRONE));
+        ALL.put(Abilities.AIRSTRIKE, ALL.get(Abilities.WAYPOINT));
+        ALL.put(Abilities.SONIC_DASH, ALL.get(Abilities.BLAST_ARROW));
+        ALL.put(Abilities.HARPOON, ALL.get(Abilities.WHIP_GRAB));
+        ALL.put(Abilities.DEPTH_CHARGE, ALL.get(Abilities.FLASHBANG));
+        ALL.put(Abilities.TUNNEL_BORE, ALL.get(Abilities.DRILL));
+        ALL.put(Abilities.ROCK_BREAKER, ALL.get(Abilities.ORE_SCAN));
+        ALL.put(Abilities.RAILGUN, ALL.get(Abilities.REPULSOR_BLAST));
+        ALL.put(Abilities.MAGNET_STORM, ALL.get(Abilities.LOW_GRAVITY));
+        ALL.put(Abilities.STEAM_BURST, ALL.get(Abilities.SONIC_WAVE));
+        ALL.put(Abilities.STOP_CLOCK, ALL.get(Abilities.LOW_GRAVITY));
         ALL.put(Abilities.TENDRILS, ALL.get(Abilities.WHIP_GRAB));
         ALL.put(Abilities.DEVOUR, ALL.get(Abilities.WHIP_CRACK));
         ALL.put(Abilities.TITAN_SLAM, ALL.get(Abilities.ORE_SCAN));

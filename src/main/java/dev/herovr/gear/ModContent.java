@@ -200,6 +200,12 @@ public final class ModContent {
     public static final DeferredItem<dev.herovr.suit.MechItem> CRYSTAL_SUIT = mech("crystal_suit", dev.herovr.suit.MechMode.CRYSTAL, 0xC88CE8, 0x6A4A9A, 0xF4C8FF, Abilities.CRYSTAL_SPIKES, Abilities.CRYSTAL_PRISON);
     public static final DeferredItem<dev.herovr.suit.MechItem> WEAVER_SUIT = mech("weaver_suit", dev.herovr.suit.MechMode.WEAVER, 0x5A1E3A, 0x24202C, 0xFF6AA8, Abilities.LEG_FLURRY, Abilities.WEB_TRAP);
     public static final DeferredItem<dev.herovr.suit.MechItem> RONIN_SUIT = mech("ronin_suit", dev.herovr.suit.MechMode.RONIN, 0xB02A2E, 0x26242A, 0xFFD98A, Abilities.BLADE_STORM, Abilities.COUNTER);
+    public static final DeferredItem<dev.herovr.suit.MechItem> ARSENAL_SUIT = mech("arsenal_suit", dev.herovr.suit.MechMode.ARSENAL, 0x5A6446, 0x2E3228, 0xFFB03A, Abilities.MINIGUN, Abilities.BARRAGE, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> SKYHAWK_SUIT = mech("skyhawk_suit", dev.herovr.suit.MechMode.SKYHAWK, 0xDCE4EC, 0x2A5AA8, 0x5AE0FF, Abilities.AIRSTRIKE, Abilities.SONIC_DASH, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> LEVIATHAN_SUIT = mech("leviathan_suit", dev.herovr.suit.MechMode.LEVIATHAN, 0x9A6A34, 0x24505A, 0x6AFFD8, Abilities.HARPOON, Abilities.DEPTH_CHARGE, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> EXCAVATOR_SUIT = mech("excavator_suit", dev.herovr.suit.MechMode.EXCAVATOR, 0xE8761E, 0x3E3E42, 0xFFE27A, Abilities.TUNNEL_BORE, Abilities.ROCK_BREAKER, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> RAILGUN_SUIT = mech("railgun_suit", dev.herovr.suit.MechMode.RAILGUN, 0x2C2F3A, 0xA8B4C4, 0xFF4A6A, Abilities.RAILGUN, Abilities.MAGNET_STORM, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> CLOCKWORK_SUIT = mech("clockwork_suit", dev.herovr.suit.MechMode.CLOCKWORK, 0xB08A3E, 0x5A3A26, 0xFFD27A, Abilities.STEAM_BURST, Abilities.STOP_CLOCK, Abilities.CHEST_BEAM);
 
     private static DeferredItem<dev.herovr.suit.MechItem> mech(String name, dev.herovr.suit.MechMode mode, int main, int trim, int glow, dev.herovr.ability.Ability... special) {
         return ITEMS.registerItem(name, p -> new dev.herovr.suit.MechItem(p.rarity(Rarity.EPIC).fireResistant(), mode, new GearColors(main, trim, glow), special));

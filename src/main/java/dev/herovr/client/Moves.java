@@ -153,6 +153,12 @@ public final class Moves {
         if (speed > 0.5 && p.tickCount % 4 == 0) { VRClient.rumble(Side.LEFT, 0.03f, 0.08f); VRClient.rumble(Side.RIGHT, 0.03f, 0.08f); }
     }
 
+    /** Straight where you look, fast. */
+    static void boost(LocalPlayer p, double speed) {
+        p.setDeltaMovement(look(p).normalize().scale(speed).add(0, p.onGround() ? 0.25 : 0.08, 0));
+        Flight.coast();
+    }
+
     /** Helper arms carry you up whatever you walk into. */
     private static boolean armClimb(LocalPlayer p) {
         if (!p.horizontalCollision || p.input.forwardImpulse < 0.1 || p.isInWater() || p.getAbilities().flying || p.isPassenger()) return false;

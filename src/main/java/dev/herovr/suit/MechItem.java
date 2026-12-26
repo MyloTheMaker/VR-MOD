@@ -60,6 +60,10 @@ public class MechItem extends SuitItem {
             case CRYSTAL -> wrist ? ModContent.BARRIER_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.COMET_MANTLE.get();
             case WEAVER -> wrist ? ModContent.WEB_SHOOTER.get() : slot == GearSlot.HEAD ? ModContent.MASK.get() : ModContent.HELPER_ARMS.get();
             case RONIN -> wrist ? ModContent.PHOTON_BRACER.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.JUMP_PACK.get();
+            case LEVIATHAN -> wrist ? ModContent.TIDE_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.TIDE_MASK.get() : ModContent.JET_PACK.get();
+            case EXCAVATOR -> wrist ? ModContent.DRILL_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.JUMP_PACK.get();
+            case RAILGUN -> wrist ? ModContent.GRAVITY_GLOVE.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.JET_PACK.get();
+            case CLOCKWORK -> wrist ? ModContent.CHRONO_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.JUMP_PACK.get();
             default -> wrist ? ModContent.REPULSOR.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.JET_PACK.get();
         };
         if (item == null) return ItemStack.EMPTY;

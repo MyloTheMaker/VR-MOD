@@ -136,6 +136,15 @@ public final class TechAbilities {
     private record Hole(BlockPos at, float done) {}
     private static final Map<UUID, Hole> HOLES = new HashMap<>();
 
+    /** Takes a block out as if you'd mined it with a diamond pickaxe. False where you may not, or it's too hard. */
+    static boolean dig(ServerPlayer p, BlockPos at) {
+        BlockState s = p.level().getBlockState(at);
+        float hard = s.getDestroySpeed(p.level(), at);
+        if (s.isAir() || hard < 0 || !p.mayBuild() || !p.level().mayInteract(p, at) || CommonHooks.fireBlockBreak(p.level(), p.gameMode.getGameModeForPlayer(), p, at, s).isCanceled()) return false;
+        if (!p.isCreative()) Block.dropResources(s, p.level(), at, p.level().getBlockEntity(at), p, new ItemStack(Items.DIAMOND_PICKAXE));
+        return p.level().destroyBlock(at, false, p);
+    }
+
     /** Goes through a block like a diamond pickaxe would, just quicker. Only where you may dig. */
     static final class Drill extends Ability {
         Drill() { super(HeroVR.id("drill"), Kind.HOLD, 0); }
@@ -171,9 +180,7 @@ public final class TechAbilities {
                 return;
             }
             stop(p);
-            if (CommonHooks.fireBlockBreak(p.level(), p.gameMode.getGameModeForPlayer(), p, at, s).isCanceled()) return;
-            if (!p.isCreative()) Block.dropResources(s, p.level(), at, p.level().getBlockEntity(at), p, new ItemStack(Items.DIAMOND_PICKAXE));
-            p.level().destroyBlock(at, false, p);
+            dig(p, at);
         }
     }
 
