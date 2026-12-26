@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Entity;
 public interface EntityData {
     private Entity me() { return (Entity) (Object) this; }
     default <T> T getData(Supplier<AttachmentType<T>> t) { return t.get().get(me()); }
+    default <T> T getExistingDataOrNull(Supplier<AttachmentType<T>> t) { return hasData(t) ? getData(t) : null; }
     default <T> void setData(Supplier<AttachmentType<T>> t, T value) { t.get().set(me(), value); }
     default boolean hasData(Supplier<? extends AttachmentType<?>> t) { return t.get().has(me()); }
     default void removeData(Supplier<? extends AttachmentType<?>> t) { t.get().set(me(), null); }

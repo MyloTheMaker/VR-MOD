@@ -1,6 +1,7 @@
 package dev.herovr.neo.neoforge.attachment;
 
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -92,16 +93,17 @@ public final class AttachmentType<T> {
         for (AttachmentType<?> a : SYNCED.values()) if (a.has(e)) a.tell(e, to);
     }
 
-    public record Sync(int entity, ResourceLocation type, Optional<byte[]> data) implements CustomPacketPayload {
+    public record Sync(int entity, ResourceLocation what, Optional<byte[]> data) implements CustomPacketPayload {
         public static final Type<Sync> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("herovr", "attachment"));
+        private static final StreamCodec<ByteBuf, Optional<byte[]>> BYTES = ByteBufCodecs.optional(ByteBufCodecs.byteArray(1 << 19));
         public static final StreamCodec<RegistryFriendlyByteBuf, Sync> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, Sync::entity, ResourceLocation.STREAM_CODEC, Sync::type, ByteBufCodecs.optional(ByteBufCodecs.byteArray(1 << 19)), Sync::data, Sync::new);
+            ByteBufCodecs.VAR_INT, Sync::entity, ResourceLocation.STREAM_CODEC, Sync::what, BYTES, Sync::data, Sync::new);
         @Override public Type<Sync> type() { return TYPE; }
 
         /** On the client. */
         public void apply(Level level) {
             Entity e = level.getEntity(entity);
-            AttachmentType<?> a = SYNCED.get(type);
+            AttachmentType<?> a = SYNCED.get(what);
             if (e != null && a != null) read(a, e);
         }
 

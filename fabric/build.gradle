@@ -24,6 +24,12 @@ def words = [
     'CreativeModeTab.builder()': 'net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder()',
     'KeyConflictContext.IN_GAME, ': '',
     'Keys.WHEEL.isActiveAndMatches(InputConstants.getKey(key, scan)) || ': '',
+    'flag.hasShiftDown()': 'dev.herovr.fabric.Little.shift()',
+    'gear.getSlots()': 'dev.herovr.fabric.Little.slots(gear)',
+    'gear.getStackInSlot(i)': 'dev.herovr.fabric.Little.slot(gear, i)',
+    'RecipeType.simple(': 'dev.herovr.fabric.Little.recipeType(',
+    'Keys.SECOND.getKey()': 'net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.getBoundKeyOf(Keys.SECOND)',
+    'i.getTarget()': 'i.target',
     'private HeroTests() {}': 'public HeroTests() {}',
     'template = "empty"': 'template = "herovr:empty"'
 ]
