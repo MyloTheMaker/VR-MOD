@@ -27,7 +27,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri >/dev/null
       - run: ./gradlew ${{ inputs.loader == 'fabric' && '-p fabric' || '' }} build --no-daemon
-      - run: set -o pipefail; tools/ci/client_check.sh ${{ matrix.mode }} ${{ inputs.loader }} 2>&1 | tee check.log
+      - timeout-minutes: 12
+        run: set -o pipefail; tools/ci/client_check.sh ${{ matrix.mode }} ${{ inputs.loader }} 2>&1 | tee check.log
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -40,6 +41,6 @@ jobs:
         if: always()
         run: |
           mkdir out && cp -r shots check.log client.log server.log out/ || true
-          cd out && git init -q -b shots-${{ matrix.mode }} && git add -A
+          cd out && git init -q -b shots-${{ inputs.loader == 'fabric' && 'fabric-' || '' }}${{ matrix.mode }} && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "In-game check"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD

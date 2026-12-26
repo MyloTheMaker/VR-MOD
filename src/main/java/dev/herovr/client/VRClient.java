@@ -56,6 +56,17 @@ public final class VRClient {
         testShift = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 73) ? new Vec3(-0.1, 0, 0) : Vec3.ZERO;
     }
 
+    private static String join = System.getProperty("herovr.join");
+
+    /** Also only for the check: joins a server from the title screen. (Starting right into one makes Vivecraft 1.1.14 crash by itself.) */
+    static void joinForTest(net.minecraft.client.Minecraft mc) {
+        if (join == null || mc.getOverlay() != null || !(mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen)) return;
+        String to = join;
+        join = null;
+        net.minecraft.client.gui.screens.ConnectScreen.startConnecting(mc.screen, mc, net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(to),
+            new net.minecraft.client.multiplayer.ServerData("test", to, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null);
+    }
+
     private static Aim shifted(Aim a, Side side) {
         return a == null || side == Side.LEFT || testShift == Vec3.ZERO ? a : new Aim(a.pos().add(testShift), a.dir());
     }

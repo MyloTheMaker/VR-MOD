@@ -142,7 +142,7 @@ public final class HeroVRClient {
 
     private static void tick(ClientTickEvent.Pre e) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null) { PowerInput.tick(mc); return; }
+        if (mc.player == null || mc.level == null) { PowerInput.tick(mc); VRClient.joinForTest(mc); return; }
         if (mc.isPaused()) return;
         dev.herovr.client.swing.Tumble.tickStart();
         VRClient.tick();

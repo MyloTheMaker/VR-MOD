@@ -64,7 +64,6 @@ loom {
     runs {
         client {
             if (project.hasProperty('vrTest')) vmArg '-Dherovr.vrtest=true'
-            if (project.hasProperty('joinServer')) programArgs '--username', 'Tester', '--quickPlayMultiplayer', project.joinServer.toString(), '--width', '1280', '--height', '720'
         }
         gametest {
             server()
@@ -110,7 +109,10 @@ tasks.register('packedClient', net.fabricmc.loom.task.prod.ClientProductionRunTa
     useXVFB = false
     runDir = file('run')
     if (project.hasProperty('vrTest')) jvmArgs.add '-Dherovr.vrtest=true'
-    if (project.hasProperty('joinServer')) programArgs.addAll '--username', 'Tester', '--quickPlayMultiplayer', project.joinServer.toString(), '--width', '1280', '--height', '720'
+    if (project.hasProperty('joinServer')) {
+        programArgs.addAll '--username', 'Tester', '--width', '1280', '--height', '720'
+        jvmArgs.add '-Dherovr.join=' + project.joinServer
+    }
 }
 
 processResources {
