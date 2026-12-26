@@ -92,9 +92,25 @@ dependencies {
     modCompileOnly "maven.modrinth:vivecraft:${vivecraft_version}"
     modLegacyCompileOnly "maven.modrinth:vivecraft:${vivecraft_legacy_version}"
     if (project.hasProperty('withVivecraft')) modLocalRuntime "maven.modrinth:vivecraft:${project.withVivecraft}"
+    // for the two "packed" tasks below
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    if (project.hasProperty('withVivecraft')) productionRuntimeMods "maven.modrinth:vivecraft:${project.withVivecraft}"
 }
 
 jar { from sourceSets.legacy.output }
+
+// The jar people install, in the real game: everything in it has other names than while developing
+tasks.register('packedTests', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+    installerVersion = '1.0.3'
+    runDir = file('build/packed-tests')
+    jvmArgs.add '-Dfabric-api.gametest'
+}
+tasks.register('packedClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    useXVFB = false
+    runDir = file('run')
+    if (project.hasProperty('vrTest')) jvmArgs.add '-Dherovr.vrtest=true'
+    if (project.hasProperty('joinServer')) programArgs.addAll '--username', 'Tester', '--quickPlayMultiplayer', project.joinServer.toString(), '--width', '1280', '--height', '720'
+}
 
 processResources {
     exclude 'META-INF/**'

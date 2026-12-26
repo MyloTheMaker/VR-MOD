@@ -3,7 +3,7 @@
 # client_check.sh flat|vr|vr-old [fabric]   (vr = Vivecraft's pretend headset)
 MODE=$1; LOADER=${2:-neoforge}; ROOT=$PWD; mkdir -p shots
 # each loader has its own Gradle build and its own run folder
-if [ "$LOADER" = fabric ]; then G="-p fabric"; RUN=fabric/run; DATA=fabric:attachments; else G=; RUN=run; DATA=neoforge:attachments; fi
+if [ "$LOADER" = fabric ]; then G="-p fabric"; RUN=fabric/run; DATA=fabric:attachments; CLIENT=packedClient; else G=; RUN=run; DATA=neoforge:attachments; CLIENT=runClient; fi
 export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
 Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 & sleep 2
 rcon() { python3 "$ROOT/tools/ci/rcon.py" "$@"; }
@@ -30,7 +30,7 @@ if [ "$MODE" != flat ]; then
   EXTRA="-PwithVivecraft=$V -PvrTest"
   echo '{"stereoProviderPluginID":"NULLVR","vrEnabled":"true","displayMirrorMode":"SINGLE","seated":"false"}' > $RUN/config/vivecraft-client-config.json
 fi
-(./gradlew $G runClient $EXTRA -PjoinServer=localhost --no-daemon > client.log 2>&1) &
+(./gradlew $G $CLIENT $EXTRA -PjoinServer=localhost --no-daemon > client.log 2>&1) &
 for i in $(seq 200); do grep -q "Tester joined the game" server.log && break; sleep 2; done
 grep -q "Tester joined the game" server.log || { shot nojoin; tail -80 client.log; exit 1; }
 sleep 25; xdotool mousemove 646 364; shot 00-joined

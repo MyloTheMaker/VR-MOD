@@ -49,3 +49,7 @@ jobs:
         run: |
           mkdir -p fabric/build/gametest && echo eula=true > fabric/build/gametest/eula.txt
           ./gradlew -p fabric runGametest --no-daemon
+      - name: The same tests on the packed jar
+        run: |
+          mkdir -p fabric/build/packed-tests && echo eula=true > fabric/build/packed-tests/eula.txt
+          ./gradlew -p fabric packedTests --no-daemon
