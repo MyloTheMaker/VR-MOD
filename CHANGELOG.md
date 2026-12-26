@@ -1,6 +1,21 @@
 # Changelog
 
-Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
+Every release of HeroVR (Minecraft 1.21.1, NeoForge and Fabric). The newest is at the top.
+
+## [0.13.1]
+### Fixed
+- **With ChaosSuper installed (Fabric), swinging gave you nearly endless speed.** Both mods kept your momentum, and together they added to it every tick. Now ChaosSuper's movement waits while one of your powers moves you, and carries on from the speed you have when you land. This goes for every power that moves you: webs, dashes, flying, gliding and climbing. You don't need a new ChaosSuper.
+- Speed you carry after a swing or dash can't grow by itself anymore, whatever other mods do.
+
+Works together with 0.13.0 on servers; only the players' games need this one.
+
+## [0.13.0]
+### Added
+- **A Fabric version** with everything the NeoForge one has, made from the same code. It needs Fabric API; Vivecraft (1.1.14, or 1.3 and newer) and Mod Menu are optional.
+### Fixed
+- With Vivecraft 1.3, starting the game straight into a server could throw you back to the title screen.
+
+NeoForge players can't join Fabric servers or the other way round. Worlds don't carry worn gear over from one to the other: take it off first.
 
 ## [0.12.0]
 ### Added

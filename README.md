@@ -1,6 +1,6 @@
 # HeroVR
 
-Superhero gadgets for Minecraft 1.21.1 on NeoForge, made for VR with [Vivecraft](https://modrinth.com/mod/vivecraft)
+Superhero gadgets for Minecraft 1.21.1 on NeoForge or Fabric, made for VR with [Vivecraft](https://modrinth.com/mod/vivecraft)
 (1.1.14, or 1.3 and newer). Vivecraft is optional: everything also works on a flat screen. On a server, the mod goes on both the
 server and the players' games.
 
@@ -99,6 +99,20 @@ changing either: **Actions > client-check > Run workflow** plays the mod flat, o
 
 ## Building
 
-`./gradlew build` puts the jar in `build/libs`. Every push also builds it on GitHub: open the run under **Actions** and
+`./gradlew build` puts the NeoForge jar in `build/libs`, `./gradlew -p fabric build` the Fabric one in `fabric/build/libs`. Every push also builds it on GitHub: open the run under **Actions** and
 download it from **Artifacts**. `./gradlew runClient -PwithVivecraft=1.21.1-1.1.14-b2-neoforge` starts a test game with Vivecraft in it.
 `tools/gen_assets.py` draws the textures and models.
+
+### Fabric
+
+`src` is written for NeoForge. The Fabric build (`fabric/`) compiles the same files with every `net.neoforged.` turned into
+`dev.herovr.neo.`: small stand-ins for the parts of NeoForge the mod uses. `dev.herovr.fabric` (events and mixins) makes them
+work. So new gadgets need nothing extra. If the shared code starts to use another part of NeoForge, the Fabric build stops at it
+by name: add it to the stand-ins, or to the word list in `fabric/build.gradle`. Listeners have to name their event:
+`bus.addListener(SomeEvent.class, e -> ...)`. The tests run on both, and on the packed Fabric jar.
+
+### Together with ChaosSuper
+
+`dev.herovr.fabric.ChaosSuper` keeps the two from adding up. In every client tick ours runs last, and while one of our powers
+moves you, what ChaosSuper did to your speed is undone. **client-check** with mode `chaos` (loader `fabric`) swings with both
+installed and writes down the speed of every tick; `chaos-off` does the same without the override.

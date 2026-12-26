@@ -1,0 +1,131 @@
+// The Fabric build of the same mod: ../gradlew -p fabric build
+// It compiles ../src with every "net.neoforged." turned into "dev.herovr.neo.", the stand-ins in this folder.
+plugins { id 'fabric-loom' version '1.13-SNAPSHOT' }
+
+def shared = new Properties()
+file('../gradle.properties').withInputStream { shared.load(it) }
+version = shared.mod_version
+group = 'dev.herovr'
+base { archivesName = 'herovr-fabric' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+// What the shared code says on NeoForge, and here
+def words = [
+    'net.neoforged.': 'dev.herovr.neo.',
+    'ModelResourceLocation.standalone(': 'dev.herovr.neo.neoforge.client.event.ModelEvent.standalone(',
+    'mc.getModelManager().getModel(model)': 'mc.getModelManager().getModel(model.id())',
+    'CreativeModeTab.builder()': 'net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder()',
+    'KeyConflictContext.IN_GAME, ': '',
+    'Keys.WHEEL.isActiveAndMatches(InputConstants.getKey(key, scan)) || ': '',
+    'flag.hasShiftDown()': 'dev.herovr.fabric.Little.shift()',
+    'gear.getSlots()': 'dev.herovr.fabric.Little.slots(gear)',
+    'gear.getStackInSlot(i)': 'dev.herovr.fabric.Little.slot(gear, i)',
+    'RecipeType.simple(': 'dev.herovr.fabric.Little.recipeType(',
+    'Keys.SECOND.getKey()': 'net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper.getBoundKeyOf(Keys.SECOND)',
+    'i.getTarget()': 'i.target',
+    'private HeroTests() {}': 'public HeroTests() {}',
+    'template = "empty"': 'template = "herovr:empty"'
+]
+def translate = { String half, String to ->
+    tasks.register(to, Sync) {
+        from("../src/${half}/java")
+        into layout.buildDirectory.dir(to)
+        inputs.property 'words', words
+        filteringCharset = 'UTF-8'
+        filter { String line -> words.each { a, b -> line = line.replace(a, b) }; line }
+    }
+}
+def mainJava = translate('main', 'sharedMain'), legacyJava = translate('legacy', 'sharedLegacy')
+
+sourceSets {
+    main {
+        java.srcDir mainJava
+        resources.srcDir '../src/main/resources'
+    }
+    // the VR bridge for Vivecraft before 1.3
+    legacy {
+        java.srcDir legacyJava
+        compileClasspath += main.output
+    }
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/herovr.accesswidener')
+    mixin { useLegacyMixinAp = false }
+    createRemapConfigurations(sourceSets.legacy)
+    mods { herovr { sourceSet sourceSets.main; sourceSet sourceSets.legacy } }
+    runs {
+        client {
+            if (project.hasProperty('vrTest')) vmArg '-Dherovr.vrtest=true'
+        }
+        gametest {
+            server()
+            name = 'Game tests'
+            source sourceSets.main
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get()}/gametest.xml"
+            runDir = 'build/gametest'
+        }
+        configureEach { runDir = runDir ?: 'run' }
+    }
+}
+
+// everything the mod itself is compiled with, except the newer Vivecraft
+sourceSets.legacy.compileClasspath += sourceSets.main.compileClasspath.filter { !it.name.contains(vivecraft_version) }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${shared.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    compileOnly('org.lwjgl:lwjgl-openvr:3.3.3') { transitive = false }
+    modCompileOnly("maven.modrinth:modmenu:${modmenu_version}") { transitive = false }
+    modCompileOnly "maven.modrinth:vivecraft:${vivecraft_version}"
+    modLegacyCompileOnly "maven.modrinth:vivecraft:${vivecraft_legacy_version}"
+    runtimeOnly sourceSets.legacy.output // the jar has it anyway; this is for running from here
+    if (project.hasProperty('withVivecraft')) modLocalRuntime "maven.modrinth:vivecraft:${project.withVivecraft}"
+    // for the two "packed" tasks below
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    if (project.hasProperty('withVivecraft')) productionRuntimeMods "maven.modrinth:vivecraft:${project.withVivecraft}"
+}
+
+jar { from sourceSets.legacy.output }
+
+// The jar people install, in the real game: everything in it has other names than while developing
+tasks.register('packedTests', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+    installerVersion = '1.0.3'
+    runDir = file('build/packed-tests')
+    jvmArgs.add '-Dfabric-api.gametest'
+}
+tasks.register('packedServer', net.fabricmc.loom.task.prod.ServerProductionRunTask) {
+    installerVersion = '1.0.3'
+    runDir = file('run')
+}
+tasks.register('packedClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    useXVFB = false
+    runDir = file('run')
+    if (project.hasProperty('vrTest')) jvmArgs.add '-Dherovr.vrtest=true'
+    if (project.hasProperty('trace')) jvmArgs.add '-Dherovr.trace=true'
+    if (project.hasProperty('noChaosCompat')) jvmArgs.add '-Dherovr.nochaoscompat=true'
+    if (project.hasProperty('solo')) programArgs.addAll '--username', 'Tester', '--quickPlaySingleplayer', 'solo', '--width', '1280', '--height', '720'
+    if (project.hasProperty('joinServer')) {
+        programArgs.addAll '--username', 'Tester', '--width', '1280', '--height', '720'
+        jvmArgs.add '-Dherovr.join=' + project.joinServer
+    }
+}
+
+processResources {
+    exclude 'META-INF/**'
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21; options.compilerArgs += ['-Xmaxerrs', '400'] }

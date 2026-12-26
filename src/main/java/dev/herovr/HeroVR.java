@@ -20,11 +20,11 @@ public final class HeroVR {
     public HeroVR(IEventBus bus, ModContainer container) {
         Abilities.init();
         ModContent.register(bus);
-        bus.addListener(Net::register);
+        bus.addListener(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent.class, Net::register);
         NeoForge.EVENT_BUS.register(ServerEvents.class);
         container.registerConfig(ModConfig.Type.CLIENT, HeroConfig.SPEC);
         container.registerConfig(ModConfig.Type.SERVER, HeroConfig.SERVER_SPEC);
-        NeoForge.EVENT_BUS.addListener(dev.herovr.suit.Suits::nameFormat);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.player.PlayerEvent.NameFormat.class, dev.herovr.suit.Suits::nameFormat);
     }
 
     public static ResourceLocation id(String path) {

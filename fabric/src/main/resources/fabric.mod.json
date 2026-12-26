@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "herovr",
+  "version": "${version}",
+  "name": "HeroVR",
+  "description": "Superhero gadgets for VR (and flat screen): web shooters on each wrist, repulsors, a ricochet shield, a cloak and more, on gear slots with an ability wheel. Made for Vivecraft, works without it.",
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.herovr.fabric.HeroVRFabric"],
+    "client": ["dev.herovr.fabric.HeroVRFabricClient"],
+    "modmenu": ["dev.herovr.fabric.ModMenu"],
+    "fabric-gametest": ["dev.herovr.test.HeroTests"]
+  },
+  "mixins": ["herovr.mixins.json", "herovr.vive.mixins.json", "herovr.fabric.mixins.json"],
+  "accessWidener": "herovr.accesswidener",
+  "depends": { "fabricloader": ">=0.16.0", "fabric-api": "*", "minecraft": "1.21.1", "java": ">=21" },
+  "suggests": { "vivecraft": "*" },
+  "custom": {
+    "loom:injected_interfaces": {
+      "net/minecraft/class_1297": ["dev/herovr/neo/neoforge/attachment/EntityData"],
+      "net/minecraft/class_1657": ["dev/herovr/neo/neoforge/attachment/PlayerData"]
+    }
+  }
+}

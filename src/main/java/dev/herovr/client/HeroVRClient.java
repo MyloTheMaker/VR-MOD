@@ -69,16 +69,16 @@ public final class HeroVRClient {
                 default -> {}
             }
         };
-        bus.addListener(Keys::register);
-        bus.addListener(GearRender::models);
-        bus.addListener(GearRender::tints);
-        bus.addListener((RegisterMenuScreensEvent e) -> {
+        bus.addListener(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent.class, Keys::register);
+        bus.addListener(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional.class, GearRender::models);
+        bus.addListener(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item.class, GearRender::tints);
+        bus.addListener(RegisterMenuScreensEvent.class, e -> {
             e.register(ModContent.GEAR_MENU.get(), GearScreen::new);
             e.register(ModContent.BENCH_MENU.get(), BenchScreen::new);
             e.register(ModContent.SUIT_MENU.get(), SuitScreen::new);
         });
-        bus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(HeroVR.id("hud"), Hud::render));
-        bus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
+        bus.addListener(RegisterGuiLayersEvent.class, e -> e.registerAboveAll(HeroVR.id("hud"), Hud::render));
+        bus.addListener(EntityRenderersEvent.RegisterRenderers.class, e -> {
             e.registerEntityRenderer(ModContent.WEB_SHOT.get(), ThrownItemRenderer::new);
             e.registerEntityRenderer(ModContent.FIRE_BOLT.get(), c -> new ThrownItemRenderer<>(c, 1.2f, true));
             e.registerEntityRenderer(ModContent.RIFT.get(), RiftRenderer::new);
@@ -86,27 +86,27 @@ public final class HeroVRClient {
             e.registerEntityRenderer(ModContent.POWER_SHOT.get(), c -> new ThrownItemRenderer<>(c, 1f, true));
             e.registerEntityRenderer(ModContent.THROWN_SHIELD.get(), ShieldRenderer::new);
         });
-        bus.addListener((EntityRenderersEvent.AddLayers e) -> {
+        bus.addListener(EntityRenderersEvent.AddLayers.class, e -> {
             for (var skin : e.getSkins()) if (e.getSkin(skin) instanceof PlayerRenderer r) r.addLayer(new GearLayer(r));
         });
 
         IEventBus game = NeoForge.EVENT_BUS;
-        game.addListener(HeroVRClient::tick);
-        game.addListener(HeroVRClient::draw);
-        game.addListener((ClientTickEvent.Post e) -> VRClient.tickEnd());
-        game.addListener(HeroVRClient::clicks);
-        game.addListener((RenderFrameEvent.Pre e) -> {
+        game.addListener(ClientTickEvent.Pre.class, HeroVRClient::tick);
+        game.addListener(RenderLevelStageEvent.class, HeroVRClient::draw);
+        game.addListener(ClientTickEvent.Post.class, e -> VRClient.tickEnd());
+        game.addListener(InputEvent.InteractionKeyMappingTriggered.class, HeroVRClient::clicks);
+        game.addListener(RenderFrameEvent.Pre.class, e -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) Drawing.frame(mc.player);
             BodyMotion.frame(mc, e.getPartialTick().getRealtimeDeltaTicks());
         });
-        game.addListener((RenderHandEvent e) -> FirstPersonArms.render(e));
-        game.addListener((ViewportEvent.ComputeCameraAngles e) -> { BodyMotion.camera(e); Shake.camera(e); });
-        game.addListener((RenderArmEvent e) -> GearRender.firstPerson(e));
-        game.addListener((net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> e) -> ShadowLooks.render(e));
-        game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> { clear(); dev.herovr.client.holo.Waypoints.clear(); });
-        game.addListener((ClientPlayerNetworkEvent.Clone e) -> clear());
-        game.addListener((ComputeFovModifierEvent e) -> {
+        game.addListener(RenderHandEvent.class, e -> FirstPersonArms.render(e));
+        game.addListener(ViewportEvent.ComputeCameraAngles.class, e -> { BodyMotion.camera(e); Shake.camera(e); });
+        game.addListener(RenderArmEvent.class, e -> GearRender.firstPerson(e));
+        game.addListener(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre.class, e -> ShadowLooks.render(e));
+        game.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> { clear(); dev.herovr.client.holo.Waypoints.clear(); });
+        game.addListener(ClientPlayerNetworkEvent.Clone.class, e -> clear());
+        game.addListener(ComputeFovModifierEvent.class, e -> {
             // running that fast would stretch the view all the way
             if (Loadout.of(e.getPlayer()).isOn(Abilities.SUPER_SPEED)) e.setNewFovModifier(Math.min(e.getNewFovModifier(), 1.18f));
             // a little speed stretch while swinging (flat screen only; VR ignores it)
@@ -142,7 +142,7 @@ public final class HeroVRClient {
 
     private static void tick(ClientTickEvent.Pre e) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null) { PowerInput.tick(mc); return; }
+        if (mc.player == null || mc.level == null) { PowerInput.tick(mc); VRClient.joinForTest(mc); return; }
         if (mc.isPaused()) return;
         dev.herovr.client.swing.Tumble.tickStart();
         VRClient.tick();
