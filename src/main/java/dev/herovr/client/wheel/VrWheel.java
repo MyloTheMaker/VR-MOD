@@ -212,8 +212,10 @@ public final class VrWheel {
         int h = HOVER[0] >= 0 ? HOVER[0] : HOVER[1];
         Component title = h >= 0 ? entries.get(h).name(l)
             : Component.translatable(stays ? "wheel.herovr.vr_help" : target == Side.LEFT ? "wheel.herovr.left" : "wheel.herovr.right");
-        text(mc, buffers, m, title, 0, (float) -(radius() + 0.08), 0.0026f, 0xFFFFFFFF, 0x80000000);
-        if (h >= 0 && stays) text(mc, buffers, m, entries.get(h).description(), 0, (float) -(radius() + 0.05), 0.0014f, 0xFFB8C4CC, 0x60000000);
+        var lines = h >= 0 && stays ? mc.font.getSplitter().splitLines(entries.get(h).description(), 230, net.minecraft.network.chat.Style.EMPTY) : java.util.List.<net.minecraft.network.chat.FormattedText>of();
+        float more = Math.max(0, lines.size() - 1) * 0.015f;
+        text(mc, buffers, m, title, 0, (float) -(radius() + 0.08) - more, 0.0026f, 0xFFFFFFFF, 0x80000000);
+        for (int i = 0; i < lines.size(); i++) text(mc, buffers, m, Component.literal(lines.get(i).getString()), 0, (float) -(radius() + 0.05) - more + i * 0.015f, 0.0014f, 0xFFB8C4CC, 0x60000000);
         buffers.endBatch();
     }
 

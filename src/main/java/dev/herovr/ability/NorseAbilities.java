@@ -210,11 +210,13 @@ public final class NorseAbilities {
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, Upgrades.last(60), 2), p);
                 Shock.shove(e, ShieldBlock.flat(e.position().subtract(p.position())).scale(0.6).add(0, 0.2, 0));
             }
-            for (ServerPlayer o : p.serverLevel().players()) {
+            var friends = new java.util.LinkedHashSet<>(p.serverLevel().players());
+            friends.add(p);
+            for (ServerPlayer o : friends) {
                 if (o != p && (o.distanceTo(p) > 24 * Upgrades.wide() || p.canHarmPlayer(o) && o.getTeam() == null)) continue;
-                o.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, Upgrades.last(300), 0), p);
-                o.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, Upgrades.last(300), 0), p);
-                o.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, Upgrades.last(600), 1), p);
+                o.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, Upgrades.last(300), 0, false, false, true), p);
+                o.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, Upgrades.last(300), 0, false, false, true), p);
+                o.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, Upgrades.last(600), 1, false, false, true), p);
             }
             Net.buzz(p, 2, 1f, 0.8f);
         }

@@ -100,20 +100,18 @@ elif [ "$MODE" = flat ]; then
     quiet; give ${6:-$1_suit}; quiet; f5; f5; u; for i in 1 2 3 4 5 6; do sleep $(python3 -c "print(max(0.05, $2 / 7 - 0.12))"); shot 21-$1-$i; done; sleep 2.2; rcon "summon husk 2 -60 0 {NoAI:1b}"; sleep 0.4; shot 21-$1-on; f5; shot 21-$1-self; f5; shot 21-$1-back; f5; f5
     one 5; pick $4 $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-a1; up b; sleep 0.3; shot 22-$1-a2; sleep 0.6; shot 22-$1-a3; sleep 0.8
     one 5; pick $(( $4 + 1 )) $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-b1; up b; sleep 0.3; shot 22-$1-b2; sleep 1; on; u; sleep 4; }
-  # Norse things: how they look, the bridge, the road, the birds, the rings; and bands that stay on the arm
+  # bands that stay on the arm: an axe and a hammer in the air
   UP='herovr:upgrades'
-  quiet; give gjallarhorn; give raven_mantle; wear draupnir; quiet; sleep 0.4; shot 70-self; f5; shot 70-back; f5; shot 70-front; f5
-  spin() { rcon "tp Tester 0 -60 0 $1 4"; sleep 0.4; f5; shot 70-side$1; f5; f5; }
-  use() { xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*$1/9;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 71-pick$1; xdotool click ${2:-3}; sleep 0.8; }
-  for k in 0 1 2 3 4 5 6; do
-    one 9; use $k; tap; for n in 1 2 3 4 5 6; do shot 72-p$k-$n; sleep 0.25; done
-    if [ $k = 0 ]; then rcon "data get entity Tester Pos"; fi; sleep 1.5
-    rcon "data get entity Tester Pos" "data get entity Tester $DATA"
-  done
-  # from outside: the bridge, and the birds at work
-  quiet; hold w; sleep 2.5; up w; shot 73-road1; f5; shot 73-road2; f5; f5
-  bare; quiet; wear "mjolnir[$UP=[\"mk2\",\"mk3\"]]"; rcon "tag Tester add worthy" "clear Tester"; quiet; wear "storm_axe[$UP=[\"mk2\",\"mk3\"]]"; quiet; f5; shot 74-held; f5; f5
-  one 14; hold b; sleep 0.6; up b; sleep 0.25; shot 74-thrown1; f5; shot 74-thrown2; f5; f5; sleep 0.3
+  near() { rcon "tp Tester 0 -60 0 0 4"; f5; f5; shot $1; f5; }
+  quiet; wear "storm_axe[$UP=[\"mk2\",\"mk3\"]]"; quiet; shot 74-axe-self; f5; shot 74-axe-held; f5; f5
+  one 40; hold b; sleep 0.6; up b; sleep 0.12; shot 74-axe-t1; sleep 1; shot 74-axe-t2; f5; shot 74-axe-t3; f5; shot 74-axe-t4; f5; tap; sleep 3
+  quiet; give gjallarhorn; give raven_mantle; quiet; sleep 0.4; f5; shot 70-back; f5; shot 70-front; f5
+  use() { xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$2;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 71-pick$1; xdotool click ${3:-3}; sleep 0.8; }
+  use 2 10
+  # the bridge from outside, and the road in the air
+  quiet; f5; tap; for n in 1 2 3 4 5 6 7 8; do shot 72-bridge$n; sleep 0.12; done; f5; f5; sleep 5
+  rcon "tp Tester 0 -48 100 0 4"; use 4 10 1; rcon "tp Tester 0 -48 100 0 4"; sleep 0.4; shot 73-road1; hold w; sleep 1.5; shot 73-road2; f5; shot 73-road3; rcon "tp Tester 0 -48 100 0 -25"; sleep 1; shot 73-road4; f5; shot 73-road5; up w; f5; rcon "data get entity Tester Pos"
+  rcon "tp Tester 0 -48 130 90 4"; sleep 0.6; shot 73-road6
 else
   mob() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0" "summon husk 1.4 -60 0 {NoAI:1b,Tags:[a]}" "summon husk -1.4 -60 0 {NoAI:1b,Tags:[b]}" "summon husk 0 -60 1.4 {NoAI:1b,Tags:[c]}" "summon husk 0 -60 -1.4 {NoAI:1b,Tags:[d]}"; sleep 0.6; }
   echo "MOVES hammer"

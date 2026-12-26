@@ -84,8 +84,10 @@ public class WheelScreen extends Screen {
         g.pose().popPose();
         if (hover >= 0) {
             WheelEntry e = entries.get(hover);
-            g.drawCenteredString(font, e.name(l), cx, cy - (int) OUTER - 34, 0xFFFFFFFF);
-            g.drawCenteredString(font, e.description(), cx, cy - (int) OUTER - 22, 0xFFB8C4CC);
+            var lines = font.split(e.description(), 300);
+            int y = cy - (int) OUTER - 22 - (lines.size() - 1) * 10;
+            g.drawCenteredString(font, e.name(l), cx, y - 12, 0xFFFFFFFF);
+            for (int i = 0; i < lines.size(); i++) g.drawCenteredString(font, lines.get(i), cx, y + i * 10, 0xFFB8C4CC);
         }
         g.drawCenteredString(font, Component.translatable("wheel.herovr.help"), cx, cy + (int) OUTER + 14, 0xFF8A97A0);
         g.drawCenteredString(font, Component.translatable("wheel.herovr.help2", Keys.SECOND.getTranslatedKeyMessage()), cx, cy + (int) OUTER + 25, second() ? 0xFFFFC46B : 0xFF8A97A0);

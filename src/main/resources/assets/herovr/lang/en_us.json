@@ -1285,7 +1285,7 @@
   "message.herovr.bifrost_nowhere": "You're home. Bifröst doesn't know where to take you back to",
   "message.herovr.bifrost_no_room": "There's no room to stand there",
   "message.herovr.bifrost_nothing": "Bifröst needs a place to land. Point at the ground, or at the sky to go home",
-  "message.herovr.raven_saw": "Huginn saw %s enemies",
+  "message.herovr.raven_saw": "Huginn is back. Enemies seen: %s",
   "message.herovr.draupnir": "Eight rings dripped from Draupnir",
   "message.herovr.hammer_no_wrist": "Free one of your wrists for the hammer first",
   "ability.herovr.bifrost": "Bifröst",

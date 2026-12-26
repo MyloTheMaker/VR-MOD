@@ -122,8 +122,13 @@ final class NorseLooks {
             for (int w = -1; w <= 1; w += 2) {
                 pose.pushPose();
                 pose.translate(w * 1 / 16f, 0, 0);
-                pose.mulPose(Axis.ZP.rotationDegrees(w * (flap == 0 ? -84 : 40 * beat)));
-                if (flap == 0) pose.mulPose(Axis.YP.rotationDegrees(w * -20));
+                if (flap > 0) pose.mulPose(Axis.ZP.rotationDegrees(w * 40 * beat));
+                else { // folded back along its sides
+                    pose.translate(w * 0.2f / 16, 0.6f / 16, -1 / 16f);
+                    pose.mulPose(Axis.YP.rotationDegrees(w * -84));
+                    pose.mulPose(Axis.XP.rotationDegrees(72));
+                    pose.scale(0.86f, 1, 0.8f);
+                }
                 GearRender.draw(stack, w > 0 ? RIGHT : LEFT, pose, buffers, light);
                 pose.popPose();
             }
