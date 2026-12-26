@@ -1065,6 +1065,7 @@ public final class HeroTests {
         h.onEachTick(() -> PowerServer.tick(p)); // for what you hold
         for (int x = 1; x < 8; x++) for (int z = 1; z < 9; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
         LivingEntity z = target(h, p, 3);
+        z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(90); // a barrage would be the end of it
         Object[][] all = {{ModContent.ARSENAL_SUIT, Abilities.MINIGUN, 14}, {ModContent.ARSENAL_SUIT, Abilities.BARRAGE, 32}, {ModContent.SKYHAWK_SUIT, Abilities.AIRSTRIKE, 50}, {ModContent.SKYHAWK_SUIT, Abilities.SONIC_DASH, 6}, {ModContent.LEVIATHAN_SUIT, Abilities.HARPOON, 3}, {ModContent.LEVIATHAN_SUIT, Abilities.DEPTH_CHARGE, 34}, {ModContent.EXCAVATOR_SUIT, Abilities.ROCK_BREAKER, 8}, {ModContent.EXCAVATOR_SUIT, Abilities.TUNNEL_BORE, 8}, {ModContent.RAILGUN_SUIT, Abilities.MAGNET_STORM, 34}, {ModContent.CLOCKWORK_SUIT, Abilities.STEAM_BURST, 8}, {ModContent.RAMPAGE_SUIT, Abilities.BLADE_ARMS, 3}, {ModContent.RAMPAGE_SUIT, Abilities.SPIKE_BURST, 3}, {ModContent.BLIGHT_SUIT, Abilities.ACID_SPIT, 8}, {ModContent.BLIGHT_SUIT, Abilities.CORRODE, 8}, {ModContent.BRUTE_SUIT, Abilities.HAMMER_ARMS, 8}, {ModContent.REMEDY_SUIT, Abilities.CLEANSE, 3}, {ModContent.REMEDY_SUIT, Abilities.PURGE, 3}};
         Vec3 here = p.position();
         int at = 1;

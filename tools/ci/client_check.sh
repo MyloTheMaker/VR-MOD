@@ -97,10 +97,10 @@ elif [ "$MODE" = flat ]; then
   # special suits: going on from the front, then from your eyes with both powers. wheel: wrists, head, back, suit up, power, power..., so by name:
   give() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep 1.2; xdotool click 3; sleep 1.2; rcon "clear Tester"; }
   special() { # name, seconds until it's on, slices on the wheel, first power's slice
-    quiet; give $1_suit; quiet; f5; f5; u; for i in 1 2 3 4 5 6; do sleep $(python3 -c "print(max(0.05, $2 / 7 - 0.12))"); shot 21-$1-$i; done; sleep 2.2; rcon "summon husk 2 -60 0 {NoAI:1b}"; sleep 0.4; shot 21-$1-on; f5; shot 21-$1-self; f5; shot 21-$1-back; f5; f5
+    quiet; give ${6:-$1_suit}; quiet; f5; f5; u; for i in 1 2 3 4 5 6; do sleep $(python3 -c "print(max(0.05, $2 / 7 - 0.12))"); shot 21-$1-$i; done; sleep 2.2; rcon "summon husk 2 -60 0 {NoAI:1b}"; sleep 0.4; shot 21-$1-on; f5; shot 21-$1-self; f5; shot 21-$1-back; f5; f5
     one 5; pick $4 $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-a1; up b; sleep 0.3; shot 22-$1-a2; sleep 1.2
     one 5; pick $(( $4 + 1 )) $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-b1; up b; sleep 0.3; shot 22-$1-b2; sleep 1; on; u; sleep 4; }
-  special titan 5 13 7; hold w; f5; sleep 0.4; shot 23-walk; up w; f5; f5; special symbiote 3.2 10 5
+  for m in arsenal skyhawk leviathan excavator railgun clockwork; do special $m 4 13 9 0.8; done; for m in rampage blight brute hive remedy; do special $m 3.2 11 7 0.6 ${m}_symbiote; done
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester $DATA" "item replace entity Tester weapon.mainhand with air"; sleep 2
