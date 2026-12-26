@@ -136,17 +136,21 @@ public final class MechLooks {
     private static void bulk(Piece q, PoseStack pose) {
         int side = q.name().endsWith("_R") ? -1 : 1;
         switch (q.part) {
-            case HEAD -> { pose.translate(0, 1.6f / 16, -1.2f / 16); pose.scale(0.86f, 0.86f, 0.86f); }
-            case BODY -> { pose.translate(0, -1.5f / 16, 0); pose.scale(1.42f, 1.1f, 1.7f); }
+            case HEAD -> pose.scale(1.04f, 1.02f, 1.08f); // beside the rest that's small, and your own has to fit in
+            case BODY -> { pose.translate(0, -0.6f / 16, 0); pose.scale(1.4f, 1.06f, 1.75f); }
             case ARM_L, ARM_R -> {
                 boolean low = q == Piece.GAUNTLET_L || q == Piece.GAUNTLET_R;
-                if (!ownArm) pose.translate(side * 3.4f / 16, -1 / 16f, 0);
-                float w = low ? 1.65f : 1.45f, mid = side / 16f;
+                if (!ownArm) pose.translate(side * 4.6f / 16, low ? 0.6f / 16 : -0.6f / 16, 0);
+                float w = low ? 1.5f : 1.3f, mid = side / 16f;
                 pose.translate(mid, 0, 0);
-                pose.scale(w, ownArm ? 1 : 1.12f, w);
+                pose.scale(w, ownArm ? 1 : low ? 1.16f : 1.2f, low ? 1.6f : 1.45f);
                 pose.translate(-mid, 0, 0);
             }
-            case LEG_L, LEG_R -> { pose.translate(side * 1.5f / 16, 0, 0); pose.scale(q == Piece.BOOT_L || q == Piece.BOOT_R ? 1.55f : 1.35f, 1, q == Piece.BOOT_L || q == Piece.BOOT_R ? 1.6f : 1.4f); }
+            case LEG_L, LEG_R -> {
+                boolean low = q == Piece.BOOT_L || q == Piece.BOOT_R;
+                pose.translate(side * 2.5f / 16, 0, 0);
+                pose.scale(low ? 1.22f : 1.12f, 1, low ? 1.5f : 1.45f);
+            }
         }
     }
 

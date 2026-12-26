@@ -53,7 +53,7 @@ public final class SuitShows {
             double k = i / (double) n * reach, bow = Math.sin(k * Math.PI);
             Vec3 now = from.add(way.scale(k)).add(u.scale(bow * (0.7 + 0.15 * Math.sin(t * 0.5 + side * 5)))).add(r.scale(bow * side * 0.9 + 0.06 * Math.sin(k * 14 - t * 0.9)));
             float w = (float) (0.09 * (1 - k * 0.6) * (1 + 0.25 * Math.sin(k * 20 - t)));
-            Beams.ribbon(buffers, pose, camera, last, now, w * 1.35f, 0xFF000000 | color);
+            Beams.ribbon(buffers, pose, camera, last, now.add(now.subtract(last).scale(0.35)), w * 1.35f, 0xFF000000 | color); // overlapping, or it looks cut up
             Beams.ribbon(buffers, pose, camera, last.add(u.scale(w * 0.3)), now.add(u.scale(w * 0.3)), w * 0.25f, 0xFF3C6A66); // wet
             last = now;
         }
