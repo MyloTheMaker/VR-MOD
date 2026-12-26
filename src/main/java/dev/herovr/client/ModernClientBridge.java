@@ -79,10 +79,17 @@ final class ModernClientBridge implements VRClientBridge {
         for (ControllerType t : ControllerType.values()) if (down) key.pressKey(t); else key.unpressKey(t);
     }
 
+    private static boolean asked;
+
     @Override
     public void register() {
-        api().addClientRegistrationHandler(e -> e.registerInteractModules(
-            new Module(HandButtons.WHEEL_PICK, 100), new Module(HandButtons.WRIST_WHEEL, 400), new Module(HandButtons.CHEST_WHEEL, 450), new Module(HandButtons.POWER, 3000)));
+        api().addClientRegistrationHandler(e -> {
+            // Vivecraft asks twice when the game starts straight into a server, and stops on anything it already has
+            if (asked) return;
+            asked = true;
+            e.registerInteractModules(
+                new Module(HandButtons.WHEEL_PICK, 100), new Module(HandButtons.WRIST_WHEEL, 400), new Module(HandButtons.CHEST_WHEEL, 450), new Module(HandButtons.POWER, 3000));
+        });
     }
 
     /** priority: lower goes first; Vivecraft's own block interaction is 1500. */

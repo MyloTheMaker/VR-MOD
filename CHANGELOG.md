@@ -1,6 +1,14 @@
 # Changelog
 
-Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
+Every release of HeroVR (Minecraft 1.21.1, NeoForge and Fabric). The newest is at the top.
+
+## [0.13.0]
+### Added
+- **A Fabric version** with everything the NeoForge one has, made from the same code. It needs Fabric API; Vivecraft (1.1.14, or 1.3 and newer) and Mod Menu are optional.
+### Fixed
+- With Vivecraft 1.3, starting the game straight into a server could throw you back to the title screen.
+
+NeoForge players can't join Fabric servers or the other way round. Worlds don't carry worn gear over from one to the other: take it off first.
 
 ## [0.12.0]
 ### Added

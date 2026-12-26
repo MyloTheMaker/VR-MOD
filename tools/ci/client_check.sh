@@ -29,6 +29,8 @@ if [ "$MODE" != flat ]; then
   [ "$LOADER" = fabric ] && V=${V/neoforge/fabric}
   EXTRA="-PwithVivecraft=$V -PvrTest"
   echo '{"stereoProviderPluginID":"NULLVR","vrEnabled":"true","displayMirrorMode":"SINGLE","seated":"false"}' > $RUN/config/vivecraft-client-config.json
+  # the older one keeps them elsewhere
+  echo '{"selectedProfile":"Default","Profiles":{"Default":{"Mc":{},"Of":{},"Controller":{},"Vr":{"stereoProviderPluginID":"NULLVR","vrEnabled":"true","displayMirrorMode":"SINGLE","seated":"false","disableGarbageCollectorMessage":"true"}}}}' > $RUN/optionsviveprofiles.txt
 fi
 (./gradlew $G $CLIENT $EXTRA -PjoinServer=localhost --no-daemon > client.log 2>&1) &
 for i in $(seq 200); do grep -q "Tester joined the game" server.log && break; sleep 2; done
