@@ -26,6 +26,14 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick libgl1-mesa-dri >/dev/null
+      - name: ChaosSuper
+        if: startsWith(matrix.mode, 'chaos')
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          git clone -q --depth 1 https://github.com/${{ github.repository_owner }}/ChaosSuper /tmp/chaos && cd /tmp/chaos
+          curl -sSLo /tmp/g.zip https://services.gradle.org/distributions/gradle-8.12-bin.zip && unzip -q /tmp/g.zip -d /tmp
+          (cd gravityengine && /tmp/gradle-8.12/bin/gradle publish --no-daemon -q) && /tmp/gradle-8.12/bin/gradle build --no-daemon -q
+          echo "CHAOS=$(ls /tmp/chaos/build/libs/chaossuper-*[0-9].jar)" >> "$GITHUB_ENV"
       - run: ./gradlew ${{ inputs.loader == 'fabric' && '-p fabric' || '' }} build --no-daemon
       - timeout-minutes: 12
         run: set -o pipefail; tools/ci/client_check.sh ${{ matrix.mode }} ${{ inputs.loader }} 2>&1 | tee check.log

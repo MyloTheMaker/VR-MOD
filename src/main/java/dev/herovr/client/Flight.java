@@ -21,7 +21,9 @@ public final class Flight {
     private static int flew;
 
     /** Keep momentum until landing. */
-    public static void coast() { coasting = 200; coastAge = 0; }
+    public static void coast() { coasting = 200; coastAge = 0; coastSpeed = 1e9; }
+    /** How fast the last tick of that left you, sideways. */
+    private static double coastSpeed;
     /** Repulsors or cloak, just now. */
     public static boolean flying() { return flew > 0; }
     public static boolean coasting() { return coasting > 0; }
@@ -82,7 +84,12 @@ public final class Flight {
             if (++coastAge > 3) coasting = 0; // a moment to get off the ground first
         } else if (coasting > 0 && !Swing.swinging() && !thrusting) {
             coasting--;
-            p.setDeltaMovement(drag(p.getDeltaMovement(), 0.982));
+            Vec3 v = p.getDeltaMovement(), next = drag(v, 0.982);
+            // this gives back what the air took. If another mod already did, you'd only ever get faster
+            double most = Math.max(v.horizontalDistance(), coastSpeed), now = next.horizontalDistance();
+            if (now > most) next = new Vec3(next.x * most / now, next.y, next.z * most / now);
+            coastSpeed = next.horizontalDistance();
+            p.setDeltaMovement(next);
         }
         thrusting = false;
     }

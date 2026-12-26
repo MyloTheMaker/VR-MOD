@@ -1,5 +1,6 @@
 package dev.herovr.fabric;
 
+import dev.herovr.HeroVR;
 import dev.herovr.client.HeroVRClient;
 import dev.herovr.gear.ModContent;
 import dev.herovr.neo.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -24,12 +25,16 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 
 /** The client half of {@link HeroVRFabric}. */
 public final class HeroVRFabricClient implements ClientModInitializer {
+    private static final ResourceLocation FIRST = HeroVR.id("first"), LAST = HeroVR.id("last");
+
     @Override
     public void onInitializeClient() {
         PacketDistributor.toServer = ClientPlayNetworking::send;
@@ -48,8 +53,22 @@ public final class HeroVRFabricClient implements ClientModInitializer {
             if (renderer instanceof PlayerRenderer r) HeroVRFabric.BUS.post(new EntityRenderersEvent.AddLayers(r));
         });
 
-        ClientTickEvents.START_CLIENT_TICK.register(mc -> NeoForge.EVENT_BUS.post(new ClientTickEvent.Pre()));
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> NeoForge.EVENT_BUS.post(new ClientTickEvent.Post()));
+        // ours go last, with ChaosSuper's kept out where they'd get in each other's way
+        for (var e : java.util.List.of(ClientTickEvents.START_CLIENT_TICK, ClientTickEvents.END_CLIENT_TICK)) {
+            e.addPhaseOrdering(FIRST, Event.DEFAULT_PHASE);
+            e.addPhaseOrdering(Event.DEFAULT_PHASE, LAST);
+        }
+        ClientTickEvents.START_CLIENT_TICK.register(FIRST, mc -> ChaosSuper.before(mc, true));
+        ClientTickEvents.START_CLIENT_TICK.register(LAST, mc -> {
+            ChaosSuper.after(mc, true);
+            NeoForge.EVENT_BUS.post(new ClientTickEvent.Pre());
+            ChaosSuper.moved(mc);
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(FIRST, mc -> ChaosSuper.before(mc, false));
+        ClientTickEvents.END_CLIENT_TICK.register(LAST, mc -> {
+            ChaosSuper.after(mc, false);
+            NeoForge.EVENT_BUS.post(new ClientTickEvent.Post());
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((listener, mc) -> mc.execute(() -> NeoForge.EVENT_BUS.post(new ClientPlayerNetworkEvent.LoggingOut())));
         WorldRenderEvents.AFTER_ENTITIES.register(c -> stage(RenderLevelStageEvent.Stage.AFTER_ENTITIES, c));
         WorldRenderEvents.AFTER_TRANSLUCENT.register(c -> stage(RenderLevelStageEvent.Stage.AFTER_PARTICLES, c));

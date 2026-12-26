@@ -1,9 +1,12 @@
 #!/bin/bash
 # Starts a server and a real client without a screen, plays a few seconds with every gadget and takes pictures (shots/).
-# client_check.sh flat|solo|vr|vr-old [fabric]   (solo = single player, vr = Vivecraft's pretend headset)
+# client_check.sh flat|solo|vr|vr-old|chaos|chaos-off [fabric]
+# chaos = web swinging with ChaosSuper installed (its jar in $CHAOS), chaos-off = the same without our override
+#   (solo = single player, vr = Vivecraft's pretend headset)
 MODE=$1; LOADER=${2:-neoforge}; ROOT=$PWD; mkdir -p shots
 # each loader has its own Gradle build and its own run folder
-if [ "$LOADER" = fabric ]; then G="-p fabric"; RUN=fabric/run; DATA=fabric:attachments; CLIENT=packedClient; else G=; RUN=run; DATA=neoforge:attachments; CLIENT=runClient; fi
+if [ "$LOADER" = fabric ]; then G="-p fabric"; RUN=fabric/run; DATA=fabric:attachments; CLIENT=packedClient; SERVER=runServer; else G=; RUN=run; DATA=neoforge:attachments; CLIENT=runClient; SERVER=runServer; fi
+[[ "$MODE" == chaos* ]] && SERVER=packedServer
 export LIBGL_ALWAYS_SOFTWARE=1 DISPLAY=:99
 Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 & sleep 2
 rcon() { python3 "$ROOT/tools/ci/rcon.py" "$@"; }
@@ -14,8 +17,9 @@ up() { xdotool keyup "$1"; }
 # server, in its own copy so the two Gradle runs don't trip over each other
 rm -rf /tmp/srv; cp -r "$ROOT" /tmp/srv; mkdir -p /tmp/srv/$RUN
 echo eula=true > /tmp/srv/$RUN/eula.txt
+if [[ "$MODE" == chaos* ]]; then mkdir -p /tmp/srv/$RUN/mods $RUN/mods; cp "$CHAOS" /tmp/srv/$RUN/mods/; cp "$CHAOS" $RUN/mods/; fi
 printf 'online-mode=false\nenforce-secure-profile=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nallow-flight=false\ngenerate-structures=false\nenable-rcon=true\nrcon.password=test\nview-distance=8\ndifficulty=easy\n' > /tmp/srv/$RUN/server.properties
-(cd /tmp/srv && ./gradlew $G runServer --no-daemon > "$ROOT/server.log" 2>&1) &
+(cd /tmp/srv && ./gradlew $G $SERVER --no-daemon > "$ROOT/server.log" 2>&1) &
 for i in $(seq 150); do grep -q "RCON running" server.log && break; sleep 2; done
 rcon "forceload add -16 0 16 112"; sleep 5
 rcon "gamerule doDaylightCycle false" "gamerule doMobSpawning false" "gamerule doWeatherCycle false" "time set 2000" "setworldspawn 0 -60 0" "gamerule spawnRadius 0" \
@@ -24,6 +28,7 @@ rcon "gamerule doDaylightCycle false" "gamerule doMobSpawning false" "gamerule d
 mkdir -p $RUN/config
 printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\nrenderDistance:8\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\nmaxFps:60\n' > $RUN/options.txt
 EXTRA=
+[[ "$MODE" == chaos* ]] && EXTRA=-Ptrace; [ "$MODE" = chaos-off ] && EXTRA="-Ptrace -PnoChaosCompat"
 if [ "$MODE" = vr ] || [ "$MODE" = vr-old ]; then
   V=$(grep "^vivecraft_version" gradle.properties | cut -d= -f2); [ "$MODE" = vr-old ] && V=$(grep "^vivecraft_legacy" gradle.properties | cut -d= -f2)
   [ "$LOADER" = fabric ] && V=${V/neoforge/fabric}
@@ -48,7 +53,16 @@ sleep 25; xdotool mousemove 646 364; shot 00-joined
 
 wear() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep 1.5; xdotool click 3; sleep 1.5; }
 rcon "tp Tester 0 -60 0 0 0"
-if [ "$MODE" = flat ]; then
+if [[ "$MODE" == chaos* ]]; then
+  xdotool key Escape; sleep 1; shot 00-menu
+  wear web_shooter; shot 01-worn; rcon "data get entity Tester $DATA" "effect give Tester resistance infinite 4 true"
+  for n in 1 2 3; do # swing for a second, let go, fly on
+    rcon "tp Tester 0 -40 13 0 -20"; sleep 0.4; echo "swing $n" >> client.log; xdotool mousedown 3; sleep 1; shot 02-swing-$n; xdotool mouseup 3; sleep 0.5; shot 03-fling-$n; sleep 3; rcon "data get entity Tester Pos"
+  done
+  # with no web: ChaosSuper's own running has to be as it was
+  rcon "tp Tester 0 -60 0 180 0"; sleep 1; echo "run" >> client.log; xdotool keydown Control_L keydown w; sleep 3; shot 04-run; xdotool keyup w keyup Control_L; sleep 2
+  grep -E "trace|^swing|^run" client.log | sed 's/.*trace/trace/' > trace.log; cp trace.log shots/
+elif [ "$MODE" = flat ]; then
   click() { xdotool mousemove $1 $2; sleep 0.25; xdotool click ${3:-1}; sleep 0.7; }
   rcon "setblock 0 -59 2 herovr:heros_bench"; sleep 1; xdotool click 3; sleep 1.2; shot 01-bench; click 512 364; xdotool mousemove 418 200; sleep 0.4; shot 02-bench-sets; xdotool key Escape; rcon "setblock 0 -59 2 air"; sleep 0.5
   mobs() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0"; for z in 5 8 11; do rcon "summon husk $(( z % 3 - 1 )) -60 $z {NoAI:1b,Rotation:[180f,0f]}"; done; sleep 0.8; }
