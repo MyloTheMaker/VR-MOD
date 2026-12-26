@@ -419,7 +419,7 @@ public final class Hammer {
             Fx.sound(p, SoundEvents.TOTEM_USE, 0.4f, 1.6f);
             ring(p, 7);
             Fx.puff(p, ParticleTypes.END_ROD, p.position().add(0, 1, 0), 50, 2.5, 0.05);
-            AABB near = p.getBoundingBox().inflate(7);
+            AABB near = p.getBoundingBox().inflate(7 * dev.herovr.gear.Upgrades.wide());
             var all = new java.util.LinkedHashSet<LivingEntity>(l.getEntitiesOfClass(LivingEntity.class, near));
             all.add(p);
             for (LivingEntity e : all) {

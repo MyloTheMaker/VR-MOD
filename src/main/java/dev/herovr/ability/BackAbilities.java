@@ -111,7 +111,7 @@ final class BackAbilities {
             if (p.tickCount % 14 != 0) return;
             Vec3 from = shoulder(p, 0.35, 1.75, 0.1);
             LivingEntity best = null;
-            double near = 18;
+            double near = 18 * dev.herovr.gear.Upgrades.wide();
             for (LivingEntity e : Fx.living(p, from, 18)) if (foe(p, e) && e.distanceTo(p) < near && Shadowed.of(e) == null && p.hasLineOfSight(e)) { near = e.distanceTo(p); best = e; }
             if (best == null) return;
             Vec3 to = best.getBoundingBox().getCenter();
@@ -146,7 +146,7 @@ final class BackAbilities {
             }
             if (p.tickCount % 9 != 0) return;
             LivingEntity best = null;
-            double near = 4.4;
+            double near = 4.4 * dev.herovr.gear.Upgrades.wide();
             for (LivingEntity e : Fx.living(p, p.position().add(0, 1, 0), 4.4)) if (foe(p, e) && e.distanceTo(p) < near && Shadowed.of(e) == null) { near = e.distanceTo(p); best = e; }
             if (best == null) return;
             strike(p, best.getBoundingBox().getCenter());

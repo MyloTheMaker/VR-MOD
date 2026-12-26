@@ -9,7 +9,7 @@ final class Trees {
         web_swing RS web_zip RS web_shot RP web_yank RQ repulsor_blast PR repulsor_thrust S
         shield_throw P shield_charge PSQ levitate S cloak_sweep PWQ quick_dodge SQ shrink W
         grow W power_punch PQ thunderclap PRQ telekinesis R force_push PRQ cast PWR
-        engulf WQ release_shadows Q ice_beam PR frost_burst PWQ photon_blade PW photon_lance PRQ
+        engulf WQ release_shadows Q ice_beam PR frost_burst PWQ photon_blade P photon_lance PRQ
         rift Q time_lock RLQ rewind Q jet_flight S afterburner SPQ missile_swarm PRQ
         auto_turret PW helper_arms PW grab_toss PRQ updraft SQ tempest PWQ laser_eyes PR
         optic_blast PRQ spirit_wave PRQ spirit_flurry P long_punch PR slingshot PSQ claw_slash PW
@@ -27,13 +27,13 @@ final class Trees {
         geyser PRQ water_jet PR tidal_wave PWQ dread WLQ shadow_step RQ shadow_bind RLQ
         moon_disc P smoke_bomb WLQ rocket_leap SQ barrier W fissure PWQ starfall PRQ
         healing_light WQ comet_flight S supernova PWQ star_shot P gravity_well PWQ chest_beam PR
-        tendrils PR devour PQ piston_fist PRQ titan_slam PWQ phase_strike PRQ emp_pulse WQ
+        tendrils PR devour PQ piston_fist PWQ titan_slam PQ phase_strike PRQ emp_pulse WQ
         eruption PWQ heat_wave PWQ sky_strike PWQ bolt_ride SPQ crystal_spikes PWQ crystal_prison RLQ
-        leg_flurry PW web_trap WQ blade_storm PWQ counter PQ minigun PR barrage PRQ
-        airstrike PWQ sonic_dash SPQ harpoon PRQ depth_charge PWQ tunnel_bore RQ rock_breaker PWQ
+        leg_flurry PW web_trap WQ blade_storm PWQ counter Q minigun PR barrage PRQ
+        airstrike PWQ sonic_dash SPQ harpoon PRQ depth_charge PWQ tunnel_bore PQ rock_breaker PWQ
         railgun PR magnet_storm PWQ steam_burst PWQ stop_clock WLQ blade_arms PW spike_burst PWQ
         acid_spit PQ corrode PWQ hammer_arms PW goo_shield Q infect Q call_spawn Q
-        cleanse WQ purge PWQ
+        cleanse WQ purge PRQ
         """;
 
     /** Gadget, what its upgrades are made with, and the three perks of its signature branch (the first comes in two steps, then it's one of the others). */

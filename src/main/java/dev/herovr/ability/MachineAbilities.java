@@ -275,7 +275,7 @@ final class MachineAbilities {
         @Override
         public void release(ServerPlayer p, Side side, Aim aim, int ticks) {
             float charge = Math.min(1, ticks / (float) FULL);
-            Vec3 far = p.level().clip(new ClipContext(aim.pos(), aim.pos().add(aim.dir().scale(72)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
+            Vec3 far = p.level().clip(new ClipContext(aim.pos(), aim.pos().add(aim.dir().scale(72 * dev.herovr.gear.Upgrades.range())), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
             for (LivingEntity e : Fx.living(p, aim.pos().lerp(far, 0.5), aim.pos().distanceTo(far) / 2 + 2)) {
                 if (e.getBoundingBox().inflate(0.45).clip(aim.pos(), far).isEmpty()) continue;
                 Shock.hurt(p, e, 5 + 19 * charge);

@@ -290,7 +290,7 @@ final class GadgetAbilities {
             if (ticks % 4 != 0) return;
             Fx.sound(p, SoundEvents.SAND_BREAK, 0.8f, 0.6f + p.getRandom().nextFloat() * 0.2f);
             Net.buzz(p, side.ordinal(), 0.06f, 0.4f);
-            for (LivingEntity e : Fx.living(p, a.pos(), 9)) {
+            for (LivingEntity e : Fx.living(p, a.pos(), 9 * dev.herovr.gear.Upgrades.range())) {
                 Vec3 to = middle(e).subtract(a.pos());
                 if (to.length() > 1.6 && to.normalize().dot(a.dir()) < 0.86 || !p.hasLineOfSight(e)) continue;
                 Shock.hurt(p, e, 2.5f);

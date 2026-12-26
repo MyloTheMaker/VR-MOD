@@ -68,7 +68,7 @@ final class SuitAbilities {
     /** Puts you as far along as there's room for you, without going through walls. Where you were comes back. */
     private static Vec3 blink(ServerPlayer p, double range) {
         Vec3 from = p.position(), d = p.getLookAngle(), eye = p.getEyePosition();
-        var wall = p.level().clip(new ClipContext(eye, eye.add(d.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+        var wall = p.level().clip(new ClipContext(eye, eye.add(d.scale(range * dev.herovr.gear.Upgrades.range())), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         for (double far = wall.getLocation().distanceTo(eye); far > 0.8; far -= 0.4) {
             Vec3 to = from.add(d.scale(far));
             for (double up = 0; up <= 1; up += 0.5) if (p.level().noCollision(p, p.getBoundingBox().move(to.add(0, up, 0).subtract(from)))) {

@@ -369,7 +369,7 @@ final class SecondAbilities {
             Fx.sound(p, SoundEvents.RAVAGER_ROAR, 1f, 1.1f);
             Fx.sound(p, SoundEvents.BELL_RESONATE, 0.7f, 1.4f);
             for (ServerPlayer o : p.serverLevel().players()) {
-                if (o.distanceTo(p) > 14 || !o.isAlive()) continue;
+                if (o.distanceTo(p) > 14 * dev.herovr.gear.Upgrades.wide() || !o.isAlive()) continue;
                 o.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, dev.herovr.gear.Upgrades.last(240), 0), p);
                 o.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, dev.herovr.gear.Upgrades.last(240), 1), p);
                 o.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dev.herovr.gear.Upgrades.last(240), 0), p);
@@ -388,7 +388,7 @@ final class SecondAbilities {
         public void start(ServerPlayer p, Side side, Aim aim) {
             p.heal(8);
             Fx.puff(p, ParticleTypes.HEART, p.position().add(0, 2, 0), 4, 0.4, 0);
-            for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(8), e -> e != p && e.isAlive())) {
+            for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(8 * dev.herovr.gear.Upgrades.wide()), e -> e != p && e.isAlive())) {
                 boolean friend = e instanceof Player || e instanceof OwnableEntity o && p.getUUID().equals(o.getOwnerUUID());
                 if (friend) { e.heal(8); Fx.puff(p, ParticleTypes.HEART, e.position().add(0, e.getBbHeight(), 0), 4, 0.4, 0); }
                 else if (e.isInvertedHealAndHarm()) { Shock.hurt(p, e, 8); Fx.puff(p, ParticleTypes.END_ROD, middle(e), 10, 0.2, 0.1); }
