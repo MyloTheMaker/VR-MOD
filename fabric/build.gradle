@@ -91,6 +91,7 @@ dependencies {
     modCompileOnly("maven.modrinth:modmenu:${modmenu_version}") { transitive = false }
     modCompileOnly "maven.modrinth:vivecraft:${vivecraft_version}"
     modLegacyCompileOnly "maven.modrinth:vivecraft:${vivecraft_legacy_version}"
+    runtimeOnly sourceSets.legacy.output // the jar has it anyway; this is for running from here
     if (project.hasProperty('withVivecraft')) modLocalRuntime "maven.modrinth:vivecraft:${project.withVivecraft}"
     // for the two "packed" tasks below
     productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
