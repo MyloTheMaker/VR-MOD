@@ -125,8 +125,9 @@ else
   hold r; sleep 2; shot 05-wheel; hold i; sleep 2; shot 06-wheel-hover; up r; sleep 0.5; up i; sleep 1.5
   rcon "data get entity Tester $DATA"; shot 07-after
   # real moves: the staff's slam waits for one ([ = hand goes down, ] = forwards), and the axe is swung
-  mob() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0" "summon husk 0 -60 2 {NoAI:1b}"; sleep 0.6; }
-  hp() { rcon "data get entity @e[type=husk,limit=1] Health"; }
+  xdotool key n; sleep 0.5 # the wheel just switched powers off
+  mob() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0" "summon husk 1.4 -60 0 {NoAI:1b,Tags:[a]}" "summon husk -1.4 -60 0 {NoAI:1b,Tags:[b]}" "summon husk 0 -60 1.4 {NoAI:1b,Tags:[c]}" "summon husk 0 -60 -1.4 {NoAI:1b,Tags:[d]}"; sleep 0.6; }
+  hp() { for t in a b c d; do rcon "data get entity @e[tag=$t,limit=1] Health"; done; }
   wear 'core_staff[herovr:cores=["forge"]]'; wear 'core_staff[herovr:cores=["tether"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; hold u; sleep 1; shot 08-armed; echo "MOVES armed"; hp; hold bracketleft; sleep 0.4; shot 08-slam; up bracketleft; echo "MOVES slammed"; hp; up u; sleep 1.5
   wear 'storm_axe[herovr:cores=["nova"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; shot 09-axe; echo "MOVES axe"; hp; hold bracketright; sleep 0.5; shot 09-swing; up bracketright; echo "MOVES swung"; hp; echo "---- trace"; grep "trace" client.log | sed "s/.*trace/trace/" | tail -40
 fi
