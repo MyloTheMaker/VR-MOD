@@ -23,8 +23,11 @@ public class PlayerModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void herovr$reach(LivingEntity e, float limb, float amount, float age, float headYaw, float headPitch, CallbackInfo ci) {
         // age 0 = the arm in first person, which has its own movements
-        if (!(e instanceof Player p) || age == 0 || !Anims.applies(p)) return;
+        if (!(e instanceof Player p) || age == 0) return;
         PlayerModel<?> m = (PlayerModel<?>) (Object) this;
+        if (dev.herovr.client.mech.MechLooks.fills(p)) // the game shows them again before every drawing
+            for (ModelPart part : new ModelPart[]{m.body, m.jacket, m.leftArm, m.rightArm, m.leftLeg, m.rightLeg, leftSleeve, rightSleeve, leftPants, rightPants}) part.visible = false;
+        if (!Anims.applies(p)) return;
         if (!Anims.pose(m, p, age)) return;
         leftSleeve.copyFrom(m.leftArm);
         rightSleeve.copyFrom(m.rightArm);

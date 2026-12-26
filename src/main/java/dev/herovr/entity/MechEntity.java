@@ -63,8 +63,8 @@ public class MechEntity extends Entity {
 
     public static MechEntity call(ServerPlayer p, ItemStack stack) {
         Vec3 spot = spot(p), ahead = Vec3.directionFromRotation(0, p.getYRot());
-        double far = 34; // from as far as things still move there
-        while (far > 3 && !p.serverLevel().isPositionEntityTicking(net.minecraft.core.BlockPos.containing(p.position().add(ahead.scale(far))))) far *= 0.7;
+        double far = 0; // as far off as things move all the way from there: it would get stuck in a sleeping chunk
+        while (far < 34 && p.serverLevel().isPositionEntityTicking(net.minecraft.core.BlockPos.containing((spot == null ? p.position() : spot).add(ahead.scale(far + 2))))) far += 2;
         MechEntity e = make(p, stack, (spot == null ? p.position() : spot).add(ahead.scale(far)).add(0, 26, 0));
         e.catching = spot == null;
         e.goal = spot == null ? p.position() : spot;

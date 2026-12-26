@@ -101,6 +101,12 @@ public final class MechLooks {
         return new Now(s.state.stack(), m.mode, s.state.time(s.age + partial), false);
     }
 
+    /** A titan is so much bigger than you that you'd show in its joints. */
+    public static boolean fills(Player p) {
+        Loadout l = SuitLooks.loadout(p);
+        return l.armored() && l.own(GearSlot.SUIT).getItem() instanceof MechItem m && m.mode == MechMode.TITAN;
+    }
+
     /** Is there any of it on that arm yet? */
     public static boolean on(Player p, Side side) {
         Now n = now(p, Loadout.of(p), 0);

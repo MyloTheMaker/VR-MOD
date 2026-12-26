@@ -14,6 +14,8 @@ Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
   - **Weaver Suit:** Spun over you from your hands inwards. Four mechanical legs on your back, webs and danger sense. Powers: Leg Flurry, Web Trap.
   - **Ronin Suit:** Its plates circle you and fall into place. Hits hard. Light blades and rocket jumps. Powers: Blade Storm, Counter.
 - Eight new built-in skins to go with them, for any suit.
+### Fixed
+- The Sentry suit could get stuck in the air on its way to you.
 
 The server and all players need this version.
 
