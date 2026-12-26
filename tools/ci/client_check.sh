@@ -27,7 +27,7 @@ rcon "gamerule doDaylightCycle false" "gamerule doMobSpawning false" "gamerule d
 
 mkdir -p $RUN/config
 KEYS=; [[ "$MODE" == chaos* ]] && for k in machine_boost ability1 ability2 ability3 machine transform menu aura emote; do KEYS+="key_key.chaossuper.$k:key.keyboard.unknown\n"; done
-printf 'onboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\nrenderDistance:8\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\nmaxFps:60\n' > $RUN/options.txt; printf "$KEYS" >> $RUN/options.txt
+printf 'version:3955\nonboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\nrenderDistance:8\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\nmaxFps:60\n' > $RUN/options.txt; printf "$KEYS" >> $RUN/options.txt
 EXTRA=
 [[ "$MODE" == chaos* ]] && EXTRA=-Ptrace; [ "$MODE" = chaos-off ] && EXTRA="-Ptrace -PnoChaosCompat"
 if [ "$MODE" = vr ] || [ "$MODE" = vr-old ]; then
