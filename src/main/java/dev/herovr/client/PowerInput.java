@@ -64,6 +64,7 @@ public final class PowerInput {
 
     /** Doors, chests, benches and the like still open with a normal click. */
     private static boolean atUsableBlock(LocalPlayer p) {
+        if (Minecraft.getInstance().hitResult instanceof net.minecraft.world.phys.EntityHitResult e && e.getEntity() instanceof dev.herovr.entity.MjolnirEntity) return true; // to try and lift it
         if (!(Minecraft.getInstance().hitResult instanceof BlockHitResult h) || h.getType() != HitResult.Type.BLOCK) return false;
         var s = p.level().getBlockState(h.getBlockPos());
         var b = s.getBlock();

@@ -110,7 +110,7 @@ elif [ "$MODE" = flat ]; then
   one 12; f5; hold b; sleep 0.5; up b; sleep 0.25; shot 45-throw; sleep 0.3; shot 45-returns; sleep 1.5; f5; f5
   one 8; alt 0.3; shot 46-strike1; unalt; sleep 0.2; shot 46-strike2; sleep 1.5
   try() { xdotool key r; sleep 0.7; shot 47-wheel; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$2;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 47-pick; xdotool click ${3:-3}; sleep 0.8; }
-  quiet; rcon "summon item 1 -60 3 {Item:{id:\"minecraft:bone\",count:8}}" "summon sheep -2 -60 4" "summon sheep -3 -60 4"; sleep 0.5; try 5 14; tap; sleep 0.3; shot 48-hallow1; sleep 0.6; shot 48-hallow2
+  quiet; rcon "summon item 1 -60 3 {Item:{id:\"minecraft:bone\",count:8}}" "summon sheep -2 -60 4" "summon sheep -3 -60 4"; sleep 0.5; try 6 10; tap; sleep 0.3; shot 48-hallow1; sleep 0.6; shot 48-hallow2
   quiet; xdotool key g; sleep 1; shot 49-gear; xdotool key Escape; sleep 0.5
   rcon "tp Tester 0 -60 0 0 0"; rcon "tag Tester remove worthy"; sleep 1.5; shot 50-dropped; on; rcon "tag Tester add worthy"
 else
@@ -129,9 +129,9 @@ else
   hp() { for t in a b c d; do rcon "data get entity @e[tag=$t,limit=1] Health"; done; }
   wear 'core_staff[herovr:cores=["forge"]]'; wear 'core_staff[herovr:cores=["tether"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; hold u; sleep 1; shot 08-armed; echo "MOVES armed"; hp; hold bracketleft; sleep 0.4; shot 08-slam; up bracketleft; echo "MOVES slammed"; hp; up u; sleep 1.5
   wear 'storm_axe[herovr:cores=["nova"]]'; rcon "item replace entity Tester weapon.mainhand with air"; mob; shot 09-axe; echo "MOVES axe"; hp; hold bracketright; sleep 0.5; shot 09-swing; up bracketright; echo "MOVES swung"; hp; echo "MOVES hammer"
-  rcon "tag Tester add worthy"; mob; hold p; sleep 0.3; shot 10-out; sleep 1; shot 10-comes; sleep 1.5; up p; sleep 2; shot 10-worn; rcon "data get entity Tester $DATA"
+  rcon "tag Tester add worthy"; mob; hold o; sleep 1; up o; sleep 0.8; shot 10-comes; sleep 3.5; shot 10-worn; rcon "data get entity Tester $DATA"
   mob; rcon "summon husk 0 -60 9 {Tags:[f],NoAI:1b}"; hold u; sleep 0.8; hold bracketright; sleep 0.3; up bracketright; sleep 0.5; shot 11-thrown; up u; echo "MOVES thrown"; rcon "data get entity @e[tag=f,limit=1] Health"; sleep 2; shot 11-waits; rcon "data get entity Tester $DATA"
-  hold p; sleep 1; shot 12-back; sleep 1; up p; echo "MOVES caught"; rcon "data get entity Tester $DATA"; echo "---- trace"; grep "trace" client.log | sed "s/.*trace/trace/" | tail -60
+  hold o; sleep 1; up o; sleep 0.9; shot 12-back; sleep 1.5; echo "MOVES caught"; rcon "data get entity Tester $DATA"; echo "---- trace"; grep "trace" client.log | sed "s/.*trace/trace/" | tail -60
 fi
 rcon "list"
 echo "---- problems in the client log"; grep -nE "herovr|HeroVR|ERROR|Exception|mixin" client.log | grep -viE "realms|oshi|telemetry|authlib|narrator|openal|Mixing|REMAP|refmap" | cut -c1-260 | head -60

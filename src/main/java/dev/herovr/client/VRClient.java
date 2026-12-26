@@ -50,14 +50,14 @@ public final class VRClient {
         } catch (Throwable t) { fail(t); }
     }
 
-    /** Only for the in-game check, which has no hands: U = both triggers, I = right hand 10 cm to the right, [ = right hand moving down fast, ] = forwards, P = right arm held out straight. */
+    /** Only for the in-game check, which has no hands: U = both triggers, I = right hand 10 cm to the right, [ = right hand moving down fast, ] = forwards, O = right arm hanging down (it is held out otherwise). */
     private static void test() {
         var mc = net.minecraft.client.Minecraft.getInstance();
         long w = mc.getWindow().getWindow();
         if (!bridge.active() || mc.screen != null) return;
         bridge.testPress(com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 85));
         testMove = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 91) ? new Vec3(0, -0.2, 0) : com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 93) ? bridge.hand(Side.RIGHT, false).dir().scale(0.2) : Vec3.ZERO;
-        testOut = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 80);
+        testDown = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 79);
         testShift = com.mojang.blaze3d.platform.InputConstants.isKeyDown(w, 73) ? new Vec3(-0.1, 0, 0) : Vec3.ZERO;
     }
 
@@ -72,13 +72,13 @@ public final class VRClient {
             new net.minecraft.client.multiplayer.ServerData("test", to, net.minecraft.client.multiplayer.ServerData.Type.OTHER), false, null);
     }
 
-    private static boolean testOut;
+    private static boolean testDown;
 
     private static Aim shifted(Aim a, Side side) {
-        if (testOut && a != null && side == Side.RIGHT) {
+        if (testDown && a != null && side == Side.RIGHT) {
             Aim h = bridge.head();
             Vec3 f = new Vec3(h.dir().x, 0, h.dir().z).normalize();
-            return new Aim(h.pos().add(-f.z * 0.17, -0.24, f.x * 0.17).add(f.scale(0.58)), f);
+            return new Aim(h.pos().add(-f.z * 0.2, -0.85, f.x * 0.2), new Vec3(0, -1, 0));
         }
         return a == null || side == Side.LEFT || testShift == Vec3.ZERO ? a : new Aim(a.pos().add(testShift), a.dir());
     }

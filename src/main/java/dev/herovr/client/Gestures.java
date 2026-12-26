@@ -119,7 +119,19 @@ final class Gestures {
     static void threw(Side side) { JUST[side.ordinal()] = 12; }
 
     /** An empty hand held out straight and still calls Mjölnir. Whether it comes is up to the server: you have to be worthy. */
+    private static final int[] GRIPS = new int[2];
+    private static final boolean[] GRIPPED = new boolean[2];
+
     private static void hammer(LocalPlayer p) {
+        VRClient.buttons(GRIPS);
+        for (Side side : Side.values()) { // take hold of it where it lies
+            int i = side.ordinal();
+            boolean grip = (GRIPS[i] & 2) != 0;
+            Aim h = VRClient.hand(side);
+            if (grip && !GRIPPED[i] && h != null) for (var e : p.level().getEntitiesOfClass(dev.herovr.entity.MjolnirEntity.class, new net.minecraft.world.phys.AABB(h.pos(), h.pos()).inflate(0.5 * VRClient.worldScale())))
+                if (e.lies()) { net.minecraft.client.Minecraft.getInstance().gameMode.interact(p, e, VR.handOf(p, side)); break; }
+            GRIPPED[i] = grip;
+        }
         Loadout l = Loadout.of(p);
         Side worn = dev.herovr.ability.Hammer.side(p);
         Aim head = VRClient.head();
