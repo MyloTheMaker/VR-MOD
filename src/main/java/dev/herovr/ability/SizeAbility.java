@@ -24,9 +24,15 @@ final class SizeAbility extends Ability {
         this.size = size;
     }
 
+    /** An upgraded belt goes further, either way. */
+    private float size(ServerPlayer p) {
+        float k = dev.herovr.gear.Upgrades.boost(p, this, dev.herovr.gear.Side.RIGHT).of(dev.herovr.gear.Tree.Stat.AREA);
+        return size < 1 ? size / k : 1 + (size - 1) * k;
+    }
+
     @Override
     public boolean canToggle(ServerPlayer p, boolean on) {
-        float to = on ? size : 1f;
+        float to = on ? size(p) : 1f;
         if (to <= current(p) || p.noPhysics) return true;
         double w = 0.3 * to, h = 1.8 * to;
         AABB box = new AABB(p.getX() - w, p.getY() + 0.05, p.getZ() - w, p.getX() + w, p.getY() + h, p.getZ() + w).deflate(0.05);
@@ -42,7 +48,7 @@ final class SizeAbility extends Ability {
             Loadout l = Loadout.of(p);
             if (l.isOn(other)) Loadout.set(p, l.withOn(other, false));
         }
-        float target = on ? size : 1f;
+        float target = on ? size(p) : 1f;
         p.serverLevel().playSound(null, p.blockPosition(), target < current(p) ? SoundEvents.PUFFER_FISH_BLOW_OUT : SoundEvents.PUFFER_FISH_BLOW_UP,
             SoundSource.PLAYERS, 1f, target < current(p) ? 1.6f : 0.7f);
     }
@@ -56,7 +62,7 @@ final class SizeAbility extends Ability {
     /** Every tick for everyone: ease towards the size they should be. */
     static void tick(ServerPlayer p) {
         Loadout l = Loadout.of(p);
-        float target = l.isOn(Abilities.SHRINK) ? ((SizeAbility) Abilities.SHRINK).size : l.isOn(Abilities.GROW) ? ((SizeAbility) Abilities.GROW).size : 1f;
+        float target = l.isOn(Abilities.SHRINK) ? ((SizeAbility) Abilities.SHRINK).size(p) : l.isOn(Abilities.GROW) ? ((SizeAbility) Abilities.GROW).size(p) : 1f;
         float now = current(p);
         if (now == target) return;
         float next = now + (target - now) * 0.3f;

@@ -44,7 +44,7 @@ final class SuitAbilities {
 
     private static int glow(ServerPlayer p, int fallback) { return Fx.color(p, GearSlot.SUIT, fallback); }
     private static Vec3 middle(Entity e) { return e.getBoundingBox().getCenter(); }
-    private static void effect(ServerPlayer p, LivingEntity e, Holder<MobEffect> what, int ticks, int level) { e.addEffect(new MobEffectInstance(what, ticks, level, false, false, true), p); }
+    private static void effect(ServerPlayer p, LivingEntity e, Holder<MobEffect> what, int ticks, int level) { e.addEffect(new MobEffectInstance(what, dev.herovr.gear.Upgrades.last(ticks), level, false, false, true), p); }
     private static void ring(ServerPlayer p, Vec3 at, int color, double size) { Net.show(p, new Net.Show(Net.Show.RING, p.getId(), at, UP, color, (float) size)); }
     private static void spike(ServerPlayer p, Vec3 at, Vec3 lean, int color, double tall) { Net.show(p, new Net.Show(Net.Show.SPIKE, p.getId(), at, lean, color, (float) tall)); }
 
@@ -68,7 +68,7 @@ final class SuitAbilities {
     /** Puts you as far along as there's room for you, without going through walls. Where you were comes back. */
     private static Vec3 blink(ServerPlayer p, double range) {
         Vec3 from = p.position(), d = p.getLookAngle(), eye = p.getEyePosition();
-        var wall = p.level().clip(new ClipContext(eye, eye.add(d.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+        var wall = p.level().clip(new ClipContext(eye, eye.add(d.scale(range * dev.herovr.gear.Upgrades.range())), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         for (double far = wall.getLocation().distanceTo(eye); far > 0.8; far -= 0.4) {
             Vec3 to = from.add(d.scale(far));
             for (double up = 0; up <= 1; up += 0.5) if (p.level().noCollision(p, p.getBoundingBox().move(to.add(0, up, 0).subtract(from)))) {

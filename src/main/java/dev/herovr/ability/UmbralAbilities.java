@@ -61,7 +61,7 @@ public final class UmbralAbilities {
             Net.beam(p, Fx.nozzle(p, aim), at, 0xE0100818, 0.05f, 8);
             Fx.puff(p, ParticleTypes.SQUID_INK, at, 16, 0.3, 0.02);
             Shock.hurt(p, e, 5);
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2), p);
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dev.herovr.gear.Upgrades.last(40), 2), p);
             return false;
         }
         if (mine(p).size() >= MOST) {
@@ -110,7 +110,7 @@ public final class UmbralAbilities {
         @Override
         public void onTick(ServerPlayer p) {
             MobEffectInstance now = p.getEffect(MobEffects.NIGHT_VISION);
-            if (now == null || now.getDuration() < 230) p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, true, false, false));
+            if (now == null || now.getDuration() < 230) p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, dev.herovr.gear.Upgrades.last(400), 0, true, false, false));
             if (p.tickCount % 4 == 0) p.serverLevel().sendParticles(ParticleTypes.SMOKE, p.getX(), p.getY() + 0.1, p.getZ(), 2, 0.3, 0.05, 0.3, 0);
         }
     }

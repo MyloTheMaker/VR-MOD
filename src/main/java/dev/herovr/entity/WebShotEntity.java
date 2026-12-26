@@ -25,8 +25,10 @@ public class WebShotEntity extends ThrowableItemProjectile {
     @Override protected Item getDefaultItem() { return Items.COBWEB; }
     @Override protected double getDefaultGravity() { return 0.012; }
 
-    @Override
-    public void tick() {
+    private final dev.herovr.gear.Upgrades.Boost upgraded = dev.herovr.gear.Upgrades.boost();
+    @Override public void tick() { if (level().isClientSide) move(); else dev.herovr.gear.Upgrades.run(upgraded, this::move); }
+
+    private void move() {
         super.tick();
         if (!level().isClientSide && tickCount > 60) discard();
     }
@@ -35,7 +37,8 @@ public class WebShotEntity extends ThrowableItemProjectile {
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
         if (level().isClientSide) return;
-        hit.getEntity().hurt(damageSources().thrown(this, getOwner()), 2f);
+        hit.getEntity().hurt(damageSources().thrown(this, getOwner()), 2f * dev.herovr.gear.Upgrades.power());
+        if (getOwner() instanceof net.minecraft.server.level.ServerPlayer p) dev.herovr.ability.PerkEffects.hit(p, hit.getEntity(), 2 * dev.herovr.gear.Upgrades.power());
         if (hit.getEntity() instanceof LivingEntity e) {
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 5), getOwner());
             e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 1), getOwner());

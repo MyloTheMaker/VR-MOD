@@ -5,5 +5,19 @@
     "layer1": "herovr:item/jump_pack_1",
     "layer2": "herovr:item/jump_pack_2",
     "layer3": "herovr:item/jump_pack_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk": 0.5
+      },
+      "model": "herovr:item/jump_pack_mk2"
+    },
+    {
+      "predicate": {
+        "herovr:mk": 1
+      },
+      "model": "herovr:item/jump_pack_mk3"
+    }
+  ]
 }

@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 /** The bench: buttons 0 and up make things; from PAINT on, they color a part of what's in the slot. */
 public class BenchMenu extends AbstractContainerMenu {
     /** PAINT + part * 100 + palette index. RESET = back to its own colors, SUITS = over to the Suits page. */
-    public static final int PAINT = 10000, RESET = 9999, SUITS = 9998;
+    public static final int PAINT = 10000, RESET = 9999, SUITS = 9998, UPGRADE = 9997;
 
     private final ContainerLevelAccess access;
     private final SimpleContainer box = new SimpleContainer(1);
@@ -53,6 +53,18 @@ public class BenchMenu extends AbstractContainerMenu {
             box.setChanged();
             if (p instanceof net.minecraft.server.level.ServerPlayer sp) dev.herovr.gear.Awards.give(sp, "paint");
             access.execute((l, pos) -> l.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 0.7f, 1.2f));
+            return true;
+        }
+        if (id == UPGRADE) { // over to the upgrade trees, with this one open
+            ItemStack it = painting().copy();
+            if (p.level().isClientSide) return true;
+            access.execute((l, pos) -> {
+                if (!it.isEmpty()) { box.setItem(0, ItemStack.EMPTY); if (!p.getInventory().add(it)) { p.drop(it, false); } }
+                int at = -1;
+                for (int i = 0; i < p.getInventory().items.size() && at < 0 ; i++) if (ItemStack.isSameItemSameComponents(p.getInventory().items.get(i), it)) at = TreeMenu.CARRIED + i;
+                int open = at;
+                p.openMenu(new net.minecraft.world.SimpleMenuProvider((i, inv, pl) -> new TreeMenu(i, inv, ContainerLevelAccess.create(l, pos), open), net.minecraft.network.chat.Component.translatable("container.herovr.upgrades")));
+            });
             return true;
         }
         var all = BenchRecipe.all(p.level());

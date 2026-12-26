@@ -54,6 +54,9 @@ public final class ModContent {
     private static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, HeroVR.ID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, HeroVR.ID);
 
+    /** The steps of its upgrade tree a gadget has (gear/Tree). */
+    public static final Supplier<DataComponentType<java.util.List<String>>> UPGRADES = COMPONENTS.registerComponentType("upgrades", b ->
+        b.persistent(com.mojang.serialization.Codec.STRING.listOf(0, 64)).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.stringUtf8(64).apply(net.minecraft.network.codec.ByteBufCodecs.list(64))));
     /** Recolored parts of a gadget. */
     public static final Supplier<DataComponentType<GearColors>> COLORS = COMPONENTS.registerComponentType("colors", b ->
         b.persistent(GearColors.CODEC).networkSynchronized(GearColors.STREAM_CODEC));
@@ -151,7 +154,7 @@ public final class ModContent {
         new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.HEAD, new GearColors(0x3A2A5A, 0xD8B45A, 0xFF6AE0), Abilities.MIND_BLAST, Abilities.MIND_CONTROL));
     // ---- from the old stories ----
     public static final DeferredItem<GearItem> MJOLNIR = ITEMS.registerItem("mjolnir", p ->
-        new dev.herovr.norse.HammerItem(p.rarity(Rarity.EPIC).fireResistant(), new GearColors(0x7C8792, 0x6A4326, 0xBFE4FF), Abilities.HAMMER_THROW, Abilities.HAMMER_STRIKE, Abilities.HALLOW, Abilities.HAMMER_TUCK));
+        new dev.herovr.norse.HammerItem(p.rarity(Rarity.EPIC).fireResistant(), new GearColors(0x7C8792, 0x6A4326, 0xBFE4FF), Abilities.HAMMER_THROW, Abilities.HAMMER_STRIKE, Abilities.HALLOW, Abilities.HAMMER_TUCK, Abilities.THUNDER_CALL));
     public static final DeferredItem<GearItem> MEGINGJORD = ITEMS.registerItem("megingjord", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x5E3C22, 0xC9A24C, 0xFFD98A), Abilities.GODS_MIGHT, Abilities.GROUND_POUND));
     public static final DeferredItem<GearItem> JARNGREIPR = ITEMS.registerItem("jarngreipr", p ->
@@ -162,6 +165,10 @@ public final class ModContent {
     /** What the hammer and its armor took the place of: the suit, the left wrist, the right wrist. */
     public static final Supplier<AttachmentType<java.util.List<net.minecraft.world.item.ItemStack>>> KEPT = ATTACHMENTS.register("kept", () ->
         AttachmentType.<java.util.List<net.minecraft.world.item.ItemStack>>builder(() -> java.util.List.of()).serialize(net.minecraft.world.item.ItemStack.OPTIONAL_CODEC.listOf()).copyOnDeath().build());
+
+    /** Does the armor come by itself with the hammer? From everyone's own settings. */
+    public static final Supplier<AttachmentType<Boolean>> AUTO_ARMOR = ATTACHMENTS.register("auto_armor", () ->
+        AttachmentType.<Boolean>builder(() -> true).serialize(com.mojang.serialization.Codec.BOOL).copyOnDeath().build());
 
     // ---- star cores and what they go into ----
     public static final DeferredItem<GearItem> ORRERY_BRACER = ITEMS.registerItem("orrery_bracer", p ->
@@ -281,6 +288,8 @@ public final class ModContent {
     // ---- the bench ----
     public static final Supplier<RecipeType<BenchRecipe>> BENCH_RECIPE = RECIPE_TYPES.register("hero_bench", () -> RecipeType.simple(HeroVR.id("hero_bench")));
     public static final Supplier<RecipeSerializer<BenchRecipe>> BENCH_SERIALIZER = RECIPE_SERIALIZERS.register("hero_bench", BenchRecipe.Serializer::new);
+    public static final Supplier<MenuType<dev.herovr.bench.TreeMenu>> TREE_MENU = MENUS.register("upgrades", () ->
+        new MenuType<>((id, inv) -> new dev.herovr.bench.TreeMenu(id, inv, ContainerLevelAccess.NULL, -1), FeatureFlags.VANILLA_SET));
     public static final Supplier<MenuType<BenchMenu>> BENCH_MENU = MENUS.register("hero_bench", () ->
         new MenuType<>((id, inv) -> new BenchMenu(id, inv, ContainerLevelAccess.NULL), FeatureFlags.VANILLA_SET));
 

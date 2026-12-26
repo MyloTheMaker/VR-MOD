@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/light_ring",
+    "layer1": "herovr:item/light_ring_1",
+    "layer2": "herovr:item/light_ring_2",
+    "layer3": "herovr:item/light_ring_3",
+    "layer4": "herovr:item/mk3"
+  }
+}

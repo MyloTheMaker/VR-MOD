@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/hive_symbiote",
+    "layer1": "herovr:item/hive_symbiote_1",
+    "layer2": "herovr:item/hive_symbiote_2",
+    "layer3": "herovr:item/hive_symbiote_3",
+    "layer4": "herovr:item/mk3"
+  }
+}

@@ -22,7 +22,7 @@ public final class DangerSense {
         long now = p.level().getGameTime();
         var warned = WARNED.computeIfAbsent(p.getUUID(), k -> new HashMap<>());
         warned.values().removeIf(t -> t < now);
-        for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(24), e -> threat(p, e))) {
+        for (Entity e : p.level().getEntities(p, p.getBoundingBox().inflate(Upgrades.wears(p, ModContent.MASK.get()) ? 44 : 24), e -> threat(p, e))) {
             if (warned.containsKey(e.getId())) continue;
             warned.put(e.getId(), now + (e instanceof Mob ? 120 : 40));
             Net.danger(p, e.getBoundingBox().getCenter());

@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/missile_rack",
+    "layer1": "herovr:item/missile_rack_1",
+    "layer2": "herovr:item/missile_rack_2",
+    "layer3": "herovr:item/missile_rack_3",
+    "layer4": "herovr:item/mk3"
+  }
+}

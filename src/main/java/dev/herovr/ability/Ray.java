@@ -16,7 +16,7 @@ import javax.annotation.Nullable;
 /** What a straight shot from a hand hits first: an entity, or a block/nothing (entity null). */
 record Ray(@Nullable Entity entity, Vec3 at) {
     static Ray cast(ServerPlayer p, Aim aim, double range, double width) {
-        Vec3 from = aim.pos(), to = from.add(aim.dir().scale(range));
+        Vec3 from = aim.pos(), to = from.add(aim.dir().scale(range * dev.herovr.gear.Upgrades.range()));
         HitResult block = p.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
         if (block.getType() != HitResult.Type.MISS) to = block.getLocation();
         EntityHitResult e = ProjectileUtil.getEntityHitResult(p.level(), p, from, to, new AABB(from, to).inflate(width + 0.5),

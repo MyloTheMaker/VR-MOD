@@ -29,6 +29,7 @@ server and the players' games.
 - **Special suits:** Symbiote, Titan, Phantom, Magma, Storm, Crystal, Weaver and Ronin work the same way, and each has two powers nobody else has. The Titan makes you more than twice as big, so call it where there's room.
 - **Star cores:** call one down with a Star Caller at night and set it into an Orrery Bracer, Astral Staff, Star Diadem, Orbit Mantle or the Skysplitter. All seven together give you Convergence.
 - **Skysplitter:** an axe you swing, throw, call back and fly with.
+- **Upgrades:** every gadget has its own upgrade tree at the Hero's Bench, from Mk II to Mk III. To add to it, see `gear/Trees.java`: one line per gadget and one word per power.
 - **Mjölnir:** one in the world, for players tagged worthy (`/tag Name add worthy`). Hold your hand out straight (or press Y) to call it; lightning brings armor with it. Its belt and glove make it stronger and faster.
 - **Real moves in VR:** many powers want a punch, throw, slam, swing up, pull or sweep with the button held. Turn it off in the settings if you'd rather only press.
 - **More machines:** Arsenal, Skyhawk, Leviathan, Excavator, Railgun and Clockwork. The bigger ones make you bigger too.

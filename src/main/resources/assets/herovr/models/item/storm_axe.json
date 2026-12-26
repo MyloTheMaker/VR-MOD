@@ -5,5 +5,19 @@
     "layer1": "herovr:item/storm_axe_1",
     "layer2": "herovr:item/storm_axe_2",
     "layer3": "herovr:item/storm_axe_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk": 0.5
+      },
+      "model": "herovr:item/storm_axe_mk2"
+    },
+    {
+      "predicate": {
+        "herovr:mk": 1
+      },
+      "model": "herovr:item/storm_axe_mk3"
+    }
+  ]
 }

@@ -5,6 +5,7 @@ import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.Loadout;
 import dev.herovr.gear.ModContent;
 import dev.herovr.gear.Side;
+import dev.herovr.gear.Upgrades;
 import dev.herovr.mixin.ServerConnectionAccessor;
 import dev.herovr.net.Net;
 import dev.herovr.vr.Aim;
@@ -51,7 +52,8 @@ public final class PowerServer {
             if (s.held[i] == a) {
                 s.held[i] = null;
                 Net.holding(p, side, null);
-                a.release(p, side, aim, (int) Math.max(0, now - s.since[i]));
+                int held = (int) Math.max(0, now - s.since[i]);
+                Upgrades.run(Upgrades.boost(p, a, side), () -> a.release(p, side, aim, held));
             }
             return;
         }
@@ -62,13 +64,13 @@ public final class PowerServer {
             return;
         }
         if (now < s.ready.getOrDefault(cooldownKey(a, side), 0L)) return;
-        s.ready.put(cooldownKey(a, side), now + a.wait(p));
+        s.ready.put(cooldownKey(a, side), now + Upgrades.wait(p, a, side));
         if (a.kind == Ability.Kind.HOLD) {
             s.held[i] = a;
             Net.holding(p, side, a);
             s.since[i] = now;
         } else Net.acted(p, side, a, false);
-        a.start(p, side, aim);
+        Upgrades.run(Upgrades.boost(p, a, side), () -> a.start(p, side, aim));
     }
 
     /** Where a held power's hand is now, from the player themselves (so it works without Vivecraft on the server). */
@@ -170,7 +172,8 @@ public final class PowerServer {
         long now = p.level().getGameTime();
         for (Side side : Side.values()) {
             int i = side.ordinal();
-            if (s.held[i] != null) s.held[i].hold(p, side, (int) (now - s.since[i]));
+            Ability h = s.held[i];
+            if (h != null) Upgrades.run(Upgrades.boost(p, h, side), () -> h.hold(p, side, (int) (now - s.since[i])));
             if (s.line[i]) {
                 if (Loadout.of(p).item(GearSlot.wrist(side)) == null) s.line[i] = false;
                 else cushion(p, 100);
@@ -178,9 +181,10 @@ public final class PowerServer {
         }
         for (ResourceLocation id : Loadout.of(p).on()) {
             Ability a = Abilities.get(id);
-            if (a != null) a.onTick(p);
+            if (a != null) Upgrades.run(Upgrades.boost(p, a, Side.RIGHT), () -> a.onTick(p));
         }
         SizeAbility.tick(p);
+        PerkEffects.tick(p);
         landing(p, s);
         if (now <= s.safeUntil) {
             p.fallDistance = 0;

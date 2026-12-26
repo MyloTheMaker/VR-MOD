@@ -5,5 +5,19 @@
     "layer1": "herovr:item/ricochet_shield_1",
     "layer2": "herovr:item/ricochet_shield_2",
     "layer3": "herovr:item/ricochet_shield_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk": 0.5
+      },
+      "model": "herovr:item/ricochet_shield_mk2"
+    },
+    {
+      "predicate": {
+        "herovr:mk": 1
+      },
+      "model": "herovr:item/ricochet_shield_mk3"
+    }
+  ]
 }

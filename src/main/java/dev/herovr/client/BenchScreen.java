@@ -96,16 +96,22 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             tip.add(recipe.result().getHoverName());
             if (recipe.set() != null) tip.add(Component.translatable("tooltip.herovr.set", recipe.set().label()).withStyle(ChatFormatting.GOLD));
             if (recipe.result().getItem() instanceof GearItem made) for (var a : made.abilities) tip.add(Component.literal("- ").append(a.displayName()).withStyle(ChatFormatting.AQUA));
-            for (SizedIngredient s : recipe.cost()) {
-                int have = BenchRecipe.count(minecraft.player.getInventory(), s);
-                ItemStack[] kinds = s.getItems();
-                Component name = kinds.length == 0 ? Component.literal("?") : kinds[(int) (spin / 25) % kinds.length].getHoverName();
-                tip.add(Component.literal(Math.min(have, 999) + "/" + s.count() + " ").append(name).withStyle(have >= s.count() ? ChatFormatting.GREEN : ChatFormatting.RED));
-            }
+            costs(recipe, tip, spin);
             tip.add(Component.translatable(recipe.canMake(minecraft.player.getInventory()) ? "bench.herovr.click" : "bench.herovr.missing").withStyle(ChatFormatting.GRAY));
             g.renderComponentTooltip(font, tip, mx, my);
         }
     }
+
+    static void costs(BenchRecipe recipe, List<Component> tip, float spin) {
+        for (SizedIngredient s : recipe.cost()) {
+            int have = BenchRecipe.count(net.minecraft.client.Minecraft.getInstance().player.getInventory(), s);
+            ItemStack[] kinds = s.getItems();
+            Component name = kinds.length == 0 ? Component.literal("?") : kinds[(int) (spin / 25) % kinds.length].getHoverName();
+            tip.add(Component.literal(Math.min(have, 999) + "/" + s.count() + " ").append(name).withStyle(have >= s.count() ? ChatFormatting.GREEN : ChatFormatting.RED));
+        }
+    }
+
+    private boolean overUpgrade(double mx, double my) { return in(mx, my, 136, 5, 56, 13); }
 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
@@ -141,6 +147,8 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         boolean suits = in(mx, my, 196, 5, 46, 13);
         g.fill(x + 196, y + 5, x + 242, y + 18, suits ? EDGE : LINE);
         g.drawCenteredString(font, Component.translatable("bench.herovr.suits"), x + 219, y + 8, 0xFFD0DCE2);
+        g.fill(x + 136, y + 5, x + 192, y + 18, overUpgrade(mx, my) ? EDGE : 0xFFB8862E);
+        g.drawCenteredString(font, Component.translatable("bench.herovr.upgrade"), x + 164, y + 8, 0xFFFFF3D0);
         for (Slot s : menu.slots) {
             g.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, s.index == 0 ? EDGE : LINE);
             g.fill(x + s.x, y + s.y, x + s.x + 16, y + s.y + 16, PANEL);
@@ -204,6 +212,7 @@ public class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (in(mx, my, 196, 5, 46, 13)) { press(BenchMenu.SUITS); return true; }
+        if (overUpgrade(mx, my)) { press(BenchMenu.UPGRADE); return true; }
         for (int s = 0; s < 2; s++) if (in(mx, my, s == 0 ? 8 : 54, 103, 14, 12)) { turn(s == 0 ? -1 : 1); return true; }
         int r = recipeAt(mx, my);
         if (r >= 0) {

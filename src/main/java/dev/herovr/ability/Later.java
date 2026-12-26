@@ -14,6 +14,7 @@ public final class Later {
     private static final class Job {
         final ServerPlayer p; final ServerLevel level; final int every; final IntPredicate step;
         int wait, n;
+        final dev.herovr.gear.Upgrades.Boost upgraded = dev.herovr.gear.Upgrades.boost();
         Job(ServerPlayer p, int every, IntPredicate step) { this.p = p; this.level = p.serverLevel(); this.every = every; this.step = step; }
     }
 
@@ -29,7 +30,7 @@ public final class Later {
             if (j.p.isRemoved() || j.p.level() != j.level) { done.add(j); continue; }
             if (j.wait-- > 0) continue;
             j.wait = j.every - 1;
-            if (!j.step.test(j.n++)) done.add(j);
+            dev.herovr.gear.Upgrades.run(j.upgraded, () -> { if (!j.step.test(j.n++)) done.add(j); });
         }
         JOBS.removeAll(done);
     }

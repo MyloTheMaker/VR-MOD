@@ -72,6 +72,10 @@ public final class HeroConfig {
         .comment("How big the radar and the 3D map are.")
         .defineInRange("hologramSize", 1.0, 0.6, 1.6);
 
+    public static final ModConfigSpec.BooleanValue HAMMER_ARMOR = B
+        .comment("Mjolnir's armor comes by itself when the hammer comes to you. Off = you keep what you wear, and call the armor from the ability wheel when you want it.")
+        .define("hammerArmor", true);
+
     public static final ModConfigSpec SPEC = B.build();
 
     // ---- the server's say (world/serverconfig/herovr-server.toml)

@@ -52,7 +52,7 @@ public final class Moves {
     static void sling(LocalPlayer p, float charge) {
         Vec3 d = look(p);
         if (p.onGround()) d = new Vec3(d.x, Math.max(0.2, d.y), d.z).normalize();
-        p.setDeltaMovement(d.scale(0.8 + 1.9 * charge).add(0, 0.15, 0));
+        p.setDeltaMovement(d.scale((0.8 + 1.9 * charge) * Math.max(dev.herovr.gear.Upgrades.speed(p, Abilities.SLINGSHOT), dev.herovr.gear.Upgrades.speed(p, Abilities.SLINGSHOT, Side.LEFT))).add(0, 0.15, 0));
         Flight.coast();
         VRClient.rumble(Side.LEFT, 0.2f, 0.9f);
         VRClient.rumble(Side.RIGHT, 0.2f, 0.9f);
@@ -98,6 +98,7 @@ public final class Moves {
 
     /** Jet pack: jump goes up, walking keys push, sneak hovers, and otherwise you sink gently on low flames. */
     private static void jets(LocalPlayer p) {
+        boolean up = dev.herovr.gear.Upgrades.wears(p, dev.herovr.gear.ModContent.JET_PACK.get());
         Vec3 v = p.getDeltaMovement(), d = look(p);
         double vy = Flight.undoGravity(p, v.y);
         Vec3 flat = new Vec3(d.x, 0, d.z), push = Vec3.ZERO;
@@ -105,10 +106,10 @@ public final class Moves {
             flat = flat.normalize();
             push = flat.scale(p.input.forwardImpulse).add(new Vec3(flat.z, 0, -flat.x).scale(p.input.leftImpulse));
             if (push.length() > 1) push = push.normalize();
-            push = push.scale(p.isSprinting() ? 0.062 : 0.042);
+            push = push.scale((p.isSprinting() ? 0.062 : 0.042) * (up ? 1.2 : 1) * dev.herovr.gear.Upgrades.speed(p, Abilities.JET_FLIGHT));
         }
-        double want = p.input.jumping ? 0.72 : p.input.shiftKeyDown ? 0 : -0.16;
-        vy += Math.clamp(want - vy, -0.09, 0.12);
+        double want = p.input.jumping ? (up ? 0.86 : 0.72) * dev.herovr.gear.Upgrades.speed(p, Abilities.JET_FLIGHT) : p.input.shiftKeyDown ? 0 : -0.16;
+        vy += Math.clamp(want - vy, -0.09, 0.12 * dev.herovr.gear.Upgrades.speed(p, Abilities.JET_FLIGHT));
         p.setDeltaMovement(v.x / Flight.AIR * 0.955 + push.x, vy, v.z / Flight.AIR * 0.955 + push.z);
         p.fallDistance = 0;
         if (p.input.jumping && p.tickCount % 3 == 0) { VRClient.rumble(Side.LEFT, 0.04f, 0.15f); VRClient.rumble(Side.RIGHT, 0.04f, 0.15f); }
@@ -137,7 +138,7 @@ public final class Moves {
             flat = flat.normalize();
             push = flat.scale(p.input.forwardImpulse).add(new Vec3(flat.z, 0, -flat.x).scale(p.input.leftImpulse * 0.5));
             if (push.length() > 1) push = push.normalize();
-            push = push.scale(p.isSprinting() ? 0.055 : 0.038);
+            push = push.scale((p.isSprinting() ? 0.055 : 0.038) * (dev.herovr.gear.Upgrades.wears(p, dev.herovr.gear.ModContent.HOVERBOARD.get()) ? 1.2 : 1) * dev.herovr.gear.Upgrades.speed(p, Abilities.HOVERBOARD));
         }
         double keep = p.input.shiftKeyDown ? 0.86 : 0.957, friction = p.onGround() ? 1 : Flight.AIR, speed = Math.hypot(v.x, v.z), vy = v.y;
         double floor = floor(p, p.position());
@@ -212,6 +213,7 @@ public final class Moves {
         if (Math.abs(p.input.leftImpulse) > 0.1 && left.lengthSqr() > 1e-4) want = want.add(left.normalize().scale(0.4 * p.input.leftImpulse));
         if (p.input.jumping) want = want.add(0, 0.5, 0);
         if (p.input.shiftKeyDown) want = want.add(0, -0.5, 0);
+        want = want.scale(dev.herovr.gear.Upgrades.speed(p, Abilities.COMET_FLIGHT));
         p.setDeltaMovement(v.lerp(want, want.lengthSqr() > v.lengthSqr() ? 0.09 : 0.13));
         p.fallDistance = 0;
     }
@@ -224,13 +226,14 @@ public final class Moves {
         Vec3 flat = new Vec3(d.x, 0, d.z);
         flat = flat.lengthSqr() < 1e-4 ? Vec3.directionFromRotation(0, p.getYRot()) : flat.normalize();
         double s = Math.sqrt(v.x * v.x + v.z * v.z) / Flight.AIR;
-        s = Math.clamp(s + (d.y < 0 ? -d.y * 0.05 : -d.y * 0.035) - 0.004, 0.3, 1.7);
+        double up = dev.herovr.gear.Upgrades.speed(p, Abilities.BLAZE_GLIDE);
+        s = Math.clamp(s + (d.y < 0 ? -d.y * 0.05 * up : -d.y * 0.035) - 0.004, 0.3, 1.7 * up);
         double want = d.y > 0 ? d.y * s * 0.8 - 0.09 : d.y * 0.9 - 0.09;
         vy += (want - vy) * 0.18;
         if (flap && flapWait == 0) {
             flapWait = 14;
             vy = Math.max(vy, 0) + 0.62;
-            s = Math.min(1.7, s + 0.15);
+            s = Math.min(1.7 * up, s + 0.15 * up);
             p.playSound(SoundEvents.PHANTOM_FLAP, 0.8f, 1.1f);
             dev.herovr.client.anim.Anims.flap(p);
             VRClient.rumble(Side.LEFT, 0.12f, 0.6f);
@@ -245,7 +248,7 @@ public final class Moves {
 
     private static void swim(LocalPlayer p) {
         if (p.input.forwardImpulse < 0.1) return;
-        Vec3 v = p.getDeltaMovement().lerp(look(p).scale(p.isUnderWater() ? 1.15 : 1.0), 0.22);
+        Vec3 v = p.getDeltaMovement().lerp(look(p).scale((p.isUnderWater() ? 1.15 : 1.0) * dev.herovr.gear.Upgrades.speed(p, Abilities.TORRENT)), 0.22);
         p.setDeltaMovement(v);
         // shooting out of the water keeps its speed
         if (v.y > 0.35) Flight.coast();
@@ -267,7 +270,13 @@ public final class Moves {
 
     static ClientAbility instant(java.util.function.BiConsumer<LocalPlayer, Side> move) {
         return new ClientAbility() {
-            @Override public void press(LocalPlayer p, Side side, Ability a) { move.accept(p, side); ClientAbility.super.press(p, side, a); }
+            @Override public void press(LocalPlayer p, Side side, Ability a) {
+                Vec3 before = p.getDeltaMovement();
+                move.accept(p, side);
+                double k = dev.herovr.gear.Upgrades.speed(p, a, side); // an upgraded one takes you further
+                if (k != 1 && a != Abilities.GROUND_POUND) p.setDeltaMovement(before.add(p.getDeltaMovement().subtract(before).scale(k)));
+                ClientAbility.super.press(p, side, a);
+            }
         };
     }
 }

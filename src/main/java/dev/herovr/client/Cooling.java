@@ -28,7 +28,7 @@ public final class Cooling {
             p.playSound(SoundEvents.DISPENSER_FAIL, 0.25f, 1.6f);
             return false;
         }
-        w[side.ordinal()] = new Wait(p.tickCount, p.tickCount + a.wait(p) + 1);
+        w[side.ordinal()] = new Wait(p.tickCount, p.tickCount + dev.herovr.gear.Upgrades.wait(p, a, side) + 1);
         return true;
     }
 

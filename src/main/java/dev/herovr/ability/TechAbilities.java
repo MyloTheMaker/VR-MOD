@@ -50,7 +50,7 @@ public final class TechAbilities {
     private TechAbilities() {}
 
     private static Vec3 middle(Entity e) { return e.getBoundingBox().getCenter(); }
-    private static void effect(LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> what, int ticks, int level, ServerPlayer by) { e.addEffect(new MobEffectInstance(what, ticks, level, false, false, true), by); }
+    private static void effect(LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> what, int ticks, int level, ServerPlayer by) { e.addEffect(new MobEffectInstance(what, dev.herovr.gear.Upgrades.last(ticks), level, false, false, true), by); }
     private static void ring(ServerPlayer p, Vec3 at, Vec3 facing, int color, double size) { Net.show(p, new Net.Show(Net.Show.RING, p.getId(), at, facing, color, (float) size)); }
     private static final Vec3 UP = new Vec3(0, 1, 0);
 
@@ -172,7 +172,7 @@ public final class TechAbilities {
             if (hit.getType() == HitResult.Type.MISS || s.isAir() || hard < 0 || !p.mayBuild() || !p.level().mayInteract(p, at)) { stop(p); return; }
             Hole h = HOLES.get(p.getUUID());
             if (h == null || !h.at.equals(at)) { stop(p); h = new Hole(at.immutable(), 0); }
-            float done = h.done + 1 / (1.5f + hard * 3.2f);
+            float done = h.done + dev.herovr.gear.Upgrades.power() / (1.5f + hard * 3.2f);
             Fx.puff(p, new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, s), hit.getLocation(), 4, 0.12, 0.1);
             if (done < 1) {
                 HOLES.put(p.getUUID(), new Hole(h.at, done));
@@ -181,6 +181,16 @@ public final class TechAbilities {
             }
             stop(p);
             dig(p, at);
+            if (!dev.herovr.gear.Upgrades.now() || p.isShiftKeyDown()) return;
+            // a wide bit: everything round it that isn't any harder
+            var axis = hit.getDirection().getAxis();
+            for (BlockPos o : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+                if (o.equals(at) || o.get(axis) != at.get(axis)) continue;
+                BlockState t = p.level().getBlockState(o);
+                float h2 = t.getDestroySpeed(p.level(), o);
+                if (t.isAir() || !t.getFluidState().isEmpty() || t.hasBlockEntity() || h2 < 0 || h2 > hard + 0.5f || !p.level().mayInteract(p, o)) continue;
+                dig(p, o.immutable());
+            }
         }
     }
 
@@ -190,7 +200,7 @@ public final class TechAbilities {
 
         @Override
         public void start(ServerPlayer p, Side side, Aim aim) {
-            List<BlockPos> found = ores(p, 11);
+            List<BlockPos> found = ores(p, (int) (11 * dev.herovr.gear.Upgrades.wide()));
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new Net.Scan(found));
             ring(p, p.position().add(0, 0.2, 0), UP, Fx.color(p, side, 0xFFC24A), 11);
             Fx.sound(p, SoundEvents.CONDUIT_ACTIVATE, 0.8f, 1.8f);
@@ -478,12 +488,12 @@ public final class TechAbilities {
 
         @Override
         public void start(ServerPlayer p, Side side, Aim aim) {
-            Vec3 to = aim.pos().add(aim.dir().scale(7.5));
+            Vec3 to = aim.pos().add(aim.dir().scale(7.5 * dev.herovr.gear.Upgrades.range()));
             Net.show(p, new Net.Show(Net.Show.WHIP, p.getId(), to, Vec3.ZERO, Fx.color(p, side, 0xFF6A3A), side.ordinal()));
             Later.repeat(p, 1, n -> {
                 if (n < 1) return true;
                 boolean any = false;
-                for (LivingEntity e : Fx.living(p, aim.pos(), 8.5)) if (e.getBoundingBox().inflate(0.7).clip(aim.pos(), to).isPresent() || e.getBoundingBox().inflate(0.7).contains(aim.pos())) {
+                for (LivingEntity e : Fx.living(p, aim.pos(), 1 + 7.5 * dev.herovr.gear.Upgrades.range())) if (e.getBoundingBox().inflate(0.7).clip(aim.pos(), to).isPresent() || e.getBoundingBox().inflate(0.7).contains(aim.pos())) {
                     Shock.hurt(p, e, 7);
                     Shock.shove(e, ShieldBlock.flat(aim.dir()).scale(0.4).add(0, 0.15, 0));
                     Fx.puff(p, ParticleTypes.ELECTRIC_SPARK, middle(e), 8, 0.2, 0.2);

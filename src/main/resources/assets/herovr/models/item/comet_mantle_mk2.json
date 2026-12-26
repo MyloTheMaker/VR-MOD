@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/comet_mantle",
+    "layer1": "herovr:item/comet_mantle_1",
+    "layer2": "herovr:item/comet_mantle_2",
+    "layer3": "herovr:item/comet_mantle_3",
+    "layer4": "herovr:item/mk2"
+  }
+}

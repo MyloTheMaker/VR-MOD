@@ -50,8 +50,10 @@ public class AxeEntity extends ThrowableItemProjectile {
         entityData.set(STUCK, false);
     }
 
-    @Override
-    public void tick() {
+    private final dev.herovr.gear.Upgrades.Boost upgraded = dev.herovr.gear.Upgrades.boost();
+    @Override public void tick() { if (level().isClientSide) move(); else dev.herovr.gear.Upgrades.run(upgraded, this::move); }
+
+    private void move() {
         if (!(level() instanceof ServerLevel l)) { if (!stuck()) super.tick(); return; }
         ServerPlayer p = dev.herovr.ability.Away.thrower(getOwner(), thrower, l);
         if (p == null || !dev.herovr.gear.Loadout.of(p).isOn(dev.herovr.ability.Abilities.AXE_THROW)) { discard(); return; }

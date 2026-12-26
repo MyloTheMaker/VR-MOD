@@ -44,7 +44,7 @@ public final class HeldLooks {
                 for (int i = 0; i < 5; i++) { double t = age * 0.5 + i * 1.256; Vec3 o = new Vec3(Math.cos(t), Math.sin(t * 1.7), Math.sin(t)).scale(r * 1.5); Beams.ribbon(buffers, pose, camera, c.add(o), c.add(o.scale(0.6)), 0.012f, 0xC0000000 | color); }
             } else if (a == Abilities.BARRIER) barrier(pose, buffers, camera, aim, color, age);
             else if (a == Abilities.PHOTON_BLADE) blade(pose, buffers, camera, p, aim, side, color, age, partial);
-            else jet(pose, buffers, camera, p, aim, color, age, a == Abilities.ICE_BEAM ? dev.herovr.ability.FrostAbilities.REACH : RiptideAbilities.reach(p));
+            else jet(pose, buffers, camera, p, aim, color, age, a == Abilities.ICE_BEAM ? dev.herovr.ability.FrostAbilities.REACH * dev.herovr.gear.Upgrades.range(p, a, side) : RiptideAbilities.reach(p));
         }
     }
 
@@ -60,7 +60,7 @@ public final class HeldLooks {
     private static void lasers(PoseStack pose, MultiBufferSource buffers, Camera camera, Minecraft mc, Player p, float age, float partial) {
         Aim head = p == mc.player ? VRClient.head() : null;
         Vec3 look = head != null ? head.dir() : p.getViewVector(partial), eye = head != null ? head.pos() : p == mc.player && mc.options.getCameraType().isFirstPerson() ? camera.getPosition() : p.getEyePosition(partial);
-        double s = p.getScale(), reach = dev.herovr.ability.HeroAbilities.LASER * Mth.clamp(age / 3, 0, 1);
+        double s = p.getScale(), reach = dev.herovr.ability.HeroAbilities.LASER * dev.herovr.gear.Upgrades.range(p, Abilities.LASER_EYES, Side.RIGHT) * Mth.clamp(age / 3, 0, 1);
         Vec3 to = p.level().clip(new ClipContext(eye, eye.add(look.scale(reach)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
         Vec3 r = look.cross(Math.abs(look.y) > 0.98 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), u = r.cross(look);
         int color = GearItem.glow(Loadout.of(p), GearSlot.HEAD, 0xFF3A30);

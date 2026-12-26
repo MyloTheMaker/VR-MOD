@@ -98,8 +98,8 @@ public final class ChronoAbilities {
             Entity e = hit.entity();
             int ticks = e instanceof LivingEntity l && l.getMaxHealth() >= 100 ? 40 : 120;
             if (e instanceof Player o) {
-                o.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 9), p);
-                o.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 60, 4), p);
+                o.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dev.herovr.gear.Upgrades.last(60), 9), p);
+                o.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, dev.herovr.gear.Upgrades.last(60), 4), p);
                 ticks = 60;
             } else lock(e, ticks);
             Fx.sound(p, hit.at(), SoundEvents.BEACON_DEACTIVATE, 0.8f, 1.9f);

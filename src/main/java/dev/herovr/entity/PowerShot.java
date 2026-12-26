@@ -25,6 +25,8 @@ public class PowerShot extends ThrowableItemProjectile {
     public enum Kind { DISC, STAR, FALLING, MISSILE, ORB, BLADE, BOMB, SPELL }
 
     private Kind kind = Kind.STAR;
+    /** Thrown by something upgraded? */
+    private final dev.herovr.gear.Upgrades.Boost upgraded = dev.herovr.gear.Upgrades.boost();
     private final java.util.Set<Integer> hit = new java.util.HashSet<>();
 
     public PowerShot(EntityType<? extends PowerShot> type, Level level) { super(type, level); }
@@ -107,8 +109,11 @@ public class PowerShot extends ThrowableItemProjectile {
         return super.canHitEntity(e) && e != getOwner() && !hit.contains(e.getId()) && !(getOwner() instanceof Player p && e instanceof Player o && !p.canHarmPlayer(o));
     }
 
-    @Override
-    public void tick() {
+    @Override public void tick() {
+        if (level().isClientSide) move(); else dev.herovr.gear.Upgrades.run(upgraded, this::move);
+    }
+
+    private void move() {
         if (stuck > 0 && level() instanceof ServerLevel l) { ticking(l); return; }
         super.tick();
         if (!(level() instanceof ServerLevel l)) return;

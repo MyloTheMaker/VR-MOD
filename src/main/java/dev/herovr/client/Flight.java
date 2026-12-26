@@ -42,9 +42,12 @@ public final class Flight {
             Vec3 look = p.getLookAngle();
             push = new Vec3(look.x * 0.055, 0.105 + Math.max(0, look.y) * 0.04, look.z * 0.055);
         }
+        boolean up = dev.herovr.gear.Upgrades.on(p, side);
+        double fast = dev.herovr.gear.Upgrades.speed(p, Abilities.REPULSOR_THRUST, side) * (up ? 1.1 : 1);
+        push = push.scale(fast);
         Vec3 v = p.getDeltaMovement().add(push);
         if (p.onGround() && push.y > 0.03) v = v.add(0, 0.12, 0);
-        double max = 1.7;
+        double max = 1.7 * fast;
         if (v.length() > max) v = v.scale(max / v.length());
         p.setDeltaMovement(v);
         thrusting = true;
@@ -57,9 +60,10 @@ public final class Flight {
         Aim hand = VRClient.standing() ? VRClient.hand(side) : null;
         Vec3 way = hand != null ? hand.dir() : p.getLookAngle(), v = p.getDeltaMovement();
         if (p.onGround() && way.y > -0.2) v = v.add(0, 0.3, 0);
-        v = v.add(way.scale(0.15)).add(0, p.getGravity(), 0);
+        double fast = dev.herovr.gear.Upgrades.speed(p, Abilities.AXE_RIDE, side);
+        v = v.add(way.scale(0.15 * fast)).add(0, p.getGravity(), 0);
         v = v.scale(0.55).add(way.scale(v.length() * 0.45)); // it steers, too
-        if (v.length() > 1.9) v = v.scale(1.9 / v.length());
+        if (v.length() > 1.9 * fast) v = v.scale(1.9 * fast / v.length());
         p.setDeltaMovement(v);
         coast();
         thrusting = true;
@@ -110,14 +114,15 @@ public final class Flight {
     }
 
     private static void levitate(LocalPlayer p) {
+        double up = dev.herovr.gear.Upgrades.speed(p, Abilities.LEVITATE) * (dev.herovr.gear.Upgrades.wears(p, dev.herovr.gear.ModContent.CLOAK.get()) ? 1.25 : 1);
         Vec3 v = p.getDeltaMovement();
-        double want = p.input.jumping ? 0.45 : p.input.shiftKeyDown ? -0.45 : 0;
+        double want = (p.input.jumping ? 0.45 : p.input.shiftKeyDown ? -0.45 : 0) * up;
         double vy = undoGravity(p, v.y);
         vy += (want - vy) * 0.25;
         Vec3 fwd = Vec3.directionFromRotation(0, p.getYRot()), left = Vec3.directionFromRotation(0, p.getYRot() - 90);
         Vec3 push = fwd.scale(p.input.forwardImpulse).add(left.scale(p.input.leftImpulse));
         if (push.lengthSqr() > 1) push = push.normalize();
-        v = drag(v, 0.93).add(push.scale(p.isSprinting() ? 0.075 : 0.045));
+        v = drag(v, 0.93).add(push.scale((p.isSprinting() ? 0.075 : 0.045) * up));
         p.setDeltaMovement(v.x, vy, v.z);
         p.fallDistance = 0;
     }

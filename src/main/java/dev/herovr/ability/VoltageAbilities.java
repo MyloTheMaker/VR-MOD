@@ -40,8 +40,8 @@ final class VoltageAbilities {
         void during(ServerPlayer p) {
             for (Entity e : Shock.near(p, p.position(), 14)) {
                 if (e instanceof LivingEntity l && p.tickCount % 5 == 0) {
-                    l.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12, 5, false, false), p);
-                    l.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 12, 1, false, false), p);
+                    l.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dev.herovr.gear.Upgrades.last(12), 5, false, false), p);
+                    l.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, dev.herovr.gear.Upgrades.last(12), 1, false, false), p);
                 } else if (e instanceof Projectile pr && pr.getOwner() != p && pr.getDeltaMovement().length() > 0.1) {
                     pr.setDeltaMovement(pr.getDeltaMovement().normalize().scale(0.1));
                     pr.hurtMarked = true;
@@ -63,7 +63,7 @@ final class VoltageAbilities {
         }
 
         private void buff(ServerPlayer p, boolean on) {
-            Fx.modify(p, Attributes.MOVEMENT_SPEED, id, on ? 1.7 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            Fx.modify(p, Attributes.MOVEMENT_SPEED, id, on ? 1.7 * dev.herovr.gear.Upgrades.speed(p, this) : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
             Fx.modify(p, Attributes.STEP_HEIGHT, id, on ? 0.6 : 0, AttributeModifier.Operation.ADD_VALUE);
         }
 

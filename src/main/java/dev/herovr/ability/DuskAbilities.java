@@ -43,7 +43,7 @@ public final class DuskAbilities {
         @Override
         void during(ServerPlayer p) {
             MobEffectInstance now = p.getEffect(MobEffects.INVISIBILITY);
-            if (now == null || now.getDuration() < 20) p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 60, 0, true, false, false));
+            if (now == null || now.getDuration() < 20) p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, dev.herovr.gear.Upgrades.last(60), 0, true, false, false));
             if (p.tickCount % 5 == 0) for (LivingEntity e : Fx.living(p, p.position(), 32)) if (e instanceof Mob m) lose(p, m);
         }
     }
@@ -110,11 +110,11 @@ public final class DuskAbilities {
                 if (n % 2 == 0) Fx.fly(p, ParticleTypes.CAMPFIRE_COSY_SMOKE, at.add(Fx.jitter(p.getRandom(), 1.2)), new Vec3(0, 0.01, 0));
                 if (n % 5 == 0) {
                     for (LivingEntity e : Fx.living(p, at, 3.8)) {
-                        e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0), p);
-                        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 2), p);
+                        e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, dev.herovr.gear.Upgrades.last(40), 0), p);
+                        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dev.herovr.gear.Upgrades.last(30), 2), p);
                         if (e instanceof Mob m) lose(p, m);
                     }
-                    if (p.position().distanceTo(at) < 3.8) p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 25, 0, true, false, false));
+                    if (p.position().distanceTo(at) < 3.8) p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, dev.herovr.gear.Upgrades.last(25), 0, true, false, false));
                 }
                 return n < 50;
             });

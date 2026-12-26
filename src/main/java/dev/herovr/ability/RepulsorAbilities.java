@@ -44,7 +44,8 @@ final class RepulsorAbilities {
             level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.25f + 0.35f * charge, 2f);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, hit.at().x, hit.at().y, hit.at().z, 10 + (int) (20 * charge), 0.2, 0.2, 0.2, 0.3);
             if (hit.entity() != null) {
-                hit.entity().hurt(level.damageSources().indirectMagic(p, p), 4 + 8 * charge);
+                hit.entity().hurt(level.damageSources().indirectMagic(p, p), (4 + 8 * charge) * dev.herovr.gear.Upgrades.power());
+                PerkEffects.hit(p, hit.entity(), (4 + 8 * charge) * dev.herovr.gear.Upgrades.power());
                 if (hit.entity() instanceof LivingEntity e) {
                     e.knockback(0.5 + 1.3 * charge, -aim.dir().x, -aim.dir().z);
                     e.hurtMarked = true;

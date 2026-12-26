@@ -39,7 +39,7 @@ final class MachineAbilities {
 
     private static int glow(ServerPlayer p) { return Fx.color(p, GearSlot.SUIT, 0xFFD27A); }
     private static Vec3 middle(Entity e) { return e.getBoundingBox().getCenter(); }
-    private static void slow(ServerPlayer p, LivingEntity e, int ticks, int level) { e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, level, false, false, true), p); }
+    private static void slow(ServerPlayer p, LivingEntity e, int ticks, int level) { e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, dev.herovr.gear.Upgrades.last(ticks), level, false, false, true), p); }
     private static void ring(ServerPlayer p, Vec3 at, Vec3 facing, double size) { Net.show(p, new Net.Show(Net.Show.RING, p.getId(), at, facing, glow(p), (float) size)); }
 
     /** An explosion that leaves blocks alone. */
@@ -275,7 +275,7 @@ final class MachineAbilities {
         @Override
         public void release(ServerPlayer p, Side side, Aim aim, int ticks) {
             float charge = Math.min(1, ticks / (float) FULL);
-            Vec3 far = p.level().clip(new ClipContext(aim.pos(), aim.pos().add(aim.dir().scale(72)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
+            Vec3 far = p.level().clip(new ClipContext(aim.pos(), aim.pos().add(aim.dir().scale(72 * dev.herovr.gear.Upgrades.range())), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
             for (LivingEntity e : Fx.living(p, aim.pos().lerp(far, 0.5), aim.pos().distanceTo(far) / 2 + 2)) {
                 if (e.getBoundingBox().inflate(0.45).clip(aim.pos(), far).isEmpty()) continue;
                 Shock.hurt(p, e, 5 + 19 * charge);
@@ -342,7 +342,7 @@ final class MachineAbilities {
                     if (to.length() > 1.5 && to.normalize().dot(a.dir()) < 0.82) continue;
                     Shock.hurt(p, e, 3);
                     Shock.shove(e, a.dir().scale(0.35).add(0, 0.08, 0));
-                    e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false, true), p);
+                    e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, dev.herovr.gear.Upgrades.last(40), 0, false, false, true), p);
                 }
             }
         }
@@ -370,7 +370,7 @@ final class MachineAbilities {
                     h.e.fallDistance = 0;
                     if (h.e instanceof ServerPlayer) { if (n % 10 == 0) slow(p, (LivingEntity) h.e, 15, 9); continue; }
                     h.e.setPos(h.at);
-                    if (h.e instanceof LivingEntity l && n % 10 == 0) { slow(p, l, 15, 9); l.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 15, 9, false, false, true), p); }
+                    if (h.e instanceof LivingEntity l && n % 10 == 0) { slow(p, l, 15, 9); l.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, dev.herovr.gear.Upgrades.last(15), 9, false, false, true), p); }
                     if (h.e instanceof Mob m) m.getNavigation().stop();
                 }
                 if (n % 10 == 0 && !over) Fx.sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 1f, n % 20 == 0 ? 0.9f : 0.7f);

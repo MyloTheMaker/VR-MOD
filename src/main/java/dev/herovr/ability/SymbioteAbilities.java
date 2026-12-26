@@ -42,7 +42,7 @@ public final class SymbioteAbilities {
     private static int glow(ServerPlayer p) { return Fx.color(p, GearSlot.SUIT, 0xFFFFFF); }
     private static Vec3 middle(LivingEntity e) { return e.getBoundingBox().getCenter(); }
     private static void show(ServerPlayer p, int kind, Vec3 a, Vec3 b, int color, double size) { Net.show(p, new Net.Show(kind, p.getId(), a, b, color, (float) size)); }
-    private static void effect(ServerPlayer p, LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> what, int ticks, int level) { e.addEffect(new MobEffectInstance(what, ticks, level, false, false, true), p); }
+    private static void effect(ServerPlayer p, LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> what, int ticks, int level) { e.addEffect(new MobEffectInstance(what, dev.herovr.gear.Upgrades.last(ticks), level, false, false, true), p); }
 
     private static Vec3 ground(ServerPlayer p, Vec3 at) {
         var hit = p.level().clip(new ClipContext(at.add(0, 1.4, 0), at.add(0, -4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
@@ -172,7 +172,7 @@ public final class SymbioteAbilities {
             if (ticks % 5 != 0) return;
             Fx.sound(p, SoundEvents.FIRE_EXTINGUISH, 0.35f, 0.6f);
             Net.buzz(p, 2, 0.06f, 0.35f);
-            for (LivingEntity e : cone(p, a.pos(), a.dir(), 7, 0.78)) { e.invulnerableTime = 0; e.hurt(p.damageSources().indirectMagic(p, p), 3); effect(p, e, MobEffects.POISON, 60, 0); }
+            for (LivingEntity e : cone(p, a.pos(), a.dir(), 7, 0.78)) { e.invulnerableTime = 0; e.hurt(p.damageSources().indirectMagic(p, p), 3 * dev.herovr.gear.Upgrades.power()); PerkEffects.hit(p, e, 3 * dev.herovr.gear.Upgrades.power()); effect(p, e, MobEffects.POISON, 60, 0); }
         }
     }
 

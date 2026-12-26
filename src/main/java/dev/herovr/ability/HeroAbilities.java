@@ -31,7 +31,7 @@ public final class HeroAbilities {
 
     /** Where a line stops at blocks. */
     private static Vec3 end(ServerPlayer p, Vec3 from, Vec3 dir, double range) {
-        return p.level().clip(new ClipContext(from, from.add(dir.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
+        return p.level().clip(new ClipContext(from, from.add(dir.scale(range * dev.herovr.gear.Upgrades.range())), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
     }
 
     private static boolean along(LivingEntity e, Vec3 a, Vec3 b, double wide) { return e.getBoundingBox().inflate(wide).contains(a) || e.getBoundingBox().inflate(wide).clip(a, b).isPresent(); }
@@ -66,7 +66,7 @@ public final class HeroAbilities {
             Vec3 to = end(p, eyes.pos(), eyes.dir(), 18);
             int color = Fx.color(p, GearSlot.HEAD, 0xFF3A30);
             Net.beam(p, eyes.pos().add(eyes.dir().scale(Math.min(1.6, eyes.pos().distanceTo(to) / 2))).add(0, -0.12, 0), to, 0xE0000000 | color, 0.2f, 9);
-            for (LivingEntity e : Fx.living(p, eyes.pos(), 19)) if (along(e, eyes.pos(), to, 0.9)) { Shock.hurt(p, e, 8); Shock.shove(e, eyes.dir().scale(2).add(0, 0.3, 0)); }
+            for (LivingEntity e : Fx.living(p, eyes.pos(), 1 + 18 * dev.herovr.gear.Upgrades.range())) if (along(e, eyes.pos(), to, 0.9)) { Shock.hurt(p, e, 8); Shock.shove(e, eyes.dir().scale(2).add(0, 0.3, 0)); }
             Net.show(p, new Net.Show(Net.Show.RING, p.getId(), to.subtract(eyes.dir().scale(0.1)), eyes.dir(), color, 2.5f));
             Fx.sound(p, SoundEvents.WARDEN_SONIC_BOOM, 0.6f, 1.5f);
             Net.buzz(p, 2, 0.3f, 0.9f);
