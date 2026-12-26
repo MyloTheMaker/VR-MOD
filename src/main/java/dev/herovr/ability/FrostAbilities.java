@@ -59,7 +59,7 @@ public final class FrostAbilities {
 
     /** Freezes the water you point at. */
     private static void water(ServerPlayer p, Aim aim) {
-        var hit = p.level().clip(new net.minecraft.world.level.ClipContext(aim.pos(), aim.pos().add(aim.dir().scale(REACH)),
+        var hit = p.level().clip(new net.minecraft.world.level.ClipContext(aim.pos(), aim.pos().add(aim.dir().scale(REACH * dev.herovr.gear.Upgrades.range())),
             net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY, p));
         if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || p.level().getFluidState(hit.getBlockPos()).isEmpty()) return;
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) lay(p, hit.getBlockPos().offset(x, 0, z));

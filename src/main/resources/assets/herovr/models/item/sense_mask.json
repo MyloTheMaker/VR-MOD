@@ -5,5 +5,13 @@
     "layer1": "herovr:item/sense_mask_1",
     "layer2": "herovr:item/sense_mask_2",
     "layer3": "herovr:item/sense_mask_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk2": 1
+      },
+      "model": "herovr:item/sense_mask_mk2"
+    }
+  ]
 }

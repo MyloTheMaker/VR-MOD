@@ -5,5 +5,13 @@
     "layer1": "herovr:item/gravity_glove_1",
     "layer2": "herovr:item/gravity_glove_2",
     "layer3": "herovr:item/gravity_glove_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk2": 1
+      },
+      "model": "herovr:item/gravity_glove_mk2"
+    }
+  ]
 }

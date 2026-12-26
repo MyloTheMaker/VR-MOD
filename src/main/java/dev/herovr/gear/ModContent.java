@@ -54,6 +54,9 @@ public final class ModContent {
     private static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, HeroVR.ID);
     private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, HeroVR.ID);
 
+    /** Which make it is: 2 = upgraded (gear/Upgrades). */
+    public static final Supplier<DataComponentType<Integer>> MK = COMPONENTS.registerComponentType("mk", b ->
+        b.persistent(net.minecraft.util.ExtraCodecs.intRange(1, 9)).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
     /** Recolored parts of a gadget. */
     public static final Supplier<DataComponentType<GearColors>> COLORS = COMPONENTS.registerComponentType("colors", b ->
         b.persistent(GearColors.CODEC).networkSynchronized(GearColors.STREAM_CODEC));
@@ -151,7 +154,7 @@ public final class ModContent {
         new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.HEAD, new GearColors(0x3A2A5A, 0xD8B45A, 0xFF6AE0), Abilities.MIND_BLAST, Abilities.MIND_CONTROL));
     // ---- from the old stories ----
     public static final DeferredItem<GearItem> MJOLNIR = ITEMS.registerItem("mjolnir", p ->
-        new dev.herovr.norse.HammerItem(p.rarity(Rarity.EPIC).fireResistant(), new GearColors(0x7C8792, 0x6A4326, 0xBFE4FF), Abilities.HAMMER_THROW, Abilities.HAMMER_STRIKE, Abilities.HALLOW, Abilities.HAMMER_TUCK));
+        new dev.herovr.norse.HammerItem(p.rarity(Rarity.EPIC).fireResistant(), new GearColors(0x7C8792, 0x6A4326, 0xBFE4FF), Abilities.HAMMER_THROW, Abilities.HAMMER_STRIKE, Abilities.HALLOW, Abilities.HAMMER_TUCK, Abilities.THUNDER_CALL));
     public static final DeferredItem<GearItem> MEGINGJORD = ITEMS.registerItem("megingjord", p ->
         new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x5E3C22, 0xC9A24C, 0xFFD98A), Abilities.GODS_MIGHT, Abilities.GROUND_POUND));
     public static final DeferredItem<GearItem> JARNGREIPR = ITEMS.registerItem("jarngreipr", p ->
@@ -162,6 +165,10 @@ public final class ModContent {
     /** What the hammer and its armor took the place of: the suit, the left wrist, the right wrist. */
     public static final Supplier<AttachmentType<java.util.List<net.minecraft.world.item.ItemStack>>> KEPT = ATTACHMENTS.register("kept", () ->
         AttachmentType.<java.util.List<net.minecraft.world.item.ItemStack>>builder(() -> java.util.List.of()).serialize(net.minecraft.world.item.ItemStack.OPTIONAL_CODEC.listOf()).copyOnDeath().build());
+
+    /** Does the armor come by itself with the hammer? From everyone's own settings. */
+    public static final Supplier<AttachmentType<Boolean>> AUTO_ARMOR = ATTACHMENTS.register("auto_armor", () ->
+        AttachmentType.<Boolean>builder(() -> true).serialize(com.mojang.serialization.Codec.BOOL).copyOnDeath().build());
 
     // ---- star cores and what they go into ----
     public static final DeferredItem<GearItem> ORRERY_BRACER = ITEMS.registerItem("orrery_bracer", p ->
@@ -343,7 +350,7 @@ public final class ModContent {
         TABS.register("gear", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.herovr"))
             .icon(() -> WEB_SHOOTER.get().getDefaultInstance())
-            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get(), THUNDER_ARMOR.get()).contains(e.get())) out.accept((Item) e.get()); }))
+            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get(), THUNDER_ARMOR.get()).contains(e.get())) out.accept((Item) e.get()); if (e.get() instanceof Item i && Upgrades.can(i)) out.accept(Upgrades.upgraded(i.getDefaultInstance())); }))
             .build());
     }
 

@@ -74,7 +74,7 @@ public final class PhotonAbilities {
 
         @Override
         public void start(ServerPlayer p, Side side, Aim aim) {
-            Vec3 to = p.level().clip(new ClipContext(aim.pos(), aim.pos().add(aim.dir().scale(36)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
+            Vec3 to = p.level().clip(new ClipContext(aim.pos(), aim.pos().add(aim.dir().scale(36 * dev.herovr.gear.Upgrades.range())), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getLocation();
             int color = Fx.color(p, side, GLOW);
             Net.beam(p, aim.pos(), to, 0xFF000000 | color, 0.09f, 9);
             for (LivingEntity e : Fx.living(p, aim.pos().lerp(to, 0.5), aim.pos().distanceTo(to) / 2 + 1))

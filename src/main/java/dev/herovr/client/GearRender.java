@@ -37,6 +37,11 @@ public final class GearRender {
         return ModelResourceLocation.standalone(BuiltInRegistries.ITEM.getKey(item).withPrefix("worn/"));
     }
 
+    private static ModelResourceLocation mk2(Item item) {
+        return ModelResourceLocation.standalone(BuiltInRegistries.ITEM.getKey(item).withPath(s -> "worn/" + s + "_mk2"));
+    }
+
+    private static final ModelResourceLocation FLYING2 = ModelResourceLocation.standalone(dev.herovr.HeroVR.id("worn/ricochet_shield_mk2_flying"));
     /** The shield without its arm straps. */
     private static final ModelResourceLocation FLYING = ModelResourceLocation.standalone(dev.herovr.HeroVR.id("worn/ricochet_shield_flying"));
 
@@ -45,6 +50,8 @@ public final class GearRender {
 
     static void models(ModelEvent.RegisterAdditional e) {
         e.register(FLYING);
+        e.register(FLYING2);
+        for (var u : dev.herovr.gear.Upgrades.ITEMS) e.register(mk2(u.get()));
         for (var m : CORE.values()) e.register(m);
         e.register(ARM);
         e.register(CLAW);
@@ -58,14 +65,15 @@ public final class GearRender {
 
     /** Tint 1, 2 and 3 in a gear model are its main, trim and glow colors; anything else keeps its texture's. */
     static void tints(RegisterColorHandlersEvent.Item e) {
+        for (var u : dev.herovr.gear.Upgrades.ITEMS) net.minecraft.client.renderer.item.ItemProperties.register(u.get(), dev.herovr.HeroVR.id("mk2"), (stack, level, who, seed) -> dev.herovr.gear.Upgrades.is(stack) ? 1 : 0);
         for (Item i : BuiltInRegistries.ITEM) if (i instanceof GearItem)
             e.register((stack, tint) -> tint < 1 || tint > GearColors.PARTS ? -1 : 0xFF000000 | GearItem.colors(stack).get(tint - 1), i);
     }
 
-    static void drawFlying(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) { draw(stack, FLYING, pose, buffers, light); }
+    static void drawFlying(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) { draw(stack, dev.herovr.gear.Upgrades.is(stack) ? FLYING2 : FLYING, pose, buffers, light); }
 
     public static void draw(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) {
-        draw(stack, worn(stack.getItem()), pose, buffers, light);
+        draw(stack, dev.herovr.gear.Upgrades.is(stack) && dev.herovr.gear.Upgrades.can(stack.getItem()) ? mk2(stack.getItem()) : worn(stack.getItem()), pose, buffers, light);
         if (stack.getItem() instanceof dev.herovr.cosmic.CoreDevice d) cores(stack, d, pose, buffers);
     }
 

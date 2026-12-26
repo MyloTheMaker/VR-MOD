@@ -1385,6 +1385,69 @@ public final class HeroTests {
         h.runAfterDelay(500, () -> { h.assertFalse(Loadout.of(p).isOn(Abilities.AXE_THROW), "should come from there"); h.succeed(); });
     }
 
+    /** Every upgrade can be made, keeps what the gadget was, and makes its powers reach further, hit harder and recharge sooner. */
+    @GameTest(batch = "upgrades", template = "empty", timeoutTicks = 100)
+    public static void upgradesDoSomething(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        for (var i : dev.herovr.gear.Upgrades.ITEMS) {
+            ItemStack old = i.get().getDefaultInstance();
+            var r = dev.herovr.bench.BenchRecipe.upgrade(p.level(), old);
+            h.assertTrue(r != null && dev.herovr.gear.Upgrades.is(r.result()), "no upgrade for " + old);
+            h.assertTrue(dev.herovr.bench.BenchRecipe.upgrade(p.level(), dev.herovr.gear.Upgrades.upgraded(old)) == null, "only once: " + old);
+        }
+        var menu = new dev.herovr.bench.BenchMenu(1, p.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.NULL);
+        ItemStack painted = ModContent.REPULSOR.toStack();
+        painted.set(ModContent.COLORS.get(), new GearColors(1, 2, 3));
+        menu.getSlot(0).set(painted);
+        p.getInventory().clearContent();
+        h.assertFalse(menu.clickMenuButton(p, dev.herovr.bench.BenchMenu.UPGRADE), "for nothing?");
+        for (var s : dev.herovr.bench.BenchRecipe.upgrade(p.level(), painted).cost()) p.getInventory().add(s.getItems()[0].copyWithCount(s.count()));
+        h.assertTrue(menu.clickMenuButton(p, dev.herovr.bench.BenchMenu.UPGRADE), "should work now");
+        ItemStack two = menu.painting().copy();
+        h.assertTrue(dev.herovr.gear.Upgrades.is(two) && GearItem.colors(two).main() == 1 && p.getInventory().isEmpty(), "upgraded, same colors, paid: " + two);
+        // the same shot with both
+        float[] did = new float[2];
+        for (int n = 0; n < 2; n++) {
+            LivingEntity z = target(h, p, 3);
+            z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(80);
+            z.setHealth(80);
+            wear(p, n == 0 ? GearSlot.LEFT_WRIST : GearSlot.RIGHT_WRIST, n == 0 ? ModContent.REPULSOR.toStack() : two);
+            press(p, n == 0 ? Side.LEFT : Side.RIGHT, Abilities.REPULSOR_BLAST, true);
+            press(p, n == 0 ? Side.LEFT : Side.RIGHT, Abilities.REPULSOR_BLAST, false);
+            did[n] = 80 - z.getHealth();
+            z.discard();
+        }
+        h.assertTrue(did[0] > 0 && did[1] > did[0] * 1.2, "stronger: " + did[0] + " and " + did[1]);
+        h.assertTrue(dev.herovr.gear.Upgrades.range(p, Abilities.REPULSOR_BLAST, Side.RIGHT) > 1 && dev.herovr.gear.Upgrades.range(p, Abilities.REPULSOR_BLAST, Side.LEFT) == 1, "only the upgraded hand");
+        h.assertFalse(dev.herovr.gear.Upgrades.now(), "forgot to switch it off");
+        h.succeed();
+    }
+
+    /** With the setting off the hammer comes alone, and the armor when it's called. */
+    @GameTest(batch = "hammer_alone", template = "empty", timeoutTicks = 200)
+    public static void armorOnlyWhenWanted(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        p.addTag("worthy");
+        h.onEachTick(() -> dev.herovr.ability.Hammer.tick(p));
+        wear(p, GearSlot.SUIT, ModContent.SUIT.toStack());
+        p.setData(ModContent.AUTO_ARMOR, false);
+        dev.herovr.ability.Hammer.lift(p, ModContent.MJOLNIR.toStack(), Side.RIGHT);
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(Loadout.of(p).own(GearSlot.SUIT).is(ModContent.SUIT.get()) && dev.herovr.ability.Hammer.side(p) == Side.RIGHT, "just the hammer: " + Loadout.of(p).gear());
+            PowerServer.toggle(p, Abilities.THUNDER_CALL);
+        });
+        h.runAfterDelay(60, () -> { h.assertTrue(Loadout.of(p).armored(), "called"); PowerServer.toggle(p, Abilities.THUNDER_CALL); });
+        h.runAfterDelay(70, () -> {
+            h.assertTrue(Loadout.of(p).own(GearSlot.SUIT).is(ModContent.SUIT.get()), "own suit back");
+            p.removeTag("worthy");
+        });
+        h.runAfterDelay(90, () -> {
+            h.assertTrue(dev.herovr.ability.Hammer.side(p) == null && Loadout.of(p).own(GearSlot.SUIT).is(ModContent.SUIT.get()) && p.getData(ModContent.KEPT).isEmpty(), "all as before");
+            p.level().getEntitiesOfClass(dev.herovr.entity.MjolnirEntity.class, p.getBoundingBox().inflate(8)).forEach(net.minecraft.world.entity.Entity::discard);
+            h.succeed();
+        });
+    }
+
     @GameTest(batch = "hallow", template = "empty", timeoutTicks = 100)
     public static void bonesBecomeGoats(GameTestHelper h) {
         ServerPlayer p = player(h);

@@ -181,6 +181,16 @@ public final class TechAbilities {
             }
             stop(p);
             dig(p, at);
+            if (!dev.herovr.gear.Upgrades.now() || p.isShiftKeyDown()) return;
+            // a wide bit: everything round it that isn't any harder
+            var axis = hit.getDirection().getAxis();
+            for (BlockPos o : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+                if (o.equals(at) || o.get(axis) != at.get(axis)) continue;
+                BlockState t = p.level().getBlockState(o);
+                float h2 = t.getDestroySpeed(p.level(), o);
+                if (t.isAir() || !t.getFluidState().isEmpty() || t.hasBlockEntity() || h2 < 0 || h2 > hard + 0.5f || !p.level().mayInteract(p, o)) continue;
+                dig(p, o.immutable());
+            }
         }
     }
 
@@ -478,12 +488,12 @@ public final class TechAbilities {
 
         @Override
         public void start(ServerPlayer p, Side side, Aim aim) {
-            Vec3 to = aim.pos().add(aim.dir().scale(7.5));
+            Vec3 to = aim.pos().add(aim.dir().scale(7.5 * dev.herovr.gear.Upgrades.range()));
             Net.show(p, new Net.Show(Net.Show.WHIP, p.getId(), to, Vec3.ZERO, Fx.color(p, side, 0xFF6A3A), side.ordinal()));
             Later.repeat(p, 1, n -> {
                 if (n < 1) return true;
                 boolean any = false;
-                for (LivingEntity e : Fx.living(p, aim.pos(), 8.5)) if (e.getBoundingBox().inflate(0.7).clip(aim.pos(), to).isPresent() || e.getBoundingBox().inflate(0.7).contains(aim.pos())) {
+                for (LivingEntity e : Fx.living(p, aim.pos(), 1 + 7.5 * dev.herovr.gear.Upgrades.range())) if (e.getBoundingBox().inflate(0.7).clip(aim.pos(), to).isPresent() || e.getBoundingBox().inflate(0.7).contains(aim.pos())) {
                     Shock.hurt(p, e, 7);
                     Shock.shove(e, ShieldBlock.flat(aim.dir()).scale(0.4).add(0, 0.15, 0));
                     Fx.puff(p, ParticleTypes.ELECTRIC_SPARK, middle(e), 8, 0.2, 0.2);

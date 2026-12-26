@@ -98,6 +98,7 @@ public final class Moves {
 
     /** Jet pack: jump goes up, walking keys push, sneak hovers, and otherwise you sink gently on low flames. */
     private static void jets(LocalPlayer p) {
+        boolean up = dev.herovr.gear.Upgrades.wears(p, dev.herovr.gear.ModContent.JET_PACK.get());
         Vec3 v = p.getDeltaMovement(), d = look(p);
         double vy = Flight.undoGravity(p, v.y);
         Vec3 flat = new Vec3(d.x, 0, d.z), push = Vec3.ZERO;
@@ -105,9 +106,9 @@ public final class Moves {
             flat = flat.normalize();
             push = flat.scale(p.input.forwardImpulse).add(new Vec3(flat.z, 0, -flat.x).scale(p.input.leftImpulse));
             if (push.length() > 1) push = push.normalize();
-            push = push.scale(p.isSprinting() ? 0.062 : 0.042);
+            push = push.scale((p.isSprinting() ? 0.062 : 0.042) * (up ? 1.45 : 1));
         }
-        double want = p.input.jumping ? 0.72 : p.input.shiftKeyDown ? 0 : -0.16;
+        double want = p.input.jumping ? up ? 1.05 : 0.72 : p.input.shiftKeyDown ? 0 : -0.16;
         vy += Math.clamp(want - vy, -0.09, 0.12);
         p.setDeltaMovement(v.x / Flight.AIR * 0.955 + push.x, vy, v.z / Flight.AIR * 0.955 + push.z);
         p.fallDistance = 0;
@@ -137,7 +138,7 @@ public final class Moves {
             flat = flat.normalize();
             push = flat.scale(p.input.forwardImpulse).add(new Vec3(flat.z, 0, -flat.x).scale(p.input.leftImpulse * 0.5));
             if (push.length() > 1) push = push.normalize();
-            push = push.scale(p.isSprinting() ? 0.055 : 0.038);
+            push = push.scale((p.isSprinting() ? 0.055 : 0.038) * (dev.herovr.gear.Upgrades.wears(p, dev.herovr.gear.ModContent.HOVERBOARD.get()) ? 1.45 : 1));
         }
         double keep = p.input.shiftKeyDown ? 0.86 : 0.957, friction = p.onGround() ? 1 : Flight.AIR, speed = Math.hypot(v.x, v.z), vy = v.y;
         double floor = floor(p, p.position());

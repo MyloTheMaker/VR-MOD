@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/repulsor_gauntlet",
+    "layer1": "herovr:item/repulsor_gauntlet_1",
+    "layer2": "herovr:item/repulsor_gauntlet_2",
+    "layer3": "herovr:item/repulsor_gauntlet_3",
+    "layer4": "herovr:item/mk2"
+  }
+}

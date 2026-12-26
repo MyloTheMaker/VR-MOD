@@ -23,6 +23,9 @@ import java.util.Set;
 public class ShieldEntity extends ThrowableItemProjectile {
     private static final double SPEED = 1.7;
     private int bounces = 4;
+    private boolean mk2() { return dev.herovr.gear.Upgrades.is(getItem()); }
+    private double speed() { return mk2() ? 2.3 : SPEED; }
+    @Override public void setItem(net.minecraft.world.item.ItemStack s) { super.setItem(s); if (mk2()) bounces = 8; }
     private boolean returning;
     private final Set<Integer> hit = new HashSet<>();
 
@@ -41,7 +44,7 @@ public class ShieldEntity extends ThrowableItemProjectile {
                 discard();
                 return;
             }
-            if (tickCount > 24) returning = true;
+            if (tickCount > (mk2() ? 44 : 24)) returning = true;
             if (returning) {
                 // to the arm it lives on, wherever that is
                 dev.herovr.gear.Side side = dev.herovr.gear.Loadout.of(p).shieldSide();
@@ -54,7 +57,7 @@ public class ShieldEntity extends ThrowableItemProjectile {
                     discard();
                     return;
                 }
-                setDeltaMovement(to.normalize().scale(Math.min(to.length(), SPEED + tickCount * 0.01)));
+                setDeltaMovement(to.normalize().scale(Math.min(to.length(), speed() + tickCount * 0.01)));
             }
         }
         super.tick();
@@ -84,7 +87,7 @@ public class ShieldEntity extends ThrowableItemProjectile {
         if (level().isClientSide) return;
         Entity e = h.getEntity();
         hit.add(e.getId());
-        e.hurt(damageSources().thrown(this, getOwner()), 7f);
+        e.hurt(damageSources().thrown(this, getOwner()), mk2() ? 9.5f : 7f);
         playSound(SoundEvents.SHIELD_BLOCK, 1f, 1.1f);
         bounce(null);
     }
@@ -92,11 +95,11 @@ public class ShieldEntity extends ThrowableItemProjectile {
     private void bounce(Vec3 out) {
         if (--bounces < 0) { returning = true; return; }
         // it likes to find the next enemy
-        LivingEntity next = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(12),
+        LivingEntity next = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(mk2() ? 18 : 12),
                 e -> e instanceof Enemy && e.isAlive() && !hit.contains(e.getId()) && e.hasLineOfSight(this))
             .stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
-        if (next != null) setDeltaMovement(next.getBoundingBox().getCenter().subtract(position()).normalize().scale(SPEED));
-        else if (out != null) setDeltaMovement(out.normalize().scale(SPEED));
+        if (next != null) setDeltaMovement(next.getBoundingBox().getCenter().subtract(position()).normalize().scale(speed()));
+        else if (out != null) setDeltaMovement(out.normalize().scale(speed()));
         else returning = true;
         hasImpulse = true;
     }

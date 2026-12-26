@@ -3,6 +3,7 @@ package dev.herovr.bench;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.herovr.gear.ModContent;
+import dev.herovr.gear.Upgrades;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -24,10 +25,18 @@ import java.util.List;
 public record BenchRecipe(List<SizedIngredient> cost, ItemStack result) implements Recipe<SingleRecipeInput> {
     /** All of them, in the same order on both sides: single gadgets first, then set by set. */
     public static List<RecipeHolder<BenchRecipe>> all(Level level) {
-        return level.getRecipeManager().getAllRecipesFor(ModContent.BENCH_RECIPE.get()).stream().sorted(
+        return level.getRecipeManager().getAllRecipesFor(ModContent.BENCH_RECIPE.get()).stream().filter(r -> !Upgrades.is(r.value().result())).sorted(
             Comparator.<RecipeHolder<BenchRecipe>>comparingInt(r -> r.value().set() == null ? -1 : r.value().set().ordinal())
                 .thenComparingInt(r -> r.value().set() == null ? 0 : ((dev.herovr.gear.GearItem) r.value().result().getItem()).type.ordinal())
                 .thenComparing(RecipeHolder::id)).toList();
+    }
+
+    /** What turns this one into its Mk II (data/.../recipe/upgrade/*.json, the result has the component herovr:mk), or null. */
+    @javax.annotation.Nullable
+    public static BenchRecipe upgrade(Level level, ItemStack from) {
+        if (from.isEmpty() || Upgrades.is(from)) return null;
+        for (var r : level.getRecipeManager().getAllRecipesFor(ModContent.BENCH_RECIPE.get())) if (Upgrades.is(r.value().result()) && r.value().result().is(from.getItem())) return r.value();
+        return null;
     }
 
     /** The gear set it belongs to, or null. */

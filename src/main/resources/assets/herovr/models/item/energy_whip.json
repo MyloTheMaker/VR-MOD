@@ -5,5 +5,13 @@
     "layer1": "herovr:item/energy_whip_1",
     "layer2": "herovr:item/energy_whip_2",
     "layer3": "herovr:item/energy_whip_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk2": 1
+      },
+      "model": "herovr:item/energy_whip_mk2"
+    }
+  ]
 }

@@ -5,5 +5,13 @@
     "layer1": "herovr:item/sonic_cannon_1",
     "layer2": "herovr:item/sonic_cannon_2",
     "layer3": "herovr:item/sonic_cannon_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk2": 1
+      },
+      "model": "herovr:item/sonic_cannon_mk2"
+    }
+  ]
 }

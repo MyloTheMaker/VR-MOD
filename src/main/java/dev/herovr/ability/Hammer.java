@@ -94,15 +94,37 @@ public final class Hammer {
         ItemStack it = stack.copyWithCount(1);
         if (p.containerMenu instanceof dev.herovr.gear.GearMenu || p.containerMenu instanceof dev.herovr.suit.SuitMenu) p.closeContainer(); // it shows what was
         l = Loadout.of(p);
-        List<ItemStack> kept = new ArrayList<>(List.of(l.own(GearSlot.SUIT).copy(), ItemStack.EMPTY, ItemStack.EMPTY));
+        List<ItemStack> kept = new ArrayList<>(List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY));
         kept.set(1 + side.ordinal(), l.own(GearSlot.wrist(side)).copy());
         p.setData(ModContent.KEPT, List.copyOf(kept));
         stack.shrink(1);
-        Loadout.set(p, l.withGear(GearSlot.wrist(side), it).withGear(GearSlot.SUIT, ModContent.THUNDER_ARMOR.toStack()).withPowers(true));
+        Loadout.set(p, l.withGear(GearSlot.wrist(side), it).withPowers(true));
+        if (p.getData(ModContent.AUTO_ARMOR)) { Loadout.set(p, Loadout.of(p).withOn(Abilities.THUNDER_CALL, true)); dress(p); }
         HammerWorld.of(p.server).taken(p.getUUID());
         strike(p);
         Awards.give(p, "worthy");
         return true;
+    }
+
+    /** The armor goes on (whatever suit was there is kept for later). */
+    private static void dress(ServerPlayer p) {
+        ItemStack suit = Loadout.of(p).own(GearSlot.SUIT);
+        List<ItemStack> kept = new ArrayList<>(p.getData(ModContent.KEPT));
+        while (kept.size() < 3) kept.add(ItemStack.EMPTY);
+        if (!kept.getFirst().isEmpty() && !suit.isEmpty()) { if (!p.getInventory().add(suit.copy())) p.drop(suit.copy(), false); }
+        else if (!suit.isEmpty()) kept.set(0, suit.copy());
+        p.setData(ModContent.KEPT, List.copyOf(kept));
+        Loadout.set(p, Loadout.of(p).withGear(GearSlot.SUIT, ModContent.THUNDER_ARMOR.toStack()));
+    }
+
+    /** And off: your own suit is back. */
+    private static void undress(ServerPlayer p) {
+        List<ItemStack> kept = new ArrayList<>(p.getData(ModContent.KEPT));
+        ItemStack suit = kept.isEmpty() ? ItemStack.EMPTY : kept.getFirst().copy();
+        if (!kept.isEmpty()) { kept.set(0, ItemStack.EMPTY); p.setData(ModContent.KEPT, List.copyOf(kept)); }
+        Loadout.set(p, Loadout.of(p).withGear(GearSlot.SUIT, suit));
+        Fx.puff(p, ParticleTypes.ELECTRIC_SPARK, p.position().add(0, 1, 0), 30, 0.4, 0.3);
+        Fx.sound(p, SoundEvents.TRIDENT_THUNDER.value(), 0.4f, 1.6f);
     }
 
     /** The bolt that brings the armor. */
@@ -113,7 +135,7 @@ public final class Hammer {
         Shock.ring(p, p.position(), 4, 6, 0.8);
         ring(p, 4);
         Net.buzz(p, 2, 0.6f, 1f);
-        Mechs.up(p, Loadout.of(p).own(GearSlot.SUIT).copy());
+        if (Loadout.of(p).own(GearSlot.SUIT).is(ModContent.THUNDER_ARMOR.get())) Mechs.up(p, Loadout.of(p).own(GearSlot.SUIT).copy());
     }
 
     private static void ring(ServerPlayer p, double size) { Net.show(p, new Net.Show(Net.Show.RING, p.getId(), p.position().add(0, 0.2, 0), new Vec3(0, 1, 0), SPARK, (float) size)); }
@@ -123,7 +145,8 @@ public final class Hammer {
         if (p.containerMenu instanceof dev.herovr.gear.GearMenu || p.containerMenu instanceof dev.herovr.suit.SuitMenu) p.closeContainer(); // it shows what was
         List<ItemStack> kept = p.getData(ModContent.KEPT);
         p.setData(ModContent.KEPT, List.of());
-        Loadout l = Loadout.of(p).withGear(GearSlot.SUIT, kept.isEmpty() ? ItemStack.EMPTY : kept.getFirst());
+        Loadout l = Loadout.of(p);
+        if (l.own(GearSlot.SUIT).is(ModContent.THUNDER_ARMOR.get())) l = l.withGear(GearSlot.SUIT, kept.isEmpty() ? ItemStack.EMPTY : kept.getFirst().copy());
         for (Side s : Side.values()) {
             ItemStack back = kept.size() > 1 + s.ordinal() ? kept.get(1 + s.ordinal()).copy() : ItemStack.EMPTY;
             if (back.isEmpty()) continue;
@@ -153,7 +176,7 @@ public final class Hammer {
         Side side = side(p);
         ItemStack suit = Loadout.of(p).own(GearSlot.SUIT);
         boolean armor = suit.is(ModContent.THUNDER_ARMOR.get());
-        if (side == null) { if (armor) leave(p); return; }
+        if (side == null) { if (armor || !p.getData(ModContent.KEPT).isEmpty()) leave(p); return; }
         if (p.tickCount % 10 == 0 && !worthy(p)) { // not any more
             ItemStack it = Loadout.of(p).own(GearSlot.wrist(side)).copy();
             Loadout.set(p, Loadout.of(p).withGear(GearSlot.wrist(side), ItemStack.EMPTY));
@@ -162,14 +185,13 @@ public final class Hammer {
             heavy(p);
             return;
         }
-        if (!armor) { // something else was put on over it: keep that for later
-            List<ItemStack> kept = new ArrayList<>(p.getData(ModContent.KEPT));
-            while (kept.size() < 3) kept.add(ItemStack.EMPTY);
-            if (!kept.getFirst().isEmpty() && !suit.isEmpty() && !p.getInventory().add(suit.copy())) p.drop(suit.copy(), false);
-            else if (!suit.isEmpty()) kept.set(0, suit.copy());
-            p.setData(ModContent.KEPT, List.copyOf(kept));
-            Loadout.set(p, Loadout.of(p).withGear(GearSlot.SUIT, ModContent.THUNDER_ARMOR.toStack()));
-            if (!Loadout.of(p).isOn(Abilities.HAMMER_TUCK)) strike(p);
+        boolean want = Loadout.of(p).isOn(Abilities.THUNDER_CALL);
+        if (armor && !want) { undress(p); return; }
+        if (!armor) {
+            if (want) { // just called, or something else was put on over it
+                dress(p);
+                if (!Loadout.of(p).isOn(Abilities.HAMMER_TUCK)) strike(p);
+            } else UNTUCK.remove(p.getUUID());
             return;
         }
         if (Loadout.of(p).isOn(Abilities.HAMMER_TUCK)) {
@@ -437,6 +459,12 @@ public final class Hammer {
             Fx.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1f, on ? 1.6f : 0.8f);
             if (!on && side(p) != null) UNTUCK.add(p.getUUID());
         }
+    }
+
+    /** The armor on its own: on in a strike of lightning, or off again. */
+    static final class Call extends Ability {
+        Call() { super(HeroVR.id("thunder_call"), Kind.TOGGLE, 0); } // Hammer.tick does the rest
+        @Override public boolean canToggle(ServerPlayer p, boolean on) { return !on || !Loadout.of(p).isOn(Abilities.HAMMER_TUCK); }
     }
 
     /** The belt: twice as strong for a while. */

@@ -120,6 +120,7 @@ public final class HeroVRClient {
     private static net.minecraft.world.entity.Entity someone(int id) { return Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(id); }
 
     private static void clear() {
+        told = null;
         Swing.clear();
         Grip.clear();
         BodyMotion.clear();
@@ -183,7 +184,12 @@ public final class HeroVRClient {
         } else if (dev.herovr.ability.HeroMeter.left <= 0) p.displayClientMessage(Component.translatable("message.herovr.meter", (int) dev.herovr.ability.HeroMeter.mine), true);
     }
 
+    /** What the server was last told about the hammer's armor. */
+    private static Boolean told;
+
     private static void keys(Minecraft mc) {
+        boolean armor = dev.herovr.HeroConfig.HAMMER_ARMOR.get();
+        if (told == null || told != armor) { told = armor; PacketDistributor.sendToServer(new Net.Action(armor ? 8 : 9)); }
         // others see you reading
         boolean reading = mc.screen instanceof TomeScreen;
         if (reading != wasReading) PacketDistributor.sendToServer(new Net.Action(reading ? 3 : 4));

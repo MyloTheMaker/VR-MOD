@@ -25,7 +25,7 @@ final class ShieldAbility extends Ability {
         ShieldEntity e = new ShieldEntity(p, p.serverLevel());
         e.setItem(l.gear(GearSlot.wrist(side)));
         e.setPos(aim.pos());
-        e.shoot(aim.dir().x, aim.dir().y, aim.dir().z, 1.7f, 0f);
+        e.shoot(aim.dir().x, aim.dir().y, aim.dir().z, dev.herovr.gear.Upgrades.now() ? 2.3f : 1.7f, 0f);
         p.serverLevel().addFreshEntity(e);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 1f, 1.2f);
         Loadout.set(p, l.withOn(this, true));

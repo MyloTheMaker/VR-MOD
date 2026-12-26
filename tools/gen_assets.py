@@ -436,6 +436,40 @@ bits("thunder", light=[turned(box([7.2, 9.2, 4.2], [8.8, 10.8, 4.8], "c"), "z", 
      boot=[*[box([4.8, y, 4.8], [11.2, y + .7, 11.2], "b") for y in (6, 7.8)], *[box([4.6 + i * 1.4, 9.4 - (i % 2) * .6, 4.4], [5.9 + i * 1.4, 11.2, 11.6], "d") for i in range(5)], box([4.9, 3.6, 4], [11.1, 4.6, 11.5], "b")])
 worn("thunder_armor", STEEL, *BUST, *HEADP, *LEGS2, **PM)
 
+# ---------------------------------------------------------------- Mk II: the same things, slimmer, with smooth plates and lines of light (gear/Upgrades)
+def mk2(name, neutral, *els): worn(f"{name}_mk2", neutral, *els)
+def tilt(b, a, o): return turned(b, "x", a, o)
+def sleeve(y0, y1, c="d"): return box([5.7, y0, 5.7], [10.3, y1, 10.3], c)
+def seam(y, c="c"): return box([5.55, y, 5.55], [10.45, y + .25, 10.45], c)
+def wing(x, y0, y1, z0, z1, c): return [box([x, y0, z0], [x + .35, y1, z1], c), box([15.65 - x, y0, z0], [16 - x, y1, z1], c)]
+CARBON = (34, 38, 46)
+# one thin cuff, a teardrop of a housing along the back of the wrist, cartridges set into the palm side
+mk2("web_shooter", CARBON, sleeve(7.2, 9.8), seam(7.2, "b"), seam(9.6, "b"), box([6.7, 6.8, 5.15], [9.3, 10.6, 5.75], "a"), box([7, 5.2, 5.2], [9, 6.9, 5.7], "a"), box([7.4, 3.9, 5.25], [8.6, 5.3, 5.65], "a"), box([7.8, 4.2, 5.02], [8.2, 10.2, 5.3], "c"),
+    box([7.7, 3.4, 5.3], [8.3, 4, 5.6], "b"), wing(5.45, 7.6, 9.4, 6.3, 9.7, "a"), wing(5.35, 8.4, 8.65, 6.6, 9.4, "c"), box([6.7, 7, 10.25], [9.3, 10, 10.6], "a"), box([7, 7.4, 10.5], [7.8, 9.7, 10.85], "c"), box([8.2, 7.4, 10.5], [9, 9.7, 10.85], "c"))
+mk2("repulsor_gauntlet", CARBON, box([5.65, 5.3, 5.65], [10.35, 8.6, 10.35], "a"), box([5.45, 8.9, 5.45], [10.55, 12.6, 10.55], "b"), seam(8.62), tilt(box([6.2, 8.8, 4.95], [9.8, 12.9, 5.5], "a"), -22.5 / 22.5 * 0, (8, 11, 5)), box([6.7, 5, 5.2], [9.3, 8.8, 5.7], "b"), disc(8, 10.9, 1.7, 4.65, 5.1, "c"), disc(8, 10.9, 2.5, 4.8, 5, "d"),
+    wing(5.2, 9.4, 12.2, 6.8, 9.2, "a"), wing(5.1, 10, 11.8, 7.6, 8.4, "c"), box([7, 4.9, 7], [9, 5.35, 9], "c"), disc(8, 7, 2.6, 10.3, 10.55, "d"), disc(8, 7, 2, 10.3, 10.7, "c"))
+SLIM = [disc(8, 10, 15, 4.2, 4.7, "a"), disc(8, 10, 13.4, 4, 4.35, "c"), disc(8, 10, 12.8, 3.8, 4.5, "a"), disc(8, 10, 7.6, 3.5, 4.2, "b"), disc(8, 10, 5.2, 3.3, 4.2, "a"), disc(8, 10, 2.2, 3.05, 4, "c"), *[turned(box([7.8, 4, 3.6], [8.2, 16, 3.95], "b"), "z", q, (8, 10, 4)) for q in (0, 45, -45)], box([2, 9.8, 3.6], [14, 10.2, 3.94], "b")]
+worn("ricochet_shield_mk2", WHITE, *SLIM, box([5.6, 7.5, 4.6], [6.1, 8.3, 10.4], "d"), box([9.9, 7.5, 4.6], [10.4, 8.3, 10.4], "d"), box([5.6, 7.5, 10], [10.4, 8.3, 10.4], "d"))
+worn("ricochet_shield_mk2_flying", WHITE, *SLIM, texture="ricochet_shield_mk2")
+mk2("strength_bracer", CARBON, sleeve(6.2, 12.2, "b"), box([5.45, 6.6, 5.45], [10.55, 7.3, 10.55], "a"), box([5.45, 11.2, 5.45], [10.55, 11.9, 10.55], "a"), box([6.3, 6.2, 4.9], [9.7, 12.2, 5.6], "a"), box([6.9, 5, 4.95], [9.1, 6.3, 5.6], "a"), *[box([6.9, y, 4.72], [9.1, y + .35, 5], "c") for y in (7.6, 8.7, 9.8)],
+    wing(5.2, 7.7, 10.8, 6.4, 9.6, "a"), wing(5.1, 9, 9.35, 6.8, 9.2, "c"), box([5.6, 5, 5.1], [10.4, 5.9, 6.4], "a"), box([5.9, 5.2, 4.9], [10.1, 5.6, 5.2], "c"))
+mk2("gravity_glove", CARBON, box([5.65, 5.3, 5.65], [10.35, 9.4, 10.35], "a"), box([5.5, 9.9, 5.5], [10.5, 10.6, 10.5], "b"), seam(9.5), disc(8, 7.6, 2.7, 5.1, 5.6, "b"), disc(8, 7.6, 2, 4.9, 5.4, "d"), disc(8, 7.6, 1.1, 4.7, 5.3, "c"), *[turned(box([7.75, 4.4, 4.95], [8.25, 5.6, 5.3], "c"), "z", q, (8, 7.6, 5)) for q in (45, -45)], wing(5.35, 6, 9, 7, 9, "b"), wing(5.25, 6.6, 8.4, 7.7, 8.3, "c"), box([7, 5, 7], [9, 5.4, 9], "c"))
+mk2("frost_gauntlet", CARBON, box([5.65, 5.3, 5.65], [10.35, 8.8, 10.35], "a"), box([5.45, 9.1, 5.45], [10.55, 12.6, 10.55], "a"), seam(8.85), box([6.4, 6, 5.1], [9.6, 12.8, 5.6], "b"), turned(box([7.2, 9.6, 4.75], [8.8, 11.2, 5.2], "c"), "z", 45, (8, 10.4, 5)), *[e for m in (0, 1) for x, y, h in ((9.4, 10.6, 3.6), (9.9, 9.6, 2.6)) for e in [turned(box([x if m == 0 else 16 - x - .6, y, 5], [x + .6 if m == 0 else 16 - x, y + h, 5.8], "c"), "z", -22.5 if m == 0 else 22.5, (x if m == 0 else 16 - x, y, 5.4))]], box([7.8, 6.3, 4.9], [8.2, 9, 5.2], "c"), box([5.9, 5, 5.3], [10.1, 5.35, 5.7], "c"))
+mk2("photon_bracer", CARBON, sleeve(6.6, 11.8, "a"), box([5.5, 6.4, 5.5], [10.5, 6.9, 10.5], "b"), box([5.5, 11.5, 5.5], [10.5, 12, 10.5], "b"), box([7, 4.6, 4.7], [9, 11.4, 5.7], "b"), box([7.35, 3.8, 4.85], [8.65, 4.7, 5.55], "a"), box([7.65, 3.5, 5], [8.35, 3.9, 5.4], "c"), box([7.85, 4.8, 4.5], [8.15, 11, 4.75], "c"), wing(5.4, 7.4, 11, 6.2, 6.5, "c"), wing(5.4, 7.4, 11, 9.4, 9.7, "c"), wing(5.45, 7.4, 11, 7, 9, "b"))
+mk2("grapple_launcher", CARBON, sleeve(6.4, 11.8, "a"), box([6.7, 4.6, 4.3], [9.3, 11.6, 5.8], "b"), box([7.1, 3, 4.5], [8.9, 4.7, 5.6], "a"), box([7.65, .9, 4.8], [8.35, 3.1, 5.3], "c"), *[turned(box([8 - .2, 1.2, 4.85], [8.2, 3.6, 5.25], "a"), "z", q, (8, 1.2, 5)) for q in (45, -45)], box([7.8, 5, 4.1], [8.2, 11, 4.4], "c"), disc(8, 9.4, 1.5, 3.9, 4.4, "a"), wing(5.35, 7.4, 11, 7, 9, "b"), wing(5.25, 8, 10.4, 7.8, 8.2, "c"))
+mk2("energy_whip", CARBON, sleeve(6.2, 12, "a"), seam(6.2, "b"), seam(11.7, "b"), disc(8, 9, 4, 4.6, 5.5, "b"), disc(8, 9, 3.3, 4.45, 5, "c"), disc(8, 9, 2.6, 4.3, 4.9, "d"), disc(8, 9, 1.1, 4.1, 4.7, "c"), box([7.55, 4.4, 4.7], [8.45, 7, 5.4], "b"), box([7.8, 3.4, 4.85], [8.2, 4.5, 5.25], "c"), wing(5.4, 7.4, 11, 7.4, 8.6, "c"))
+mk2("sonic_cannon", CARBON, sleeve(6.2, 12.2, "a"), box([5.9, 5.2, 4], [10.1, 11.4, 5.8], "a"), box([5.6, 5, 4.4], [10.4, 5.5, 6], "b"), box([5.6, 11.1, 4.4], [10.4, 11.6, 6], "b"), disc(8, 8.3, 4, 3.6, 4.2, "b"), disc(8, 8.3, 3.4, 3.45, 4, "c"), disc(8, 8.3, 2.9, 3.35, 4, "d"), disc(8, 8.3, 1.2, 3.1, 3.8, "c"), wing(5.35, 6.4, 10.4, 5, 5.3, "c"), wing(5.35, 7, 11.4, 7, 9, "b"))
+mk2("drill_gauntlet", STEEL, sleeve(6.6, 12.4, "a"), seam(7.2, "b"), seam(11.6, "b"), box([6.6, 7.8, 4.9], [9.4, 11.4, 5.7], "b"), box([7.8, 8, 4.7], [8.2, 11.2, 5], "c"), box([5.4, 5, 5.4], [10.6, 6.6, 10.6], "b"), box([5.3, 5.6, 5.3], [10.7, 5.85, 10.7], "c"), *[box([8 - r, y, 8 - r], [8 + r, y + 1.3, 8 + r], c) for r, y, c in ((2.3, 3.8, "d"), (1.8, 2.6, "a"), (1.3, 1.4, "d"), (.8, .2, "a"), (.35, -1.2, "c"))], *[turned(box([8 - r, y + .2, 8 - r], [8 + r, y + .7, 8 + r], "c"), "y", 45) for r, y in ((2, 3.8), (1.55, 2.6), (1.1, 1.4))])
+mk2("sense_mask", CARBON, box([3.65, 6.6, 3.65], [12.35, 9.4, 12.35], "a"), *[turned(box([x0, 7, 3.05], [x1, 8.7, 3.5], "c"), "z", q, (8, 7.8, 3.3)) for x0, x1, q in ((4.5, 7.3, -22.5), (8.7, 11.5, 22.5))], box([4, 9.1, 3.3], [12, 9.7, 3.8], "b"), box([7.5, 6, 3.3], [8.5, 9.2, 3.75], "a"), box([3.4, 7.7, 4.4], [3.75, 8.2, 10.8], "c"), box([12.25, 7.7, 4.4], [12.6, 8.2, 10.8], "c"), *[tilt(box([x, 8.8, 8], [x + .35, 11.4, 9.4], "b"), 22.5, (8, 9, 9)) for x in (3.35, 12.3)])
+mk2("laser_visor", CARBON, box([3.65, 7.4, 4], [12.35, 8.6, 12.35], "a"), box([3.5, 7.1, 3.25], [12.5, 8.9, 4.3], "b"), box([3.9, 7.7, 3], [12.1, 8.3, 3.4], "c"), box([7.6, 6.7, 3.1], [8.4, 7.3, 3.9], "b"), box([3.3, 7.2, 4.4], [3.75, 8.8, 9], "b"), box([12.25, 7.2, 4.4], [12.7, 8.8, 9], "b"), box([3.2, 7.85, 4.8], [3.5, 8.15, 8.6], "c"), box([12.5, 7.85, 4.8], [12.8, 8.15, 8.6], "c"))
+# split in two long tails, a high collar
+mk2("levitation_cloak", CARBON, box([3.7, -2, 8], [12.3, 8, 8.4], "a"), *[e for m in (0, 1) for e in (turned(box([3.7 if m == 0 else 8.3, -12, 8.02], [7.7 if m == 0 else 12.3, -1.8, 8.38], "a"), "x", -0.0, (8, -2, 8)), box([3.7 if m == 0 else 8.3, -12.4, 7.95], [7.7 if m == 0 else 12.3, -11.8, 8.45], "c"), box([5.55 if m == 0 else 10.15, -11.8, 8.36], [5.85 if m == 0 else 10.45, 7, 8.5], "c"))], box([3.2, 7, 7.4], [12.8, 8.4, 8.8], "b"), *[tilt(box([x, 7.6, 5], [x + 1, 11, 8.6], "b"), -22.5, (8, 8, 7.4)) for x in (3, 12)], box([4, 8, 8.4], [12, 11, 8.9], "b"), turned(box([7.3, 6.9, 8.6], [8.7, 8.3, 9.1], "c"), "z", 45, (8, 7.6, 8.8)))
+mk2("jet_pack", CARBON, box([6, -1.6, 8], [10, 7.4, 9.2], "b"), box([6.8, -.4, 9.1], [9.2, 6.4, 9.8], "a"), box([7.75, .2, 9.7], [8.25, 5.8, 10], "c"), *[e for m in (1, -1) for e in (turned(box([8 + m * 3.7 - 1.3, -2, 8.3], [8 + m * 3.7 + 1.3, 7, 10.9], "a"), "z", m * 0, (8, 3, 9)), box([8 + m * 3.7 - .9, 6.9, 8.7], [8 + m * 3.7 + .9, 8.6, 10.5], "a"), box([8 + m * 3.7 - .15, -1.6, 10.8], [8 + m * 3.7 + .15, 6.6, 11.05], "c"), box([8 + m * 3.7 - 1, -3, 8.6], [8 + m * 3.7 + 1, -1.9, 10.6], "d"), box([8 + m * 3.7 - .7, -3.3, 8.9], [8 + m * 3.7 + .7, -2.6, 10.3], "c"),
+    turned(box([min(8 + m * 5, 8 + m * 10.5), 2.6, 9.3], [max(8 + m * 5, 8 + m * 10.5), 4.6, 9.7], "b"), "z", m * -22.5, (8 + m * 5, 3.6, 9.5)), turned(box([min(8 + m * 5, 8 + m * 10.5), 2.4, 9.35], [max(8 + m * 5, 8 + m * 10.5), 2.65, 9.65], "c"), "z", m * -22.5, (8 + m * 5, 3.6, 9.5)))])
+mk2("hoverboard", CARBON, box([5.7, -8, 9], [10.3, 8.6, 9.5], "a"), box([6.3, 8.5, 9], [9.7, 10.2, 9.5], "a"), box([7.1, 10.1, 9], [8.9, 11.4, 9.5], "a"), box([6.3, -9.6, 9], [9.7, -7.9, 9.5], "a"), box([7.7, -9.2, 9.45], [8.3, 11, 9.7], "c"), box([5.45, -7.6, 9.1], [5.75, 8.2, 9.4], "c"), box([10.25, -7.6, 9.1], [10.55, 8.2, 9.4], "c"), *[box([6.4, y, 9.45], [7.5, y + 3.4, 9.7], "b") for y in (-6.6, 3.6)], *[box([8.5, y, 9.45], [9.6, y + 3.4, 9.7], "b") for y in (-6.6, 3.6)], *[disc(8, y, 2.2, 9.55, 10.15, "c") for y in (-5, 5.4)], *[disc(8, y, 1.5, 9.6, 10.4, "d") for y in (-5, 5.4)], box([4.8, 1.6, 7.8], [11.2, 2.4, 9.8], "d"))
+mk2("missile_rack", CARBON, box([5, -1, 8], [11, 7, 9.2], "a"), box([6.4, .2, 9.1], [9.6, 6, 9.7], "b"), box([7.8, .8, 9.6], [8.2, 5.4, 9.9], "c"), box([4.8, 6.8, 8.2], [11.2, 7.8, 9.4], "b"), *[e for x in (1, 11) for e in (tilt(box([x, 6, 7.4], [x + 4, 12.6, 10.6], "a"), -22.5, (8, 7, 9)), tilt(box([x + (3.9 if x < 8 else -.2), 6.4, 7.8], [x + (4.2 if x < 8 else .1), 12.2, 8.2], "c"), -22.5, (8, 7, 9)), *[tilt(box([x + .35 + i * 1.2, 12.5, 7.7 + j * 1.45], [x + 1.25 + i * 1.2, 13, 8.7 + j * 1.45], "c"), -22.5, (8, 7, 9)) for i in range(3) for j in (0, 1)])])
+MK2 = "web_shooter repulsor_gauntlet ricochet_shield strength_bracer gravity_glove frost_gauntlet photon_bracer grapple_launcher energy_whip sonic_cannon drill_gauntlet sense_mask laser_visor levitation_cloak jet_pack hoverboard missile_rack".split()
+
 # ---------------------------------------------------------------- inventory icons: layer 0 keeps its colors, 1 to 3 are tinted
 def icon(name, fn):
     none = (0, 0, 0, 0)
@@ -778,6 +812,16 @@ def norse(style):
         if style == "armor": d.polygon([(4, 4), (11, 4), (14, 8), (12, 15), (3, 15), (1, 8)], fill=p); d.rectangle([2, 5, 13, 7], fill=fu); d.polygon([(5, 4), (5, 1), (7, 0), (8, 0), (10, 1), (10, 4)], fill=p); d.line([(5, 3), (10, 3)], fill=s); d.line([(4, 8), (11, 14)], fill=s); d.line([(11, 8), (4, 14)], fill=s); d.rectangle([7, 10, 8, 11], fill=g)
     return f
 for n, q in dict(mjolnir="hammer", megingjord="belt", jarngreipr="glove", thunder_armor="armor").items(): icon(n, norse(q))
+# Mk II: the same icon with two gold bars
+def bars():
+    im = Image.new("RGBA", (16, 16)); d = ImageDraw.Draw(im); d.rectangle([9, 9, 15, 15], fill=(22, 26, 34, 255))
+    for x in (10, 13): d.rectangle([x, 10, x + 1, 14], fill=(255, 196, 64, 255)); d.point((x, 10), fill=(255, 240, 190, 255))
+    im.save(path(f"{A}/textures/item/mk2.png"))
+bars()
+for n in MK2:
+    m = json.load(open(f"{A}/models/item/{n}.json"))
+    js(f"{A}/models/item/{n}_mk2.json", {"parent": m["parent"], "textures": m["textures"] | {"layer4": "herovr:item/mk2"}})
+    js(f"{A}/models/item/{n}.json", m | {"overrides": [{"predicate": {"herovr:mk2": 1}, "model": f"herovr:item/{n}_mk2"}]})
 def glyph(name, fn):
     im = Image.new("RGBA", (128, 128))
     fn(ImageDraw.Draw(im))
@@ -1116,6 +1160,7 @@ def g_hthrow(d): hammer(d, 78, 58, 1.05); [d.line([(4 + i * 8, y), (34 + i * 4, 
 def g_hstrike(d): bolt(d, 64, 34, 1.0, Y); hammer(d, 64, 74, 1.0); d.line([(6, 122), (122, 122)], fill=Y, width=7)
 def g_hallow(d): d.ellipse([10, 10, 118, 118], outline=Y, width=6); hammer(d, 64, 62, .9); [star(d, x, y, 12, 4, W, 5) for x, y in ((20, 24), (108, 24), (64, 118))]
 def g_htuck(d): d.line([(16, 6), (64, 58)], fill=O, width=6); d.line([(112, 6), (64, 58)], fill=O, width=6); hammer(d, 64, 82, .62)
+def g_tcall(d): d.polygon([(30, 34), (98, 34), (112, 64), (98, 116), (30, 116), (16, 64)], fill=S); d.polygon([(44, 34), (84, 34), (64, 56)], fill=O); bolt(d, 64, 76, .62, Y); d.line([(64, 2), (56, 16), (70, 18), (62, 32)], fill=Y, width=8)
 def g_might(d): d.rectangle([4, 48, 124, 84], fill=O); d.line([(4, 50), (124, 50)], fill=Y, width=6); d.line([(4, 82), (124, 82)], fill=Y, width=6); dot(d, 64, 66, 30, Y); bolt(d, 64, 66, .52, W); [arrow(d, (x, 40), (x, 8), C, 8, 20) for x in (24, 104)]
 def g_gear(d):
     for i in range(8):
@@ -1130,7 +1175,7 @@ for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_y
                  light_bridge=g_bridge, light_hammer=g_lhammer, shrink_ray=g_shray, grow_ray=g_gray, metal_pull=g_mpull, scrap_shot=g_scrap, vine_snare=g_vsnare, thorn_wall=g_thorn, sand_blast=g_sandb, sandstorm=g_sands, mind_blast=g_mblast, mind_control=g_mctrl,
                  tether_step=g_tstep, tether_orbit=g_torbit, echo_strike=g_estrike, echo_field=g_efield, mirage_swap=g_mswap, mirage_morph=g_mmorph, forge_beam=g_fbeam, forge_shatter=g_fshat, dream_sleep=g_dsleep, dream_fright=g_dfright,
                  bloom_burst=g_bburst, bloom_drain=g_bdrain, nova_orb=g_norb, nova_halo=g_nhalo, core_bolt=g_cbolt, staff_slam=g_sslam, core_orbit=g_corbit, convergence=g_conv, axe_throw=g_athrow, axe_strike=g_astrike, axe_ride=g_aride,
-                 hammer_throw=g_hthrow, hammer_strike=g_hstrike, hallow=g_hallow, hammer_tuck=g_htuck, gods_might=g_might,
+                 hammer_throw=g_hthrow, hammer_strike=g_hstrike, hallow=g_hallow, hammer_tuck=g_htuck, thunder_call=g_tcall, gods_might=g_might,
                  suit_up=g_suit, chest_beam=g_beamc, faceplate=g_plate, tendrils=g_tendr, devour=g_devour, piston_fist=g_piston, titan_slam=g_tslam, phase_strike=g_phase, emp_pulse=g_emp, eruption=g_erupt, heat_wave=g_heat, sky_strike=g_thclap, bolt_ride=g_ride, crystal_spikes=g_cspike, crystal_prison=g_prison, leg_flurry=g_legs, web_trap=g_wtrap, blade_storm=g_blades, counter=g_counter,
                  engulf=g_engulf, radar=g_radar, holo_map=g_map, target_scan=g_scan, visor_hud=g_visor, waypoint=g_waypt, drone=g_drone, drone_strike=g_dstrike, drill=g_drill, ore_scan=g_ores, sonic_wave=g_sonic, bass_drop=g_bass, low_gravity=g_lowg, gravity_crush=g_gcrush, arrow_rain=g_arain, blast_arrow=g_barrow, hoverboard=g_board, kickflip=g_flip, heal_field=g_hfield, adrenaline=g_adren, decoy=g_decoy, flashbang=g_flash, whip_crack=g_whip, whip_grab=g_wgrab, venom_spit=g_venom, toxic_cloud=g_toxic,
                  laser_eyes=g_leyes, optic_blast=g_oblast, spirit_wave=g_swave, spirit_flurry=g_flurry, long_punch=g_lpunch, slingshot=g_sling, claw_slash=g_claw, pounce=g_pounce, throwing_stars=g_stars, shadow_clones=g_clones,
@@ -1587,6 +1632,26 @@ adv("core", "nova_core", "suit_up", "goal")
 adv("all_cores", "orbit_mantle", "core", "challenge")
 adv("convergence", "minecraft:nether_star", "all_cores", "challenge")
 adv("axe", "storm_axe", "suit_up", "goal")
+def upgrade(name, **cost):
+    js(f"{D}/recipe/upgrade/{name}.json", {"type": "herovr:hero_bench", "cost": [{"item": "minecraft:" + k, "count": n} for k, n in cost.items()], "result": {"id": "herovr:" + name, "count": 1, "components": {"herovr:mk": 2}}})
+upgrade("web_shooter", diamond=2, string=16, redstone=8, quartz=8)
+upgrade("repulsor_gauntlet", diamond=4, redstone_block=2, glowstone=4)
+upgrade("ricochet_shield", diamond=4, slime_ball=8, netherite_scrap=1)
+upgrade("strength_bracer", diamond=2, blaze_powder=8, gold_ingot=6)
+upgrade("gravity_glove", diamond=2, ender_pearl=6, amethyst_shard=12)
+upgrade("frost_gauntlet", diamond=2, blue_ice=2, quartz=8)
+upgrade("photon_bracer", diamond=3, glowstone=4, amethyst_shard=8)
+upgrade("grapple_launcher", diamond=2, chain=6, redstone=8)
+upgrade("energy_whip", diamond=2, blaze_rod=4, redstone=12)
+upgrade("sonic_cannon", diamond=2, echo_shard=1, note_block=4)
+upgrade("drill_gauntlet", diamond=6, iron_block=2, redstone=8)
+upgrade("sense_mask", diamond=2, ender_eye=2, glowstone_dust=8)
+upgrade("laser_visor", diamond=2, blaze_rod=3, redstone_block=1)
+upgrade("levitation_cloak", diamond=2, phantom_membrane=4, feather=16)
+upgrade("jet_pack", diamond=3, blaze_powder=12, iron_block=1)
+upgrade("hoverboard", diamond=3, phantom_membrane=2, redstone_block=2)
+upgrade("missile_rack", diamond=2, gunpowder=24, iron_block=1)
+adv("upgrade", "minecraft:smithing_table", "suit_up", "goal")
 adv("worthy", "mjolnir", "suit_up", "challenge")
 adv("goats", "minecraft:goat_horn", "worthy", "goal")
 adv("bond", "symbiote_suit", "suit_up", "challenge")

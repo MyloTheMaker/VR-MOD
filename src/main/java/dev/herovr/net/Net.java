@@ -54,7 +54,7 @@ public final class Net {
         @Override public Type<Select> type() { return TYPE; }
     }
 
-    /** 0 = open the gear screen, 1 = powers on, 2 = powers off, 3 = reading the tome, 4 = done reading, 5 = holding on to a wall, 6 = hero surge, 7 = call the hammer. */
+    /** 0 = open the gear screen, 1 = powers on, 2 = powers off, 3 = reading the tome, 4 = done reading, 5 = holding on to a wall, 6 = hero surge, 7 = call the hammer, 8 and 9 = my settings say the hammer's armor comes by itself, or not. */
     public record Action(int what) implements CustomPacketPayload {
         public static final Type<Action> TYPE = Net.type("action");
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Action::what, Action::new);
@@ -222,7 +222,7 @@ public final class Net {
     public static Consumer<CustomPacketPayload> toClient = p -> {};
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("15");
+        var r = e.registrar("16");
         r.playToServer(Use.TYPE, Use.CODEC, Net::onUse);
         r.playToServer(Select.TYPE, Select.CODEC, Net::onSelect);
         r.playToServer(Action.TYPE, Action.CODEC, Net::onAction);
@@ -273,13 +273,14 @@ public final class Net {
             case 5 -> { if (Loadout.of(sp).wears(dev.herovr.gear.ModContent.WEB_SHOOTER.get())) PowerServer.cushion(sp, 40); }
             case 6 -> dev.herovr.ability.HeroMeter.surge(sp);
             case 7 -> dev.herovr.ability.Hammer.summon(sp, Side.of(sp.getMainArm()), true);
+            case 8, 9 -> sp.setData(dev.herovr.gear.ModContent.AUTO_ARMOR, p.what == 8);
             case 1, 2 -> Loadout.set(sp, Loadout.of(sp).withPowers(p.what == 1));
             default -> {}
         }
     }
 
     private static void onLine(Line p, ServerPlayer sp) {
-        for (Vec3 v : p.points) if (!PowerServer.finite(v) || v.distanceToSqr(sp.position()) > 160 * 160) return;
+        for (Vec3 v : p.points) if (!PowerServer.finite(v) || v.distanceToSqr(sp.position()) > 220 * 220) return;
         if (!PowerServer.line(sp, p.side, !p.points.isEmpty())) return;
         PacketDistributor.sendToPlayersTrackingEntity(sp, new Line(sp.getId(), p.side, p.points));
     }

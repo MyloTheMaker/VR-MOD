@@ -100,19 +100,15 @@ elif [ "$MODE" = flat ]; then
     quiet; give ${6:-$1_suit}; quiet; f5; f5; u; for i in 1 2 3 4 5 6; do sleep $(python3 -c "print(max(0.05, $2 / 7 - 0.12))"); shot 21-$1-$i; done; sleep 2.2; rcon "summon husk 2 -60 0 {NoAI:1b}"; sleep 0.4; shot 21-$1-on; f5; shot 21-$1-self; f5; shot 21-$1-back; f5; f5
     one 5; pick $4 $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-a1; up b; sleep 0.3; shot 22-$1-a2; sleep 0.6; shot 22-$1-a3; sleep 0.8
     one 5; pick $(( $4 + 1 )) $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-b1; up b; sleep 0.3; shot 22-$1-b2; sleep 1; on; u; sleep 4; }
-  # Mjölnir: lying there, too heavy; then worthy, called out of the sky, armor, swing, throw, strike, hallow, tucked away
-  quiet; give megingjord; wear jarngreipr; quiet
-  rcon "tag Tester remove worthy" "summon item 0 -58 3 {Item:{id:\"herovr:mjolnir\",count:1}}"; sleep 1.5; rcon "tp Tester 0 -60 0 0 25"; sleep 0.5; shot 40-lying; xdotool click 3; sleep 0.4; shot 40-heavy
-  rcon "tag Tester add worthy" "tp Tester 0 -60 -9 0 4"; sleep 0.5; xdotool key y; sleep 0.25; shot 41-called; for i in 1 2 3 4 5 6 7 8; do sleep 0.12; shot 41-comes-$i; done; sleep 2.5; on
-  shot 42-worn; f5; shot 42-self; f5; shot 42-back; f5; xdotool key F5; xdotool key F5; sleep 0.5; shot 42-front; f5
-  one 5; tap; sleep 0.1; shot 43-swing1; sleep 0.1; shot 43-swing2; sleep 1
-  one 12; hold b; sleep 0.5; shot 44-wind; up b; sleep 0.1; for i in 1 2 3 4 5 6; do shot 44-throw-$i; sleep 0.12; done; sleep 2; shot 44-stays; xdotool key y; sleep 0.3; shot 44-comes; sleep 2.5; shot 44-caught
-  one 12; f5; hold b; sleep 0.5; up b; sleep 0.25; shot 45-throw; sleep 0.5; xdotool key y; sleep 0.3; shot 45-returns; sleep 2.5; f5; f5
-  one 8; alt 0.3; shot 46-strike1; unalt; sleep 0.2; shot 46-strike2; sleep 1.5
-  try() { xdotool key r; sleep 0.7; shot 47-wheel; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$2;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 47-pick; xdotool click ${3:-3}; sleep 0.8; }
-  quiet; rcon "summon item 1 -60 3 {Item:{id:\"minecraft:bone\",count:8}}" "summon sheep -2 -60 4" "summon sheep -3 -60 4"; sleep 0.5; try 6 10; tap; sleep 0.3; shot 48-hallow1; sleep 0.6; shot 48-hallow2
-  quiet; xdotool key g; sleep 1; shot 49-gear; xdotool key Escape; sleep 0.5
-  rcon "tp Tester 0 -60 0 0 0"; rcon "tag Tester remove worthy"; sleep 1.5; shot 50-dropped; on; rcon "tag Tester add worthy"
+  # Mk II next to the ordinary ones: worn (front, back) and from your eyes
+  pair() { quiet; wear "$1"; quiet; sleep 0.4; shot 60-$1-self; f5; shot 60-$1-back; f5; shot 60-$1-front; f5; quiet; wear "$1[herovr:mk=2]"; quiet; sleep 0.4; shot 60-$1-self2; f5; shot 60-$1-back2; f5; shot 60-$1-front2; f5; }
+  for i in web_shooter repulsor_gauntlet ricochet_shield strength_bracer gravity_glove frost_gauntlet photon_bracer grapple_launcher energy_whip sonic_cannon drill_gauntlet; do pair $i; done
+  bare; for i in sense_mask laser_visor levitation_cloak jet_pack hoverboard missile_rack; do pair $i; done
+  # the bench: every one turning in the slot, and an upgrade
+  rcon "clear Tester" "gamemode survival Tester" "give Tester herovr:web_shooter" "give Tester minecraft:diamond 2" "give Tester minecraft:string 16" "give Tester minecraft:redstone 8" "give Tester minecraft:quartz 8" "setblock 0 -59 2 herovr:heros_bench"; sleep 1
+  xdotool key 9; sleep 0.3; xdotool click 3; sleep 1.2; hold Shift_L; click $((640 - 250 + 47 * 2)) $((360 - 214 + 198 * 2)); up Shift_L; sleep 0.5; xdotool mousemove $((640 - 250 + 164 * 2)) $((360 - 214 + 11 * 2)); sleep 0.5; shot 61-bench-before; xdotool click 1; sleep 0.8; shot 61-bench-after; xdotool key Escape; rcon "setblock 0 -59 2 air"; sleep 0.5
+  # far webs, and the hammer without its armor
+  quiet; xdotool key o; sleep 1; for i in $(seq 8); do xdotool click 5; sleep 0.05; done; sleep 0.4; shot 62-settings; xdotool key Escape
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester $DATA" "item replace entity Tester weapon.mainhand with air"; sleep 2

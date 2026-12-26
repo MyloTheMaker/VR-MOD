@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 /** The bench: buttons 0 and up make things; from PAINT on, they color a part of what's in the slot. */
 public class BenchMenu extends AbstractContainerMenu {
     /** PAINT + part * 100 + palette index. RESET = back to its own colors, SUITS = over to the Suits page. */
-    public static final int PAINT = 10000, RESET = 9999, SUITS = 9998;
+    public static final int PAINT = 10000, RESET = 9999, SUITS = 9998, UPGRADE = 9997;
 
     private final ContainerLevelAccess access;
     private final SimpleContainer box = new SimpleContainer(1);
@@ -53,6 +53,15 @@ public class BenchMenu extends AbstractContainerMenu {
             box.setChanged();
             if (p instanceof net.minecraft.server.level.ServerPlayer sp) dev.herovr.gear.Awards.give(sp, "paint");
             access.execute((l, pos) -> l.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 0.7f, 1.2f));
+            return true;
+        }
+        if (id == UPGRADE) {
+            BenchRecipe up = BenchRecipe.upgrade(p.level(), painting());
+            if (up == null || !up.canMake(p.getInventory())) return false;
+            if (!p.level().isClientSide) up.pay(p.getInventory());
+            box.setItem(0, dev.herovr.gear.Upgrades.upgraded(painting())); // colors and all
+            if (p instanceof net.minecraft.server.level.ServerPlayer sp) dev.herovr.gear.Awards.give(sp, "upgrade");
+            access.execute((l, pos) -> { l.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1f, 0.8f); l.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.6f, 1.8f); });
             return true;
         }
         var all = BenchRecipe.all(p.level());

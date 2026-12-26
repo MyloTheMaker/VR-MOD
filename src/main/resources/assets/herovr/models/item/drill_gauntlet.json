@@ -5,5 +5,13 @@
     "layer1": "herovr:item/drill_gauntlet_1",
     "layer2": "herovr:item/drill_gauntlet_2",
     "layer3": "herovr:item/drill_gauntlet_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk2": 1
+      },
+      "model": "herovr:item/drill_gauntlet_mk2"
+    }
+  ]
 }

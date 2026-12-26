@@ -28,7 +28,7 @@ final class WebAbilities {
         public void start(ServerPlayer p, Side side, Aim aim) {
             WebShotEntity e = new WebShotEntity(p, p.serverLevel());
             e.setPos(aim.pos());
-            e.shoot(aim.dir().x, aim.dir().y, aim.dir().z, 2.6f, 0.4f);
+            e.shoot(aim.dir().x, aim.dir().y, aim.dir().z, dev.herovr.gear.Upgrades.now() ? 3.9f : 2.6f, 0.4f);
             p.serverLevel().addFreshEntity(e);
             p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.8f, 1.7f);
         }

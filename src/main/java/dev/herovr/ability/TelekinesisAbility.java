@@ -62,7 +62,7 @@ final class TelekinesisAbility extends Ability {
         if (g == null) return;
         Aim aim = PowerServer.aim(p, side);
         Vec3 now = g.e.getBoundingBox().getCenter();
-        if (!g.e.isAlive() || g.e.level() != p.level() || now.distanceTo(aim.pos()) > 40) { drop(p, side); return; }
+        if (!g.e.isAlive() || g.e.level() != p.level() || now.distanceTo(aim.pos()) > 60) { drop(p, side); return; }
         double d = Mth.clamp(g.dist + (reach(p, aim) - g.reach) * 12, 2, 20);
         Vec3 want = aim.pos().add(aim.dir().scale(d));
         g.speed = g.speed.scale(0.5).add(want.subtract(g.last).scale(0.5));
@@ -82,8 +82,9 @@ final class TelekinesisAbility extends Ability {
         Grab g = grabs(p)[side.ordinal()];
         drop(p, side);
         if (g == null || !g.e.isAlive()) return;
-        Vec3 v = g.speed.scale(1.7);
-        if (v.length() > 3.2) v = v.normalize().scale(3.2);
+        Vec3 v = g.speed.scale(1.7 * dev.herovr.gear.Upgrades.range());
+        double most = 3.2 * dev.herovr.gear.Upgrades.range();
+        if (v.length() > most) v = v.normalize().scale(most);
         if (v.length() < 0.25) return;
         dev.herovr.gear.Awards.give(p, "throw");
         g.e.setDeltaMovement(v.add(0, 0.1, 0));

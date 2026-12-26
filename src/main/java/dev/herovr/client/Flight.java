@@ -42,9 +42,11 @@ public final class Flight {
             Vec3 look = p.getLookAngle();
             push = new Vec3(look.x * 0.055, 0.105 + Math.max(0, look.y) * 0.04, look.z * 0.055);
         }
+        boolean up = dev.herovr.gear.Upgrades.on(p, side);
+        if (up) push = push.scale(1.25);
         Vec3 v = p.getDeltaMovement().add(push);
         if (p.onGround() && push.y > 0.03) v = v.add(0, 0.12, 0);
-        double max = 1.7;
+        double max = up ? 2.3 : 1.7;
         if (v.length() > max) v = v.scale(max / v.length());
         p.setDeltaMovement(v);
         thrusting = true;
@@ -110,14 +112,15 @@ public final class Flight {
     }
 
     private static void levitate(LocalPlayer p) {
+        boolean up = dev.herovr.gear.Upgrades.wears(p, dev.herovr.gear.ModContent.CLOAK.get());
         Vec3 v = p.getDeltaMovement();
-        double want = p.input.jumping ? 0.45 : p.input.shiftKeyDown ? -0.45 : 0;
+        double want = (p.input.jumping ? 0.45 : p.input.shiftKeyDown ? -0.45 : 0) * (up ? 1.6 : 1);
         double vy = undoGravity(p, v.y);
         vy += (want - vy) * 0.25;
         Vec3 fwd = Vec3.directionFromRotation(0, p.getYRot()), left = Vec3.directionFromRotation(0, p.getYRot() - 90);
         Vec3 push = fwd.scale(p.input.forwardImpulse).add(left.scale(p.input.leftImpulse));
         if (push.lengthSqr() > 1) push = push.normalize();
-        v = drag(v, 0.93).add(push.scale(p.isSprinting() ? 0.075 : 0.045));
+        v = drag(v, 0.93).add(push.scale((p.isSprinting() ? 0.075 : 0.045) * (up ? 1.6 : 1)));
         p.setDeltaMovement(v.x, vy, v.z);
         p.fallDistance = 0;
     }

@@ -37,7 +37,8 @@ public final class Shock {
     }
 
     /** A wave in front of you: hurts, shoves away and turns arrows round. */
-    public static void cone(ServerPlayer p, Vec3 from, Vec3 dir, double range, float damage, double push) {
+    public static void cone(ServerPlayer p, Vec3 from, Vec3 dir, double reach, float damage, double push) {
+        double range = reach * dev.herovr.gear.Upgrades.range();
         for (Entity e : near(p, from, range)) {
             Vec3 to = e.getBoundingBox().getCenter().subtract(from);
             if (to.length() > 1.5 && to.normalize().dot(dir) < 0.55) continue;
@@ -56,7 +57,7 @@ public final class Shock {
     /** Vivecraft's own hand hits may land in the same moment, so don't let their hurt time swallow this one. */
     public static void hurt(ServerPlayer p, Entity e, float damage) {
         e.invulnerableTime = 0;
-        e.hurt(p.damageSources().playerAttack(p), damage);
+        e.hurt(p.damageSources().playerAttack(p), damage * dev.herovr.gear.Upgrades.power());
     }
 
     public static void shove(Entity e, Vec3 v) {

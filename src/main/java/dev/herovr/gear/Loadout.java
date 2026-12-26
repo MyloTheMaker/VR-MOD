@@ -86,6 +86,7 @@ public record Loadout(List<ItemStack> gear, Picks picks, boolean powers, List<Re
 
     /** What counts as worn there: the suit's gear while you're suited up, otherwise (or where the suit has nothing) your own. */
     public ItemStack gear(GearSlot slot) {
+        if (own(slot).getItem() instanceof dev.herovr.norse.HammerItem) return own(slot); // whatever you have on
         if (slot != GearSlot.SUIT && suited()) {
             ItemStack s = SuitItem.data(own(GearSlot.SUIT)).stack(slot);
             if (!s.isEmpty()) return s;

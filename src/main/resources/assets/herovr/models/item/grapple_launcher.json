@@ -5,5 +5,13 @@
     "layer1": "herovr:item/grapple_launcher_1",
     "layer2": "herovr:item/grapple_launcher_2",
     "layer3": "herovr:item/grapple_launcher_3"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk2": 1
+      },
+      "model": "herovr:item/grapple_launcher_mk2"
+    }
+  ]
 }

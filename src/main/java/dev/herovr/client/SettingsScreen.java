@@ -42,6 +42,7 @@ public class SettingsScreen extends Screen {
         Row.of("repulsor", HeroConfig.REPULSOR_LAUNCH, 0, 2, 0.1, 100, "%"),
         Row.head("feel"),
         Row.on("words", HeroConfig.WORDS),
+        Row.on("hammer_armor", HeroConfig.HAMMER_ARMOR),
         Row.on("trails", HeroConfig.TRAILS),
         Row.of("holo_size", HeroConfig.HOLO_SIZE, 0.6, 1.6, 0.1, 100, "%"),
         Row.head("flat"),

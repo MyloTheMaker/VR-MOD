@@ -93,7 +93,8 @@ public final class Swing {
     private static Vec3 findAnchor(LocalPlayer p, Side side) {
         Aim a = PowerInput.aim(p, side);
         Vec3 from = a.pos();
-        BlockHitResult b = ray(p, from, a.dir(), 72);
+        double far = dev.herovr.gear.Upgrades.on(p, side) ? 1.7 : 1;
+        BlockHitResult b = ray(p, from, a.dir(), 72 * far);
         if (b != null) return b.getLocation();
         if (!HeroConfig.AIM_ASSIST.get()) return null;
         float yaw = (float) Math.toDegrees(Math.atan2(-a.dir().x, a.dir().z));
@@ -103,7 +104,7 @@ public final class Swing {
         Vec3 best = null;
         double bestScore = -1e9;
         for (int dp = -10; dp <= 45; dp += 8) for (int dy = -32; dy <= 32; dy += 8) {
-            BlockHitResult h = ray(p, from, Vec3.directionFromRotation(Mth.clamp(pitch - dp, -89, 89), yaw + dy), 64);
+            BlockHitResult h = ray(p, from, Vec3.directionFromRotation(Mth.clamp(pitch - dp, -89, 89), yaw + dy), 64 * far);
             if (h == null) continue;
             double up = h.getLocation().y - from.y, d = h.getLocation().distanceTo(from);
             if (up < 2 || d < 5) continue;
@@ -189,7 +190,7 @@ public final class Swing {
         Vec3 to = zipTo.subtract(p.getEyePosition());
         double d = to.length();
         boolean there = d < 1.5 + zipSpeed * 0.8, stuck = zipTicks > 3 && (p.horizontalCollision || p.onGround());
-        if (there || stuck || ++zipTicks > 60) {
+        if (there || stuck || ++zipTicks > 90) {
             zipTo = null;
             Vec3 v = p.getDeltaMovement();
             p.setDeltaMovement(v.x * 0.25, there || stuck ? 0.45 : v.y * 0.5, v.z * 0.25);
@@ -261,9 +262,9 @@ public final class Swing {
             if (l.age > 3) wrap(p, l, eye);
             Vec3 d = l.pivot().subtract(eye);
             double dist = d.length(), fixed = caught(l);
-            if (dist + fixed > 130) { drop(p, l); continue; }
+            if (dist + fixed > (dev.herovr.gear.Upgrades.on(p, l.side) ? 190 : 130)) { drop(p, l); continue; }
             Vec3 dir = d.scale(1 / Math.max(dist, 1e-4));
-            l.length = Math.max(fixed + 2.5, l.length - (p.input.shiftKeyDown ? 0.7 : pullMode ? 0 : 0.06));
+            l.length = Math.max(fixed + 2.5, l.length - (p.input.shiftKeyDown ? dev.herovr.gear.Upgrades.on(p, l.side) ? 1.1 : 0.7 : pullMode ? 0 : 0.06));
             double free = l.length - fixed;
             if (dist > free) {
                 double out = v.dot(dir);

@@ -95,7 +95,7 @@ final class BackAbilities {
                 Fx.puff(p, ParticleTypes.SMOKE, from, 5, 0.08, 0.02);
                 Fx.sound(p, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.7f, 1.2f + n * 0.05f);
                 Net.buzz(p, 2, 0.05f, 0.5f);
-                return n < 7;
+                return n < (dev.herovr.gear.Upgrades.now() ? 11 : 7);
             });
         }
     }
