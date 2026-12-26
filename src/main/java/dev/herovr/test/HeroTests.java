@@ -1259,7 +1259,7 @@ public final class HeroTests {
         h.assertTrue(z.isRemoved(), "still a husk");
         h.runAfterDelay(310, () -> {
             var back = p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, p.getBoundingBox().inflate(12), e -> Math.abs(e.getHealth() - 11) < 0.1);
-            h.assertTrue(back.size() == 1, "came back: " + back.size());
+            h.assertTrue(back.size() == 1, "came back: " + back.size() + ", there are " + p.level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(60), e -> true).stream().map(e -> e.getType().toShortString() + " " + e.getHealth() + " at " + e.position().subtract(p.position())).toList());
             h.succeed();
         });
     }
