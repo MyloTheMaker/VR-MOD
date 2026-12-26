@@ -1,0 +1,134 @@
+> forceload add -16 0 16 112 => Marked 24 chunks in minecraft:overworld from [-1, 0] to [1, 7] to be force loaded
+> gamerule doDaylightCycle false => Gamerule doDaylightCycle is now set to: false
+> gamerule doMobSpawning false => Gamerule doMobSpawning is now set to: false
+> gamerule doWeatherCycle false => Gamerule doWeatherCycle is now set to: false
+> time set 2000 => Set the time to 2000
+> setworldspawn 0 -60 0 => Set the world spawn point to 0, -60, 0 [0.0]
+> gamerule spawnRadius 0 => Gamerule spawnRadius is now set to: 0
+> fill -9 -60 12 -7 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill 7 -60 12 9 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill -9 -30 12 9 -30 14 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 40 9 -30 42 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 70 9 -30 72 smooth_stone => Successfully filled 57 block(s)
+shot 00-joined
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> clear Tester => Removed 2 item(s) from player Tester
+> effect give Tester resistance infinite 4 true => Applied effect Resistance to Tester
+> fill -9 -60 12 9 -30 90 air => Too many blocks in the specified area (maximum 32768, specified 46531)
+> gamerule logAdminCommands false => Gamerule logAdminCommands is now set to: false
+> gamerule fallDamage false => Gamerule fallDamage is now set to: false
+> forceload add -16 0 16 47 => No chunks were marked for force loading
+> forceload add -16 48 16 95 => No chunks were marked for force loading
+> forceload add -16 96 16 143 => Marked 3 chunks in minecraft:overworld from [-1, 6] to [1, 8] to be force loaded
+> forceload add -16 144 16 191 => Marked 9 chunks in minecraft:overworld from [-1, 9] to [1, 11] to be force loaded
+> forceload add -16 192 16 239 => Marked 9 chunks in minecraft:overworld from [-1, 12] to [1, 14] to be force loaded
+> forceload add -16 240 16 287 => Marked 9 chunks in minecraft:overworld from [-1, 15] to [1, 17] to be force loaded
+> forceload add -16 288 16 335 => Marked 9 chunks in minecraft:overworld from [-1, 18] to [1, 20] to be force loaded
+> forceload add -16 336 16 383 => Marked 9 chunks in minecraft:overworld from [-1, 21] to [1, 23] to be force loaded
+> forceload add -16 384 16 431 => Marked 9 chunks in minecraft:overworld from [-1, 24] to [1, 26] to be force loaded
+> fill -9 -60 112 -7 -30 180 stone_bricks => Successfully filled 6417 block(s)
+> fill 7 -60 112 9 -30 180 stone_bricks => Successfully filled 6417 block(s)
+> fill -9 -60 180 -7 -30 240 stone_bricks => Successfully filled 5580 block(s)
+> fill 7 -60 180 9 -30 240 stone_bricks => Successfully filled 5580 block(s)
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:web_shooter => Replaced a slot on Tester with [Web Shooter]
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -40 113 0 -25 => Teleported Tester to 0.500000, -40.000000, 113.500000
+> tp Tester 0 -40 113 0 -25 => Teleported Tester to 0.500000, -40.000000, 113.500000
+> tp Tester 0 -40 113 0 -25 => Teleported Tester to 0.500000, -40.000000, 113.500000
+shot 03-normal
+> data get entity Tester abilities => Tester has the following entity data: {invulnerable: 0b, mayfly: 0b, instabuild: 0b, walkSpeed: 0.1f, mayBuild: 1b, flying: 0b, flySpeed: 0.05f}
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:jet_pack => Replaced a slot on Tester with [Jet Pack]
+> clear Tester => No items were found on player Tester
+> data get entity Tester fabric:attachments => Tester has the following entity data: {"chaossuper:got_quiz": 1b, "chaossuper:got_guide": 1b, "herovr:loadout": {right2: "herovr:web_zip", right: "herovr:web_swing", gear: [{}, {count: 1, id: "herovr:jet_pack"}, {}, {}, {count: 1, id: "herovr:web_shooter"}, {}, {}], on: ["herovr:jet_flight"]}}
+> tp Tester 0 60 100 0 0 => Teleported Tester to 0.500000, 60.000000, 100.500000
+shot 02-normal-jet
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:repulsor_gauntlet => Replaced a slot on Tester with [Repulsor Gauntlet]
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -55 100 0 0 => Teleported Tester to 0.500000, -55.000000, 100.500000
+> chaossuper personality set Tester speedy => Personality set to speedy for 1 player(s).
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:web_shooter => Replaced a slot on Tester with [Web Shooter]
+> clear Tester => Removed 1 item(s) from player Tester
+> tp Tester 0 -40 113 0 -25 => Teleported Tester to 0.500000, -40.000000, 113.500000
+> tp Tester 0 -40 113 0 -25 => Teleported Tester to 0.500000, -40.000000, 113.500000
+> tp Tester 0 -40 113 0 -25 => Teleported Tester to 0.500000, -40.000000, 113.500000
+shot 03-speedy
+> data get entity Tester abilities => Tester has the following entity data: {invulnerable: 0b, mayfly: 0b, instabuild: 0b, walkSpeed: 0.1f, mayBuild: 1b, flying: 0b, flySpeed: 0.05f}
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:jet_pack => Replaced a slot on Tester with [Jet Pack]
+> clear Tester => Removed 1 item(s) from player Tester
+> data get entity Tester fabric:attachments => Tester has the following entity data: {"chaossuper:got_quiz": 1b, "chaossuper:got_guide": 1b, "herovr:loadout": {left: "herovr:repulsor_blast", right2: "herovr:web_zip", left2: "herovr:repulsor_thrust", right: "herovr:web_swing", gear: [{}, {count: 1, id: "herovr:jet_pack"}, {}, {count: 1, id: "herovr:repulsor_gauntlet"}, {count: 1, id: "herovr:web_shooter"}, {}, {}], on: ["herovr:jet_flight"]}, "chaossuper:personality": "speedy"}
+> tp Tester 0 60 100 0 0 => Teleported Tester to 0.500000, 60.000000, 100.500000
+shot 02-speedy-jet
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:repulsor_gauntlet => Replaced a slot on Tester with [Repulsor Gauntlet]
+> clear Tester => Removed 1 item(s) from player Tester
+> tp Tester 0 -55 100 0 0 => Teleported Tester to 0.500000, -55.000000, 100.500000
+> chaossuper personality clear Tester => Personality cleared for 1 player(s).
+> chaossuper emeralds Tester chaos => Gave 7 gems (chaos) to 1 player(s).
+> give Tester chaossuper:ring 99 => Gave 99 [Ring] to Tester
+> chaossuper super Tester => ChaosSuper: changed 1 player(s).
+> clear Tester => Removed 102 item(s) from player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:web_shooter => Replaced a slot on Tester with [Web Shooter]
+> clear Tester => Removed 1 item(s) from player Tester
+> tp Tester 0 -40 113 0 -25 => Teleported Tester to 0.500000, -40.000000, 113.500000
+> tp Tester 0 -40 113 0 -25 => Teleported Tester to 0.500000, -40.000000, 113.500000
+> tp Tester 0 -40 113 0 -25 => Teleported Tester to 0.500000, -40.000000, 113.500000
+shot 03-super
+> data get entity Tester abilities => Tester has the following entity data: {invulnerable: 0b, mayfly: 0b, instabuild: 0b, walkSpeed: 0.1f, mayBuild: 1b, flying: 0b, flySpeed: 0.05f}
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:jet_pack => Replaced a slot on Tester with [Jet Pack]
+> clear Tester => Removed 1 item(s) from player Tester
+> data get entity Tester fabric:attachments => Tester has the following entity data: {"chaossuper:got_quiz": 1b, "chaossuper:got_guide": 1b, "herovr:loadout": {left: "herovr:repulsor_blast", right2: "herovr:web_zip", left2: "herovr:repulsor_thrust", right: "herovr:web_swing", gear: [{}, {count: 1, id: "herovr:jet_pack"}, {}, {count: 1, id: "herovr:repulsor_gauntlet"}, {count: 1, id: "herovr:web_shooter"}, {}, {}], on: ["herovr:jet_flight"]}}
+> tp Tester 0 60 100 0 0 => Teleported Tester to 0.500000, 60.000000, 100.500000
+shot 02-super-jet
+> clear Tester => No items were found on player Tester
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:repulsor_gauntlet => Replaced a slot on Tester with [Repulsor Gauntlet]
+> clear Tester => Removed 1 item(s) from player Tester
+> tp Tester 0 -55 100 0 0 => Teleported Tester to 0.500000, -55.000000, 100.500000
+> list => There are 1 of a max of 20 players online: Tester
+---- problems in the client log
+81:	   \-- mixinextras 0.4.1
+82:	- herovr 0.13.1
+85:[03:50:04] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service
+87:[03:50:05] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+91:[03:50:13] [Render thread/ERROR]: No data fixer registered for snowboard
+92:[03:50:13] [Render thread/ERROR]: No data fixer registered for motobug
+93:[03:50:13] [Render thread/ERROR]: No data fixer registered for portal_ring
+94:[03:50:13] [Render thread/ERROR]: No data fixer registered for eggman_drone
+95:[03:50:13] [Render thread/ERROR]: No data fixer registered for chrome_comet
+96:[03:50:13] [Render thread/ERROR]: No data fixer registered for comet_bot
+97:[03:50:14] [Render thread/ERROR]: No data fixer registered for emp_grenade
+98:[03:50:14] [Render thread/ERROR]: No data fixer registered for mirror_double
+99:[03:50:14] [Render thread/ERROR]: No data fixer registered for shard_echo
+100:[03:50:14] [Render thread/ERROR]: No data fixer registered for time_warden
+101:[03:50:14] [Render thread/ERROR]: No data fixer registered for dummy_ring_bomb
+104:[03:50:14] [Render thread/ERROR]: No data fixer registered for web_shot
+111:[03:50:17] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric, chaossuper, cloth-config, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fa
+134:[03:50:20] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+---- problems in the server log
+131:[03:49:03] [main/ERROR]: No data fixer registered for snowboard
+132:[03:49:03] [main/ERROR]: No data fixer registered for motobug
+133:[03:49:03] [main/ERROR]: No data fixer registered for portal_ring
+134:[03:49:03] [main/ERROR]: No data fixer registered for eggman_drone
+135:[03:49:03] [main/ERROR]: No data fixer registered for chrome_comet
+136:[03:49:03] [main/ERROR]: No data fixer registered for comet_bot
+137:[03:49:03] [main/ERROR]: No data fixer registered for emp_grenade
+138:[03:49:03] [main/ERROR]: No data fixer registered for mirror_double
+139:[03:49:03] [main/ERROR]: No data fixer registered for shard_echo
+140:[03:49:03] [main/ERROR]: No data fixer registered for time_warden
+141:[03:49:03] [main/ERROR]: No data fixer registered for dummy_ring_bomb
+144:[03:49:03] [main/ERROR]: No data fixer registered for web_shot
+147:[03:49:04] [main/ERROR]: No key layers in MapLike[{}]
