@@ -155,6 +155,22 @@ public final class Abilities {
     // ---- mechanical suits
     public static final Ability CHEST_BEAM = register(new MechAbilities.ChestBeam());
     public static final Ability FACEPLATE = register(new MechAbilities.Faceplate());
+    public static final Ability TENDRILS = register(new SuitAbilities.Tendrils());
+    public static final Ability DEVOUR = register(new SuitAbilities.Devour());
+    public static final Ability PISTON_FIST = register(new SuitAbilities.PistonFist());
+    public static final Ability TITAN_SLAM = register(new SuitAbilities.TitanSlam());
+    public static final Ability PHASE_STRIKE = register(new SuitAbilities.PhaseStrike());
+    public static final Ability EMP_PULSE = register(new SuitAbilities.EmpPulse());
+    public static final Ability ERUPTION = register(new SuitAbilities.Eruption());
+    public static final Ability HEAT_WAVE = register(new SuitAbilities.HeatWave());
+    public static final Ability SKY_STRIKE = register(new SuitAbilities.SkyStrike());
+    public static final Ability BOLT_RIDE = register(new SuitAbilities.BoltRide());
+    public static final Ability CRYSTAL_SPIKES = register(new SuitAbilities.CrystalSpikes());
+    public static final Ability CRYSTAL_PRISON = register(new SuitAbilities.CrystalPrison());
+    public static final Ability LEG_FLURRY = register(new SuitAbilities.LegFlurry());
+    public static final Ability WEB_TRAP = register(new SuitAbilities.WebTrap());
+    public static final Ability BLADE_STORM = register(new SuitAbilities.BladeStorm());
+    public static final Ability COUNTER = register(new SuitAbilities.Counter());
     public static final Ability MECH_SENTRY = register(new MechAbilities.Call("sentry"));
     public static final Ability MECH_CASE = register(new MechAbilities.Call("case"));
     public static final Ability MECH_PARTS = register(new MechAbilities.Call("parts"));

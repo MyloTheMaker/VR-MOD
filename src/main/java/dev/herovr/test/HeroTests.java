@@ -1024,4 +1024,80 @@ public final class HeroTests {
             h.succeed();
         });
     }
+
+    private static void suited(ServerPlayer p, ItemStack suit) {
+        wear(p, GearSlot.SUIT, suit);
+        Loadout.set(p, Loadout.of(p).withOn(Abilities.SUIT_UP, true));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 260)
+    public static void specialSuitsHurt(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        for (int x = 1; x < 8; x++) for (int z = 1; z < 9; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+        LivingEntity z = target(h, p, 3);
+        Object[][] all = {{ModContent.SYMBIOTE_SUIT, Abilities.TENDRILS, 8}, {ModContent.SYMBIOTE_SUIT, Abilities.DEVOUR, 3}, {ModContent.TITAN_SUIT, Abilities.TITAN_SLAM, 10}, {ModContent.PHANTOM_SUIT, Abilities.PHASE_STRIKE, 9},
+            {ModContent.PHANTOM_SUIT, Abilities.EMP_PULSE, 3}, {ModContent.MAGMA_SUIT, Abilities.ERUPTION, 14}, {ModContent.MAGMA_SUIT, Abilities.HEAT_WAVE, 3}, {ModContent.STORM_SUIT, Abilities.SKY_STRIKE, 9}, {ModContent.STORM_SUIT, Abilities.BOLT_RIDE, 3},
+            {ModContent.CRYSTAL_SUIT, Abilities.CRYSTAL_SPIKES, 12}, {ModContent.CRYSTAL_SUIT, Abilities.CRYSTAL_PRISON, 45}, {ModContent.WEAVER_SUIT, Abilities.LEG_FLURRY, 6}, {ModContent.WEAVER_SUIT, Abilities.WEB_TRAP, 10}, {ModContent.RONIN_SUIT, Abilities.BLADE_STORM, 14}};
+        Vec3 here = p.position();
+        int at = 1;
+        for (Object[] o : all) {
+            var item = (net.neoforged.neoforge.registries.DeferredItem<?>) o[0];
+            Ability a = (Ability) o[1];
+            h.runAfterDelay(at, () -> {
+                p.moveTo(here.x, here.y, here.z, 0, 0);
+                again(p, z, ItemStack.EMPTY, GearSlot.SUIT);
+                z.moveTo(here.x, here.y, here.z + 3);
+                z.setDeltaMovement(Vec3.ZERO);
+                z.clearFire();
+                suited(p, item.toStack());
+                PowerServer.use(p, a.id, Side.RIGHT, true, p.getEyePosition().add(0, -0.4, 0), AHEAD);
+            });
+            h.runAfterDelay(at += (int) o[2], () -> h.assertTrue(lost(z) >= 1.5, a.id + " did " + lost(z)));
+            at += 2;
+        }
+        h.runAfterDelay(at, h::succeed);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 260)
+    public static void titanIsBig(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        double before = p.getScale(), hp = p.getMaxHealth();
+        wear(p, GearSlot.SUIT, ModContent.TITAN_SUIT.toStack());
+        h.setBlock(new BlockPos(4, 4, 2), Blocks.STONE);
+        PowerServer.toggle(p, Abilities.SUIT_UP);
+        h.assertTrue(mech(p).phase() == dev.herovr.suit.MechState.NONE, "no room under that");
+        h.setBlock(new BlockPos(4, 4, 2), Blocks.AIR);
+        PowerServer.toggle(p, Abilities.SUIT_UP);
+        int up = dev.herovr.suit.MechMode.TITAN.total + 4;
+        h.runAfterDelay(up, () -> {
+            h.assertTrue(Loadout.of(p).armored() && p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE) > before + 0.7 && p.getMaxHealth() == hp + 20, "big");
+            p.setHealth(p.getMaxHealth());
+            PowerServer.toggle(p, Abilities.SUIT_UP);
+        });
+        h.runAfterDelay(up + dev.herovr.suit.MechMode.TITAN.downTotal() + 4, () -> {
+            h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE) == before && p.getHealth() == hp, "and yourself again");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void suitsHaveTheirWays(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        var z = target(h, p, 2);
+        for (var i : ModContent.ITEMS.getEntries()) if (i.get() instanceof dev.herovr.suit.MechItem m) {
+            suited(p, new ItemStack(m));
+            Loadout l = Loadout.of(p);
+            h.assertTrue(l.armored() && m.abilities.size() >= 3 && l.item(GearSlot.LEFT_WRIST) != null, i.getId() + " is all there");
+            for (Ability a : m.abilities) h.assertTrue(l.provides(a, Side.LEFT) && HeroTests.class.getResource("/assets/herovr/textures/ability/" + a.id.getPath() + ".png") != null, a.id + " in " + i.getId());
+            h.assertTrue(SuitSkins.BUILT_IN.contains(m.plating().substring(7)), m.plating());
+            wear(p, GearSlot.SUIT, ItemStack.EMPTY);
+        }
+        suited(p, ModContent.RONIN_SUIT.toStack());
+        press(p, Side.RIGHT, Abilities.COUNTER, true);
+        run(p, 1);
+        float hp = p.getHealth();
+        p.hurt(p.damageSources().mobAttack(z), 8);
+        h.assertTrue(p.getHealth() == hp, "stopped");
+        h.runAfterDelay(4, () -> { h.assertTrue(lost(z) > 3, "and paid back"); h.succeed(); });
+    }
 }

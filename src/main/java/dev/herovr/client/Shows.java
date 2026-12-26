@@ -59,6 +59,7 @@ final class Shows {
             case Net.Show.STRETCH -> ALL.add(new Running(s, 9));
             case Net.Show.FIST -> ALL.add(new Running(s, (int) Math.ceil(s.b().length() / HeroAbilities.FIST_SPEED) + 1));
             case Net.Show.WHIP, Net.Show.DRONE, Net.Show.FLIP, Net.Show.DECOY -> TechLooks.receive(s);
+            case Net.Show.TENDRIL, Net.Show.SPIKE -> dev.herovr.client.mech.SuitShows.receive(s);
             default -> {}
         }
     }

@@ -196,7 +196,7 @@ public final class Net {
         /** WORD: a = where, size = damage. RING: a = middle, b = facing, size. STRETCH: a = to, size = side. FIST: a = from, b = how far, size = side. CLONES: a.x = ticks, size = how many.
             WHIP: a = to, size = side. DRONE: a = where it strikes, size = ticks. FLIP: size = ticks. DECOY: a = where, size = ticks. */
         public static final int WORD = 0, RING = 1, STRETCH = 2, FIST = 3, CLONES = 4,
-            WHIP = 5, DRONE = 6, FLIP = 7, DECOY = 8;
+            WHIP = 5, DRONE = 6, FLIP = 7, DECOY = 8, TENDRIL = 9, SPIKE = 10;
         public static final Type<Show> TYPE = Net.type("show");
         private static final StreamCodec<io.netty.buffer.ByteBuf, Vec3> V = ByteBufCodecs.VECTOR3F.map(Vec3::new, Vec3::toVector3f);
         public static final StreamCodec<RegistryFriendlyByteBuf, Show> CODEC = StreamCodec.composite(
@@ -222,7 +222,7 @@ public final class Net {
     public static Consumer<CustomPacketPayload> toClient = p -> {};
 
     public static void register(RegisterPayloadHandlersEvent e) {
-        var r = e.registrar("10");
+        var r = e.registrar("11");
         r.playToServer(Use.TYPE, Use.CODEC, Net::onUse);
         r.playToServer(Select.TYPE, Select.CODEC, Net::onSelect);
         r.playToServer(Action.TYPE, Action.CODEC, Net::onAction);

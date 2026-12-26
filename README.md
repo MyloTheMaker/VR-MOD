@@ -26,6 +26,7 @@ server and the players' games.
 - **Lean and flips** are off by default; turn them on in the settings. Leaning tilts your whole view with a swing in VR. With flips on, enough speed takes you over the top, upside down, and letting go halfway finishes the somersault.
 - **Hero meter:** hits fill the bar beside the hotbar. A surge lasts 15 seconds: more damage, recharging twice as fast, and it heals you a bit to start with.
 - **Mechanical suits:** put one in the Suit slot and press U (or pick Suit Up on the wheel) to call it. Sentry: walk into its open back. Briefcase, Scatter and Nanotech come to you. U while it's on its way sends it back. Skins from the Suits page become its plating.
+- **Special suits:** Symbiote, Titan, Phantom, Magma, Storm, Crystal, Weaver and Ronin work the same way, and each has two powers nobody else has. The Titan makes you nearly twice as big, so call it where there's room.
 - **Holograms:** the Holo Watch has a radar, a 3D map and waypoints (point at a spot to mark it, at a mark to take it away). The Tactical Visor has a display and a target scanner. In VR look at your watch; on a flat screen they're at the sides of your view.
 - **Hoverboard:** walking keys push, jump hops, sneak brakes. It goes over water and up single blocks.
 - **Drill:** digs only where you may dig, and the blocks drop as with a diamond pickaxe.

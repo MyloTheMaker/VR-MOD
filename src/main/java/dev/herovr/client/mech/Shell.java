@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.herovr.suit.MechMode.Part;
 import dev.herovr.suit.MechMode.Piece;
+import dev.herovr.suit.MechMode.Way;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -25,7 +26,7 @@ final class Shell {
     private Shell() {}
 
     /** A flat stretch of the skin. Its pixel (i, j) starts at o + i * a + j * b. */
-    private record Face(float[] o, float[] a, float[] b, float[] n, int u, int v, int w, int h, boolean outer, float[] when) {
+    private record Face(float[] o, float[] a, float[] b, float[] n, int u, int v, int w, int h, boolean outer, float[][] when) {
         float at(int axis, float i, float j) { return o[axis] + a[axis] * i + b[axis] * j; }
     }
 
@@ -84,7 +85,8 @@ final class Shell {
                 for (var e : parts.entrySet()) {
                     int[] r = e.getValue();
                     int pwide = r[2] - r[0], phigh = r[3] - r[1];
-                    float[] o2 = new float[3], a2 = new float[3], b2 = new float[3], when = new float[pwide * phigh];
+                    float[] o2 = new float[3], a2 = new float[3], b2 = new float[3];
+                    float[][] when = new float[ORDERS][pwide * phigh];
                     for (int c = 0; c < 3; c++) {
                         o2[c] = mid[c] + (o[c] + a[c] * r[0] + b[c] * r[1] - mid[c]) * grow[c];
                         a2[c] = a[c] * grow[c];
@@ -92,7 +94,7 @@ final class Shell {
                     }
                     for (int i = 0; i < pwide; i++) for (int j = 0; j < phigh; j++) {
                         float px = o[0] + a[0] * (r[0] + i + 0.5f) + b[0] * (r[1] + j + 0.5f), py = o[1] + a[1] * (r[0] + i + 0.5f) + b[1] * (r[1] + j + 0.5f), pz = o[2] + a[2] * (r[0] + i + 0.5f) + b[2] * (r[1] + j + 0.5f);
-                        when[i + j * pwide] = when(part, e.getKey(), px, py, pz, (t[0] + r[0] + i) * 31 + (t[1] + r[1] + j) * 57) + layer * 0.05f;
+                        for (int k = 0; k < ORDERS; k++) when[k][i + j * pwide] = when(Way.values()[Way.CHEST.ordinal() + k], part, e.getKey(), px, py, pz, (t[0] + r[0] + i) * 31 + (t[1] + r[1] + j) * 57) + layer * 0.05f;
                     }
                     to.get(e.getKey()).add(new Face(o2, a2, b2, n, t[0] + r[0], t[1] + r[1], pwide, phigh, layer == 1, when));
                 }
@@ -100,38 +102,74 @@ final class Shell {
         }
     }
 
-    /** When the swarm gets to a pixel (0 to 1): out from the middle of the chest, round to the back, down the limbs, and up over the face last. */
-    private static float when(Part part, Piece q, float x, float y, float z, int seed) {
-        float d = switch (part) {
-            case BODY -> (float) Math.hypot(x, y - 4) + (z + 2) * 1.5f;
-            case ARM_L, ARM_R -> 6 + (y + 2) * 1.15f;
-            case LEG_L, LEG_R -> 9 + y * 1.1f;
-            case HEAD -> q == Piece.MASK ? 15 + Math.abs(x) * 0.5f - y * 0.7f : 7 + -y * 1.1f - z * 0.3f;
-        };
+    private static final int ORDERS = Way.values().length - Way.CHEST.ordinal();
+
+    private static float noise(int seed) {
         int h = seed * 0x9E3779B1;
         h ^= h >>> 15;
-        return Math.clamp((d + ((h & 255) / 255f - 0.5f) * 4) / 25f, 0.01f, 0.93f);
+        h *= 0x85EBCA6B;
+        return (h >>> 13 & 1023) / 1023f;
+    }
+
+    /** When it gets to a pixel (0 to 1). x, y, z in the body part, like everything here. */
+    private static float when(Way way, Part part, Piece q, float x, float y, float z, int seed) {
+        float n = noise(seed), tall = switch (part) { case ARM_L, ARM_R -> y + 2; case LEG_L, LEG_R -> y + 12; default -> y; }; // -8 = top of the head, 24 = the soles
+        float d = switch (way) {
+            // out from the middle of the chest, round to the back, down the limbs, and up over the face last
+            case CHEST -> (switch (part) {
+                case BODY -> (float) Math.hypot(x, y - 4) + (z + 2) * 1.5f;
+                case ARM_L, ARM_R -> 6 + (y + 2) * 1.15f;
+                case LEG_L, LEG_R -> 9 + y * 1.1f;
+                case HEAD -> q == Piece.MASK ? 15 + Math.abs(x) * 0.5f - y * 0.7f : 7 + -y * 1.1f - z * 0.3f;
+            } + (n - 0.5f) * 4) / 25;
+            // up in fingers that run ahead of the rest
+            case CREEP -> (24 - tall) / 36 + 0.13f * (float) Math.sin(x * 1.9 + z * 2.3 + part.ordinal() * 2) + (n - 0.5f) * 0.05f;
+            case FLICKER -> n;
+            case RISE -> (24 - tall) / 34 + 0.04f * (float) Math.sin(x * 1.3 + z) + (n - 0.5f) * 0.1f;
+            case STRIKE -> (tall + 8) / 35 + (n - 0.5f) * 0.16f;
+            // whole crystals at a time
+            case GROW -> (24 - tall) / 42 + 0.3f * noise((int) Math.floor((x + 20) / 2.6) * 7 + (int) Math.floor((tall + 20) / 2.6) * 131 + (int) Math.floor((z + 20) / 2.6) * 1777 + part.ordinal() * 9176);
+            // from the hands, in threads
+            case SPIN -> switch (part) {
+                case ARM_L, ARM_R -> (10 - y) / 12 * 0.42f;
+                case BODY -> 0.4f + y / 12 * 0.25f;
+                case LEG_L, LEG_R -> 0.6f + y / 12 * 0.3f;
+                case HEAD -> 0.55f - y / 8 * 0.33f;
+            } + 0.05f * (float) Math.sin((x + z) * 3 + y * 2);
+            default -> 0;
+        };
+        return Math.clamp(d, 0.01f, 0.93f);
+    }
+
+    /** About when a piece is covered. */
+    static float covered(Piece q, Way way) {
+        float sum = 0;
+        int n = 0;
+        for (Face f : WIDE.get(q)) for (float v : f.when[way.ordinal() - Way.CHEST.ordinal()]) { sum += v; n++; }
+        return sum / Math.max(1, n);
     }
 
     static final float ALL = Float.NaN;
 
     /** swarm: ALL, or how far the pixels have come (0 to 1). color is what fresh ones glow in. */
-    static void draw(Piece q, PoseStack pose, MultiBufferSource buffers, int light, ResourceLocation skin, boolean slim, @Nullable ResourceLocation glow, float swarm, int color) {
+    static void draw(Piece q, PoseStack pose, MultiBufferSource buffers, int light, ResourceLocation skin, boolean slim, @Nullable ResourceLocation glow, Way way, float swarm, int color) {
         PoseStack.Pose at = pose.last();
         List<Face> faces = (slim ? SLIM : WIDE).get(q);
-        boolean all = Float.isNaN(swarm);
+        boolean all = Float.isNaN(swarm), slime = way == Way.CREEP;
+        int order = all ? 0 : way.ordinal() - Way.CHEST.ordinal();
+        float pop = switch (way) { case CREEP -> 1.5f; case GROW -> 1.9f; case FLICKER -> 0.1f; case SPIN -> 0.4f; default -> 0.75f; }, lasts = way == Way.GROW ? 0.16f : way == Way.RISE ? 0.2f : 0.09f;
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(skin));
         for (Face f : faces) {
             if (all) { quad(vc, at, f, 0, 0, f.w, f.h, light); continue; }
-            for (int j = 0; j < f.h; j++) for (int i = 0; i < f.w; i++) if (swarm >= f.when[i + j * f.w] + 0.05f) quad(vc, at, f, i, j, i + 1, j + 1, light);
+            for (int j = 0; j < f.h; j++) for (int i = 0; i < f.w; i++) if (swarm >= f.when[order][i + j * f.w] + 0.05f) quad(vc, at, f, i, j, i + 1, j + 1, light);
         }
         if (!all) {
             VertexConsumer hot = buffers.getBuffer(RenderType.debugQuads());
             for (Face f : faces) if (!f.outer) for (int j = 0; j < f.h; j++) for (int i = 0; i < f.w; i++) {
-                float age = (swarm - f.when[i + j * f.w]) / 0.09f;
+                float age = (swarm - f.when[order][i + j * f.w]) / lasts;
                 if (age < 0 || age > 1) continue;
                 // it pops out, white, and cools down to the plating
-                float out = 0.15f + 0.75f * (1 - age), k = 1 - age;
+                float out = 0.15f + pop * (1 - age), k = slime ? 0 : way == Way.RISE ? (1 - age) * 0.6f : 1 - age;
                 int c = (int) (255 * Math.min(1, 1.6f * (1 - age) + 0.1f)) << 24;
                 for (int s = 0; s <= 16; s += 8) c |= (int) ((color >> s & 255) + (255 - (color >> s & 255)) * k * k) << s;
                 for (int[] p : CORNERS) hot.addVertex(at, (f.at(0, i + p[0], j + p[1]) + f.n[0] * out) / 16, (f.at(1, i + p[0], j + p[1]) + f.n[1] * out) / 16, (f.at(2, i + p[0], j + p[1]) + f.n[2] * out) / 16).setColor(c);

@@ -81,6 +81,9 @@ public final class SetPowers {
                 return;
             }
             if (!e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) && HeroAbilities.takes(p, e.getSource().getEntity())) { e.setCanceled(true); return; }
+            if (!e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) && SuitAbilities.counters(p, e.getSource().getEntity())) { e.setCanceled(true); return; }
+            Mechs.hurt(p, e);
+            if (e.isCanceled()) return;
             if (l.isOn(Abilities.FLAME_AURA) && e.getSource().getDirectEntity() instanceof LivingEntity by && by != p) by.igniteForSeconds(5);
             if (UmbralAbilities.dark(p) && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setAmount(e.getAmount() * 0.5f);
             if (GearSet.BULWARK.worn(l) && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) e.setAmount(e.getAmount() * 0.7f);

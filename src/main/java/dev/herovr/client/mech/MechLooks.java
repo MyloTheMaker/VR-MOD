@@ -52,11 +52,21 @@ public final class MechLooks {
     private MechLooks() {}
 
     private static ModelResourceLocation model(String n) { return ModelResourceLocation.standalone(HeroVR.id("worn/" + n)); }
-    private static final ModelResourceLocation HELMET = model("mech_part_helmet"), CHEST = model("mech_part_chest"), BACK = model("mech_part_back"), SHOULDER = model("mech_part_shoulder"),
-        GAUNTLET = model("mech_part_gauntlet"), BOOT = model("mech_part_boot"), CASE = model("mech_part_case"), LIGHT = model("mech_part_light");
-    public static final List<ModelResourceLocation> MODELS = List.of(HELMET, CHEST, BACK, SHOULDER, GAUNTLET, BOOT, CASE, LIGHT);
+    /** The bits that stick out, one kind of each per build: models/worn/(build)_part_(piece). */
+    private static final String[] BUILDS = {"mech", "titan", "shard", "ronin"}, BITS = {"helmet", "chest", "back", "shoulder", "gauntlet", "boot", "light"};
+    private static final Map<String, ModelResourceLocation> BIT = new java.util.HashMap<>();
+    static { for (String b : BUILDS) for (String x : BITS) BIT.put(b + x, model(b + "_part_" + x)); }
+    private static final ModelResourceLocation CASE = model("mech_part_case");
+    public static final List<ModelResourceLocation> MODELS;
+    static { var all = new java.util.ArrayList<>(BIT.values()); all.add(CASE); MODELS = List.copyOf(all); }
+
+    /** Which bits a suit has. Null: smooth all over. */
+    private static String build(MechMode m) {
+        return switch (m) { case SYMBIOTE, PHANTOM -> null; case TITAN -> "titan"; case MAGMA, CRYSTAL -> "shard"; case RONIN, STORM -> "ronin"; default -> "mech"; };
+    }
+
     /** Skins with a second picture of what glows. */
-    private static final Set<String> GLOWING = Set.of("vanguard", "courier", "scatter", "swarm");
+    private static final Set<String> GLOWING = Set.of("vanguard", "courier", "scatter", "swarm", "symbiote", "titan", "phantom", "magma", "storm", "crystal", "weaver", "ronin");
 
     // ---------------------------------------------------------------- how far everyone is
 
@@ -94,7 +104,7 @@ public final class MechLooks {
     /** Is there any of it on that arm yet? */
     public static boolean on(Player p, Side side) {
         Now n = now(p, Loadout.of(p), 0);
-        return n != null && (n.full || n.mode == MechMode.NANO || n.mode == MechMode.SENTRY || n.mode.amount(side == Side.RIGHT ? Piece.GAUNTLET_R : Piece.GAUNTLET_L, n.t) > 0);
+        return n != null && (n.full || n.mode.way.pixels() || n.mode == MechMode.SENTRY || n.mode.amount(side == Side.RIGHT ? Piece.GAUNTLET_R : Piece.GAUNTLET_L, n.t) > 0);
     }
 
     // ---------------------------------------------------------------- one piece
@@ -111,15 +121,18 @@ public final class MechLooks {
 
     /** pose: where the body part turns, +Y down. swarm: Shell.ALL or how far the pixels are. */
     private static void piece(Piece q, ItemStack stack, Look look, PoseStack pose, MultiBufferSource buffers, int light, float swarm) {
-        int color = GearItem.colors(stack).glow();
-        Shell.draw(q, pose, buffers, light, look.skin, look.slim, look.glow, swarm, color);
-        if (!SuitItem.data(stack).showGear()) return;
-        ModelResourceLocation m = switch (q) {
-            case HELMET -> HELMET; case CHEST -> CHEST; case BACKPLATE -> BACK; case SHOULDER_L, SHOULDER_R -> SHOULDER; case GAUNTLET_L, GAUNTLET_R -> GAUNTLET; case BOOT_L, BOOT_R -> BOOT;
+        MechMode mode = ((MechItem) stack.getItem()).mode;
+        MechMode.Way way = mode.way;
+        int color = way == MechMode.Way.CREEP ? 0x0A0E10 : way == MechMode.Way.RISE ? 0xFF7A1E : GearItem.colors(stack).glow();
+        if (!Float.isNaN(swarm) && !way.pixels()) way = MechMode.Way.FLICKER; // a faceplate
+        Shell.draw(q, pose, buffers, light, look.skin, look.slim, look.glow, way, swarm, color);
+        String build = build(mode), bit = switch (q) {
+            case HELMET -> "helmet"; case CHEST -> "chest"; case BACKPLATE -> "back"; case SHOULDER_L, SHOULDER_R -> "shoulder"; case GAUNTLET_L, GAUNTLET_R -> "gauntlet"; case BOOT_L, BOOT_R -> "boot";
             default -> null;
         };
-        if (m == null) return;
-        float grow = Float.isNaN(swarm) ? 1 : Mth.clamp((swarm - switch (q) { case CHEST -> -0.1f; case BACKPLATE -> 0.5f; case SHOULDER_L, SHOULDER_R -> 0.35f; case HELMET -> 0.6f; default -> 0.75f; }) * 5, 0, 1);
+        if (build == null || bit == null || !SuitItem.data(stack).showGear()) return;
+        ModelResourceLocation m = BIT.get(build + bit);
+        float grow = Float.isNaN(swarm) ? 1 : Mth.clamp((swarm - Shell.covered(q, way)) * 5, 0, 1);
         if (grow <= 0) return;
         boolean left = q == Piece.SHOULDER_L || q == Piece.GAUNTLET_L;
         pose.pushPose();
@@ -130,7 +143,7 @@ public final class MechLooks {
         if (left) pose.mulPose(Axis.YP.rotationDegrees(180));
         pose.scale(grow, grow, grow);
         GearRender.draw(stack, m, pose, buffers, light);
-        if (q == Piece.CHEST) GearRender.draw(stack, LIGHT, pose, buffers, LightTexture.FULL_BRIGHT);
+        if (q == Piece.CHEST) GearRender.draw(stack, BIT.get(build + "light"), pose, buffers, LightTexture.FULL_BRIGHT);
         pose.popPose();
     }
 
@@ -187,13 +200,14 @@ public final class MechLooks {
     private static void worn(Now n, Look look, Piece q, PoseStack pose, MultiBufferSource buffers, int light, float plate) {
         float k = n.full ? 1 : n.mode.amount(q, n.t);
         pose.pushPose();
-        if (n.full) { if (q == Piece.MASK) plate(pose, plate * plate * (3 - 2 * plate)); piece(q, n.stack, look, pose, buffers, light, Shell.ALL); }
-        else switch (n.mode) {
-            case NANO -> piece(q, n.stack, look, pose, buffers, light, n.t / n.mode.total * 1.06f);
+        if (n.full && q == Piece.MASK && plate > 0 && n.mode.way.pixels()) { if (plate < 1) piece(q, n.stack, look, pose, buffers, light, (1 - plate) * 1.06f); } // melts away
+        else if (n.full) { if (q == Piece.MASK) plate(pose, plate * plate * (3 - 2 * plate)); piece(q, n.stack, look, pose, buffers, light, Shell.ALL); }
+        else switch (n.mode.way) {
+            default -> piece(q, n.stack, look, pose, buffers, light, n.t / n.mode.total * 1.06f);
             case SENTRY -> { opened(pose, q, 1 - n.t / (n.mode.total - 3)); piece(q, n.stack, look, pose, buffers, light, Shell.ALL); }
             case CASE -> { if (k > 0) { unfold(pose, q, k); piece(q, n.stack, look, pose, buffers, light, Shell.ALL); } }
             // still flying ones are drawn in the world; one that just locked on flashes
-            case PARTS -> { if (k >= 1) piece(q, n.stack, look, pose, buffers, n.t - n.mode.locks(q) < 3 ? LightTexture.FULL_BRIGHT : light, Shell.ALL); }
+            case PARTS, DROP, ORBIT -> { if (k >= 1) piece(q, n.stack, look, pose, buffers, n.t - n.mode.locks(q) < 3 ? LightTexture.FULL_BRIGHT : light, Shell.ALL); }
         }
         pose.popPose();
     }
@@ -267,7 +281,7 @@ public final class MechLooks {
             Vec3 feet = p == mc.player ? VRClient.feet(mc.player, partial) : p.getPosition(partial);
             float yaw = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot);
             if (n.full) boots(pose, buffers, camera, p, l, feet, yaw, partial);
-            else if (n.mode == MechMode.PARTS) flying(mc, pose, buffers, camera, p, n, feet, yaw, partial);
+            else if (n.mode.way.flies()) flying(mc, pose, buffers, camera, p, n, feet, yaw, partial);
             else if (n.mode == MechMode.CASE && n.t < 20) briefcase(mc, pose, buffers, camera, p, n, feet, yaw, partial);
         }
         for (var e : mc.level.entitiesForRendering()) if (e instanceof MechEntity m && m.mode() != MechEntity.WAITING && (m.mode() == MechEntity.ARRIVING || m.getPosition(partial).distanceTo(m.position()) > 0.02)) {
@@ -305,7 +319,16 @@ public final class MechLooks {
     }
 
     /** Where a piece is k of the way (0 to 1) to its place. They come from ahead, high up, and swing round. */
-    private static Vec3 path(Vec3 to, float yaw, Piece q, double k) {
+    private static Vec3 path(MechMode mode, Vec3 feet, Vec3 to, float yaw, Piece q, double k, double size) {
+        if (mode.way == MechMode.Way.DROP) { // straight down, faster and faster
+            double a = q.ordinal() * 2.4, r = 5 * (1 - k);
+            return to.add(Math.cos(a) * r, 46 * (1 - k * k), Math.sin(a) * r);
+        }
+        if (mode.way == MechMode.Way.ORBIT) {
+            double a = q.ordinal() * Math.PI / 6 + k * k * 11, in = Mth.clamp((k - 0.8) / 0.2, 0, 1), r = 1.5 * size * Mth.clamp(k * 5, 0.1, 1);
+            Vec3 round = feet.add(Math.cos(a) * r, (0.35 + 0.115 * q.ordinal()) * size, Math.sin(a) * r);
+            return round.lerp(to, in * in * (3 - 2 * in));
+        }
         double far = Math.pow(1 - k, 1.6), h = (q.ordinal() * 0.618) % 1, a = Math.toRadians(yaw + 90 + (h - 0.5) * 150 + far * 70 * (h > 0.5 ? 1 : -1));
         return to.add(Math.cos(a) * 26 * far, (5 + 9 * ((h * 7) % 1)) * Math.pow(1 - k, 1.2) * (k < 0.75 ? 1 : (1 - k) * 4), Math.sin(a) * 26 * far);
     }
@@ -317,10 +340,10 @@ public final class MechLooks {
         for (Piece q : Piece.values()) {
             float k = n.mode.amount(q, n.t);
             if (k <= 0 || k >= 1) continue;
-            Vec3 to = target(mc, p, q, feet, yaw, partial), at = path(to, yaw, q, k), o = at.subtract(camera.getPosition());
+            Vec3 to = target(mc, p, q, feet, yaw, partial), at = path(n.mode, feet, to, yaw, q, k, p.getScale()), o = at.subtract(camera.getPosition());
             if (own && o.length() < 0.45 && !q.arm()) continue; // not inside your eyes
-            Vec3 behind = path(to, yaw, q, Math.max(0, k - 0.05)), way = behind.subtract(at);
-            float s = 0.9375f * p.getScale(), tumble = (float) Math.pow(1 - k, 1.3) * 540 * (q.ordinal() % 2 == 0 ? 1 : -1);
+            Vec3 behind = path(n.mode, feet, to, yaw, q, Math.max(0, k - 0.05), p.getScale()), way = behind.subtract(at);
+            float s = 0.9375f * p.getScale(), tumble = (float) Math.pow(1 - k, 1.3) * (n.mode.way == MechMode.Way.DROP ? 90 : 540) * (q.ordinal() % 2 == 0 ? 1 : -1);
             pose.pushPose();
             pose.translate(o.x, o.y, o.z);
             pose.mulPose(Axis.YP.rotationDegrees(180 - yaw + tumble));
@@ -363,7 +386,7 @@ public final class MechLooks {
         if (mc.player == null || VRClient.active() || !mc.options.getCameraType().isFirstPerson()) return;
         Now n = now(mc.player, Loadout.of(mc.player), partial);
         if (n == null || n.full) return;
-        float at = n.mode == MechMode.SENTRY ? n.mode.total - 5 : n.mode == MechMode.NANO ? n.mode.total - 6 : n.mode.locks(Piece.MASK) - 3, t = n.t - at;
+        float at = n.mode == MechMode.SENTRY ? n.mode.total - 5 : n.mode.way.pixels() ? n.mode.total - 6 : n.mode.locks(Piece.MASK) - 3, t = n.t - at;
         if (t < -4 || t > 5) return;
         float shut = t < 0 ? 1 + t / 4 : 1 - t / 5;
         int w = g.guiWidth(), h = g.guiHeight(), bar = (int) (h / 2f * shut * shut), glow = GearItem.colors(n.stack).glow();

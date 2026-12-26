@@ -2,6 +2,21 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge). The newest is at the top.
 
+## [0.12.0]
+### Added
+- **Eight special suits**, called like the mechanical ones, each with its own way of getting onto you, its own strengths and two powers of its own:
+  - **Symbiote Suit:** A living slime that creeps up from your feet. Webs to swing and climb with. It heals you slowly, but fire hurts it twice as much. Powers: Tendrils, Devour.
+  - **Titan Suit:** Huge pieces fall from the sky and you grow into them. Nearly twice your size, 10 more hearts, very strong armor, repulsors and jets. Needs room to stand. Powers: Piston Fists, Titan Slam, Chest Beam.
+  - **Phantom Suit:** It was there all along: it flickers into sight. Vanishing, throwing stars and quick feet. Powers: Phase Strike, EMP Pulse.
+  - **Magma Suit:** Lava rises up your legs and sets hard. Can't burn, sets fire to whoever hits you, with flame gauntlets and jets. Powers: Eruption, Heat Wave.
+  - **Storm Suit:** Lightning strikes and burns it onto you. Very fast, lightning can't hurt it, with shock gauntlets and a storm cape. Powers: Sky Strike, Bolt Ride.
+  - **Crystal Suit:** Grows over you in crystals. Attackers take part of the damage themselves. Barriers and comet flight. Powers: Crystal Spikes, Crystal Prison.
+  - **Weaver Suit:** Spun over you from your hands inwards. Four mechanical legs on your back, webs and danger sense. Powers: Leg Flurry, Web Trap.
+  - **Ronin Suit:** Its plates circle you and fall into place. Hits hard. Light blades and rocket jumps. Powers: Blade Storm, Counter.
+- Eight new built-in skins to go with them, for any suit.
+
+The server and all players need this version.
+
 ## [0.11.0]
 ### Added
 - **Mechanical suits**, worn in the Suit slot. Press U (or pick Suit Up on the wheel) to call yours, and again to send it off. There are four:

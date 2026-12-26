@@ -22,9 +22,16 @@ import java.util.Map;
 public class MechItem extends SuitItem {
     public final MechMode mode;
 
-    public MechItem(Properties props, MechMode mode, GearColors look) {
-        super(props, look, Abilities.SUIT_UP, Abilities.CHEST_BEAM, Abilities.FACEPLATE);
+    public MechItem(Properties props, MechMode mode, GearColors look, dev.herovr.ability.Ability... special) {
+        super(props, look, all(special));
         this.mode = mode;
+    }
+
+    private static dev.herovr.ability.Ability[] all(dev.herovr.ability.Ability[] special) {
+        var out = new java.util.ArrayList<>(List.of(Abilities.SUIT_UP));
+        out.addAll(List.of(special));
+        out.add(Abilities.FACEPLATE);
+        return out.toArray(dev.herovr.ability.Ability[]::new);
     }
 
     /** Its skin: the one picked on the Suits page, or the plating it's made with. */
@@ -34,24 +41,32 @@ public class MechItem extends SuitItem {
     }
 
     public String plating() {
-        return "herovr:" + switch (mode) { case SENTRY -> "vanguard"; case CASE -> "courier"; case PARTS -> "scatter"; case NANO -> "swarm"; };
+        return "herovr:" + switch (mode) { case SENTRY -> "vanguard"; case CASE -> "courier"; case PARTS -> "scatter"; case NANO -> "swarm";
+            default -> mode.name().toLowerCase(java.util.Locale.ROOT); };
     }
 
-    private static final Map<GearColors, Map<GearSlot, ItemStack>> HARDWARE = new HashMap<>();
+    private record ItemColors(Item item, GearColors colors) {}
+    private static final Map<ItemColors, ItemStack> HARDWARE = new HashMap<>();
 
     /** What the suit has built in there, in the suit's colors. Don't change what you get. */
     public static ItemStack hardware(ItemStack suit, GearSlot slot) {
-        Item item = switch (slot) {
-            case HEAD -> ModContent.TACTICAL_VISOR.get();
-            case BACK -> ModContent.JET_PACK.get();
-            case LEFT_WRIST, RIGHT_WRIST -> ModContent.REPULSOR.get();
-            default -> null;
+        if (!(suit.getItem() instanceof MechItem m)) return ItemStack.EMPTY;
+        boolean wrist = slot == GearSlot.LEFT_WRIST || slot == GearSlot.RIGHT_WRIST;
+        Item item = !wrist && slot != GearSlot.HEAD && slot != GearSlot.BACK ? null : switch (m.mode) {
+            case SYMBIOTE -> wrist ? ModContent.WEB_SHOOTER.get() : null;
+            case PHANTOM -> wrist ? ModContent.NINJA_BRACER.get() : slot == GearSlot.HEAD ? ModContent.DUSK_HOOD.get() : null;
+            case MAGMA -> wrist ? ModContent.FLAME_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.EMBER_MASK.get() : ModContent.JET_PACK.get();
+            case STORM -> wrist ? ModContent.SHOCK_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.VOLT_GOGGLES.get() : ModContent.STORM_CAPE.get();
+            case CRYSTAL -> wrist ? ModContent.BARRIER_GAUNTLET.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.COMET_MANTLE.get();
+            case WEAVER -> wrist ? ModContent.WEB_SHOOTER.get() : slot == GearSlot.HEAD ? ModContent.MASK.get() : ModContent.HELPER_ARMS.get();
+            case RONIN -> wrist ? ModContent.PHOTON_BRACER.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.JUMP_PACK.get();
+            default -> wrist ? ModContent.REPULSOR.get() : slot == GearSlot.HEAD ? ModContent.TACTICAL_VISOR.get() : ModContent.JET_PACK.get();
         };
         if (item == null) return ItemStack.EMPTY;
         GearColors c = colors(suit);
         synchronized (HARDWARE) {
             if (HARDWARE.size() > 200) HARDWARE.clear();
-            return HARDWARE.computeIfAbsent(c, k -> new HashMap<>()).computeIfAbsent(slot, k -> {
+            return HARDWARE.computeIfAbsent(new ItemColors(item, c), k -> {
                 ItemStack s = new ItemStack(item);
                 s.set(ModContent.COLORS.get(), c);
                 return s;
@@ -63,6 +78,6 @@ public class MechItem extends SuitItem {
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> tip, TooltipFlag flag) {
         tip.add(Component.translatable(getDescriptionId() + ".how").withStyle(ChatFormatting.AQUA));
         super.appendHoverText(stack, ctx, tip, flag);
-        tip.add(Component.translatable("tooltip.herovr.mech").withStyle(ChatFormatting.DARK_AQUA));
+        tip.add(Component.translatable(getDescriptionId() + ".has").withStyle(ChatFormatting.DARK_AQUA));
     }
 }

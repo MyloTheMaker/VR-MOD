@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 2
+    },
+    {
+      "item": "minecraft:magma_block",
+      "count": 12
+    },
+    {
+      "item": "minecraft:blaze_rod",
+      "count": 6
+    },
+    {
+      "item": "minecraft:obsidian",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "herovr:magma_suit",
+    "count": 1
+  }
+}

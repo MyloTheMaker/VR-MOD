@@ -1,0 +1,21 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:amethyst_block",
+      "count": 12
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 16
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "herovr:crystal_suit",
+    "count": 1
+  }
+}

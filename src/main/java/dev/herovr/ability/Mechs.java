@@ -29,6 +29,8 @@ import java.util.UUID;
 public final class Mechs {
     private Mechs() {}
 
+    /** How much bigger a titan makes you. */
+    public static final double GROWS = 0.8;
     private static final ResourceLocation ARMOR = HeroVR.id("mech_armor");
     /** The suit each player is in, for when it has to leave after it's already out of the slot. */
     private static final Map<UUID, ItemStack> IN = new HashMap<>();
@@ -53,7 +55,11 @@ public final class Mechs {
         }
         MechEntity out = OUT.remove(p.getUUID());
         if (out != null && !out.isRemoved()) { out.leave(); Fx.sound(p, SoundEvents.BEACON_DEACTIVATE, 0.5f, 1.6f); return; }
-        Net.acted(p, Side.RIGHT, switch (mode) { case SENTRY -> Abilities.MECH_SENTRY; case CASE -> Abilities.MECH_CASE; case PARTS -> Abilities.MECH_PARTS; case NANO -> Abilities.MECH_NANO; }, true);
+        if (mode == MechMode.TITAN && !p.level().noCollision(p, p.getDimensions(p.getPose()).scale((float) ((p.getScale() + GROWS) / p.getScale())).makeBoundingBox(p.position()).deflate(0.05))) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.herovr.no_room"), true);
+            return;
+        }
+        Net.acted(p, Side.RIGHT, switch (mode.way) { case SENTRY, STRIKE -> Abilities.MECH_SENTRY; case CASE -> Abilities.MECH_CASE; case PARTS, DROP, ORBIT -> Abilities.MECH_PARTS; default -> Abilities.MECH_NANO; }, true);
         Fx.sound(p, SoundEvents.BEACON_ACTIVATE, 0.5f, 1.8f);
         if (mode == MechMode.SENTRY) OUT.put(p.getUUID(), MechEntity.call(p, stack));
         else up(p, stack);
@@ -72,10 +78,12 @@ public final class Mechs {
             if (state(p) != mine) return false;
             if (!ItemStack.isSameItem(Loadout.of(p).own(GearSlot.SUIT), stack)) { down(p, stack, p.level().getGameTime()); return false; }
             noise(p, mode, n + 1, glow, true);
+            if (mode == MechMode.TITAN) grow(p, (n + 1) / (double) mode.total);
             if (n + 1 < mode.total) return true;
             set(p, MechState.OFF);
             Loadout l = Loadout.of(p).withOn(Abilities.SUIT_UP, true);
             if (l.builtIn(GearSlot.HEAD)) l = l.withOn(Abilities.VISOR_HUD, true); // the display comes on with the helmet
+            if (mode == MechMode.WEAVER && l.builtIn(GearSlot.BACK)) l = l.withOn(Abilities.HELPER_ARMS, true);
             Loadout.set(p, l);
             return false;
         });
@@ -90,6 +98,7 @@ public final class Mechs {
             if (state(p) != mine) return false;
             int age = from + n + 1;
             noise(p, mode, Math.round(mode.total * (1 - age / (float) all)), glow, false);
+            if (mode == MechMode.TITAN) grow(p, 1 - age / (double) all);
             if (age < all) return true;
             set(p, MechState.OFF);
             if (mode == MechMode.SENTRY) MechEntity.stepOut(p, stack);
@@ -97,16 +106,57 @@ public final class Mechs {
         });
     }
 
+    private static void grow(ServerPlayer p, double k) {
+        k = Math.clamp(k * 1.25, 0, 1);
+        Fx.modify(p, Attributes.SCALE, ARMOR, Math.round(GROWS * k * k * (3 - 2 * k) * 100) / 100.0, AttributeModifier.Operation.ADD_VALUE);
+    }
+
+    /** What the ones made of pixels sound like. */
+    private static void grows(ServerPlayer p, MechMode mode, int t, int glow, boolean up) {
+        double h = p.getBbHeight(), k = t / (double) mode.total;
+        Vec3 edge = p.position().add(0, h * Math.clamp(k, 0, 1), 0);
+        if (t % 8 == 0) Net.buzz(p, 2, 0.08f, 0.3f);
+        switch (mode) {
+            case SYMBIOTE -> {
+                if (t % 4 == 0) Fx.sound(p, SoundEvents.SLIME_SQUISH, 0.6f, 0.5f + (float) k * 0.4f);
+                if (t % 9 == 0) Fx.sound(p, SoundEvents.SCULK_BLOCK_SPREAD, 1f, 0.7f);
+                Fx.puff(p, Fx.dust(0x0C1012, 1f), edge, 2, 0.3, 0);
+            }
+            case MAGMA -> {
+                if (t % 4 == 0) Fx.sound(p, SoundEvents.LAVA_POP, 0.9f, 0.7f + (float) k * 0.5f);
+                if (t == mode.total - 6) { Fx.sound(p, SoundEvents.LAVA_EXTINGUISH, 0.7f, 0.8f); Fx.puff(p, ParticleTypes.LARGE_SMOKE, p.position().add(0, h / 2, 0), 16, 0.4, 0.02); }
+                if (t % 2 == 0) Fx.puff(p, t % 6 == 0 ? ParticleTypes.LAVA : ParticleTypes.FLAME, edge, 2, 0.3, 0.02);
+            }
+            case STORM -> {
+                if (t == (up ? 1 : mode.total - 1)) {
+                    for (int i = 0; i < 3; i++) Fx.zigzag(p, p.position().add(Fx.jitter(p.getRandom(), 2)).add(0, 24, 0), p.position().add(0, h, 0), i == 0 ? 0xFFFFFF : glow);
+                    Fx.sound(p, SoundEvents.LIGHTNING_BOLT_THUNDER, 1f, 1.3f);
+                    Fx.sound(p, SoundEvents.LIGHTNING_BOLT_IMPACT, 1f, 1f);
+                    Net.buzz(p, 2, 0.4f, 1f);
+                }
+                Fx.puff(p, ParticleTypes.ELECTRIC_SPARK, p.position().add(0, h * (1 - k), 0), 4, 0.35, 0.2);
+            }
+            case CRYSTAL -> {
+                if (t % 4 == 0) Fx.sound(p, SoundEvents.AMETHYST_CLUSTER_PLACE, 1f, 0.8f + (float) k * 0.7f);
+                if (t % 3 == 0) Fx.puff(p, ParticleTypes.END_ROD, edge, 1, 0.35, 0.01);
+            }
+            case WEAVER -> { if (t % 3 == 0) Fx.sound(p, SoundEvents.WOOL_PLACE, 0.6f, 1.4f + (float) k * 0.5f); if (t % 10 == 0) Fx.sound(p, SoundEvents.SPIDER_STEP, 0.6f, 1.4f); }
+            case PHANTOM -> {
+                if (t % 6 == 0) Fx.sound(p, SoundEvents.NOTE_BLOCK_BIT.value(), 0.4f, 0.8f + (float) p.getRandom().nextDouble());
+                if (t == mode.total / 2) Fx.sound(p, SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.7f, 1.4f);
+            }
+            default -> {
+                if (t % 3 == 0) Fx.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 0.7f + 1.2f * (float) k);
+                if (t % 5 == 0) Fx.sound(p, SoundEvents.CHAIN_PLACE, 0.35f, 1.9f);
+                if (t % 2 == 0) Fx.puff(p, Fx.dust(glow, 0.5f), p.position().add(0, h * 0.65, 0), 2, 0.25 + 0.3 * k, 0);
+            }
+        }
+    }
+
     /** The sounds and sparks of one tick. */
     private static void noise(ServerPlayer p, MechMode mode, int t, int glow, boolean up) {
-        double h = p.getBbHeight();
-        if (mode == MechMode.NANO) {
-            if (t % 3 == 0) Fx.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 0.7f + 1.2f * t / mode.total);
-            if (t % 5 == 0) Fx.sound(p, SoundEvents.CHAIN_PLACE, 0.35f, 1.9f);
-            if (t % 2 == 0) Fx.puff(p, Fx.dust(glow, 0.5f), p.position().add(0, h * 0.65, 0), 2, 0.25 + 0.3 * t / mode.total, 0);
-            if (t % 8 == 0) Net.buzz(p, 2, 0.08f, 0.25f);
-            return;
-        }
+        if (mode.way.pixels()) { grows(p, mode, t, glow, up); return; }
+        if (mode == MechMode.RONIN && t < 34 && t % 5 == 0) Fx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 0.4f, 1.1f + t * 0.02f);
         if (mode == MechMode.CASE && t == 5) Fx.sound(p, SoundEvents.IRON_DOOR_OPEN, 0.6f, 1.6f);
         if (mode == MechMode.SENTRY) { if (t == mode.total - 3) clank(p, 0.6, 1.0f, 2); return; }
         for (MechMode.Piece q : MechMode.Piece.values()) {
@@ -114,6 +164,10 @@ public final class Mechs {
             boolean big = q == MechMode.Piece.CHEST || q == MechMode.Piece.HELMET;
             double y = switch (q.part) { case HEAD -> 0.9; case BODY -> 0.65; case ARM_L, ARM_R -> 0.6; default -> q.name().startsWith("BOOT") ? 0.1 : 0.35; };
             clank(p, y, (up ? 1.15f : 0.9f) + 0.04f * q.ordinal() - (big ? 0.2f : 0), q.part == MechMode.Part.ARM_L ? 0 : q.part == MechMode.Part.ARM_R ? 1 : 2);
+            if (mode != MechMode.TITAN) continue;
+            Fx.sound(p, SoundEvents.ANVIL_LAND, up ? 0.5f : 0.2f, big ? 0.5f : 0.7f);
+            if (up) Fx.puff(p, ParticleTypes.CLOUD, p.position().add(0, 0.1, 0), 8, 0.5, 0.06);
+            if (up && big) Net.buzz(p, 2, 0.2f, 1f);
         }
     }
 
@@ -142,13 +196,56 @@ public final class Mechs {
         if (!ItemStack.matches(IN.getOrDefault(p.getUUID(), ItemStack.EMPTY), now)) IN.put(p.getUUID(), now.copy());
         armor(p, true);
         PowerServer.cushion(p, 10); // it takes the landing
+        if (((MechItem) now.getItem()).mode == MechMode.SYMBIOTE && p.tickCount % 40 == 0 && !p.isOnFire() && p.getHealth() < p.getMaxHealth()) p.heal(1); // it looks after you
+    }
+
+    /** armor, toughness, how much harder you hit, more health */
+    private static double[] stats(MechMode m) {
+        return switch (m) {
+            case SYMBIOTE -> new double[]{12, 4, 6, 8};
+            case TITAN -> new double[]{22, 12, 12, 20};
+            case PHANTOM -> new double[]{10, 2, 4, 0};
+            case STORM -> new double[]{12, 4, 4, 0};
+            case CRYSTAL -> new double[]{20, 10, 4, 0};
+            case WEAVER -> new double[]{13, 6, 4, 0};
+            case RONIN -> new double[]{14, 8, 8, 0};
+            default -> new double[]{16, 8, 4, 0};
+        };
     }
 
     private static void armor(ServerPlayer p, boolean on) {
-        Fx.modify(p, Attributes.ARMOR, ARMOR, on ? 16 : 0, AttributeModifier.Operation.ADD_VALUE);
-        Fx.modify(p, Attributes.ARMOR_TOUGHNESS, ARMOR, on ? 8 : 0, AttributeModifier.Operation.ADD_VALUE);
-        Fx.modify(p, Attributes.KNOCKBACK_RESISTANCE, ARMOR, on ? 0.5 : 0, AttributeModifier.Operation.ADD_VALUE);
-        Fx.modify(p, Attributes.ATTACK_DAMAGE, ARMOR, on ? 4 : 0, AttributeModifier.Operation.ADD_VALUE);
+        MechMode m = on && Loadout.of(p).own(GearSlot.SUIT).getItem() instanceof MechItem i ? i.mode : null;
+        double[] s = m == null ? new double[4] : stats(m);
+        var add = AttributeModifier.Operation.ADD_VALUE;
+        Fx.modify(p, Attributes.ARMOR, ARMOR, s[0], add);
+        Fx.modify(p, Attributes.ARMOR_TOUGHNESS, ARMOR, s[1], add);
+        Fx.modify(p, Attributes.KNOCKBACK_RESISTANCE, ARMOR, m == null ? 0 : m == MechMode.TITAN ? 1 : 0.5, add);
+        Fx.modify(p, Attributes.ATTACK_DAMAGE, ARMOR, s[2], add);
+        Fx.modify(p, Attributes.MAX_HEALTH, ARMOR, s[3], add);
+        if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
+        boolean titan = m == MechMode.TITAN;
+        if (titan || on) Fx.modify(p, Attributes.SCALE, ARMOR, titan ? GROWS : 0, add); // coming off, it shrinks bit by bit
+        Fx.modify(p, Attributes.STEP_HEIGHT, ARMOR, titan ? 0.6 : 0, add);
+        Fx.modify(p, Attributes.ENTITY_INTERACTION_RANGE, ARMOR, titan ? 2 : 0, add);
+        Fx.modify(p, Attributes.BLOCK_INTERACTION_RANGE, ARMOR, titan ? 2 : 0, add);
+        Fx.modify(p, Attributes.MOVEMENT_SPEED, ARMOR, m == MechMode.STORM ? 0.35 : m == MechMode.PHANTOM || m == MechMode.RONIN ? 0.2 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+    }
+
+    /** Which one you're in, or null. */
+    static MechMode in(ServerPlayer p) { return Loadout.of(p).armored() ? ((MechItem) Loadout.of(p).own(GearSlot.SUIT).getItem()).mode : null; }
+
+    /** What suits do about getting hit. */
+    static void hurt(ServerPlayer p, net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent e) {
+        MechMode m = in(p);
+        if (m == null) return;
+        var by = e.getSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity l && l != p ? l : null;
+        switch (m) {
+            case SYMBIOTE -> { if (e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) e.setAmount(e.getAmount() * 2); } // it hates that
+            case STORM -> { if (e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_LIGHTNING)) e.setCanceled(true); }
+            case MAGMA -> { if (by != null && e.getSource().getDirectEntity() == by) by.igniteForSeconds(4); }
+            case CRYSTAL -> { if (by != null && !e.getSource().is(net.minecraft.world.damagesource.DamageTypes.THORNS)) by.hurt(p.damageSources().thorns(p), Math.min(10, e.getAmount() * 0.4f)); }
+            default -> {}
+        }
     }
 
     /** Suited down. False if that wasn't a mechanical suit. */

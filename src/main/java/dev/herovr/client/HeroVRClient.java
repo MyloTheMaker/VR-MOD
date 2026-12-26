@@ -130,6 +130,7 @@ public final class HeroVRClient {
         Shows.clear();
         TechLooks.clear();
         dev.herovr.client.mech.MechLooks.clear();
+        dev.herovr.client.mech.SuitShows.clear();
         dev.herovr.client.holo.Holograms.clear();
         dev.herovr.client.magic.Runes.clear();
         Comic.clear();
@@ -164,6 +165,7 @@ public final class HeroVRClient {
         Shows.tick();
         TechLooks.tick();
         dev.herovr.client.mech.MechLooks.tick(mc);
+        dev.herovr.client.mech.SuitShows.tick();
         dev.herovr.client.holo.Holograms.tick(mc.player);
         dev.herovr.client.magic.Runes.tick();
         Comic.tick();
@@ -237,6 +239,7 @@ public final class HeroVRClient {
             Comic.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             TechLooks.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             dev.herovr.client.mech.MechLooks.world(e.getPoseStack(), buffers, e.getCamera(), partial);
+            dev.herovr.client.mech.SuitShows.render(e.getPoseStack(), buffers, e.getCamera(), partial);
             buffers.endBatch();
             dev.herovr.client.holo.Holograms.render(e.getPoseStack(), buffers, e.getCamera(), mc.player, partial);
             Drawing.render(e.getPoseStack(), buffers, e.getCamera(), mc.player, partial);

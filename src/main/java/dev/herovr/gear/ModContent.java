@@ -187,13 +187,22 @@ public final class ModContent {
     public static final Supplier<DataComponentType<SuitData>> SUIT_DATA = COMPONENTS.registerComponentType("suit", b ->
         b.persistent(SuitData.CODEC).networkSynchronized(SuitData.STREAM_CODEC));
     public static final DeferredItem<SuitItem> SUIT = ITEMS.registerItem("super_suit", p -> new SuitItem(p.rarity(Rarity.EPIC)));
-    public static final DeferredItem<dev.herovr.suit.MechItem> MECH_SENTRY = mech("mech_sentry", dev.herovr.suit.MechMode.SENTRY, 0xE8E4DA, 0xD9772B, 0x8CF0FF);
-    public static final DeferredItem<dev.herovr.suit.MechItem> MECH_CASE = mech("mech_case", dev.herovr.suit.MechMode.CASE, 0x2F7D5B, 0xC9B27A, 0xD6FF8C);
-    public static final DeferredItem<dev.herovr.suit.MechItem> MECH_PARTS = mech("mech_parts", dev.herovr.suit.MechMode.PARTS, 0x2B4C8C, 0xC4CCD6, 0xFFD36A);
-    public static final DeferredItem<dev.herovr.suit.MechItem> MECH_NANO = mech("mech_nano", dev.herovr.suit.MechMode.NANO, 0x24262E, 0x7A5AC8, 0xC9A0FF);
+    public static final DeferredItem<dev.herovr.suit.MechItem> MECH_SENTRY = mech("mech_sentry", dev.herovr.suit.MechMode.SENTRY, 0xE8E4DA, 0xD9772B, 0x8CF0FF, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> MECH_CASE = mech("mech_case", dev.herovr.suit.MechMode.CASE, 0x2F7D5B, 0xC9B27A, 0xD6FF8C, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> MECH_PARTS = mech("mech_parts", dev.herovr.suit.MechMode.PARTS, 0x2B4C8C, 0xC4CCD6, 0xFFD36A, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> MECH_NANO = mech("mech_nano", dev.herovr.suit.MechMode.NANO, 0x24262E, 0x7A5AC8, 0xC9A0FF, Abilities.CHEST_BEAM);
 
-    private static DeferredItem<dev.herovr.suit.MechItem> mech(String name, dev.herovr.suit.MechMode mode, int main, int trim, int glow) {
-        return ITEMS.registerItem(name, p -> new dev.herovr.suit.MechItem(p.rarity(Rarity.EPIC).fireResistant(), mode, new GearColors(main, trim, glow)));
+    public static final DeferredItem<dev.herovr.suit.MechItem> SYMBIOTE_SUIT = mech("symbiote_suit", dev.herovr.suit.MechMode.SYMBIOTE, 0x12161A, 0x1F4A46, 0xB6FF5A, Abilities.TENDRILS, Abilities.DEVOUR);
+    public static final DeferredItem<dev.herovr.suit.MechItem> TITAN_SUIT = mech("titan_suit", dev.herovr.suit.MechMode.TITAN, 0xE0A21E, 0x3A3F48, 0xFF7A3A, Abilities.PISTON_FIST, Abilities.TITAN_SLAM, Abilities.CHEST_BEAM);
+    public static final DeferredItem<dev.herovr.suit.MechItem> PHANTOM_SUIT = mech("phantom_suit", dev.herovr.suit.MechMode.PHANTOM, 0x3C4654, 0x1C2129, 0x9FE8E0, Abilities.PHASE_STRIKE, Abilities.EMP_PULSE);
+    public static final DeferredItem<dev.herovr.suit.MechItem> MAGMA_SUIT = mech("magma_suit", dev.herovr.suit.MechMode.MAGMA, 0x3A2A2A, 0x6A3A2A, 0xFF8A2A, Abilities.ERUPTION, Abilities.HEAT_WAVE);
+    public static final DeferredItem<dev.herovr.suit.MechItem> STORM_SUIT = mech("storm_suit", dev.herovr.suit.MechMode.STORM, 0x4A5A78, 0xE8ECF4, 0x8CC8FF, Abilities.SKY_STRIKE, Abilities.BOLT_RIDE);
+    public static final DeferredItem<dev.herovr.suit.MechItem> CRYSTAL_SUIT = mech("crystal_suit", dev.herovr.suit.MechMode.CRYSTAL, 0xC88CE8, 0x6A4A9A, 0xF4C8FF, Abilities.CRYSTAL_SPIKES, Abilities.CRYSTAL_PRISON);
+    public static final DeferredItem<dev.herovr.suit.MechItem> WEAVER_SUIT = mech("weaver_suit", dev.herovr.suit.MechMode.WEAVER, 0x5A1E3A, 0x24202C, 0xFF6AA8, Abilities.LEG_FLURRY, Abilities.WEB_TRAP);
+    public static final DeferredItem<dev.herovr.suit.MechItem> RONIN_SUIT = mech("ronin_suit", dev.herovr.suit.MechMode.RONIN, 0xB02A2E, 0x26242A, 0xFFD98A, Abilities.BLADE_STORM, Abilities.COUNTER);
+
+    private static DeferredItem<dev.herovr.suit.MechItem> mech(String name, dev.herovr.suit.MechMode mode, int main, int trim, int glow, dev.herovr.ability.Ability... special) {
+        return ITEMS.registerItem(name, p -> new dev.herovr.suit.MechItem(p.rarity(Rarity.EPIC).fireResistant(), mode, new GearColors(main, trim, glow), special));
     }
 
     public static final Supplier<MenuType<SuitMenu>> SUIT_MENU = MENUS.register("suits", () ->

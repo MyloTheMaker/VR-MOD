@@ -314,6 +314,25 @@ public final class Anims {
             Clip.start().key(5).arm(-62, -48, 0).other(-62, -48, 0).legs(-15, -15).fp(-0.42f, 0, 0.1f, 6, 34, 10).fpOther(-0.42f, 0, 0.1f, 6, 34, 10)
                 .key(11).arm(-150, 10, 48).other(-150, 10, 48).legs(10, -10).fp(0.36f, 0.42f, -0.2f, 6, -12, -22).fpOther(0.36f, 0.42f, -0.2f, 6, -12, -22)
                 .key(18).arm(-155, 10, 52).other(-155, 10, 52).key(25).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0));
+        // ---- special suits
+        register(Abilities.PISTON_FIST, // left, right, left, right
+            Clip.start().key(3).arm(-90, 0, 0).other(-50, -20, 0).legs(-20, 20).fp(-0.12f, 0.2f, -0.5f, -6, 4, 0).fpOther(0, 0.1f, 0.05f, 0, 0, 0).key(6).arm(-50, -20, 0).other(-90, 0, 0).fp(0, 0.1f, 0.05f, 0, 0, 0).fpOther(-0.12f, 0.2f, -0.5f, -6, 4, 0).key(9).arm(-90, 0, 0).other(-50, -20, 0).fp(-0.12f, 0.2f, -0.5f, -6, 4, 0).fpOther(0, 0.1f, 0.05f, 0, 0, 0).loop(3).aims(),
+            Clip.start().arm(-90, 0, 0).fp(-0.12f, 0.2f, -0.5f, -6, 4, 0).key(9).arm(0, 0, 0).other(0, 0, 0).legs(0, 0).fp(0, 0, 0, 0, 0, 0).fpOther(0, 0, 0, 0, 0, 0).aims());
+        ALL.put(Abilities.TENDRILS, ALL.get(Abilities.WHIP_GRAB));
+        ALL.put(Abilities.DEVOUR, ALL.get(Abilities.WHIP_CRACK));
+        ALL.put(Abilities.TITAN_SLAM, ALL.get(Abilities.ORE_SCAN));
+        ALL.put(Abilities.PHASE_STRIKE, ALL.get(Abilities.WHIP_CRACK));
+        ALL.put(Abilities.EMP_PULSE, ALL.get(Abilities.LOW_GRAVITY));
+        ALL.put(Abilities.ERUPTION, ALL.get(Abilities.GRAVITY_CRUSH));
+        ALL.put(Abilities.HEAT_WAVE, ALL.get(Abilities.ORE_SCAN));
+        ALL.put(Abilities.SKY_STRIKE, ALL.get(Abilities.ARROW_RAIN));
+        ALL.put(Abilities.BOLT_RIDE, ALL.get(Abilities.BLAST_ARROW));
+        ALL.put(Abilities.CRYSTAL_SPIKES, ALL.get(Abilities.ORE_SCAN));
+        ALL.put(Abilities.CRYSTAL_PRISON, ALL.get(Abilities.GRAVITY_CRUSH));
+        ALL.put(Abilities.LEG_FLURRY, ALL.get(Abilities.DRONE));
+        ALL.put(Abilities.WEB_TRAP, ALL.get(Abilities.FLASHBANG));
+        ALL.put(Abilities.BLADE_STORM, ALL.get(Abilities.DRONE));
+        ALL.put(Abilities.COUNTER, ALL.get(Abilities.BARRIER));
     }
 
     // ---------------------------------------------------------------- what's playing

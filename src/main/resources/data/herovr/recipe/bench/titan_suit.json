@@ -1,0 +1,29 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "item": "minecraft:iron_block",
+      "count": 16
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 4
+    },
+    {
+      "item": "minecraft:piston",
+      "count": 8
+    },
+    {
+      "item": "minecraft:redstone_block",
+      "count": 2
+    },
+    {
+      "item": "minecraft:firework_rocket",
+      "count": 16
+    }
+  ],
+  "result": {
+    "id": "herovr:titan_suit",
+    "count": 1
+  }
+}

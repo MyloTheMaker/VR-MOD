@@ -6,18 +6,41 @@ package dev.herovr.suit;
  */
 public enum MechMode {
     /** Flies in whole, lands in front of you with its back open and waits. These times are for closing around you. */
-    SENTRY(16),
+    SENTRY(16, Way.SENTRY),
     /** A case that unfolds from your chest. */
-    CASE(58),
+    CASE(58, Way.CASE),
     /** Every piece comes flying by itself. */
-    PARTS(82),
+    PARTS(82, Way.PARTS),
     /** Grows out of the middle of your chest, pixel by pixel. */
-    NANO(56);
+    NANO(56, Way.CHEST),
+    /** Something alive, creeping up from your feet in drips. */
+    SYMBIOTE(64, Way.CREEP),
+    /** Huge pieces fall out of the sky, and you grow into them. */
+    TITAN(100, Way.DROP),
+    /** It was there all along, only not to be seen. */
+    PHANTOM(36, Way.FLICKER),
+    /** Lava rising up your legs and setting hard. */
+    MAGMA(56, Way.RISE),
+    /** A bolt from the sky, and it's burnt on from the head down. */
+    STORM(28, Way.STRIKE),
+    /** Grows in crystals. */
+    CRYSTAL(54, Way.GROW),
+    /** Spun from your hands inwards. */
+    WEAVER(56, Way.SPIN),
+    /** The plates circle you, then fall into place one after the other. */
+    RONIN(62, Way.ORBIT);
+
+    /** The last ones are all pixels, in different orders (client/mech/Shell). */
+    public enum Way { SENTRY, CASE, PARTS, DROP, ORBIT, CHEST, CREEP, FLICKER, RISE, STRIKE, GROW, SPIN;
+        public boolean pixels() { return ordinal() >= CHEST.ordinal(); }
+        public boolean flies() { return this == PARTS || this == DROP || this == ORBIT; }
+    }
 
     /** Ticks until it's all on. */
     public final int total;
+    public final Way way;
 
-    MechMode(int total) { this.total = total; }
+    MechMode(int total, Way way) { this.total = total; this.way = way; }
 
     public int downTotal() { return Math.round(total * 0.7f); }
 
@@ -44,11 +67,11 @@ public enum MechMode {
         public boolean arm() { return part == Part.ARM_R || part == Part.ARM_L; }
     }
 
-    private int starts(Piece q) { return this == PARTS ? 3 + q.ordinal() * 5 : this == CASE ? q.unfolds : 0; }
-    private int takes() { return this == PARTS ? 22 : this == CASE ? 9 : total; }
+    private int starts(Piece q) { return switch (way) { case PARTS -> 3 + q.ordinal() * 5; case DROP -> 6 + q.ordinal() * 6; case CASE -> q.unfolds; default -> 0; }; }
+    private int takes(Piece q) { return switch (way) { case PARTS -> 22; case DROP -> 18; case CASE -> 9; case ORBIT -> 36 + q.ordinal() * 2; default -> total; }; }
 
     /** 0 = not here yet, 1 = on. t: ticks since the start. */
-    public float amount(Piece q, float t) { return Math.clamp((t - starts(q)) / takes(), 0f, 1f); }
+    public float amount(Piece q, float t) { return Math.clamp((t - starts(q)) / takes(q), 0f, 1f); }
     /** The tick it locks on. */
-    public int locks(Piece q) { return starts(q) + takes(); }
+    public int locks(Piece q) { return starts(q) + takes(q); }
 }

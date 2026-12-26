@@ -57,18 +57,13 @@ if [ "$MODE" = flat ]; then
   rcon "fill -40 -60 20 -14 -56 60 grass_block" "fill -34 -55 26 -20 -51 50 stone" "fill 14 -61 10 40 -61 50 water" "fill 20 -60 60 40 -48 70 oak_log" "summon cow -6 -60 3 {NoAI:1b}"
   u() { xdotool key u; }
   quiet() { rcon "clear Tester" "kill @e[type=!player]" "tp Tester 0 -60 0 0 4"; sleep 0.4; }
-  # mechanical suits: from your eyes, then from the front
-  quiet; wear mech_sentry; quiet; u; for i in 1 2 3 4 5; do sleep 0.3; shot 13-sentry-$i; done; sleep 1.5; shot 13-sentry-open; hold w; sleep 0.42; up w; sleep 0.2; shot 13-sentry-in; sleep 2; shot 13-sentry-on; on
-  u; sleep 0.4; shot 13-sentry-out-1; sleep 0.9; shot 13-sentry-out-2; sleep 3
-  # catches you in the air, seen from behind
-  f5; rcon "tp Tester 0 -10 0 0 20"; u; for i in 1 2 3; do sleep 0.6; shot 14-catch-$i; done; sleep 2; shot 14-caught; f5; f5
-  # in it: wheel, face, beam, flight, night, a custom skin
-  quiet; xdotool key r; sleep 0.7; shot 15-wheel; xdotool key Escape; sleep 0.3; pick 8 11 1; f5; f5; sleep 0.5; shot 15-face; f5; pick 8 11 1; one 8; pick 7 11 3; hold b; sleep 1; shot 15-beam; f5; sleep 0.2; shot 15-beam-back; up b; f5; f5
-  quiet; pick 4 11 1; hold space; sleep 0.8; f5; shot 15-fly; hold w; sleep 0.5; shot 15-fly-fast; up w; up space; f5; f5; pick 4 11 1; sleep 2; quiet
-  rcon "time set 18000"; f5; f5; sleep 1; shot 16-night; f5; rcon "time set 2000"
-  xdotool key g; sleep 1; shot 16-gear; xdotool key Escape
-  rcon "setblock 0 -59 2 herovr:heros_bench" "give Tester herovr:mech_parts[herovr:suit={skin:'herovr:ember',name:'Test Pilot'}]"; sleep 1; xdotool click 3; sleep 1; click 814 156; sleep 0.5; hold Shift_L; click 490 555; up Shift_L; sleep 0.8; shot 17-page; hold Shift_L; click 395 195; up Shift_L; sleep 0.5; xdotool key Escape
-  rcon "setblock 0 -59 2 air"; f5; f5; sleep 1; xdotool key 9; sleep 0.4; xdotool click 3; sleep 1; on; u; sleep 6; shot 17-skin; f5; on
+  # special suits: going on from the front, then from your eyes with both powers. wheel: wrists, head, back, suit up, power, power..., so by name:
+  give() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep 1.2; xdotool click 3; sleep 1.2; rcon "clear Tester"; }
+  special() { # name, seconds until it's on, slices on the wheel, first power's slice
+    quiet; give $1_suit; quiet; f5; f5; u; for i in 1 2 3 4 5 6; do sleep $(python3 -c "print(max(0.05, $2 / 7 - 0.12))"); shot 21-$1-$i; done; sleep 2.2; shot 21-$1-on; f5; f5; shot 21-$1-back; f5
+    one 5; pick $4 $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-a1; up b; sleep 0.3; shot 22-$1-a2; sleep 1.2
+    one 5; pick $(( $4 + 1 )) $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-b1; up b; sleep 0.3; shot 22-$1-b2; sleep 1; on; u; sleep 4; }
+  special symbiote 3.2 10 5; special titan 5 13 7; special phantom 1.8 10 5; special magma 2.8 12 7; special storm 1.4 12 7; special crystal 2.7 12 7; special weaver 2.8 14 9; special ronin 3.1 12 7
 else
   for g in web_shooter web_shooter ricochet_shield sense_mask; do wear $g; done
   rcon "data get entity Tester neoforge:attachments" "item replace entity Tester weapon.mainhand with air"; sleep 2
