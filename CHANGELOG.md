@@ -2,6 +2,22 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge and Fabric). The newest is at the top.
 
+## [0.18.0]
+### Added
+- **Gjallarhorn**, the horn of the rainbow bridge (belt):
+  - **Bifröst:** a rainbow comes down and takes you where you point. Point at the sky to go home to your bed, from any world, and from there again to go back. Your pets come along, and so do players who crouch next to you. In VR you point, hold the button and swing your arm up.
+  - **Rainbow Road:** a road of light grows under your feet, up, down or straight on. You're faster on it, and the red in it burns monsters. Crouch to get off.
+  - **Sound the Horn:** enemies far around glow, weaken and stagger; you and your friends get stronger and faster. In VR you hold the button and put your hand to your mouth.
+- **Raven Mantle:** Huginn and Muninn ride on your shoulders. One flies out and shows you everyone around the place you point at; both together go for somebody's eyes.
+- **Draupnir**, the gold ring: throws nine rings at once, or closes one round somebody and holds them. Every ninth night it drips eight gold ingots.
+- All three have their own upgrade trees.
+### Changed
+- **Mjölnir only comes to a free wrist.** Holding your hand out in VR does nothing if there's a gadget on that wrist. The Y key uses your other wrist if that's free.
+- The bands of light of upgraded gear stay on your arm when you throw an axe, hammer or shield.
+- Long descriptions in the ability wheel wrap.
+
+Server and players both need this version.
+
 ## [0.17.0]
 ### Added
 - **An upgrade tree for every gadget and suit.** Open it with Upgrades at the Hero's Bench; it works on what you wear and what you carry.

@@ -95,6 +95,7 @@ final class Shows {
         }
         for (Player p : mc.level.players()) dome(pose, buffers, camera, p, partial);
         clones(mc, pose, buffers, camera, partial);
+        NorseLooks.bridges(pose, buffers, camera, partial);
     }
 
     /** Raised, with the fingers towards whoever sent it: from straight behind, a fist is only a box. */

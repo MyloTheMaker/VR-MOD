@@ -47,8 +47,17 @@ final class NorseLooks {
 
     static void render(PoseStack pose, MultiBufferSource buffers, Camera camera, float partial) {
         Minecraft mc = Minecraft.getInstance();
-        for (Running r : ALL) if (r.s.kind() == Net.Show.BIFROST) bridge(pose, buffers, camera, r.s.a(), r.age + partial, r.s.size());
         for (Player p : mc.level.players()) if (Loadout.of(p).gear(GearSlot.BACK).is(ModContent.RAVEN_MANTLE.get()) && Loadout.of(p).showsGear() && !p.isInvisible() && !p.isSpectator()) ravens(mc, pose, buffers, camera, p, partial);
+    }
+
+    /** After everything else, or what's behind the light wouldn't be drawn. */
+    static void bridges(PoseStack pose, MultiBufferSource.BufferSource buffers, Camera camera, float partial) {
+        boolean first = true;
+        for (Running r : ALL) if (r.s.kind() == Net.Show.BIFROST) {
+            if (first) buffers.endBatch();
+            first = false;
+            bridge(pose, buffers, camera, r.s.a(), r.age + partial, r.s.size());
+        }
     }
 
     /** Seven bands winding round each other, down out of the sky; it comes fast, and thins out when it's done. */
@@ -109,11 +118,13 @@ final class NorseLooks {
                 face = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
                 flap = k > 0.02 ? 1 : 0;
             }
+            // on a flat screen your own would only sit in front of your eyes
+            if (flap == 0 && p == mc.player && !VRClient.active() && mc.options.getCameraType().isFirstPerson()) continue;
             float size = (float) (0.62 * s), beat = Mth.sin(time * 1.1f + i * 2);
             Vec3 o = at.subtract(camera.getPosition());
             int light = LevelRenderer.getLightColor(p.level(), BlockPos.containing(at.add(0, 0.3, 0)));
             pose.pushPose();
-            pose.translate(o.x, o.y + 0.16 * s, o.z);
+            pose.translate(o.x, o.y + (flap == 0 ? 0.03 : 0.16) * s, o.z);
             // now and then it looks about
             pose.mulPose(Axis.YP.rotationDegrees(180 - face + (flap == 0 ? 25 * Mth.sin((float) Math.floor(time / 37 + i * 0.5) * 2.1f) : 0)));
             if (flap == 0) pose.mulPose(Axis.XP.rotationDegrees(28)); // sits up
