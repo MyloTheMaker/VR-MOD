@@ -133,6 +133,7 @@ public final class PowerInput {
         VRClient.trace("moved " + a.id);
         if (a == Abilities.HAMMER_THROW) { // your arm throws it, and only your hand calls it back
             if (Loadout.of(p).isOn(a) || !Cooling.press(p, side, a)) return;
+            Gestures.threw(side);
             PacketDistributor.sendToServer(new Net.Gesture(7, side, from.pos(), from.dir(), (float) Math.clamp((VRClient.handVelocity(side).length() / VRClient.worldScale() - 0.08) / 0.2, 0.1, 1)));
             return;
         }

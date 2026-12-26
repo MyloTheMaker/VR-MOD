@@ -214,7 +214,7 @@ public final class HeroTests {
     public static void benchMakesAndPaints(GameTestHelper h) {
         ServerPlayer p = player(h);
         var all = BenchRecipe.all(h.getLevel());
-        long gear = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(i -> i instanceof GearItem).count();
+        long gear = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(i -> i instanceof GearItem && i != ModContent.MJOLNIR.get() && i != ModContent.THUNDER_ARMOR.get()).count(); // those two are found
         h.assertTrue(all.size() >= gear, "every gadget should be makeable, only found " + all.size() + " recipes for " + gear);
         BenchMenu m = new BenchMenu(1, p.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.NULL);
         h.assertFalse(m.clickMenuButton(p, 0), "can't make things from nothing");

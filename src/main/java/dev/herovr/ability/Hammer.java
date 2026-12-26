@@ -394,7 +394,9 @@ public final class Hammer {
             ring(p, 7);
             Fx.puff(p, ParticleTypes.END_ROD, p.position().add(0, 1, 0), 50, 2.5, 0.05);
             AABB near = p.getBoundingBox().inflate(7);
-            for (LivingEntity e : l.getEntitiesOfClass(LivingEntity.class, near)) {
+            var all = new java.util.LinkedHashSet<LivingEntity>(l.getEntitiesOfClass(LivingEntity.class, near));
+            all.add(p);
+            for (LivingEntity e : all) {
                 if (e.isInvertedHealAndHarm()) { Shock.hurt(p, e, 10); e.igniteForTicks(80); continue; }
                 if (!(e == p || e instanceof Player o && !p.canHarmPlayer(o) || e instanceof TamableAnimal t && t.isTame() || e instanceof Animal || e instanceof net.minecraft.world.entity.npc.AbstractVillager)) continue;
                 e.heal(10);

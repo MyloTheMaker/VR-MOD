@@ -113,7 +113,10 @@ final class Gestures {
         }
     }
 
-    private static final int[] OUT = new int[2];
+    private static final int[] OUT = new int[2], JUST = new int[2];
+
+    /** Your arm ends up out straight after a throw, too: that isn't a call yet. */
+    static void threw(Side side) { JUST[side.ordinal()] = 12; }
 
     /** An empty hand held out straight and still calls Mjölnir. Whether it comes is up to the server: you have to be worthy. */
     private static void hammer(LocalPlayer p) {
@@ -124,6 +127,7 @@ final class Gestures {
         double s = VRClient.worldScale();
         for (Side side : Side.values()) {
             int i = side.ordinal();
+            if (JUST[i] > 0) { JUST[i]--; OUT[i] = 8; continue; }
             Aim h = VRClient.hand(side);
             boolean could = h != null && (worn == null || worn == side && (l.isOn(Abilities.HAMMER_THROW) || l.isOn(Abilities.HAMMER_TUCK))) && p.getItemInHand(VR.handOf(p, side)).isEmpty() && PowerInput.active(side) == null;
             boolean out = could && dev.herovr.vr.Motion.reaching(head.pos(), head.dir(), h.pos(), h.dir(), side, s) && VRClient.handVelocity(side).length() < 0.05 * s;
