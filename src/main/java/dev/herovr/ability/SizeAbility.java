@@ -26,7 +26,7 @@ final class SizeAbility extends Ability {
 
     /** An upgraded belt goes further, either way. */
     private float size(ServerPlayer p) {
-        float k = dev.herovr.gear.Upgrades.boost(p, this, Side.RIGHT).of(dev.herovr.gear.Tree.Stat.AREA);
+        float k = dev.herovr.gear.Upgrades.boost(p, this, dev.herovr.gear.Side.RIGHT).of(dev.herovr.gear.Tree.Stat.AREA);
         return size < 1 ? size / k : 1 + (size - 1) * k;
     }
 

@@ -415,7 +415,7 @@ public final class Swing {
         Vec3 pivot = l.pivot();
         boolean other = LINES[1 - side.ordinal()].on();
         boolean pullMode = pullMode();
-        if (l.age < 5 && !pullMode) launch(p, pivot);
+        if (l.age < 5 && !pullMode) launch(p, pivot, fast(p, l.side));
         else if (!other && (l.used || !pullMode) && !p.onGround() && p.getDeltaMovement().length() > 0.4) {
             // the fling: forward and up, more the faster you were going
             Vec3 v = p.getDeltaMovement(), flat = new Vec3(v.x, 0, v.z);

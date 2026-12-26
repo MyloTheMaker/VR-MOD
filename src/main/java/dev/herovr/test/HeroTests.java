@@ -1393,7 +1393,7 @@ public final class HeroTests {
             if (!(i instanceof GearItem) || i == ModContent.SUIT.get()) continue; // what's in that suit has its own
             var t = dev.herovr.gear.Tree.of(i);
             h.assertTrue(t != null && t.nodes.size() >= 10, "no tree for " + i);
-            List<String> has = new ArrayList<>();
+            java.util.List<String> has = new java.util.ArrayList<>();
             boolean more = true;
             while (more) { // everything you can have at once
                 more = false;
