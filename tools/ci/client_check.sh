@@ -54,7 +54,7 @@ sleep 25; xdotool mousemove 646 364; shot 00-joined
 wear() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep 1.5; xdotool click 3; sleep 1.5; }
 rcon "tp Tester 0 -60 0 0 0"
 if [[ "$MODE" == chaos* ]]; then
-  xdotool key Escape; sleep 1; shot 00-menu
+  rcon "clear Tester"; sleep 0.5
   wear web_shooter; shot 01-worn; rcon "data get entity Tester $DATA" "effect give Tester resistance infinite 4 true"
   for n in 1 2 3; do # swing for a second, let go, fly on
     rcon "tp Tester 0 -40 13 0 -20"; sleep 0.4; echo "swing $n" >> client.log; xdotool mousedown 3; sleep 1; shot 02-swing-$n; xdotool mouseup 3; sleep 0.5; shot 03-fling-$n; sleep 3; rcon "data get entity Tester Pos"
