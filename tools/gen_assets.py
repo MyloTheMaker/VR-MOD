@@ -472,8 +472,8 @@ mk2("missile_rack", CARBON, box([5, -1, 8], [11, 7, 9.2], "a"), box([6.4, .2, 9.
 def band(x0, x1, y, z0, z1, h=.35, t=.25): return [box([x0, y, z0], [x1, y + h, z0 + t], "c"), box([x0, y, z1 - t], [x1, y + h, z1], "c"), box([x0, y, z0], [x0 + t, y + h, z1], "c"), box([x1 - t, y, z0], [x1, y + h, z1], "c")]
 def mark(name, *els): worn(name, DARK, *els, texture="mk")
 material("mk", DARK)
-mark("mk2_wrist", band(5.2, 10.8, 12.75, 5.2, 10.8, .3))
-mark("mk3_wrist", band(5.2, 10.8, 13.35, 5.2, 10.8, .3), band(5.05, 10.95, 4.7, 5.05, 10.95, .3))
+mark("mk2_wrist", band(5.7, 10.3, 12.75, 5.7, 10.3, .35))
+mark("mk3_wrist", band(5.7, 10.3, 13.45, 5.7, 10.3, .35), band(5.7, 10.3, 4.6, 5.7, 10.3, .35))
 mark("mk2_head", band(3.3, 12.7, 10.4, 3.3, 12.7, .3))
 mark("mk3_head", band(3.2, 12.8, 11.2, 3.2, 12.8, .4), turned(box([7.4, 10.8, 2.8], [8.6, 12, 3.4], "c"), "z", 45, (8, 11.4, 3)))
 mark("mk2_back", *[box([x, -3, 7.7], [x + .4, 7.6, 8.1], "c") for x in (3.4, 12.2)])
