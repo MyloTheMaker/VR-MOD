@@ -1,0 +1,159 @@
+> forceload add -16 0 16 112 => Marked 24 chunks in minecraft:overworld from [-1, 0] to [1, 7] to be force loaded
+> gamerule doDaylightCycle false => Gamerule doDaylightCycle is now set to: false
+> gamerule doMobSpawning false => Gamerule doMobSpawning is now set to: false
+> gamerule doWeatherCycle false => Gamerule doWeatherCycle is now set to: false
+> time set 2000 => Set the time to 2000
+> setworldspawn 0 -60 0 => Set the world spawn point to 0, -60, 0 [0.0]
+> gamerule spawnRadius 0 => Gamerule spawnRadius is now set to: 0
+> fill -9 -60 12 -7 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill 7 -60 12 9 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill -9 -30 12 9 -30 14 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 40 9 -30 42 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 70 9 -30 72 smooth_stone => Successfully filled 57 block(s)
+shot 00-joined
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> setblock 0 -59 2 herovr:heros_bench => Changed the block at 0, -59, 2
+shot 01-bench
+shot 02-bench-sets
+> setblock 0 -59 2 air => Changed the block at 0, -59, 2
+> effect give Tester resistance infinite 4 true => Applied effect Resistance to Tester
+> fill -40 -60 20 -14 -56 60 grass_block => Successfully filled 5535 block(s)
+> fill -34 -55 26 -20 -51 50 stone => Successfully filled 1875 block(s)
+> fill 14 -61 10 40 -61 50 water => Successfully filled 1107 block(s)
+> fill 20 -60 60 40 -48 70 oak_log => Successfully filled 3003 block(s)
+> summon cow -6 -60 3 {NoAI:1b} => Summoned new Cow
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => Killed Cow
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:bone_suit => Replaced a slot on Tester with [Bone Armor]
+> clear Tester => No items were found on player Tester
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => Killed 2 entities
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 80-climb01
+shot 80-climb02
+shot 80-climb03
+shot 80-climb04
+shot 80-climb05
+shot 80-climb06
+shot 80-climb07
+shot 80-climb08
+shot 80-climb09
+shot 80-climb10
+shot 80-climb11
+shot 80-climb12
+shot 80-on
+shot 80-self
+shot 80-back
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> tp Tester 0 -60 0 0 50 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 81-own1
+shot 81-own2
+shot 81-own3
+shot 81-own4
+shot 81-own5
+shot 81-own6
+shot 81-own7
+shot 81-own8
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> summon husk 0 -60 6 {NoAI:1b} => Summoned new Husk
+> summon husk 2 -60 7 {NoAI:1b} => Summoned new Husk
+shot 90-pick-b3
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => Killed 2 entities
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> summon husk 0 -60 6 {NoAI:1b} => Summoned new Husk
+> summon husk 1.6 -60 7 {NoAI:1b} => Summoned new Husk
+shot 82-grip1
+shot 82-grip2
+shot 82-grip3
+shot 82-grip4
+shot 82-grip5
+shot 82-grip6
+shot 82-grip7
+shot 82-grip8
+shot 90-pick-b4
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => Killed 5 entities
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 83-dead1
+shot 83-dead2
+shot 83-dead3
+shot 83-dead4
+shot 83-dead5
+shot 83-dead6
+shot 83-dead7
+> summon husk 0 -60 12 => Summoned new Husk
+shot 83-dead8
+shot 90-pick-b5
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => Killed 8 entities
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> summon husk 0 -60 8 {NoAI:1b} => Summoned new Husk
+shot 84-throw1
+shot 84-throw2
+shot 84-throw3
+shot 84-throw4
+shot 84-throw5
+shot 84-throw6
+shot 84-throw7
+shot 84-throw8
+shot 90-pick-b6
+shot 85-heap1
+shot 85-heap2
+shot 85-heap3
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => Killed 4 entities
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> clear Tester => No items were found on player Tester
+> time set 18000 => Set the time to 18000
+> item replace entity Tester weapon.mainhand with herovr:prism_halo => Replaced a slot on Tester with [Prism Halo]
+> clear Tester => No items were found on player Tester
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 86-halo-back
+shot 86-halo
+shot 90-pick-h0
+> tp Tester 0 -60 0 -30 12 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> tp Tester 0 -60 0 0 12 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> tp Tester 0 -60 0 30 12 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 87-hung
+> fill -40 -60 -40 40 -58 40 air replace herovr:lumen => Successfully filled 3 block(s)
+shot 90-pick-h2
+shot 88-wisps
+shot 88-wisps-back
+shot 88-wisps-front
+shot 90-pick-h1
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> summon husk 0 -60 6 {NoAI:1b} => Summoned new Husk
+> summon cow 3 -60 9 {NoAI:1b} => Summoned new Cow
+shot 89-dazzle1
+shot 89-dazzle2
+shot 90-pick-h4
+shot 89-reveal
+shot 90-pick-h3
+shot 89-bend
+> data get entity Tester active_effects => Tester has the following entity data: [{duration: 17, show_icon: 1b, id: "minecraft:invisibility", show_particles: 0b}]
+> time set 2000 => Set the time to 2000
+> list => There are 1 of a max of 20 players online: Tester
+---- problems in the client log
+75:	   \-- mixinextras 0.4.1
+76:	- herovr 0.19.0
+79:[06:04:42] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service
+82:[06:04:43] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+86:[06:04:51] [Render thread/ERROR]: No data fixer registered for web_shot
+87:[06:04:51] [Render thread/ERROR]: No data fixer registered for mjolnir
+152:[06:04:56] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, f
+173:[06:04:59] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+---- problems in the server log
+72:[06:03:54] [main/ERROR] (Minecraft) No data fixer registered for web_shot
+73:[06:03:54] [main/ERROR] (Minecraft) No data fixer registered for mjolnir
+76:[06:03:56] [main/ERROR] (Minecraft) No key layers in MapLike[{}]
