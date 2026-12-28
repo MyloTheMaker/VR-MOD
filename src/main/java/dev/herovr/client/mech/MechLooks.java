@@ -565,7 +565,7 @@ public final class MechLooks {
         if (own && o.length() < 0.45 && !q.arm()) return; // not inside your eyes
         Vec3 behind = path(n.mode, feet, to, yaw, q, Math.max(0, k - 0.05), p.getScale()), way = behind.subtract(at);
         float s = 0.9375f * p.getScale(), tumble = (float) Math.pow(1 - k, 1.3) * (switch (n.mode.way) { case DROP -> 90; case CLOCK, FLYBY -> 0; case MAGNET -> 120; case CRATE -> 360; case CRAWL -> 110; default -> 540; }) * (q.ordinal() % 2 == 0 ? 1 : -1);
-        int light = LevelRenderer.getLightColor(p.level(), BlockPos.containing(at.add(0, 0.2, 0)));
+        int light = LevelRenderer.getLightColor(p.level(), BlockPos.containing(at.x, Math.max(at.y, feet.y) + 0.3, at.z));
         pose.pushPose();
         pose.translate(o.x, o.y, o.z);
         pose.mulPose(Axis.YP.rotationDegrees(180 - yaw + tumble));

@@ -102,20 +102,20 @@ elif [ "$MODE" = flat ]; then
     one 5; pick $(( $4 + 1 )) $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-b1; up b; sleep 0.3; shot 22-$1-b2; sleep 1; on; u; sleep 4; }
   use() { xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$2;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 90-pick-${4:-x}$1; xdotool click ${3:-3}; sleep 0.8; }
   # the bones climb on, from the front and from your eyes
-  quiet; give bone_suit; quiet; f5; f5; u; for n in 01 02 03 04 05 06 07 08 09 10 11 12; do shot 80-climb$n; sleep 0.22; done; sleep 2; shot 80-on; f5; shot 80-self; f5; shot 80-back; f5
+  quiet; give bone_suit; quiet; f5; f5; u; for n in 01 02 03 04 05 06 07 08 09 10 11 12; do shot 80-climb$n; sleep 0.22; done; sleep 2; shot 80-on; f5; shot 80-self; f5; shot 80-back; f5; f5
   u; sleep 5; quiet; rcon "tp Tester 0 -60 0 0 50"; sleep 0.3; u; for n in 1 2 3 4 5 6 7 8; do shot 81-own$n; sleep 0.4; done; sleep 2
   # wheel: claws, 2 powers a wrist; then suit up, grip, raise, throw, ossuary, faceplate
-  quiet; rcon "summon husk 0 -60 6 {NoAI:1b}" "summon husk 2 -60 7 {NoAI:1b}"; N=${BONE_N:-8}; F=${BONE_F:-3}
+  quiet; rcon "summon husk 0 -60 6 {NoAI:1b}" "summon husk 2 -60 7 {NoAI:1b}"; N=${BONE_N:-10}; F=${BONE_F:-3}
   use $F $N 3 b; quiet; rcon "summon husk 0 -60 6 {NoAI:1b}" "summon husk 1.6 -60 7 {NoAI:1b}"; sleep 0.3; tap; for n in 1 2 3 4 5 6 7 8; do shot 82-grip$n; sleep 0.25; done; sleep 2
   use $((F+1)) $N 3 b; quiet; tap; for n in 1 2 3 4 5 6; do shot 83-dead$n; sleep 0.2; done; sleep 1.5; shot 83-dead7; rcon "summon husk 0 -60 12"; sleep 2; shot 83-dead8
   use $((F+2)) $N 3 b; quiet; rcon "summon husk 0 -60 8 {NoAI:1b}"; f5; f5; tap; sleep 0.2; shot 84-throw1; tap; sleep 0.6; tap; sleep 1; shot 84-throw2; f5; sleep 3; f5; f5; for n in 3 4 5 6 7 8; do shot 84-throw$n; sleep 0.3; done; f5
   use $((F+3)) $N 1 b; f5; shot 85-heap1; f5; sleep 0.6; shot 85-heap2; f5; sleep 0.3; shot 85-heap3; sleep 1; u; sleep 4
   # light, at night
   quiet; rcon "clear Tester" "time set 18000"; give prism_halo; quiet; f5; shot 86-halo-back; f5; shot 86-halo; f5
-  use 0 5 3 h; for a in -30 0 30; do rcon "tp Tester 0 -60 0 $a 12"; sleep 0.3; tap; sleep 0.8; done; rcon "tp Tester 0 -60 0 0 4"; sleep 0.5; shot 87-hung
-  rcon "fill -40 -60 -40 40 -58 40 air replace herovr:lumen"; use 2 5 1 h; sleep 0.8; shot 88-wisps; f5; shot 88-wisps-back; f5; shot 88-wisps-front; f5
-  use 1 5 3 h; quiet; rcon "summon husk 0 -60 6 {NoAI:1b}" "summon cow 3 -60 9 {NoAI:1b}"; sleep 0.3; tap; shot 89-dazzle1; sleep 0.15; shot 89-dazzle2
-  use 4 5 3 h; tap; sleep 0.2; shot 89-reveal; use 3 5 1 h; f5; shot 89-bend; f5; f5; rcon "data get entity Tester active_effects" "time set 2000"
+  use 0 8 3 h; for a in -30 0 30; do rcon "tp Tester 0 -60 0 $a 12"; sleep 0.3; tap; sleep 0.8; done; rcon "tp Tester 0 -60 0 0 4"; sleep 0.5; shot 87-hung
+  rcon "fill -40 -60 -40 40 -58 40 air replace herovr:lumen"; use 2 8 1 h; sleep 0.8; shot 88-wisps; f5; shot 88-wisps-back; f5; shot 88-wisps-front; f5
+  use 1 8 3 h; quiet; rcon "summon husk 0 -60 6 {NoAI:1b}" "summon cow 3 -60 9 {NoAI:1b}"; sleep 0.3; tap; shot 89-dazzle1; sleep 0.15; shot 89-dazzle2
+  use 4 8 3 h; tap; sleep 0.2; shot 89-reveal; use 3 8 1 h; f5; shot 89-bend; f5; f5; rcon "data get entity Tester active_effects" "time set 2000"
 else
   mob() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0" "summon husk 1.4 -60 0 {NoAI:1b,Tags:[a]}" "summon husk -1.4 -60 0 {NoAI:1b,Tags:[b]}" "summon husk 0 -60 1.4 {NoAI:1b,Tags:[c]}" "summon husk 0 -60 -1.4 {NoAI:1b,Tags:[d]}"; sleep 0.6; }
   echo "MOVES hammer"

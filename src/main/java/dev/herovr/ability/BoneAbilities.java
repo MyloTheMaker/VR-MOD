@@ -148,7 +148,7 @@ public final class BoneAbilities {
                 m.setYBodyRot(p.getYRot());
                 m.setYHeadRot(p.getYRot());
                 m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(i == 0 ? Items.IRON_AXE : i < 0 ? Items.IRON_SWORD : Items.BOW));
-                m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.SKELETON_SKULL)); // against the sun
+                m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CHAINMAIL_HELMET)); // against the sun
                 for (var s : EquipmentSlot.values()) m.setDropChance(s, 0);
                 m.setInvulnerable(true); // while there's earth round its head
                 m.addTag(Symbiotes.SPAWNLING);
