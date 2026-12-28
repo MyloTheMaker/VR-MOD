@@ -53,6 +53,7 @@ public class MechItem extends SuitItem {
         if (!(suit.getItem() instanceof MechItem m)) return ItemStack.EMPTY;
         boolean wrist = slot == GearSlot.LEFT_WRIST || slot == GearSlot.RIGHT_WRIST;
         Item item = !wrist && slot != GearSlot.HEAD && slot != GearSlot.BACK ? null : switch (m.mode) {
+            case BONES -> wrist ? ModContent.BEAST_CLAWS.get() : null;
             case THUNDER -> null; // the hammer is all it needs
             case SYMBIOTE, HIVE -> wrist ? ModContent.WEB_SHOOTER.get() : null;
             case RAMPAGE -> wrist ? ModContent.BEAST_CLAWS.get() : null;

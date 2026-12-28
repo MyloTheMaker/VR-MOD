@@ -1569,6 +1569,81 @@ public final class HeroTests {
         h.runAfterDelay(196, () -> { h.assertFalse(p.level().getBlockState(BlockPos.containing(p.getX(), p.getY() - 0.4, p.getZ())).is(ModContent.RAINBOW.get()), "and gone again"); h.succeed(); });
     }
 
+    private static void ground(GameTestHelper h) { for (int x = 1; x < 8; x++) for (int z = 1; z < 9; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE); }
+
+    @GameTest(batch = "bones", template = "empty", timeoutTicks = 420)
+    public static void bonesHoldRaiseAndFly(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        ground(h);
+        suited(p, ModContent.BONE_SUIT.toStack());
+        h.onEachTick(() -> PowerServer.tick(p));
+        LivingEntity z = target(h, p, 4);
+        z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+        z.setHealth(100);
+        double floor = z.getY();
+        h.runAfterDelay(2, () -> press(p, Side.RIGHT, Abilities.GRAVE_GRIP, true));
+        h.runAfterDelay(45, () -> h.assertTrue(z.getY() < floor - 0.9 && lost(z) >= 8, "dragged down: " + (z.getY() - floor) + ", lost " + lost(z)));
+        h.runAfterDelay(80, () -> { h.assertTrue(Math.abs(z.getY() - floor) < 0.1, "let go again: " + (z.getY() - floor)); z.setHealth(100); });
+        double[] armor = new double[1];
+        h.runAfterDelay(90, () -> {
+            armor[0] = p.getArmorValue();
+            press(p, Side.RIGHT, Abilities.BONE_THROW, true);
+            h.assertTrue(p.getData(ModContent.BONES_OUT) != 0 && p.getArmorValue() < armor[0] && p.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "a piece is missing");
+        });
+        h.runAfterDelay(100, () -> h.assertTrue(lost(z) >= 14, "it hit hard: " + lost(z)));
+        h.runAfterDelay(225, () -> {
+            h.assertTrue(p.getData(ModContent.BONES_OUT) == 0 && p.getArmorValue() == armor[0], "and it's back: " + p.getArmorValue());
+            PowerServer.toggle(p, Abilities.OSSUARY);
+            press(p, Side.RIGHT, Abilities.RAISE_DEAD, true);
+        });
+        h.runAfterDelay(275, () -> {
+            h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE) && p.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "heavy");
+            var dead = p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Skeleton.class, p.getBoundingBox().inflate(8));
+            h.assertTrue(dead.size() == 3 && dead.stream().allMatch(s -> !s.isInvulnerable() && s.getY() > floor - 0.1 && dev.herovr.ability.Infected.allied(s, p)), "three of them, up here: " + dead);
+            press(p, Side.RIGHT, Abilities.BONE_THROW, true);
+            Loadout.set(p, Loadout.of(p).withOn(Abilities.SUIT_UP, false));
+        });
+        h.runAfterDelay(280, () -> {
+            h.assertTrue(p.getData(ModContent.BONES_OUT) == 0 && p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).getValue() == 0, "nothing left behind: " + p.getArmorValue());
+            PowerServer.forget(p);
+            h.assertTrue(p.level().getEntitiesOfClass(net.minecraft.world.entity.monster.Skeleton.class, p.getBoundingBox().inflate(8)).isEmpty(), "back to rest");
+            h.succeed();
+        });
+    }
+
+    @GameTest(batch = "light", template = "empty", timeoutTicks = 200)
+    public static void lightDoesAsItsTold(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        ground(h);
+        wear(p, GearSlot.HEAD, ModContent.PRISM_HALO.toStack());
+        h.onEachTick(() -> PowerServer.tick(p));
+        LivingEntity z = target(h, p, 4);
+        z.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, 400));
+        press(p, Side.RIGHT, Abilities.DAZZLE, true);
+        h.assertTrue(z.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS), "blind");
+        press(p, Side.RIGHT, Abilities.REVEAL, true);
+        h.assertTrue(z.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING) && !z.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY), "seen");
+        Vec3 eye = p.getEyePosition();
+        BlockPos spot = BlockPos.containing(eye.add(2, -1.2, 0));
+        PowerServer.use(p, Abilities.HANG_LIGHT.id, Side.LEFT, true, eye, new Vec3(0.6, -0.8, 0));
+        var hung = java.util.stream.StreamSupport.stream(BlockPos.betweenClosed(spot.offset(-3, -2, -2), spot.offset(3, 2, 2)).spliterator(), false).filter(b -> p.level().getBlockState(b).is(ModContent.LUMEN.get())).map(BlockPos::immutable).toList();
+        h.assertTrue(hung.size() == 1 && p.level().getBlockState(hung.get(0)).getLightEmission() == 15, "one light: " + hung);
+        PowerServer.toggle(p, Abilities.BEND_LIGHT);
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY), "gone");
+            PowerServer.toggle(p, Abilities.BEND_LIGHT);
+            h.assertFalse(p.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY), "here again");
+            PowerServer.toggle(p, Abilities.FOLLOW_LIGHTS);
+        });
+        h.runAfterDelay(30, () -> { h.assertTrue(p.level().getBlockState(BlockPos.containing(eye)).is(ModContent.LUMEN.get()), "it shines"); PowerServer.toggle(p, Abilities.FOLLOW_LIGHTS); });
+        h.runAfterDelay(70, () -> {
+            h.assertFalse(p.level().getBlockState(BlockPos.containing(eye)).is(ModContent.LUMEN.get()), "and leaves nothing behind");
+            h.assertTrue(p.level().getBlockState(hung.get(0)).is(ModContent.LUMEN.get()), "the hung one stays");
+            p.level().removeBlock(hung.get(0), false);
+            h.succeed();
+        });
+    }
+
     @GameTest(batch = "hallow", template = "empty", timeoutTicks = 100)
     public static void bonesBecomeGoats(GameTestHelper h) {
         ServerPlayer p = player(h);

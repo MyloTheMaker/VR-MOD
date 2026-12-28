@@ -2,6 +2,21 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge and Fabric). The newest is at the top.
 
+## [0.19.0]
+### Added
+- **Bone Armor** (Suit slot): bones dig themselves out of the ground around you, drag themselves over and climb up your legs, hand over hand. The dead take you for one of them as long as you leave them alone. Its powers:
+  - **Grave Grip:** bony hands reach out of the ground and hold everyone there. Whoever you point at gets dragged down into the earth. In VR you point, hold the button and swing your hand down.
+  - **Raise the Dead:** three skeletons climb out of the ground and fight for you for 40 seconds. In VR you swing your hand up.
+  - **Spare Bones:** tear a piece off your armor and throw it, very hard. You're less protected until it has crawled back up you, and weak for a moment. Four pieces can be gone at once. In VR you really throw.
+  - **Ossuary:** many more bones pile onto you. You're slow, but very hard to hurt, and you hit harder.
+- **Prism Halo** (head), for photokinesis:
+  - **Hang a Light:** a light floats where you point, for five minutes; ten at once.
+  - **Will-o'-Wisps:** three lights go round you and light up everything wherever you are.
+  - **Dazzle:** a flash blinds everyone in front of you.
+  - **Bend Light:** you're invisible, and so are friends and pets close to you.
+  - **Reveal:** everyone around you glows through walls, and nobody stays invisible.
+- Both have their own upgrade trees.
+
 ## [0.18.0]
 ### Added
 - **Gjallarhorn**, the horn of the rainbow bridge (belt):

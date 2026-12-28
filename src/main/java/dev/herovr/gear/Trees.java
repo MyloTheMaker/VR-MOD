@@ -35,6 +35,7 @@ final class Trees {
         acid_spit PQ corrode PWQ hammer_arms PW goo_shield Q infect Q call_spawn Q
         cleanse WQ purge PRQ
         bifrost QR horn_call WLQ rainbow_road S raven_scout WLQ raven_harry PRQ nine_rings PQ ring_bind RLQ
+        grave_grip RWPL raise_dead LQ bone_throw P bend_light W dazzle LRQ reveal WLQ hang_light R
         """;
 
     /** Gadget, what its upgrades are made with, and the three perks of its signature branch (the first comes in two steps, then it's one of the others). */
@@ -134,6 +135,8 @@ final class Trees {
         blight_symbiote slime_ball POISON WEAKEN LEECH
         brute_symbiote slime_ball KNOCK STUN REGEN
         hive_symbiote honeycomb REGEN HASTE JUMP
+        bone_suit bone LEECH WEAKEN KNOCK
+        prism_halo glowstone_dust MARK REGEN HASTE
         remedy_symbiote ghast_tear REGEN LEECH GILLS
         """;
 }

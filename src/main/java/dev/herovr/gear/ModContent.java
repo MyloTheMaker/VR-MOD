@@ -288,6 +288,19 @@ public final class ModContent {
     public static final DeferredItem<dev.herovr.suit.MechItem> HIVE_SUIT = mech("hive_symbiote", dev.herovr.suit.MechMode.HIVE, 0x5A2A8A, 0x24123C, 0xFF9AF0, Abilities.INFECT, Abilities.CALL_SPAWN);
     public static final DeferredItem<dev.herovr.suit.MechItem> REMEDY_SUIT = mech("remedy_symbiote", dev.herovr.suit.MechMode.REMEDY, 0xE4E8E6, 0x9AA6A8, 0x7AE8FF, Abilities.CLEANSE, Abilities.PURGE);
 
+    // ---- bones and light: ability/BoneAbilities, ability/LightAbilities ----
+    public static final DeferredItem<dev.herovr.suit.MechItem> BONE_SUIT = mech("bone_suit", dev.herovr.suit.MechMode.BONES, 0xE6DEC4, 0x8E8264, 0x8CF0B4, Abilities.GRAVE_GRIP, Abilities.RAISE_DEAD, Abilities.BONE_THROW, Abilities.OSSUARY);
+    /** Only thrown. */
+    public static final DeferredItem<Item> BONE_SHARD = ITEMS.registerSimpleItem("bone_shard");
+    /** Which pieces of the Bone Armor aren't on it right now: a bit for each MechMode.Piece. */
+    public static final Supplier<AttachmentType<Integer>> BONES_OUT = ATTACHMENTS.register("bones_out", () ->
+        AttachmentType.<Integer>builder(() -> 0).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+    public static final DeferredItem<GearItem> PRISM_HALO = ITEMS.registerItem("prism_halo", p ->
+        new GearItem(p.rarity(Rarity.EPIC), GearSlot.Type.HEAD, new GearColors(0xF2F4F8, 0xD8B45A, 0xFFF2C0), Abilities.HANG_LIGHT, Abilities.DAZZLE, Abilities.FOLLOW_LIGHTS, Abilities.BEND_LIGHT, Abilities.REVEAL));
+    /** Light in the air. It has no item. */
+    public static final DeferredBlock<dev.herovr.ability.Lumen> LUMEN = BLOCKS.registerBlock("lumen", dev.herovr.ability.Lumen::new,
+        BlockBehaviour.Properties.of().instabreak().sound(SoundType.AMETHYST).noOcclusion().noCollission().replaceable().noLootTable().lightLevel(s -> 15).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
+
     private static DeferredItem<dev.herovr.suit.MechItem> mech(String name, dev.herovr.suit.MechMode mode, int main, int trim, int glow, dev.herovr.ability.Ability... special) {
         return ITEMS.registerItem(name, p -> new dev.herovr.suit.MechItem(p.rarity(Rarity.EPIC).fireResistant(), mode, new GearColors(main, trim, glow), special));
     }
@@ -366,7 +379,7 @@ public final class ModContent {
         TABS.register("gear", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.herovr"))
             .icon(() -> WEB_SHOOTER.get().getDefaultInstance())
-            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get(), GOLD_RING.get(), THUNDER_ARMOR.get()).contains(e.get())) out.accept((Item) e.get()); }))
+            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get(), GOLD_RING.get(), BONE_SHARD.get(), THUNDER_ARMOR.get()).contains(e.get())) out.accept((Item) e.get()); }))
             .build());
     }
 

@@ -51,6 +51,7 @@ public final class HeroVRFabricClient implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlock(ModContent.FROST.get(), RenderType.translucent());
         BlockRenderLayerMap.INSTANCE.putBlock(ModContent.HARD_LIGHT.get(), RenderType.translucent());
         BlockRenderLayerMap.INSTANCE.putBlock(ModContent.RAINBOW.get(), RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModContent.LUMEN.get(), RenderType.translucent());
         BlockRenderLayerMap.INSTANCE.putBlock(ModContent.GOO.get(), RenderType.translucent());
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerRenderer r) HeroVRFabric.BUS.post(new EntityRenderersEvent.AddLayers(r));

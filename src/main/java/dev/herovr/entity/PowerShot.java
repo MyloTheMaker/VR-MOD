@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 /** Things powers throw. The item it carries is how it looks; the kind is what it does. */
 public class PowerShot extends ThrowableItemProjectile {
     /** DISC flies on through three creatures, STAR follows one, FALLING bursts where it lands, MISSILE goes for its target and explodes, ORB and BLADE just hit, BOMB sticks and goes off later, SPELL does what it was told where it lands. */
-    public enum Kind { DISC, STAR, FALLING, MISSILE, ORB, BLADE, BOMB, SPELL }
+    public enum Kind { DISC, STAR, FALLING, MISSILE, ORB, BLADE, BOMB, SPELL, BONE }
 
     private Kind kind = Kind.STAR;
     /** Thrown by something upgraded? */
@@ -125,7 +125,7 @@ public class PowerShot extends ThrowableItemProjectile {
             home();
             return;
         }
-        l.sendParticles(kind == Kind.DISC || kind == Kind.BLADE ? ParticleTypes.CRIT : ParticleTypes.END_ROD, getX(), getY() + 0.1, getZ(), 1, 0.02, 0.02, 0.02, 0);
+        l.sendParticles(kind == Kind.DISC || kind == Kind.BLADE || kind == Kind.BONE ? ParticleTypes.CRIT : ParticleTypes.END_ROD, getX(), getY() + 0.1, getZ(), 1, 0.02, 0.02, 0.02, 0);
         if (kind == Kind.STAR && tickCount > 1 && getOwner() instanceof ServerPlayer p) follow(p);
     }
 
@@ -161,7 +161,8 @@ public class PowerShot extends ThrowableItemProjectile {
         if (!(getOwner() instanceof ServerPlayer p) || kind == Kind.FALLING || kind == Kind.MISSILE || kind == Kind.SPELL) return;
         if (kind == Kind.BOMB) { on = h.getEntity(); return; }
         hit.add(h.getEntity().getId());
-        Shock.hurt(p, h.getEntity(), kind == Kind.ORB ? 2.5f : kind == Kind.BLADE ? 4 : 6);
+        Shock.hurt(p, h.getEntity(), kind == Kind.BONE ? 18 : kind == Kind.ORB ? 2.5f : kind == Kind.BLADE ? 4 : 6);
+        if (kind == Kind.BONE) Shock.shove(h.getEntity(), getDeltaMovement().normalize().scale(0.9).add(0, 0.25, 0));
         if (kind == Kind.DISC && hit.size() < 3) return;
         end();
     }
@@ -200,8 +201,8 @@ public class PowerShot extends ThrowableItemProjectile {
             return;
         }
         if (kind == Kind.FALLING && getOwner() instanceof ServerPlayer p) for (Entity e : Shock.near(p, position(), 1.8)) if (e instanceof LivingEntity) Shock.hurt(p, e, 5);
-        ((ServerLevel) level()).sendParticles(kind == Kind.DISC || kind == Kind.BLADE ? ParticleTypes.CRIT : ParticleTypes.END_ROD, getX(), getY(), getZ(), kind == Kind.FALLING ? 16 : 8, 0.1, 0.1, 0.1, 0.12);
-        playSound(kind == Kind.DISC || kind == Kind.BLADE ? SoundEvents.SHIELD_BLOCK : SoundEvents.AMETHYST_BLOCK_BREAK, 0.6f, kind == Kind.DISC ? 2f : 1.4f);
+        ((ServerLevel) level()).sendParticles(kind == Kind.DISC || kind == Kind.BLADE || kind == Kind.BONE ? ParticleTypes.CRIT : ParticleTypes.END_ROD, getX(), getY(), getZ(), kind == Kind.FALLING ? 16 : 8, 0.1, 0.1, 0.1, 0.12);
+        playSound(kind == Kind.BONE ? SoundEvents.BONE_BLOCK_BREAK : kind == Kind.DISC || kind == Kind.BLADE ? SoundEvents.SHIELD_BLOCK : SoundEvents.AMETHYST_BLOCK_BREAK, kind == Kind.BONE ? 1.4f : 0.6f, kind == Kind.BONE ? 0.8f : kind == Kind.DISC ? 2f : 1.4f);
         discard();
     }
 }

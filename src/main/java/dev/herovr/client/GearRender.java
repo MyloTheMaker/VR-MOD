@@ -62,6 +62,8 @@ public final class GearRender {
         e.register(CLAW);
         for (var m : TechLooks.MODELS) e.register(m);
         for (var m : NorseLooks.MODELS) e.register(m);
+        for (var m : GraveHands.MODELS) e.register(m);
+        for (var m : LightLooks.MODELS) e.register(m);
         for (var m : dev.herovr.client.mech.MechLooks.MODELS) e.register(m);
         e.register(Shows.RUBBER);
         e.register(Shows.RUBBER_FIST);

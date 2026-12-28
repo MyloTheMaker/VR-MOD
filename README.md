@@ -29,6 +29,8 @@ server and the players' games.
 - **Special suits:** Symbiote, Titan, Phantom, Magma, Storm, Crystal, Weaver and Ronin work the same way, and each has two powers nobody else has. The Titan makes you more than twice as big, so call it where there's room.
 - **Star cores:** call one down with a Star Caller at night and set it into an Orrery Bracer, Astral Staff, Star Diadem, Orbit Mantle or the Skysplitter. All seven together give you Convergence.
 - **Skysplitter:** an axe you swing, throw, call back and fly with.
+- **Bone Armor:** bones climb onto you out of the ground; drag enemies into the earth, raise skeletons, throw pieces of yourself.
+- **Prism Halo:** hang lights, take them along, blind people, bend light around you, see everyone.
 - **Gjallarhorn, Raven Mantle and Draupnir:** travel by rainbow, build a road of it in the air, send out two ravens, throw nine rings.
 - **Upgrades:** every gadget has its own upgrade tree at the Hero's Bench, from Mk II to Mk III. To add to it, see `gear/Trees.java`: one line per gadget and one word per power.
 - **Mjölnir:** one in the world, for players tagged worthy (`/tag Name add worthy`). Hold your hand out straight (or press Y) to call it; lightning brings armor with it. Its belt and glove make it stronger and faster.
