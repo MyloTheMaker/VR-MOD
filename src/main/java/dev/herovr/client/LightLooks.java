@@ -40,8 +40,8 @@ final class LightLooks {
             for (int i = 0; i < 3; i++) {
                 // wide and a bit above the eyes, so your own don't sit in your view
                 double a = time * 0.035 + i * Math.PI * 2 / 3, r = (1.05 + 0.12 * Math.sin(time * 0.05 + i * 2)) * s;
-                Vec3 at = feet.add(Math.cos(a) * r, (p.getEyeHeight() / s + 0.42 + 0.14 * Math.sin(time * 0.07 + i * 2.1)) * s, Math.sin(a) * r), o = at.subtract(camera.getPosition());
-                float size = (float) (0.55 * s);
+                Vec3 at = feet.add(Math.cos(a) * r, (p.getEyeHeight() / s + (p == mc.player && !VRClient.active() && mc.options.getCameraType().isFirstPerson() ? 0.75 : 0.42) + 0.14 * Math.sin(time * 0.07 + i * 2.1)) * s, Math.sin(a) * r), o = at.subtract(camera.getPosition());
+                float size = (float) (0.7 * s);
                 pose.pushPose();
                 pose.translate(o.x, o.y, o.z);
                 pose.mulPose(Axis.YP.rotationDegrees(time * 3 + i * 40));
@@ -50,8 +50,7 @@ final class LightLooks {
                 GearRender.draw(stack, WISP, pose, buffers, LightTexture.FULL_BRIGHT);
                 pose.popPose();
                 Vec3 back = feet.add(Math.cos(a - 0.35) * r, at.y - feet.y, Math.sin(a - 0.35) * r);
-                Beams.ribbon(buffers, pose, camera, at, at.lerp(back, 0.55), 0.028f, 0x70000000 | glow);
-                Beams.ribbon(buffers, pose, camera, at.add(0, -0.11 * s, 0), at.add(0, 0.11 * s, 0), (float) (0.085 * s), 0x38000000 | glow);
+                Beams.ribbon(buffers, pose, camera, at, at.lerp(back, 0.7), 0.012f, 0x90000000 | glow);
             }
         }
     }
