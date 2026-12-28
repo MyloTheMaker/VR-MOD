@@ -57,7 +57,7 @@ public final class Mechs {
             p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.herovr.no_room"), true);
             return;
         }
-        Net.acted(p, Side.RIGHT, switch (mode.way) { case SENTRY, STRIKE -> Abilities.MECH_SENTRY; case CASE -> Abilities.MECH_CASE; case PARTS, DROP, ORBIT, CRATE, FLYBY, WHIRL, BURROW, MAGNET, CLOCK -> Abilities.MECH_PARTS; default -> Abilities.MECH_NANO; }, true);
+        Net.acted(p, Side.RIGHT, switch (mode.way) { case SENTRY, STRIKE -> Abilities.MECH_SENTRY; case CASE -> Abilities.MECH_CASE; case PARTS, DROP, ORBIT, CRATE, FLYBY, WHIRL, BURROW, MAGNET, CLOCK, CRAWL -> Abilities.MECH_PARTS; default -> Abilities.MECH_NANO; }, true);
         Fx.sound(p, SoundEvents.BEACON_ACTIVATE, 0.5f, 1.8f);
         if (mode == MechMode.SENTRY) OUT.put(p.getUUID(), MechEntity.call(p, stack));
         else up(p, stack);
@@ -167,6 +167,7 @@ public final class Mechs {
             if (mode.locks(q) != t) continue;
             boolean big = q == MechMode.Piece.CHEST || q == MechMode.Piece.HELMET;
             double y = switch (q.part) { case HEAD -> 0.9; case BODY -> 0.65; case ARM_L, ARM_R -> 0.6; default -> q.name().startsWith("BOOT") ? 0.1 : 0.35; };
+            if (mode == MechMode.BONES) { crack(p, y, big, q.part == MechMode.Part.ARM_L ? 0 : q.part == MechMode.Part.ARM_R ? 1 : 2); continue; }
             clank(p, y, (up ? 1.15f : 0.9f) + 0.04f * q.ordinal() - (big ? 0.2f : 0), q.part == MechMode.Part.ARM_L ? 0 : q.part == MechMode.Part.ARM_R ? 1 : 2);
             if (mode != MechMode.TITAN) continue;
             Fx.sound(p, SoundEvents.ANVIL_LAND, up ? 0.5f : 0.2f, big ? 0.5f : 0.7f);
@@ -203,9 +204,28 @@ public final class Mechs {
                 if (t % 5 == 0 && t < 40) Fx.sound(p, SoundEvents.BEACON_AMBIENT, 0.8f, 0.5f + t * 0.03f);
                 if (t % 4 == 0 && t > 10) { double a = p.getRandom().nextDouble() * 6.28; Fx.zigzag(p, c.add(Math.cos(a) * 3, 1 + p.getRandom().nextDouble(), Math.sin(a) * 3), c.add(0, 1.1, 0), glow); }
             }
+            case BONES -> {
+                if (t % 5 == 0 && t < 44) {
+                    double a = t * 2.4;
+                    Vec3 at = c.add(Math.cos(a) * 2.6, 0.1, Math.sin(a) * 2.6);
+                    var under = p.level().getBlockState(net.minecraft.core.BlockPos.containing(at.subtract(0, 0.3, 0)));
+                    if (!under.isAir()) p.serverLevel().sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, under), at.x, at.y, at.z, 12, 0.25, 0.1, 0.25, 0.1);
+                    Fx.sound(p, at, SoundEvents.ROOTED_DIRT_BREAK, 0.9f, 0.6f);
+                }
+                if (t % 4 == 2) Fx.sound(p, SoundEvents.SKELETON_STEP, 0.7f, 0.7f + p.getRandom().nextFloat() * 0.5f);
+                if (t > 26 && t % 6 == 0) Net.buzz(p, 2, 0.07f, 0.5f); // they pull at you
+            }
             case CLOCKWORK -> { if (t % 3 == 0) Fx.sound(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.8f, t % 6 == 0 ? 1.4f : 1.1f); if (t == 72) Fx.sound(p, SoundEvents.BELL_BLOCK, 0.7f, 1.2f); if (t % 9 == 0) Fx.puff(p, ParticleTypes.CLOUD, c.add(0, 1.6, 0), 3, 0.3, 0.02); }
             default -> {}
         }
+    }
+
+    private static void crack(ServerPlayer p, double y, boolean big, int hand) {
+        Vec3 at = p.position().add(0, y * p.getBbHeight(), 0);
+        Fx.sound(p, at, SoundEvents.BONE_BLOCK_PLACE, 1.2f, big ? 0.6f : 0.9f);
+        Fx.sound(p, at, SoundEvents.SKELETON_HURT, big ? 0.6f : 0.25f, 0.6f);
+        Fx.puff(p, ParticleTypes.WHITE_ASH, at, 8, 0.25, 0.02);
+        Net.buzz(p, hand, 0.12f, 0.8f);
     }
 
     private static void clank(ServerPlayer p, double y, float pitch, int hand) {
@@ -257,6 +277,7 @@ public final class Mechs {
         PowerServer.cushion(p, 10); // it takes the landing
         if (((MechItem) now.getItem()).mode instanceof MechMode big && big.grows() > 0) stomps(p, big);
         Symbiotes.tick(p);
+        if (((MechItem) now.getItem()).mode == MechMode.BONES) BoneAbilities.tick(p);
     }
 
     /** armor, toughness, how much harder you hit, more health */
@@ -269,6 +290,7 @@ public final class Mechs {
             case THUNDER -> new double[]{18, 9, 5, 10};
             case CRYSTAL -> new double[]{20, 10, 4, 0};
             case WEAVER -> new double[]{13, 6, 4, 0};
+            case BONES -> new double[]{17, 8, 6, 6};
             case RONIN -> new double[]{14, 8, 8, 0};
             case RAMPAGE -> new double[]{11, 4, 9, 6};
             case BLIGHT -> new double[]{12, 4, 5, 8};
@@ -325,6 +347,7 @@ public final class Mechs {
         armor(p, false);
         ItemStack was = IN.remove(p.getUUID());
         if (was == null || !(was.getItem() instanceof MechItem m)) return false;
+        if (m.mode == MechMode.BONES) BoneAbilities.off(p);
         PowerServer.cushion(p, 60);
         if (!p.isAlive()) return true;
         if (m.mode == MechMode.SENTRY) {

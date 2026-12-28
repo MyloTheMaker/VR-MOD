@@ -100,18 +100,22 @@ elif [ "$MODE" = flat ]; then
     quiet; give ${6:-$1_suit}; quiet; f5; f5; u; for i in 1 2 3 4 5 6; do sleep $(python3 -c "print(max(0.05, $2 / 7 - 0.12))"); shot 21-$1-$i; done; sleep 2.2; rcon "summon husk 2 -60 0 {NoAI:1b}"; sleep 0.4; shot 21-$1-on; f5; shot 21-$1-self; f5; shot 21-$1-back; f5; f5
     one 5; pick $4 $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-a1; up b; sleep 0.3; shot 22-$1-a2; sleep 0.6; shot 22-$1-a3; sleep 0.8
     one 5; pick $(( $4 + 1 )) $3 3; hold b; sleep ${5:-0.35}; shot 22-$1-b1; up b; sleep 0.3; shot 22-$1-b2; sleep 1; on; u; sleep 4; }
-  # bands that stay on the arm: an axe and a hammer in the air
-  UP='herovr:upgrades'
-  near() { rcon "tp Tester 0 -60 0 0 4"; f5; f5; shot $1; f5; }
-  quiet; wear "storm_axe[$UP=[\"mk2\",\"mk3\"]]"; quiet; shot 74-axe-self; f5; shot 74-axe-held; f5; f5
-  one 40; hold b; sleep 0.6; up b; sleep 0.12; shot 74-axe-t1; sleep 1; shot 74-axe-t2; f5; shot 74-axe-t3; f5; shot 74-axe-t4; f5; tap; sleep 3
-  quiet; give gjallarhorn; give raven_mantle; quiet; sleep 0.4; f5; shot 70-back; f5; shot 70-front; f5
-  use() { xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$2;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 71-pick$1; xdotool click ${3:-3}; sleep 0.8; }
-  use 2 10
-  # the bridge from outside, and the road in the air
-  quiet; f5; tap; for n in 1 2 3 4 5 6 7 8; do shot 72-bridge$n; sleep 0.12; done; f5; f5; sleep 5
-  rcon "tp Tester 0 -48 100 0 4"; use 4 10 1; rcon "tp Tester 0 -48 100 0 4"; sleep 0.4; shot 73-road1; hold w; sleep 1.5; shot 73-road2; f5; shot 73-road3; rcon "tp Tester 0 -48 100 0 -25"; sleep 1; shot 73-road4; f5; shot 73-road5; up w; f5; rcon "data get entity Tester Pos"
-  rcon "tp Tester 0 -48 130 90 4"; sleep 0.6; shot 73-road6
+  use() { xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$2;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; shot 90-pick-${4:-x}$1; xdotool click ${3:-3}; sleep 0.8; }
+  # the bones climb on, from the front and from your eyes
+  quiet; give bone_suit; quiet; f5; f5; u; for n in 01 02 03 04 05 06 07 08 09 10 11 12; do shot 80-climb$n; sleep 0.22; done; sleep 2; shot 80-on; f5; shot 80-self; f5; shot 80-back; f5; f5
+  u; sleep 5; quiet; rcon "tp Tester 0 -60 0 0 50"; sleep 0.3; u; for n in 1 2 3 4 5 6 7 8; do shot 81-own$n; sleep 0.4; done; sleep 2
+  # wheel: claws, 2 powers a wrist; then suit up, grip, raise, throw, ossuary, faceplate
+  quiet; rcon "summon husk 0 -60 6 {NoAI:1b}" "summon husk 2 -60 7 {NoAI:1b}"; N=${BONE_N:-10}; F=${BONE_F:-3}
+  use $F $N 3 b; quiet; rcon "summon husk 0 -60 6 {NoAI:1b}" "summon husk 1.6 -60 7 {NoAI:1b}"; sleep 0.3; tap; for n in 1 2 3 4 5 6 7 8; do shot 82-grip$n; sleep 0.25; done; sleep 2
+  use $((F+1)) $N 3 b; quiet; tap; for n in 1 2 3 4 5 6; do shot 83-dead$n; sleep 0.2; done; sleep 1.5; shot 83-dead7; rcon "summon husk 0 -60 12"; sleep 2; shot 83-dead8
+  use $((F+2)) $N 3 b; quiet; rcon "summon husk 0 -60 8 {NoAI:1b}"; f5; f5; tap; sleep 0.2; shot 84-throw1; tap; sleep 0.6; tap; sleep 1; shot 84-throw2; f5; sleep 3; f5; f5; for n in 3 4 5 6 7 8; do shot 84-throw$n; sleep 0.3; done; f5
+  use $((F+3)) $N 1 b; f5; shot 85-heap1; f5; sleep 0.6; shot 85-heap2; f5; sleep 0.3; shot 85-heap3; sleep 1; u; sleep 4
+  # light, at night
+  quiet; rcon "clear Tester" "time set 18000"; give prism_halo; quiet; f5; shot 86-halo-back; f5; shot 86-halo; f5
+  use 0 8 3 h; for a in -30 0 30; do rcon "tp Tester 0 -60 0 $a 12"; sleep 0.3; tap; sleep 0.8; done; rcon "tp Tester 0 -60 0 0 4"; sleep 0.5; shot 87-hung
+  rcon "fill -40 -60 -40 40 -58 40 air replace herovr:lumen"; use 2 8 1 h; sleep 0.8; shot 88-wisps; f5; shot 88-wisps-back; f5; shot 88-wisps-front; f5
+  use 1 8 3 h; quiet; rcon "summon husk 0 -60 6 {NoAI:1b}" "summon cow 3 -60 9 {NoAI:1b}"; sleep 0.3; tap; shot 89-dazzle1; sleep 0.15; shot 89-dazzle2
+  use 4 8 3 h; tap; sleep 0.2; shot 89-reveal; use 3 8 1 h; f5; shot 89-bend; f5; f5; rcon "data get entity Tester active_effects" "time set 2000"
 else
   mob() { rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0" "summon husk 1.4 -60 0 {NoAI:1b,Tags:[a]}" "summon husk -1.4 -60 0 {NoAI:1b,Tags:[b]}" "summon husk 0 -60 1.4 {NoAI:1b,Tags:[c]}" "summon husk 0 -60 -1.4 {NoAI:1b,Tags:[d]}"; sleep 0.6; }
   echo "MOVES hammer"

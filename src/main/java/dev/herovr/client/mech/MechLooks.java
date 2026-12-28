@@ -53,27 +53,31 @@ public final class MechLooks {
 
     private static ModelResourceLocation model(String n) { return ModelResourceLocation.standalone(HeroVR.id("worn/" + n)); }
     /** The bits that stick out, one kind of each per build: models/worn/(build)_part_(piece). */
-    private static final String[] BUILDS = {"mech", "titan", "shard", "ronin", "arsenal", "skyhawk", "leviathan", "excavator", "railgun", "clockwork", "rampage", "blight", "brute", "hive", "remedy", "thunder"}, BITS = {"helmet", "chest", "back", "shoulder", "gauntlet", "boot", "light"};
+    private static final String[] BUILDS = {"mech", "titan", "shard", "ronin", "arsenal", "skyhawk", "leviathan", "excavator", "railgun", "clockwork", "rampage", "blight", "brute", "hive", "remedy", "thunder", "bones"}, BITS = {"helmet", "chest", "back", "shoulder", "gauntlet", "boot", "light"};
     private static final Map<String, ModelResourceLocation> BIT = new java.util.HashMap<>();
     static { for (String b : BUILDS) for (String x : BITS) BIT.put(b + x, model(b + "_part_" + x)); }
     private static final ModelResourceLocation CASE = model("mech_part_case"), FAN = model("titan_part_fan"),
         BARRELS = model("arsenal_part_barrels"), TURBINE = model("skyhawk_part_turbine"), WING = model("skyhawk_part_wing"), PROPELLER = model("leviathan_part_propeller"),
-        BORE = model("excavator_part_bore"), COIL = model("railgun_part_coil"), GEAR = model("clockwork_part_gear"), COG = model("clockwork_part_cog"), KEY = model("clockwork_part_key");
+        BORE = model("excavator_part_bore"), COIL = model("railgun_part_coil"), GEAR = model("clockwork_part_gear"), COG = model("clockwork_part_cog"), KEY = model("clockwork_part_key"), HEAP = model("bones_part_heap"), HEAP_ARM = model("bones_part_heap_arm");
+    /** A bony hand, wrist down: here on the pieces that climb, and in client/GraveHands. */
+    public static final ModelResourceLocation HAND = model("bones_part_hand");
     public static final List<ModelResourceLocation> MODELS;
-    static { var all = new java.util.ArrayList<>(BIT.values()); all.add(CASE); all.addAll(List.of(FAN, BARRELS, TURBINE, WING, PROPELLER, BORE, COIL, GEAR, COG, KEY)); MODELS = List.copyOf(all); }
+    static { var all = new java.util.ArrayList<>(BIT.values()); all.add(CASE); all.add(HAND); all.addAll(List.of(FAN, BARRELS, TURBINE, WING, PROPELLER, BORE, COIL, GEAR, COG, KEY, HEAP, HEAP_ARM)); MODELS = List.copyOf(all); }
 
     /** Which bits a suit has. Null: smooth all over. */
     private static String build(MechMode m) {
         return switch (m) { case SYMBIOTE, PHANTOM -> null; case TITAN -> "titan"; case MAGMA, CRYSTAL -> "shard"; case RONIN, STORM -> "ronin";
-            case ARSENAL, SKYHAWK, LEVIATHAN, EXCAVATOR, RAILGUN, CLOCKWORK, RAMPAGE, BLIGHT, BRUTE, HIVE, REMEDY, THUNDER -> m.name().toLowerCase(java.util.Locale.ROOT); default -> "mech"; };
+            case ARSENAL, SKYHAWK, LEVIATHAN, EXCAVATOR, RAILGUN, CLOCKWORK, RAMPAGE, BLIGHT, BRUTE, HIVE, REMEDY, THUNDER, BONES -> m.name().toLowerCase(java.util.Locale.ROOT); default -> "mech"; };
     }
 
     /** Skins with a second picture of what glows. */
-    private static final Set<String> GLOWING = Set.of("vanguard", "courier", "scatter", "swarm", "symbiote", "titan", "phantom", "magma", "storm", "crystal", "weaver", "ronin", "arsenal", "skyhawk", "leviathan", "excavator", "railgun", "clockwork", "rampage", "blight", "brute", "hive", "remedy", "thunder");
+    private static final Set<String> GLOWING = Set.of("bones", "vanguard", "courier", "scatter", "swarm", "symbiote", "titan", "phantom", "magma", "storm", "crystal", "weaver", "ronin", "arsenal", "skyhawk", "leviathan", "excavator", "railgun", "clockwork", "rampage", "blight", "brute", "hive", "remedy", "thunder");
 
     // ---------------------------------------------------------------- how far everyone is
 
-    private static final class Seen { MechState state = MechState.OFF; float age; float plate, plateLast, wings, wingsLast; }
+    private static final class Seen { MechState state = MechState.OFF; float age; float plate, plateLast, wings, wingsLast, heap, heapLast;
+        /** Per piece: 1 = on, less = somebody threw it and it's on its way back. */
+        final float[] back = new float[Piece.values().length]; { java.util.Arrays.fill(back, 1); } }
     private static final Map<Player, Seen> SEEN = new WeakHashMap<>();
 
     private static Seen seen(Player p) { return SEEN.computeIfAbsent(p, k -> new Seen()); }
@@ -90,6 +94,10 @@ public final class MechLooks {
             } else s.age++;
             s.wingsLast = s.wings;
             s.wings += ((p.onGround() || p.isInWater() ? 0 : 1) - s.wings) * 0.25f;
+            s.heapLast = s.heap;
+            s.heap = Mth.clamp(s.heap + (Loadout.of(p).isOn(Abilities.OSSUARY) ? 0.07f : -0.1f), 0, 1);
+            int out = p.getData(ModContent.BONES_OUT);
+            for (int i = 0; i < s.back.length; i++) s.back[i] = (out & 1 << i) != 0 ? 0 : Math.min(1, s.back[i] + 1 / 22f);
             s.plateLast = s.plate;
             s.plate = Mth.clamp(s.plate + (Loadout.of(p).isOn(Abilities.FACEPLATE) ? 0.2f : -0.2f), 0, 1);
         }
@@ -109,7 +117,7 @@ public final class MechLooks {
     /** The bulky ones are so much bigger than you that you'd show in their joints. */
     public static boolean fills(Player p) {
         Loadout l = SuitLooks.loadout(p);
-        return l.armored() && l.own(GearSlot.SUIT).getItem() instanceof MechItem m && m.mode.bulk() > 0.4f;
+        return l.armored() && l.own(GearSlot.SUIT).getItem() instanceof MechItem m && (m.mode.bulk() > 0.4f || m.mode == MechMode.BONES && seen(p).heap > 0.5f);
     }
 
     /** Is there any of it on that arm yet? */
@@ -132,9 +140,10 @@ public final class MechLooks {
 
     /** pose: where the body part turns, +Y down. swarm: Shell.ALL or how far the pixels are. */
     private static void piece(Piece q, ItemStack stack, Look look, PoseStack pose, MultiBufferSource buffers, int light, float swarm) {
-        if (stack.getItem() instanceof MechItem m && m.mode.bulk() > 0) {
+        float big = stack.getItem() instanceof MechItem m ? m.mode.bulk() + (m.mode == MechMode.BONES ? 0.62f * heaped : 0) : 0;
+        if (big > 0) {
             pose.pushPose();
-            bulk(q, pose, m.mode.bulk());
+            bulk(q, pose, big);
             one(q, stack, look, pose, buffers, light, swarm);
             pose.popPose();
         } else one(q, stack, look, pose, buffers, light, swarm);
@@ -168,6 +177,9 @@ public final class MechLooks {
     /** For whoever is being drawn: how far open the wings are, and whether the guns are going. */
     private static float spread = 0.4f;
     private static boolean firing;
+    /** How many more bones than usual, 0 to 1. */
+    private static float heaped;
+    private static float heap(Player p, float partial) { Seen s = seen(p); float h = Mth.lerp(partial, s.heapLast, s.heap); return h * h * (3 - 2 * h); }
 
     /** A part that turns. x, y, z: its middle, from the middle of the model it's on. Speed in degrees a millisecond. */
     private static void spin(ItemStack stack, ModelResourceLocation m, Axis axis, float x, float y, float z, float sx, float sy, double speed, PoseStack pose, MultiBufferSource buffers, int light) {
@@ -198,6 +210,13 @@ public final class MechLooks {
                     GearRender.draw(stack, WING, pose, buffers, light);
                     pose.popPose();
                 }
+            }
+            case BONES -> {
+                if (heaped <= 0.01f || !back && q != Piece.SHOULDER_L && q != Piece.SHOULDER_R) return;
+                pose.pushPose();
+                pose.scale(heaped, heaped, heaped);
+                GearRender.draw(stack, back ? HEAP : HEAP_ARM, pose, buffers, light);
+                pose.popPose();
             }
             case LEVIATHAN -> { if (back) spin(stack, PROPELLER, Axis.ZP, 0, -3, 4.6f, sx, sy, 0.45, pose, buffers, light); }
             case EXCAVATOR -> { if (hand) spin(stack, BORE, Axis.YP, 0, 0, 0, 1, 1, firing ? 1.6 : 0.16, pose, buffers, light); }
@@ -301,7 +320,7 @@ public final class MechLooks {
             case SENTRY -> { opened(pose, q, 1 - n.t / (n.mode.total - 3)); piece(q, n.stack, look, pose, buffers, light, Shell.ALL); }
             case CASE -> { if (k > 0) { unfold(pose, q, k); piece(q, n.stack, look, pose, buffers, light, Shell.ALL); } }
             // still flying ones are drawn in the world; one that just locked on flashes
-            case PARTS, DROP, ORBIT, CRATE, FLYBY, WHIRL, BURROW, MAGNET, CLOCK -> { if (k >= 1) piece(q, n.stack, look, pose, buffers, n.t - n.mode.locks(q) < 3 ? LightTexture.FULL_BRIGHT : light, Shell.ALL); }
+            case PARTS, DROP, ORBIT, CRATE, FLYBY, WHIRL, BURROW, MAGNET, CLOCK, CRAWL -> { if (k >= 1) piece(q, n.stack, look, pose, buffers, n.mode != MechMode.BONES && n.t - n.mode.locks(q) < 3 ? LightTexture.FULL_BRIGHT : light, Shell.ALL); }
         }
         pose.popPose();
     }
@@ -315,7 +334,9 @@ public final class MechLooks {
         boolean ownEyes = p == Minecraft.getInstance().player && VRClient.ownEyes();
         spread = n.full ? Mth.lerp(partial, s.wingsLast, s.wings) : 0;
         firing = busy(p);
+        heaped = heap(p, partial);
         for (Piece q : Piece.values()) {
+            if (away(n, s, q)) continue;
             if (ownEyes && (q.arm() || q.part == Part.HEAD)) continue; // your hands are drawn on their own
             pose.pushPose();
             switch (q) {
@@ -329,6 +350,9 @@ public final class MechLooks {
         }
     }
 
+    /** Thrown, and not back on you yet. */
+    private static boolean away(Now n, Seen s, Piece q) { return n.full && n.mode == MechMode.BONES && s.back[q.ordinal()] < 1; }
+
     private static boolean busy(Player p) {
         for (Side side : Side.values()) { var a = Anims.held(p, side); if (a == Abilities.MINIGUN || a == Abilities.TUNNEL_BORE || a == Abilities.DRILL || a == Abilities.RAILGUN) return true; }
         return false;
@@ -340,9 +364,11 @@ public final class MechLooks {
         if (n == null) return;
         Look look = look(n.stack);
         firing = busy(p);
+        heaped = heap(p, 1);
+        Seen s = seen(p);
         ownArm = true;
         try {
-            for (Piece q : Piece.values()) if (q.part == (side == Side.RIGHT ? Part.ARM_R : Part.ARM_L)) worn(n, look, q, pose, buffers, light, 0);
+            for (Piece q : Piece.values()) if (q.part == (side == Side.RIGHT ? Part.ARM_R : Part.ARM_L) && !away(n, s, q)) worn(n, look, q, pose, buffers, light, 0);
         } finally { ownArm = false; }
     }
 
@@ -350,6 +376,7 @@ public final class MechLooks {
     static void standing(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light, float open, float lean) {
         if (!(stack.getItem() instanceof MechItem)) return;
         Look look = look(stack);
+        heaped = 0;
         pose.pushPose();
         pose.scale(-0.9375f, -0.9375f, 0.9375f);
         pose.translate(0, -1.501f, 0);
@@ -386,7 +413,8 @@ public final class MechLooks {
             Vec3 feet = p == mc.player ? VRClient.feet(mc.player, partial) : p.getPosition(partial);
             float yaw = Mth.rotLerp(partial, p.yBodyRotO, p.yBodyRot);
             if (n.full) boots(pose, buffers, camera, p, l, feet, yaw, partial);
-            else if (n.mode.way.flies()) flying(mc, pose, buffers, camera, p, n, feet, yaw, partial);
+            if (n.full && n.mode == MechMode.BONES) returning(mc, pose, buffers, camera, p, n, feet, yaw, partial);
+            if (!n.full && n.mode.way.flies()) flying(mc, pose, buffers, camera, p, n, feet, yaw, partial);
             if (!n.full && n.mode == MechMode.ARSENAL) crate(pose, buffers, camera, p, n, feet, yaw);
             if (!n.full && n.mode == MechMode.CASE && n.t < 20) briefcase(mc, pose, buffers, camera, p, n, feet, yaw, partial);
         }
@@ -422,6 +450,12 @@ public final class MechLooks {
         double k = 0.9375 / 16 * p.getScale(), x = (v.x + q.x) * k, y = (24.016 - v.y - q.y) * k, z = (v.z + q.z) * k;
         Vec3 f = Vec3.directionFromRotation(0, yaw), r = Vec3.directionFromRotation(0, yaw + 90);
         return feet.add(r.scale(-x)).add(0, y, 0).add(f.scale(-z));
+    }
+
+    /** 0 to 1 in so many pulls, with a rest after each. */
+    private static double heave(double k, int pulls) {
+        double x = Mth.clamp(k, 0, 1) * pulls, whole = Math.floor(x), part = Mth.clamp((x - whole) / 0.6, 0, 1);
+        return Math.min(1, (whole + part * part * (3 - 2 * part)) / pulls);
     }
 
     /** Where a piece is k of the way (0 to 1) to its place. They come from ahead, high up, and swing round. */
@@ -462,6 +496,16 @@ public final class MechLooks {
                 Vec3 face = feet.add(right.scale(Math.sin(a) * 1.7 * size)).add(0, (1.9 + Math.cos(a) * 1.7) * size, 0).add(fwd.scale(-0.55 * size));
                 return face.lerp(to, Mth.clamp((ticks - 11) / 0.9, 0, 1));
             }
+            case CRAWL -> { // out of the ground, over to your feet, and up you
+                double a = i * 2.4 + 0.6, wide = 2.5 * size;
+                if (k < 0.12) return feet.add(Math.cos(a) * wide, (-0.5 + 0.62 * k / 0.12) * size, Math.sin(a) * wide);
+                if (k < 0.45) {
+                    double u = heave((k - 0.12) / 0.33, 5), r = wide + (0.42 * size - wide) * u;
+                    return feet.add(Math.cos(a + u * 0.5) * r, 0.12 * size, Math.sin(a + u * 0.5) * r);
+                }
+                double u = heave((k - 0.45) / 0.55, 5), b = a + 0.5 + u * 1.6, r = 0.42 * size, high = Math.max(0.12 * size, to.y - feet.y), in = Mth.clamp((u - 0.75) / 0.25, 0, 1);
+                return feet.add(Math.cos(b) * r, 0.12 * size + (high - 0.12 * size) * Math.min(1, u * 1.1), Math.sin(b) * r).lerp(to, in * in * (3 - 2 * in));
+            }
             default -> {}
         }
         if (mode.way == MechMode.Way.ORBIT) {
@@ -473,30 +517,68 @@ public final class MechLooks {
         return to.add(Math.cos(a) * 26 * far, (5 + 9 * ((h * 7) % 1)) * Math.pow(1 - k, 1.2) * (k < 0.75 ? 1 : (1 - k) * 4), Math.sin(a) * 26 * far);
     }
 
+    /** Thrown bones crawl back up. */
+    private static void returning(Minecraft mc, PoseStack pose, MultiBufferSource buffers, Camera camera, Player p, Now n, Vec3 feet, float yaw, float partial) {
+        Seen s = seen(p);
+        for (Piece q : Piece.values()) {
+            float b = s.back[q.ordinal()];
+            if (b > 0 && b < 1) flying(mc, pose, buffers, camera, p, n, feet, yaw, partial, q, Math.min(0.999f, 0.4f + 0.6f * (b + partial / 22f)));
+        }
+    }
+
+    /** The arm a piece of bone pulls itself along with: the hand is always one pull ahead. */
+    private static void arm(Now n, PoseStack pose, MultiBufferSource buffers, Camera camera, Player p, Vec3 feet, Vec3 to, float yaw, Piece q, float k, Vec3 at, int light) {
+        double pull = k < 0.45 ? 0.066 : 0.11, ahead = Math.min(0.999, k + pull * 0.55);
+        Vec3 hand = path(n.mode, feet, to, yaw, q, ahead, p.getScale()), way = hand.subtract(at);
+        if (k < 0.12) { way = new Vec3(0, 0.34 * p.getScale(), 0); hand = at.add(way); } // reaching up out of the earth
+        double far = way.length();
+        if (far < 0.05) return;
+        if (far > 0.5 * p.getScale()) hand = at.add(way = way.scale(0.5 * p.getScale() / far));
+        int l = GearItem.colors(n.stack).main(), bright = Math.max(light & 0xFFFF, light >> 16) * 200 / 240 + 55, tint = 0xFF000000 | (l >> 16 & 255) * bright / 255 << 16 | (l >> 8 & 255) * bright / 255 << 8 | (l & 255) * bright / 255;
+        Vec3 side = way.cross(new Vec3(0, 1, 0.01)).normalize().scale(0.028);
+        Beams.ribbon(buffers, pose, camera, at.add(side), hand.add(side), 0.02f, tint);
+        Beams.ribbon(buffers, pose, camera, at.subtract(side), hand.subtract(side), 0.02f, tint);
+        Vec3 o = hand.subtract(camera.getPosition()), d = way.normalize();
+        float s = 0.62f * p.getScale();
+        pose.pushPose();
+        pose.translate(o.x, o.y, o.z);
+        pose.mulPose(Axis.YP.rotation((float) Math.atan2(d.x, d.z)));
+        pose.mulPose(Axis.XP.rotation((float) Math.acos(Mth.clamp(d.y, -1, 1))));
+        pose.scale(s, s, s);
+        GearRender.draw(n.stack, HAND, pose, buffers, light);
+        pose.popPose();
+    }
+
     private static void flying(Minecraft mc, PoseStack pose, MultiBufferSource buffers, Camera camera, Player p, Now n, Vec3 feet, float yaw, float partial) {
+        heaped = 0;
+        for (Piece q : Piece.values()) {
+            float k = n.mode.amount(q, n.t);
+            if (k > 0 && k < 1) flying(mc, pose, buffers, camera, p, n, feet, yaw, partial, q, k);
+        }
+    }
+
+    private static void flying(Minecraft mc, PoseStack pose, MultiBufferSource buffers, Camera camera, Player p, Now n, Vec3 feet, float yaw, float partial, Piece q, float k) {
         Look look = look(n.stack);
         int glow = GearItem.colors(n.stack).glow();
         boolean own = p == mc.player && (VRClient.active() || mc.options.getCameraType().isFirstPerson());
-        for (Piece q : Piece.values()) {
-            float k = n.mode.amount(q, n.t);
-            if (k <= 0 || k >= 1) continue;
-            Vec3 to = target(mc, p, q, feet, yaw, partial), at = path(n.mode, feet, to, yaw, q, k, p.getScale()), o = at.subtract(camera.getPosition());
-            if (own && o.length() < 0.45 && !q.arm()) continue; // not inside your eyes
-            Vec3 behind = path(n.mode, feet, to, yaw, q, Math.max(0, k - 0.05), p.getScale()), way = behind.subtract(at);
-            float s = 0.9375f * p.getScale(), tumble = (float) Math.pow(1 - k, 1.3) * (switch (n.mode.way) { case DROP -> 90; case CLOCK, FLYBY -> 0; case MAGNET -> 120; case CRATE -> 360; default -> 540; }) * (q.ordinal() % 2 == 0 ? 1 : -1);
-            pose.pushPose();
-            pose.translate(o.x, o.y, o.z);
-            pose.mulPose(Axis.YP.rotationDegrees(180 - yaw + tumble));
-            pose.mulPose(Axis.XP.rotationDegrees(tumble * 0.6f));
-            pose.scale(-s, -s, s);
-            pose.translate(-q.x / 16, -q.y / 16, -q.z / 16);
-            piece(q, n.stack, look, pose, buffers, LevelRenderer.getLightColor(p.level(), BlockPos.containing(at)), Shell.ALL);
-            pose.popPose();
-            if (way.length() > 0.02) {
-                Vec3 tail = at.add(way.normalize().scale(Math.min(1.6, way.length() * 1.5)));
-                Beams.ribbon(buffers, pose, camera, at, tail, 0.07f, 0x60000000 | glow);
-                Beams.ribbon(buffers, pose, camera, at, at.lerp(tail, 0.6), 0.03f, 0xD0FFFFFF);
-            }
+        Vec3 to = target(mc, p, q, feet, yaw, partial), at = path(n.mode, feet, to, yaw, q, k, p.getScale()), o = at.subtract(camera.getPosition());
+        if (own && o.length() < 0.45 && !q.arm()) return; // not inside your eyes
+        Vec3 behind = path(n.mode, feet, to, yaw, q, Math.max(0, k - 0.05), p.getScale()), way = behind.subtract(at);
+        float s = 0.9375f * p.getScale(), tumble = (float) Math.pow(1 - k, 1.3) * (switch (n.mode.way) { case DROP -> 90; case CLOCK, FLYBY -> 0; case MAGNET -> 120; case CRATE -> 360; case CRAWL -> 110; default -> 540; }) * (q.ordinal() % 2 == 0 ? 1 : -1);
+        int light = LevelRenderer.getLightColor(p.level(), BlockPos.containing(at.x, Math.max(at.y, feet.y) + 0.3, at.z));
+        pose.pushPose();
+        pose.translate(o.x, o.y, o.z);
+        pose.mulPose(Axis.YP.rotationDegrees(180 - yaw + tumble));
+        pose.mulPose(Axis.XP.rotationDegrees(tumble * 0.6f));
+        pose.scale(-s, -s, s);
+        pose.translate(-q.x / 16, -q.y / 16, -q.z / 16);
+        piece(q, n.stack, look, pose, buffers, light, Shell.ALL);
+        pose.popPose();
+        if (n.mode.way == MechMode.Way.CRAWL) { arm(n, pose, buffers, camera, p, feet, to, yaw, q, k, at, light); return; }
+        if (way.length() > 0.02) {
+            Vec3 tail = at.add(way.normalize().scale(Math.min(1.6, way.length() * 1.5)));
+            Beams.ribbon(buffers, pose, camera, at, tail, 0.07f, 0x60000000 | glow);
+            Beams.ribbon(buffers, pose, camera, at, at.lerp(tail, 0.6), 0.03f, 0xD0FFFFFF);
         }
     }
 

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "left=0": {
+      "model": "herovr:block/lumen_shine"
+    },
+    "left=1": {
+      "model": "herovr:block/lumen"
+    },
+    "left=2": {
+      "model": "herovr:block/lumen"
+    },
+    "left=3": {
+      "model": "herovr:block/lumen"
+    }
+  }
+}

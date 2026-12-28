@@ -445,6 +445,33 @@ bits("thunder", light=[turned(box([7.2, 9.2, 4.2], [8.8, 10.8, 4.8], "c"), "z", 
      shoulder=[*fur(4.6, 11, 4.4, 11.8, 13.6, 11.6, 5), box([5, 9.4, 4.6], [12, 11.2, 11.4], "a"), turned(disc(8.6, 11, 3, 4, 4.7, "b"), "y", 0) if False else box([7, 9.6, 4.1], [9.6, 12, 4.8], "b"), box([7.8, 10.4, 3.8], [8.8, 11.4, 4.3], "c"), box([11.8, 9, 5.4], [12.6, 12, 10.6], "b")],
      gauntlet=[box([5, 6.4, 5], [11, 10.6, 11], "a"), *[box([4.8, y, 4.8], [11.2, y + .6, 11.2], "b") for y in (6.2, 8.2, 10.2)], box([10.9, 6.8, 7.4], [11.4, 10, 8.6], "c")],
      boot=[*[box([4.8, y, 4.8], [11.2, y + .7, 11.2], "b") for y in (6, 7.8)], *[box([4.6 + i * 1.4, 9.4 - (i % 2) * .6, 4.4], [5.9 + i * 1.4, 11.2, 11.6], "d") for i in range(5)], box([4.9, 3.6, 4], [11.1, 4.6, 11.5], "b")])
+# ---- bones: skull (a), old bone (b), what still burns in there (c)
+def bone(x0, y0, x1, y1, z, w=.9, s="a"):  # one that lies straight, with knobs
+    out = [box([min(x0, x1) - (w / 2 if x0 == x1 else 0), min(y0, y1) - (w / 2 if y0 == y1 else 0), z - w / 2], [max(x0, x1) + (w / 2 if x0 == x1 else 0), max(y0, y1) + (w / 2 if y0 == y1 else 0), z + w / 2], s)]
+    return out + [box([x - w * .8, y - w * .8, z - w * .8], [x + w * .8, y + w * .8, z + w * .8], s) for x, y in ((x0, y0), (x1, y1))]
+bits("bones", light=[box([7.4, 7.4, 4.9], [8.6, 9.4, 5.6], "c")],
+     helmet=[box([3.4, 9.6, 3.1], [12.6, 11, 5], "a"), *[box([x, 5, 3], [x + 2, 6.4, 4.4], "a") for x in (3.4, 10.6)], box([4.6, 11.6, 5], [11.4, 12.9, 12], "a"), *[e for x, g in ((4, 22.5), (12, -22.5)) for e in thorn(x, 11, 8, 1.6, 6, "z", g, "b")], *[box([5 + i * 1.1, 3, 3.2], [5.7 + i * 1.1, 4.2, 3.9], "a") for i in range(6)], box([4.4, 2, 3.4], [11.6, 3.1, 5], "b"), *[box([x, 2.2, 4.6], [x + .8, 5.6, 7.6], "b") for x in (3.6, 11.6)]],
+     chest=[box([7.3, .6, 4.2], [8.7, 11.6, 5.2], "b"), *[turned(box([x, y, 4.1], [x + 4, y + 1, 5.3], "a"), "z", g, (x + (0 if x > 7 else 4), y + .5, 4.7)) for y in (1.4, 3.7, 6, 8.3) for x, g in ((3.9, 0), (8.1, 0))], *[box([x, y, 4.6], [x + .9, y + 1, 11], "a") for y in (1.4, 3.7, 6, 8.3) for x in (3.2, 11.9)], *bone(4, 11.4, 12, 11.4, 4.7, 1.1), box([5.2, -4.4, 4.6], [10.8, -2, 5.6], "b"), *[turned(box([x, -4.4, 4.4], [x + 3, -1.4, 5.4], "a"), "z", g, (x + 1.5, -3, 5)) for x, g in ((3.8, 22.5), (9.2, -22.5))]],
+     back=[*[e for i in range(8) for e in (box([7, -3.6 + i * 2, 10], [9, -2.2 + i * 2, 11.6], "a"), turned(box([7.6, -3.3 + i * 2, 11], [8.4, -2.5 + i * 2, 13 + (i > 3) * .8], "b"), "x", 22.5, (8, -3 + i * 2, 11)))], *[turned(box([x, 6, 10.1], [x + 3.2, 11, 11], "a"), "z", g, (x + 1.6, 8.5, 10.5)) for x, g in ((3.6, -22.5), (9.2, 22.5))], *[box([3.6, y, 10.2], [12.4, y + .8, 10.8], "b") for y in (2.2, 4.4)]],
+     shoulder=[box([5, 10.4, 4.6], [11.6, 13, 11.4], "a"), box([5.8, 12.8, 5.4], [10.8, 13.9, 10.6], "a"), box([6.4, 10.6, 4.2], [8, 12, 4.8], "c"), box([8.8, 10.6, 4.2], [10.4, 12, 4.8], "c"), *thorn(10.8, 12, 6.4, 1.4, 4.2, "z", -45, "b"), *thorn(10.8, 12, 9.6, 1.4, 4.2, "z", -45, "b"), *thorn(8, 13, 8, 1.3, 3.2, "z", -22.5, "b"), *[box([6 + i * 1.1, 9.6, 4.4], [6.7 + i * 1.1, 10.6, 5.2], "a") for i in range(5)]],
+     gauntlet=[*[e for x in (5.2, 10.8) for e in bone(x, 5.6, x, 12, 4.7, 1)], *bone(11.2, 5.4, 11.2, 12.4, 8, 1.2), *[box([4.7, y, 4.7], [11.3, y + .8, 11.3], "b") for y in (5.2, 10.8)], *thorn(11.2, 9, 8, 1.2, 4.6, "z", -45, "b"), *thorn(11.2, 6.4, 8, 1.1, 3.8, "z", -45, "b"), *[turned(box([5.2 + i * 1.7, .6, 4.3], [6 + i * 1.7, 4.4, 5.2], "a"), "x", 22.5, (8, 4.4, 4.8)) for i in range(4)]],
+     boot=[*bone(6.2, 5, 6.2, 12, 4.8, 1), *bone(9.8, 5, 9.8, 12, 4.8, 1), box([4.8, 4.4, 4.7], [11.2, 5.4, 11.3], "b"), *[box([4.9 + i * 1.7, 3.6, 2.6], [6 + i * 1.7, 4.7, 5.2], "a") for i in range(4)], *thorn(8, 5.6, 11, 1.2, 3.4, "x", 45, "b")])
+FINGERS_ = [e for i in range(4) for e in (box([6 + i * 1.05, 8 - (i in (0, 3)) * .3, 7.6], [6.7 + i * 1.05, 10.2 - (i in (0, 3)) * .3, 8.4], "a"), turned(box([6.05 + i * 1.05, 10 - (i in (0, 3)) * .3, 7.7], [6.65 + i * 1.05, 12 - (i in (0, 3)) * .6, 8.3], "a"), "x", -45, (8, 10.1, 8)))]
+PALM_ = [box([6, 0, 7.5], [10.1, 1.1, 8.5], "a"), *[box([6.1 + i * 1.03, 1, 7.6], [6.7 + i * 1.03, 3.4, 8.4], "a") for i in range(4)], box([6.3, 1, 7.8], [9.8, 3, 8.2], "b")]
+worn("bones_part_hand", STEEL, *shift(PALM_, 0, 7, 0), *shift(FINGERS_, 0, 2.2, 0), turned(box([9.8, 8, 7.6], [10.6, 11, 8.4], "a"), "z", -45, (10, 8.2, 8)), **PM)
+worn("grave_arm", STEEL, *bone(7, 1, 7, 16.6, 8, 1), *bone(9.2, 1.4, 9.2, 16.6, 8, .8, "b"), *shift(PALM_, 0, 17.4, 0), **PM)
+worn("grave_fingers", STEEL, *FINGERS_, **PM)
+worn("grave_thumb", STEEL, turned(box([9.8, 7.6, 7.6], [10.7, 10.4, 8.4], "a"), "z", -45, (10, 8, 8)), **PM)
+# the Ossuary: a shell of ribs and skulls on your back, tusks on your shoulders
+def skull(x, y, z, q): return [box([x - q, y - q * .5, z], [x + q, y + q, z + q * 1.5], "a"), box([x - q * .65, y - q, z + q * .6], [x + q * .65, y - q * .4, z + q * 1.5], "a"), *[box([x + t * q - q * .22, y - q * .05, z + q * 1.35], [x + t * q + q * .22, y + q * .45, z + q * 1.58], "c") for t in (-.45, .45)]]
+worn("bones_part_heap", STEEL, *[e for i, (y, w) in enumerate(((-5, 6.4), (-1, 8), (3.4, 9), (8, 9), (12.4, 7.6))) for e in (box([8 - w, y, 11.4], [8 + w, y + 1.5, 13], "ab"[i % 2]), *[turned(box([8 + t * w - .8, y, 3.4], [8 + t * w + .8, y + 1.5, 12.6], "ab"[i % 2]), "y", t * 22.5, (8 + t * w, y, 12)) for t in (-1, 1)])], box([6.6, -7, 12], [9.4, 16, 14.4], "b"), *skull(8, 9, 13.4, 3), *skull(3.6, 3.4, 12.4, 2.2), *skull(12.6, 2.6, 12.4, 2.4), *skull(8, -3, 13, 2), *[e for x, g in ((3, 22.5), (13, -22.5), (6, 0), (10, 0)) for e in thorn(x, 13.4, 12.4, 1.8, 8, "z", g, "a")], **PM)
+worn("bones_part_heap_arm", STEEL, *skull(8, 13.6, 5.4, 2.8), *[e for z in (4.4, 8, 11.6) for e in thorn(11, 12, z, 1.8, 7, "z", -45, "a")], *[turned(box([12, 1 + i * 3, 4], [13.4, 3 + i * 3, 12], "ab"[i % 2]), "z", 0) for i in range(4)], box([5, 11, 3.6], [12.6, 12.6, 12.4], "b"), **PM)
+worn("bone_suit", STEEL, box([5, 7, 5], [11, 13, 11], "a"), box([5.6, 9, 4.7], [7.4, 10.6, 5.2], "c"), box([8.6, 9, 4.7], [10.4, 10.6, 5.2], "c"), box([5.8, 5.6, 4.8], [10.2, 7, 9], "a"), box([7.3, -3, 7.2], [8.7, 6, 8.8], "b"), *[e for y in (4.4, 2.2, 0) for e in (box([3.6, y, 5.2], [12.4, y + 1, 6.2], "a"), box([3.6, y, 5.2], [4.6, y + 1, 10], "a"), box([11.4, y, 5.2], [12.4, y + 1, 10], "a"))], box([4.4, -4, 6.4], [11.6, -2.6, 9.6], "b"), *[e for x in (5.4, 10.6) for e in bone(x, -12, x, -4, 8, 1.2)], *[e for x in (2, 14) for e in bone(x, -3, x, 5, 8, 1.1)], **PM)
+# ---- the Prism Halo: a band, and over it a ring of light with crystals on it
+def hoop(r, w, y0, y1, s, cy=0): return [turned(b, "y", a, (8, y0, 8)) for a in (0, 22.5, -22.5, 45) for q in (r * .205,) for b in (box([8 + r - w, y0, 8 - q], [8 + r, y1, 8 + q], s), box([8 - r, y0, 8 - q], [8 - r + w, y1, 8 + q], s), box([8 - q, y0, 8 + r - w], [8 + q, y1, 8 + r], s), box([8 - q, y0, 8 - r], [8 + q, y1, 8 - r + w], s))]
+worn("prism_halo", (190, 220, 255), box([3.6, 9, 3.6], [12.4, 9.8, 12.4], "b"), turned(box([7.2, 8.7, 2.9], [8.8, 10.3, 3.8], "c"), "z", 45, (8, 9.5, 3.4)), *hoop(6.4, .6, 15, 15.6, "b"), *hoop(5.2, .35, 15.15, 15.45, "c"),
+     *[e for i, (x, z, h) in enumerate(((8, 1.9, 4.4), (12.4, 3.6, 3.2), (14.1, 8, 3.8), (12.4, 12.4, 3), (8, 14.1, 4.2), (3.6, 12.4, 3), (1.9, 8, 3.8), (3.6, 3.6, 3.2))) for e in (turned(box([x - .6, 15.3 - h * .3, z - .6], [x + .6, 15.3 + h * .6, z + .6], "ac"[i % 2]), "y", 45, (x, 15, z)), turned(box([x - .3, 15.3 - h * .5, z - .3], [x + .3, 15.3 + h, z + .3], "ac"[i % 2]), "y", 45, (x, 15, z)))])
+worn("wisp", (190, 220, 255), box([7, 7, 7], [9, 9, 9], "c"), turned(box([7.2, 7.2, 7.2], [8.8, 8.8, 8.8], "a"), "x", 45), turned(box([7.2, 7.2, 7.2], [8.8, 8.8, 8.8], "a"), "y", 45), turned(box([7.2, 7.2, 7.2], [8.8, 8.8, 8.8], "a"), "z", 45), box([7.7, 5.9, 7.7], [8.3, 10.1, 8.3], "c"), box([5.9, 7.7, 7.7], [10.1, 8.3, 8.3], "c"), box([7.7, 7.7, 5.9], [8.3, 8.3, 10.1], "c"))
 worn("thunder_armor", STEEL, *BUST, *HEADP, *LEGS2, **PM)
 
 # ---------------------------------------------------------------- Mk II: the same things, slimmer, with smooth plates and lines of light (gear/Upgrades)
@@ -844,6 +871,30 @@ def bars(n):
     im.save(path(f"{A}/textures/item/mk{n}.png"))
 bars(2); bars(3)
 
+def bony(style):
+    def f(d, p, s, g, k):
+        dk = k((34, 30, 26))
+        if style == "suit":
+            d.rectangle([5, 0, 10, 4], fill=p); d.rectangle([6, 5, 9, 5], fill=p); d.rectangle([6, 2, 6, 3], fill=g); d.rectangle([9, 2, 9, 3], fill=g); d.point([(7, 5), (8, 4)], fill=dk)
+            d.line([(7, 6), (7, 11)], fill=s); d.line([(8, 6), (8, 11)], fill=s); [d.line([(4, y), (11, y)], fill=p) for y in (7, 9)]; d.line([(5, 11), (10, 11)], fill=p)
+            d.rectangle([1, 6, 3, 7], fill=p); d.rectangle([12, 6, 14, 7], fill=p); d.line([(2, 8), (2, 12)], fill=p); d.line([(13, 8), (13, 12)], fill=p); d.line([(5, 12), (5, 15)], fill=p); d.line([(10, 12), (10, 15)], fill=p); d.point([(1, 13), (3, 13), (12, 13), (14, 13)], fill=p)
+        if style == "halo": d.ellipse([1, 6, 14, 12], outline=s, width=1); [d.polygon([(x, y), (x + 1, y - 5 + q), (x + 2, y)], fill=c) for x, y, q, c in ((0, 9, 2, p), (3, 8, 1, g), (7, 7, 0, p), (10, 8, 1, g), (13, 9, 2, p))]; d.point([(4, 14), (8, 14), (12, 14), (7, 0)], fill=g); d.rectangle([7, 9, 8, 10], fill=g)
+    return f
+icon("bone_suit", bony("suit")); icon("prism_halo", bony("halo"))
+small("bone_shard", lambda d: (d.line([(3, 12), (11, 4)], fill=(230, 222, 196, 255), width=4), d.polygon([(9, 2), (15, 0), (13, 7)], fill=(246, 240, 220, 255)), d.ellipse([0, 10, 4, 14], fill=(230, 222, 196, 255)), d.ellipse([2, 12, 6, 15], fill=(206, 196, 164, 255)), d.line([(4, 12), (11, 5)], fill=(174, 162, 128, 255))))
+# a light in the air: a bright heart in a pale shell
+random.seed("lumen")
+for n_, c_, a_ in (("lumen", (255, 250, 226), 255), ("lumen_shell", (255, 236, 170), 70)):
+    im = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(16): im.putpixel((x, y), shade(c_, random.uniform(.96, 1.03))[:3] + (a_,))
+    im.save(path(f"{A}/textures/block/{n_}.png"))
+def lamp(q, t): return {"from": [8 - q] * 3, "to": [8 + q] * 3, "shade": False, "faces": {f: {"texture": t, "uv": [0, 0, 16, 16]} for f in ("up", "down", "north", "south", "east", "west")}}
+js(f"{A}/models/block/lumen.json", {"parent": "minecraft:block/block", "render_type": "minecraft:translucent", "ambientocclusion": False, "textures": {"a": "herovr:block/lumen", "b": "herovr:block/lumen_shell", "particle": "herovr:block/lumen"},
+    "elements": [lamp(1.3, "#a"), lamp(1.05, "#a") | {"rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45}}, lamp(1.05, "#a") | {"rotation": {"origin": [8, 8, 8], "axis": "x", "angle": 45}}, lamp(2.1, "#b"), lamp(2.9, "#b")]})
+js(f"{A}/models/block/lumen_shine.json", {"textures": {"particle": "herovr:block/lumen"}})
+js(f"{A}/blockstates/lumen.json", {"variants": {f"left={i}": {"model": "herovr:block/lumen" + ("" if i else "_shine")} for i in range(4)}})
+
 def norse2(style):
     def f(d, p, s, g, k):
         if style == "horn": d.arc([1, -3, 15, 11], 20, 175, fill=p, width=3); d.polygon([(12, 5), (15, 2), (15, 10), (11, 9)], fill=p); d.line([(15, 2), (15, 10)], fill=s); d.rectangle([1, 3, 3, 4], fill=s); d.line([(6, 9), (6, 12)], fill=s); d.line([(10, 9), (10, 12)], fill=s); d.line([(4, 13), (12, 13)], fill=g); d.line([(5, 14), (11, 14)], fill=g)
@@ -1214,6 +1265,25 @@ def g_rscout(d): bird(d, 64, 46, 1.05); d.arc([16, 74, 112, 130], 200, 340, fill
 def g_rharry(d): bird(d, 42, 40, .72); bird(d, 90, 62, .62); star(d, 48, 98, 22, 6, (255, 96, 80, 255), 8)
 def g_nine(d): [ring(d, 64 + 44 * math.cos(i * math.pi / 4), 64 + 44 * math.sin(i * math.pi / 4), 14, O, 7) for i in range(8)]; ring(d, 64, 64, 18, W, 8)
 def g_rbind(d): dot(d, 64, 26, 16, W); d.rounded_rectangle([44, 44, 84, 116], 12, fill=W); [d.ellipse([22, y, 106, y + 24], outline=O, width=9) for y in (52, 82)]
+def bhand(d, x, y, k, col, up=True):
+    t = -1 if up else 1
+    d.line([(x, y + -t * 40 * k), (x, y)], fill=col, width=int(12 * k)); d.ellipse([x - 16 * k, y - 14 * k, x + 16 * k, y + 14 * k], fill=col)
+    for i, a in enumerate((-.75, -.28, .12, .55)): d.line([(x + math.sin(a) * 10 * k, y + t * 8 * k), (x + math.sin(a) * 40 * k, y + t * math.cos(a) * 40 * k)], fill=col, width=int(8 * k))
+    d.line([(x + 10 * k, y), (x + 32 * k, y - 6 * k)], fill=col, width=int(8 * k))
+def gskull(d, x, y, q, col, eye=(30, 38, 48, 255)):
+    d.ellipse([x - q, y - q, x + q, y + q * .75], fill=col); d.rectangle([x - q * .55, y + q * .3, x + q * .55, y + q * 1.15], fill=col)
+    for t in (-1, 1): d.ellipse([x + t * q * .42 - q * .27, y - q * .25, x + t * q * .42 + q * .27, y + q * .3], fill=eye)
+    [d.line([(x + t * q * .3, y + q * .75), (x + t * q * .3, y + q * 1.15)], fill=eye, width=max(3, int(q * .1))) for t in (-1, 0, 1)]
+BN = (236, 226, 196, 255)
+def g_grip(d): bhand(d, 32, 58, .95, BN); bhand(d, 96, 58, .95, BN); d.line([(6, 104), (122, 104)], fill=G, width=10); arrow(d, (64, 34), (64, 80), W, 10, 24)
+def g_raise(d): gskull(d, 64, 46, 32, BN); d.line([(6, 108), (122, 108)], fill=G, width=10); [arrow(d, (x, 98), (x, 66), G, 8, 20) for x in (18, 110)]
+def g_bthrow(d): d.line([(34, 94), (92, 36)], fill=BN, width=18); [dot(d, x, y, 14, BN) for x, y in ((24, 90), (38, 104), (90, 22), (104, 36))]; [d.line([(6 + i * 14, 50 - i * 14), (30 + i * 14, 26 - i * 14)], fill=O, width=7) for i in (0, 1)]
+def g_oss(d): gskull(d, 64, 36, 24, BN); [d.arc([64 - w, y, 64 + w, y + 40], 180, 360, fill=BN, width=9) for y, w in ((66, 48), (84, 56), (102, 62))]; d.line([(64, 62), (64, 122)], fill=W, width=10)
+def g_bend(d): [d.arc([20 - i * 0, 20 + i * 0, 108, 108], a, a + 50, fill=C, width=9) for i, a in enumerate((0, 90, 180, 270))]; dot(d, 64, 48, 13, (240, 246, 250, 150)); d.rounded_rectangle([48, 64, 80, 100], 12, fill=(240, 246, 250, 110)); arrow(d, (4, 24), (120, 24), Y, 7, 18)
+def g_dazz(d): star(d, 40, 64, 40, 12, Y, 7); dot(d, 40, 64, 20, W); d.line([(76, 40), (120, 92)], fill=(255, 96, 80, 255), width=9); d.ellipse([74, 46, 122, 84], outline=W, width=8); dot(d, 98, 65, 9, W)
+def g_wisps(d): dot(d, 64, 54, 13, W); d.rounded_rectangle([48, 70, 80, 112], 12, fill=W); d.ellipse([10, 26, 118, 70], outline=(255, 226, 120, 150), width=5); [(dot(d, x, y, 15, (255, 226, 120, 110)), dot(d, x, y, 9, Y)) for x, y in ((16, 46), (90, 27), (104, 64))]
+def g_hang(d): star(d, 64, 50, 46, 8, Y, 7); dot(d, 64, 50, 24, (255, 226, 120, 255)); dot(d, 64, 50, 14, W); d.line([(28, 116), (100, 116)], fill=C, width=8)
+def g_reveal(d): d.ellipse([10, 34, 118, 94], outline=W, width=9); dot(d, 64, 64, 20, Y); star(d, 64, 64, 60, 8, (255, 226, 120, 120), 5); dot(d, 64, 64, 11, W)
 def g_might(d): d.rectangle([4, 48, 124, 84], fill=O); d.line([(4, 50), (124, 50)], fill=Y, width=6); d.line([(4, 82), (124, 82)], fill=Y, width=6); dot(d, 64, 66, 30, Y); bolt(d, 64, 66, .52, W); [arrow(d, (x, 40), (x, 8), C, 8, 20) for x in (24, 104)]
 def g_gear(d):
     for i in range(8):
@@ -1228,7 +1298,7 @@ for n, f in dict(web_swing=g_swing, web_zip=g_zip, web_shot=g_shot, web_yank=g_y
                  light_bridge=g_bridge, light_hammer=g_lhammer, shrink_ray=g_shray, grow_ray=g_gray, metal_pull=g_mpull, scrap_shot=g_scrap, vine_snare=g_vsnare, thorn_wall=g_thorn, sand_blast=g_sandb, sandstorm=g_sands, mind_blast=g_mblast, mind_control=g_mctrl,
                  tether_step=g_tstep, tether_orbit=g_torbit, echo_strike=g_estrike, echo_field=g_efield, mirage_swap=g_mswap, mirage_morph=g_mmorph, forge_beam=g_fbeam, forge_shatter=g_fshat, dream_sleep=g_dsleep, dream_fright=g_dfright,
                  bloom_burst=g_bburst, bloom_drain=g_bdrain, nova_orb=g_norb, nova_halo=g_nhalo, core_bolt=g_cbolt, staff_slam=g_sslam, core_orbit=g_corbit, convergence=g_conv, axe_throw=g_athrow, axe_strike=g_astrike, axe_ride=g_aride,
-                 hammer_throw=g_hthrow, hammer_strike=g_hstrike, hallow=g_hallow, hammer_tuck=g_htuck, thunder_call=g_tcall, bifrost=g_bifrost, rainbow_road=g_rroad, horn_call=g_horn, raven_scout=g_rscout, raven_harry=g_rharry, nine_rings=g_nine, ring_bind=g_rbind, gods_might=g_might,
+                 hammer_throw=g_hthrow, hammer_strike=g_hstrike, hallow=g_hallow, hammer_tuck=g_htuck, thunder_call=g_tcall, bifrost=g_bifrost, rainbow_road=g_rroad, horn_call=g_horn, raven_scout=g_rscout, raven_harry=g_rharry, nine_rings=g_nine, ring_bind=g_rbind, grave_grip=g_grip, raise_dead=g_raise, bone_throw=g_bthrow, ossuary=g_oss, bend_light=g_bend, dazzle=g_dazz, follow_lights=g_wisps, hang_light=g_hang, reveal=g_reveal, gods_might=g_might,
                  suit_up=g_suit, chest_beam=g_beamc, faceplate=g_plate, tendrils=g_tendr, devour=g_devour, piston_fist=g_piston, titan_slam=g_tslam, phase_strike=g_phase, emp_pulse=g_emp, eruption=g_erupt, heat_wave=g_heat, sky_strike=g_thclap, bolt_ride=g_ride, crystal_spikes=g_cspike, crystal_prison=g_prison, leg_flurry=g_legs, web_trap=g_wtrap, blade_storm=g_blades, counter=g_counter,
                  engulf=g_engulf, radar=g_radar, holo_map=g_map, target_scan=g_scan, visor_hud=g_visor, waypoint=g_waypt, drone=g_drone, drone_strike=g_dstrike, drill=g_drill, ore_scan=g_ores, sonic_wave=g_sonic, bass_drop=g_bass, low_gravity=g_lowg, gravity_crush=g_gcrush, arrow_rain=g_arain, blast_arrow=g_barrow, hoverboard=g_board, kickflip=g_flip, heal_field=g_hfield, adrenaline=g_adren, decoy=g_decoy, flashbang=g_flash, whip_crack=g_whip, whip_grab=g_wgrab, venom_spit=g_venom, toxic_cloud=g_toxic,
                  laser_eyes=g_leyes, optic_blast=g_oblast, spirit_wave=g_swave, spirit_flurry=g_flurry, long_punch=g_lpunch, slingshot=g_sling, claw_slash=g_claw, pounce=g_pounce, throwing_stars=g_stars, shadow_clones=g_clones,
@@ -1565,7 +1635,22 @@ def thunder():  # mail over a blue tunic, leather, iron; where nothing is painte
         for f in ("front", "back", "left", "right"): s.art(l, f, 0, 3, ["GGGG", "BBBB", "BBBB", "BbbB", "LLLL", "BLBL", "LBLB", "LLLL", "LLLL"], G=gold, B=blue, b=shade(blue, .8)[:3], L=leather)
         s.art(l, "bottom", 0, 0, ["LLLL"] * 4, L=shade(leather, .6)[:3])
     s.save()
-for f in (dusk, voltage, riptide, ember, bulwark, stardust, vanguard, courier, scatter, swarm, symbiote, titan, phantom, magma, storm, crystal, weaver, ronin, arsenal, skyhawk, leviathan, excavator, railgun, clockwork, rampage, blight, brute, hive, remedy, thunder): f()
+def bones():  # a skeleton worn over you: between the bones it's dark, and further out you see yourself
+    s = Skin("bones"); a, b, c, k = (230, 222, 196), (190, 178, 144), (142, 130, 100), (30, 26, 24); kw = dict(A=a, B=b, C=c, K=k)
+    s.fill("head", a)
+    s.art("head", "front", 0, 0, ["AAAAAAAA", "ABAAAABA", "BKKAAKKB", "AKKAAKKA", "BKKBBKKB", "AAAKKAAA", "BABABABA", "KAKAKAKA"], **kw); s.lit("head", "front", 0, 2, ["........", "..L..L..", "........"], L=(140, 240, 180))
+    for f, l in (("left", ["AAAAAAAA", "AAAAAABA", "AABAAAAA", "AAAAAAAB", "KAAAAAAA", "KKABBAAB", "ABBKKBBB", "KAKK.KBB"]), ("right", ["AAAAAAAA", "ABAAAAAA", "AAAAABAA", "BAAAAAAA", "AAAAAAAK", "BAABBAKK", "BBBKKBBA", "BBK.KKAK"])): s.art("head", f, 0, 0, l, **kw)
+    s.art("head", "back", 0, 0, ["AAAAAAAA", "AABAAAAA", "AAABAAAA", "AAAABBAA", "AAAAAAAA", "BAAAAAAB", "BBBBBBBB", "KKBCCBKK"], **kw); s.art("head", "top", 0, 0, ["AAAAAAAA", "AAABAAAA", "AAAABAAA", "AAABAAAA"] * 2, **kw); s.art("head", "bottom", 0, 0, ["BABAABAB"] + ["BKKKKKKB"] * 6 + ["BBBBBBBB"], **kw)
+    s.art("body", "front", 0, 0, ["AAAAAAAA", "KKKBBKKK", "AAAABAAA", "BKKBBKKB", "AAAABAAA", "BKKBBKKB", "KAAABAAK", ".BKBBKB.", "...AB...", "...BA...", "ABKABKBA", "BAAAAAAB"], **kw)
+    s.art("body", "back", 0, 0, ["AAABBAAA", "ABAABABA", "KAKAAKAK", "AAABBAAA", "BKKAAKKB", "AAABBAAA", "BKKAAKKB", ".AABBAA.", "...AA...", "...BB...", "BAKAAKAB", "ABAAAABA"], **kw)
+    for f in ("left", "right"): s.art("body", f, 0, 0, ["AAAA", "KKKK", "ABAA", "KKKK", "AABA", "KKKK", "BAAB", "....", "....", "....", "AABA", "BAAB"], **kw)
+    s.art("body", "top", 0, 0, ["ABBBBBBA"] * 4, **kw); s.art("body", "bottom", 0, 0, ["BKAAAAKB"] * 4, **kw)
+    for p in ARMS + LEGS:
+        for f in ("front", "back", "left", "right"):
+            s.art(p, f, 0, 0, ["ABAA", "BAAB", "KABK", "KAAK", "KBAK", "BAAB", "ABAA", "ABKA", "AKKB", "BKKA", "ABAB", "AAAA"] if p in ARMS else ["BAAB", "KAAK", "KBAK", "KAAK", "KABK", "BAAB", "ABAA", "KAAK", "KAKK", "KAAK", "BAAB", "AABA"], **kw)
+        s.art(p, "top", 0, 0, ["ABAA", "AAAB"] * 2, **kw); s.art(p, "bottom", 0, 0, ["ABAB", "BABA"] * 2, **kw)
+    s.save()
+for f in (bones, dusk, voltage, riptide, ember, bulwark, stardust, vanguard, courier, scatter, swarm, symbiote, titan, phantom, magma, storm, crystal, weaver, ronin, arsenal, skyhawk, leviathan, excavator, railgun, clockwork, rampage, blight, brute, hive, remedy, thunder): f()
 # shade form: only a shape
 sh = Skin("shade"); [sh.fill(q, (3, 2, 5)) for q in ("head", "body") + ARMS + LEGS]; sh.save()
 
@@ -1666,6 +1751,8 @@ make("star_diadem", iron_ingot=6, gold_ingot=4, amethyst_shard=8, diamond=2)
 make("orbit_mantle", copper_ingot=16, gold_ingot=8, amethyst_shard=16, ender_eye=4, diamond=4)
 make("storm_axe", iron_block=3, copper_block=4, lightning_rod=4, diamond=4, breeze_rod=2)
 make("gjallarhorn", goat_horn=1, gold_ingot=6, lapis_lazuli=7, amethyst_shard=7)
+make("bone_suit", bone_block=12, bone=24, skeleton_skull=1, soul_sand=8)
+make("prism_halo", glowstone=4, amethyst_shard=8, gold_ingot=6, prismarine_crystals=4)
 make("raven_mantle", feather=24, ink_sac=6, leather=4, ender_eye=2)
 make("draupnir", gold_block=2, gold_ingot=8, emerald=1)
 make("megingjord", leather=6, gold_ingot=8, iron_ingot=4, blaze_powder=4)

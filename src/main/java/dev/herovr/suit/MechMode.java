@@ -45,13 +45,15 @@ public enum MechMode {
     /** Comes with Mjölnir, in the strike of lightning that brings it. Your face stays free. */
     THUNDER(26, Way.STRIKE),
     // ---- the other symbiotes: they all creep up from your feet
-    RAMPAGE(64, Way.CREEP), BLIGHT(64, Way.CREEP), BRUTE(72, Way.CREEP), HIVE(64, Way.CREEP), REMEDY(64, Way.CREEP);
+    RAMPAGE(64, Way.CREEP), BLIGHT(64, Way.CREEP), BRUTE(72, Way.CREEP), HIVE(64, Way.CREEP), REMEDY(64, Way.CREEP),
+    /** Bones dig themselves out all around you, drag themselves over and climb up your legs, hand over hand. */
+    BONES(92, Way.CRAWL);
 
     /** Alive: it bonds with you, and can't stand noise or fire. */
     public boolean symbiote() { return way == Way.CREEP; }
 
     /** The last ones are all pixels, in different orders (client/mech/Shell). */
-    public enum Way { SENTRY, CASE, PARTS, DROP, ORBIT, CRATE, FLYBY, WHIRL, BURROW, MAGNET, CLOCK, CHEST, CREEP, FLICKER, RISE, STRIKE, GROW, SPIN;
+    public enum Way { SENTRY, CASE, PARTS, DROP, ORBIT, CRATE, FLYBY, WHIRL, BURROW, MAGNET, CLOCK, CRAWL, CHEST, CREEP, FLICKER, RISE, STRIKE, GROW, SPIN;
         public boolean pixels() { return ordinal() >= CHEST.ordinal(); }
         public boolean flies() { return ordinal() >= PARTS.ordinal() && !pixels(); }
     }
@@ -92,8 +94,8 @@ public enum MechMode {
         public boolean arm() { return part == Part.ARM_R || part == Part.ARM_L; }
     }
 
-    private int starts(Piece q) { return switch (way) { case PARTS -> 3 + q.ordinal() * 5; case DROP -> 6 + q.ordinal() * 6; case CASE -> q.unfolds; case CRATE -> 17 + q.ordinal() * 4; case FLYBY -> q.ordinal() * 2; case WHIRL -> q.ordinal() * 2; case BURROW -> 4 + q.ordinal() * 4; default -> 0; }; }
-    private int takes(Piece q) { return switch (way) { case PARTS -> 22; case DROP -> 18; case CASE -> 9; case ORBIT -> 36 + q.ordinal() * 2; case CRATE -> 15; case FLYBY -> 50; case WHIRL -> 44; case BURROW -> 26; case MAGNET -> 38 + q.ordinal() * 2; case CLOCK -> 36 + q.ordinal() * 3; default -> total; }; }
+    private int starts(Piece q) { return switch (way) { case PARTS -> 3 + q.ordinal() * 5; case DROP -> 6 + q.ordinal() * 6; case CASE -> q.unfolds; case CRATE -> 17 + q.ordinal() * 4; case FLYBY -> q.ordinal() * 2; case WHIRL -> q.ordinal() * 2; case BURROW -> 4 + q.ordinal() * 4; case CRAWL -> 2 + q.ordinal() * 3; default -> 0; }; }
+    private int takes(Piece q) { return switch (way) { case PARTS -> 22; case DROP -> 18; case CASE -> 9; case ORBIT -> 36 + q.ordinal() * 2; case CRATE -> 15; case FLYBY -> 50; case WHIRL -> 44; case BURROW -> 26; case MAGNET -> 38 + q.ordinal() * 2; case CLOCK -> 36 + q.ordinal() * 3; case CRAWL -> 44 + q.ordinal(); default -> total; }; }
 
     /** 0 = not here yet, 1 = on. t: ticks since the start. */
     public float amount(Piece q, float t) { return Math.clamp((t - starts(q)) / takes(q), 0f, 1f); }

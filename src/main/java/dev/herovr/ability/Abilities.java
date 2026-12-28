@@ -239,6 +239,15 @@ public final class Abilities {
     public static final Ability RAVEN_HARRY = register(new NorseAbilities.RavenHarry());
     public static final Ability NINE_RINGS = register(new NorseAbilities.NineRings());
     public static final Ability RING_BIND = register(new NorseAbilities.RingBind());
+    public static final Ability GRAVE_GRIP = register(new BoneAbilities.GraveGrip());
+    public static final Ability RAISE_DEAD = register(new BoneAbilities.RaiseDead());
+    public static final Ability BONE_THROW = register(new BoneAbilities.BoneThrow());
+    public static final Ability OSSUARY = register(new BoneAbilities.Ossuary());
+    public static final Ability BEND_LIGHT = register(new LightAbilities.BendLight());
+    public static final Ability DAZZLE = register(new LightAbilities.Dazzle());
+    public static final Ability FOLLOW_LIGHTS = register(new LightAbilities.FollowLights());
+    public static final Ability HANG_LIGHT = register(new LightAbilities.HangLight());
+    public static final Ability REVEAL = register(new LightAbilities.Reveal());
     public static final Ability MECH_SENTRY = register(new MechAbilities.Call("sentry"));
     public static final Ability MECH_CASE = register(new MechAbilities.Call("case"));
     public static final Ability MECH_PARTS = register(new MechAbilities.Call("parts"));
