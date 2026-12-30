@@ -180,7 +180,8 @@ public final class LeaperAbilities {
             }
             for (int i = 0; i < 3; i++) {
                 int color = java.awt.Color.HSBtoRGB((p.tickCount * 0.045f + i * 0.12f) % 1, 0.75f, 1) & 0xFFFFFF;
-                Fx.puff(p, Fx.dust(color, 1.3f), p.position().add(Fx.jitter(p.getRandom(), 0.28)).add(0, (0.4 + 0.5 * i) * p.getScale(), 0), 1, 0.1, 0);
+                Vec3 back = ShieldBlock.flat(p.getLookAngle()).scale(-0.55 * p.getScale()); // behind you, so they don't fill your view
+                Fx.puff(p, Fx.dust(color, 1.2f), p.position().add(back).add(Fx.jitter(p.getRandom(), 0.12)).add(0, (0.3 + 0.45 * i) * p.getScale(), 0), 1, 0.08, 0);
             }
             if (p.tickCount % 3 == 0) Fx.sound(p, SoundEvents.NOTE_BLOCK_BIT.value(), 0.35f, TUNE[p.tickCount / 3 % TUNE.length]);
         }

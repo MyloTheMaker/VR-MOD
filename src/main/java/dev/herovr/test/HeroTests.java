@@ -1833,7 +1833,7 @@ public final class HeroTests {
         h.runAfterDelay(25, () -> {
             h.assertTrue(lost(z) >= 4 && z.isOnFire(), "burnt: " + lost(z));
             h.assertTrue(bouncers(p).isEmpty(), "it's gone");
-            z.clearFire(); z.setHealth(200);
+            z.clearFire(); z.setHealth(200); z.setDeltaMovement(Vec3.ZERO); z.moveTo(p.getX(), p.getY(), p.getZ() + 4);
             for (int x = 3; x < 6; x++) h.setBlock(new BlockPos(x, 2, 8), Blocks.STONE);
             press(p, Side.RIGHT, Abilities.SPIN_DISC, true);
         });
