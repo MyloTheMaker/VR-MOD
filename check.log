@@ -1,0 +1,77 @@
+> forceload add -16 0 16 112 => Marked 24 chunks in minecraft:overworld from [-1, 0] to [1, 7] to be force loaded
+> gamerule doDaylightCycle false => Gamerule doDaylightCycle is now set to: false
+> gamerule doMobSpawning false => Gamerule doMobSpawning is now set to: false
+> gamerule doWeatherCycle false => Gamerule doWeatherCycle is now set to: false
+> time set 2000 => Set the time to 2000
+> setworldspawn 0 -60 0 => Set the world spawn point to 0, -60, 0 [0.0]
+> gamerule spawnRadius 0 => Gamerule spawnRadius is now set to: 0
+> fill -9 -60 12 -7 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill 7 -60 12 9 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill -9 -30 12 9 -30 14 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 40 9 -30 42 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 70 9 -30 72 smooth_stone => Successfully filled 57 block(s)
+shot 00-joined
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+== walked forwards
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 4.557581306384697d]
+> data get entity Tester Rotation => Tester has the following entity data: [0.0f, 0.0f]
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+== walked to its right, so x is less
+> data get entity Tester Pos => Tester has the following entity data: [-3.5613680571475164d, -60.0d, 0.5d]
+> data get entity Tester Rotation => Tester has the following entity data: [0.0f, 0.0f]
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+== in the air
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -58.833890739061786d, 0.5d]
+> data get entity Tester Rotation => Tester has the following entity data: [0.0f, 0.0f]
+== looks right
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 0.5d]
+> data get entity Tester Rotation => Tester has the following entity data: [83.98001f, 0.0f]
+== and up
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 0.5d]
+> data get entity Tester Rotation => Tester has the following entity data: [90.95001f, -40.039997f]
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+== sprinted
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 6.412640499242003d]
+> data get entity Tester Rotation => Tester has the following entity data: [0.0f, 0.0f]
+> data get entity Tester foodExhaustionLevel => Tester has the following entity data: 0.641f
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+== next slot
+> data get entity Tester SelectedItemSlot => Tester has the following entity data: 1
+> setblock 0 -59 2 dirt => Changed the block at 0, -59, 2
+> gamemode survival Tester => 
+> item replace entity Tester weapon.mainhand with diamond_shovel => Replaced a slot on Tester with [Diamond Shovel]
+== mined
+> execute if block 0 -59 2 air => Test passed
+> clear Tester => Removed 1 item(s) from player Tester
+shot 01-inventory
+shot 02-closed-by-b
+> item replace entity Tester weapon.mainhand with herovr:repulsor_gauntlet => Replaced a slot on Tester with [Repulsor Gauntlet]
+> clear Tester => No items were found on player Tester
+> item replace entity Tester weapon.mainhand with herovr:repulsor_gauntlet => Replaced a slot on Tester with [Repulsor Gauntlet]
+> clear Tester => No items were found on player Tester
+> summon husk 0 -60 7 {NoAI:1b,Tags:[a]} => Summoned new Husk
+shot 03-right
+shot 04-left
+== hit
+> data get entity @e[tag=a,limit=1] Health => Husk has the following entity data: 7.2000003f
+shot 05-wheel
+shot 06-wheel-closed
+shot 07-pause
+shot 08-settings
+shot 09-page
+shot 10-page
+> list => There are 1 of a max of 20 players online: Tester
+---- problems in the client log
+75:	   \-- mixinextras 0.4.1
+76:	- herovr 0.21.0
+79:[21:04:11] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service
+82:[21:04:12] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+86:[21:04:16] [Render thread/ERROR]: No data fixer registered for web_shot
+87:[21:04:16] [Render thread/ERROR]: No data fixer registered for mjolnir
+152:[21:04:18] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, f
+154:[21:04:18] [HeroVR controller/INFO]: wiiu_pro fake right: Motion Plus false, Nunchuk false, battery 75%
+174:[21:04:20] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+---- problems in the server log
+72:[21:03:38] [main/ERROR] (Minecraft) No data fixer registered for web_shot
+73:[21:03:38] [main/ERROR] (Minecraft) No data fixer registered for mjolnir
+76:[21:03:39] [main/ERROR] (Minecraft) No key layers in MapLike[{}]
