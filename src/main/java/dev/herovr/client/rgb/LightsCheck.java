@@ -39,7 +39,7 @@ public final class LightsCheck {
     private static void is(boolean ok, String what) throws IOException { if (!ok) throw new IOException(what); }
 
     public static void run() throws Exception {
-        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
             CompletableFuture<byte[]> lit = new CompletableFuture<>(), after = new CompletableFuture<>();
             Thread t = new Thread(() -> {
                 try (var s = server.accept()) {
@@ -65,9 +65,9 @@ public final class LightsCheck {
             byte[] e = after.get(5, TimeUnit.SECONDS);
             is(e[6] == 1 && e[10] == 2 && e[14] == 3, "what was there before: " + java.util.Arrays.toString(e));
         }
-        HttpServer razer = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        HttpServer razer = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0);
         CompletableFuture<String> shown = new CompletableFuture<>(), gone = new CompletableFuture<>();
-        String at = "http://localhost:" + razer.getAddress().getPort();
+        String at = "http://127.0.0.1:" + razer.getAddress().getPort();
         razer.createContext("/", x -> {
             String path = x.getRequestURI().getPath(), body = new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             if (path.endsWith("/keyboard")) shown.complete(body);
