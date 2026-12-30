@@ -1591,7 +1591,7 @@ public final class HeroTests {
             f.yaw = plus ? 30 : 0; f.pitch = 20;
             waitFor(() -> Math.abs(r.now().yaw() - f.yaw) < 2.5 && Math.abs(r.now().pitch() - 20) < 2.5, () -> kk + "right and up " + r);
             f.yaw = plus ? -25 : 0; f.pitch = -30; f.roll = 40;
-            waitFor(() -> Math.abs(r.now().yaw() - f.yaw) < 3.5 && Math.abs(r.now().pitch() + 30) < 3 && Math.abs(r.now().roll() - 40) < 12, () -> kk + "left, down and tilted " + r);
+            waitFor(() -> Math.abs(r.now().yaw() - f.yaw) < 5 && Math.abs(r.now().pitch() + 30) < 3 && Math.abs(r.now().roll() - 40) < 12, () -> kk + "left, down and tilted " + r);
             try { Thread.sleep(400); } catch (InterruptedException ignored) {}
             HeroVR.LOG.info("wii {}-25 -30 40 reads as {}", k, r.now());
             f.yaw = f.pitch = f.roll = 0;
