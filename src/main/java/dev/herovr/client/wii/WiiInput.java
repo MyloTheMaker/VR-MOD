@@ -201,12 +201,19 @@ public final class WiiInput {
             return;
         }
         lastX = -1;
-        if (p == null || mc.isPaused() || Drawing.steady() || s.spin() > 220 || Math.abs(s.pitch()) > 50) return; // that's a move, not a look
-        float k = HeroConfig.WII_TURN.get().floatValue() * Math.min(ticks, 2);
-        float dy = edge(s.yaw(), 13, 28) * 7 * k, dx = -edge(s.pitch(), 11, 20) * 4 * k;
-        if (dy == 0 && dx == 0) return;
-        p.turn(dy / 0.15, dx / 0.15);
+        if (p == null || mc.isPaused()) return;
+        long t = net.minecraft.Util.getMillis();
+        if (Math.abs(s.yaw() - stillYaw) + Math.abs(s.pitch() - stillPitch) > 0.4 || s.buttons() != 0) { stillYaw = s.yaw(); stillPitch = s.pitch(); movedAt = t; }
+        if (t - movedAt > 6000) return; // it lies on the table: the mouse has your view
+        if (Drawing.steady() || PowerInput.waiting(main) || s.spin() > 220 || Math.abs(s.pitch()) > 55) return; // that's a move, not a look
+        float k = Math.min(ticks, 2), dy = edge(s.yaw(), 13, 28) * 7 * HeroConfig.WII_TURN.get().floatValue() * k;
+        // up and down your view goes along with your hand, and is level again when that is
+        float want = -Mth.clamp((Math.abs(s.pitch()) - 8) * 1.25f, 0, 70) * Math.signum(s.pitch()), dx = (want - p.getXRot()) * Math.min(1, 0.13f * k);
+        if (Math.abs(dy) + Math.abs(dx) > 0.001) p.turn(dy / 0.15, dx / 0.15);
     }
+
+    private static float stillYaw, stillPitch;
+    private static long movedAt;
 
     /** 0 inside the middle, up to 1 far outside it. */
     private static float edge(float a, float in, float out) {

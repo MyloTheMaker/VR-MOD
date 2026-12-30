@@ -50,7 +50,7 @@ final class Motions {
         Motion m = Motion.of(a);
         Vec3 v = Hands.velocity(side).scale(1 / VRClient.worldScale());
         boolean lips = m == Motion.MOUTH && (VRClient.active() ? Motion.atMouth(head.pos(), head.dir(), hand.pos(), VRClient.worldScale()) : hand.dir().y > 0.75); // a remote can't tell where it is, only that it's held up
-        if (m == Motion.MOUTH ? !lips : v.length() < Motion.SPEED * 0.55) { CALM[i] = true; STEADY[i] = hand; }
+        if (m == Motion.MOUTH ? !lips : v.length() < Motion.SPEED * 0.55) { CALM[i] = true; if (VRClient.active() || !m.before) STEADY[i] = hand; } // a remote points elsewhere as soon as you lift it, so there it's where you pressed
         if (++AGE[i] % 3 == 0) VRClient.rumble(side, 0.03f, 0.12f);
         if (AGE[i] == 9 || AGE[i] % 40 == 39) p.displayClientMessage(Component.translatable("motion.herovr.do", m.label(), a.displayName()), true);
         if (m != Motion.MOUTH) mark(p, m.before ? STEADY[i] : hand, dev.herovr.gear.GearItem.glow(dev.herovr.gear.Loadout.of(p), dev.herovr.gear.GearSlot.wrist(side), 0x9FE8FF));

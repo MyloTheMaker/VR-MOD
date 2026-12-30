@@ -126,7 +126,7 @@ public final class Wii {
         String file = System.getProperty("herovr.wiitest");
         if (file == null || fake) return;
         fake = true;
-        new Thread(() -> { try { add(new FakeRemote(file, "right")); add(new FakeRemote(file, "left")); } catch (InterruptedException ignored) {} }).start();
+        new Thread(() -> { try { boolean one = file.contains("one"); add(new FakeRemote(file, "right", true, one)); if (!one) add(new FakeRemote(file, "left")); } catch (InterruptedException ignored) {} }).start();
     }
 
     // ---------------------------------------------------------------- your hands
