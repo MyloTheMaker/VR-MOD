@@ -38,7 +38,17 @@ public final class FakeRemote implements Link {
 
     public FakeRemote(String file, String name) { this(file, name, true, name.equals("left")); }
 
-    public FakeRemote(String file, String name, boolean plus, boolean nunchuk) {
+    /** What else can be plugged in. The Wii U Pro Controller and the Balance Board are remotes with nothing but that. */
+    public static final int NONE = 0, WIIU = 1, CLASSIC = 2, BOARD = 3;
+    private final int form;
+    public double lx, ly, rx, ry;
+    /** Kilos: front right, back right, front left, back left. */
+    public volatile double[] kilos = new double[4];
+
+    public FakeRemote(String file, String name, boolean plus, boolean nunchuk) { this(file, name, plus, nunchuk, NONE); }
+
+    public FakeRemote(String file, String name, boolean plus, boolean nunchuk, int form) {
+        this.form = form;
         this.file = file == null ? null : Path.of(file);
         this.name = name;
         this.plus = plus;
@@ -49,6 +59,7 @@ public final class FakeRemote implements Link {
         cal[9] = sum & 255;
         put(0x16, cal);
         put(0xA600FA, 0, 0, 0xA6, 0x20, 0, 5);
+        if (form == BOARD) for (int i = 0; i < 12; i++) { int v = 2000 + i % 4 * 100 + i / 4 * 1700; put(0xA40024 + i * 2, v >> 8, v & 255); }
         // zero in the middle, 0x4400 for 1200 and for 270 degrees a second, backwards for yaw and pitch like real ones
         put(0xA60020, 0x7F, 0, 0x80, 0x40, 0x81, 0, 0x3B, 0, 0xC4, 0x40, 0x3D, 0, 200, 0, 0, 0, 0x7F, 0, 0x80, 0x40, 0x81, 0, 0x3B, 0, 0xC4, 0x40, 0x3D, 0, 45, 0, 0, 0);
     }
@@ -63,7 +74,7 @@ public final class FakeRemote implements Link {
         if ((b[1] & 1) != 0) rumbles++;
         switch (what) {
             case 0x11 -> lights = b[1] >> 4 & 15;
-            case 0x12 -> on = b[2] == 0x37;
+            case 0x12 -> on = b[2] == (form == WIIU || form == BOARD ? 0x34 : 0x37);
             case 0x15 -> status();
             case 0x16 -> {
                 for (int i = 0; i < b[5]; i++) memory.put(at + i, b[6 + i] & 255);
@@ -71,6 +82,7 @@ public final class FakeRemote implements Link {
                 ack[0] = 0x22; ack[3] = 0x16;
                 if (plus && at == 0xA600FE) { active = true; ext = b[6] == 5; put(0xA400FA, 0, 0, 0xA4, 0x20, b[6], 5); for (int i = 0; i < 6; i++) memory.remove(0xA600FA + i); out.add(ack); status(); return; }
                 if (at == 0xA400F0 && active) { active = false; put(0xA600FA, 0, 0, 0xA6, 0x20, 0, 5); for (int i = 0; i < 6; i++) memory.remove(0xA400FA + i); out.add(ack); status(); return; }
+                if (at == 0xA400FB && form != NONE) put(0xA400FA, 0, 0, 0xA4, 0x20, form == BOARD ? 4 : 1, form == WIIU ? 0x20 : form == CLASSIC ? 1 : 2);
                 if (at == 0xA400FB && nunchuk) put(0xA400FA, 0, 0, 0xA4, 0x20, 0, 0);
                 out.add(ack);
             }
@@ -78,7 +90,7 @@ public final class FakeRemote implements Link {
                 byte[] a = new byte[22];
                 int n = b[6];
                 a[0] = 0x21; a[3] = (byte) (n - 1 << 4); a[4] = b[3]; a[5] = b[4];
-                boolean there = !(at >= 0xA60000 && (!plus || active)) && !(at >= 0xA40000 && at < 0xA60000 && !nunchuk && !active);
+                boolean there = !(at >= 0xA60000 && (!plus || active)) && !(at >= 0xA40000 && at < 0xA60000 && !nunchuk && !active && form == NONE);
                 for (int i = 0; i < n; i++) { Integer v = memory.get(at + i); if (v != null) a[6 + i] = v.byteValue(); }
                 if (!there || at == 0xA600FA && !memory.containsKey(at)) a[3] |= 7;
                 out.add(a);
@@ -87,7 +99,7 @@ public final class FakeRemote implements Link {
         }
     }
 
-    private void status() { on = false; out.add(new byte[]{0x20, 0, 0, (byte) (nunchuk || active ? 2 : 0), 0, 0, (byte) 0x90}); }
+    private void status() { on = false; out.add(new byte[]{0x20, 0, 0, (byte) (nunchuk || active || form != NONE ? 2 : 0), 0, 0, (byte) 0x90}); }
 
     @Override
     public int read(byte[] into, int ms) {
@@ -110,6 +122,7 @@ public final class FakeRemote implements Link {
                     double v = Double.parseDouble(w[i + 1]);
                     switch (w[i]) {
                         case "yaw" -> yaw = v; case "pitch" -> pitch = v; case "roll" -> roll = v; case "speed" -> speed = v; case "press" -> buttons = (int) v; case "push" -> push = v; case "stick" -> sticks = (int) v;
+                        case "lx" -> lx = v; case "ly" -> ly = v; case "rx" -> rx = v; case "ry" -> ry = v;
                         default -> {}
                     }
                 }
@@ -119,8 +132,24 @@ public final class FakeRemote implements Link {
 
     private static double go(double from, double to, double most) { return from + Math.clamp(to - from, -most, most); }
 
+    private static final int[] E = {0, Held.R1, Held.START, Held.HOME, Held.SELECT, Held.L1, Held.DOWN, Held.RIGHT}, F = {Held.UP, Held.LEFT, Held.R2, Held.NORTH, Held.EAST, Held.WEST, Held.SOUTH, Held.L2};
+
     private byte[] report() {
         script();
+        int e = 0xFF, f = 0xFF;
+        if (form != NONE) for (int i = 0; i < 8; i++) { if ((buttons & E[i]) != 0) e &= ~(1 << i); if ((buttons & F[i]) != 0) f &= ~(1 << i); }
+        if (form == WIIU || form == BOARD) {
+            byte[] w = new byte[22];
+            w[0] = 0x34;
+            double[] s = {lx, rx, ly, ry};
+            for (int i = 0; i < 4; i++) {
+                int v = form == WIIU ? (int) (2048 + s[i] * 1100) : (int) (2000 + i * 100 + kilos[i] * 100);
+                w[3 + i * 2] = (byte) (form == WIIU ? v : v >> 8);
+                w[4 + i * 2] = (byte) (form == WIIU ? v >> 8 : v);
+            }
+            if (form == WIIU) { w[11] = (byte) e; w[12] = (byte) f; w[13] = (byte) (0xFF & ~((buttons & Held.L3) != 0 ? 2 : 0) & ~((buttons & Held.R3) != 0 ? 1 : 0)); }
+            return w;
+        }
         long t = System.nanoTime();
         double dt = last == 0 ? 0.01 : Math.clamp((t - last) / 1e9, 0.001, 0.05);
         last = t;
@@ -145,6 +174,13 @@ public final class FakeRemote implements Link {
         if (bar && Math.abs(y) < 18 && Math.abs(p) < 13) {
             int cx = (int) (512 - y / 42 * 1024), cy = 384, x1 = Math.clamp(cx - 90, 0, 1022), x2 = Math.clamp(cx + 90, 0, 1022);
             b[6] = (byte) x1; b[7] = (byte) cy; b[8] = (byte) ((cy >> 8) << 6 | (x1 >> 8) << 4 | (cy >> 8) << 2 | x2 >> 8); b[9] = (byte) x2; b[10] = (byte) cy;
+        }
+        if (form == CLASSIC) {
+            int x = (int) (32 + lx * 24), y2 = (int) (32 + ly * 24), rx5 = (int) (16 + rx * 12), ry5 = (int) (16 + ry * 12);
+            b[1] &= 0x60; b[2] &= 0x60;
+            b[16] = (byte) (x | (rx5 >> 3) << 6); b[17] = (byte) (y2 | (rx5 >> 1 & 3) << 6); b[18] = (byte) (ry5 | (rx5 & 1) << 7);
+            b[20] = (byte) e; b[21] = (byte) f;
+            return b;
         }
         int keys = (buttons & Remote.C) != 0 ? 0 : 1, z = (buttons & Remote.Z) != 0 ? 0 : 1;
         if (active && !(ext && nunchuk && turn++ % 2 == 0)) {

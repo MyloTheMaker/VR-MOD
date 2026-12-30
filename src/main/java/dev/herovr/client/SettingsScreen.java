@@ -42,6 +42,7 @@ public class SettingsScreen extends Screen {
         Row.go("wii_open"),
         Row.on("wii_motions", HeroConfig.WII_MOTIONS),
         Row.of("wii_turn", HeroConfig.WII_TURN, 0.3, 2.5, 0.1, 100, "%"),
+        Row.on("pad_tilt", HeroConfig.PAD_TILT),
         Row.head("keyboard"),
         Row.on("rgb", HeroConfig.RGB),
         Row.head("swinging"),

@@ -89,8 +89,8 @@ public class WheelScreen extends Screen {
             g.drawCenteredString(font, e.name(l), cx, y - 12, 0xFFFFFFFF);
             for (int i = 0; i < lines.size(); i++) g.drawCenteredString(font, lines.get(i), cx, y + i * 10, 0xFFB8C4CC);
         }
-        g.drawCenteredString(font, Component.translatable(dev.herovr.client.wii.Wii.playing() ? "wheel.herovr.wii" : "wheel.herovr.help"), cx, cy + (int) OUTER + 14, 0xFF8A97A0);
-        if (!dev.herovr.client.wii.Wii.playing()) g.drawCenteredString(font, Component.translatable("wheel.herovr.help2", Keys.SECOND.getTranslatedKeyMessage()), cx, cy + (int) OUTER + 25, second() ? 0xFFFFC46B : 0xFF8A97A0);
+        g.drawCenteredString(font, Component.translatable(dev.herovr.client.wii.Wii.playing() ? "wheel.herovr.wii" : dev.herovr.client.wii.Wii.pads() ? "wheel.herovr.pad" : "wheel.herovr.help"), cx, cy + (int) OUTER + 14, 0xFF8A97A0);
+        if (!dev.herovr.client.wii.Wii.playing() && !dev.herovr.client.wii.Wii.pads()) g.drawCenteredString(font, Component.translatable("wheel.herovr.help2", Keys.SECOND.getTranslatedKeyMessage()), cx, cy + (int) OUTER + 25, second() ? 0xFFFFC46B : 0xFF8A97A0);
     }
 
     private static void wedge(GuiGraphics g, int cx, int cy, int i, int n, float outer, int color) {

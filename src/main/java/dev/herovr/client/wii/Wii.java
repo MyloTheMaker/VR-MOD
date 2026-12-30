@@ -21,14 +21,15 @@ import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Wii Remotes for playing without a headset: which are there, which hand each is, and where those hands point. One is your
- * main hand, two are one for each. What their buttons do is in {@link WiiInput}.
+ * Controllers for playing without a headset: which are there, which hand each is, and where those hands point. One Wii Remote
+ * or Joy-Con is your main hand, two are one for each. What their buttons do is in {@link WiiInput}, and in {@link PadInput} for
+ * those that take both hands.
  */
 public final class Wii {
     private Wii() {}
 
     /** In the order they came. */
-    private static final List<Remote> ALL = new CopyOnWriteArrayList<>();
+    private static final List<Held> ALL = new CopyOnWriteArrayList<>();
     private static volatile String status = "idle";
     private static volatile boolean pairing, looking;
     private static long lookAt;
@@ -36,7 +37,7 @@ public final class Wii {
     private static boolean swapped;
     private static boolean fake;
 
-    public static List<Remote> all() { return ALL; }
+    public static List<Held> all() { return ALL; }
     /** For the screen: the end of a language key. */
     static String status() { return status; }
     static boolean pairing() { return pairing; }
@@ -45,6 +46,19 @@ public final class Wii {
 
     // ---------------------------------------------------------------- finding them
 
+    /** Paths somebody is trying to talk to, and when to try one again. */
+    private static final java.util.Set<String> BUSY = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final java.util.Map<String, Long> LATER = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, Kinds.Found> WHAT = new java.util.concurrent.ConcurrentHashMap<>();
+    /** The page is open: look for everything. */
+    static long pageAt;
+
+    /** Is this kind being read directly right now? */
+    static boolean direct(int vendor, int product) {
+        for (Held h : ALL) { Kinds.Found f = WHAT.get(h.id()); if (f != null && f.vendor() == vendor && f.product() == product) return true; }
+        return false;
+    }
+
     /** Every tick, in menus too. */
     public static void tick() {
         boolean before = !ALL.isEmpty();
@@ -52,10 +66,13 @@ public final class Wii {
         if (before && ALL.isEmpty()) WiiInput.release();
         test();
         long t = Util.getMillis();
-        if (!possible() || looking || !(HeroConfig.WII.get() || pairing) || ALL.size() >= 2 || t < lookAt) return;
+        boolean page = t - pageAt < 500, on = HeroConfig.WII.get() || pairing || page;
+        PadInput.look(page);
+        if (t % 1000 < 60) lights(); // your gear may have another color by now
+        if (!possible() || looking || !on || ALL.size() >= 5 || t < lookAt) return;
         lookAt = t + 2500;
         looking = true;
-        Thread x = new Thread(() -> { try { look(); } catch (Throwable e) { trouble(e); } finally { looking = false; } }, "HeroVR looking for Wii Remotes");
+        Thread x = new Thread(() -> { try { look(); } catch (Throwable e) { trouble(e); } finally { looking = false; } }, "HeroVR looking for controllers");
         x.setDaemon(true);
         x.start();
     }
@@ -63,29 +80,39 @@ public final class Wii {
     private static boolean told;
 
     private static void trouble(Throwable e) {
-        if (!told) HeroVR.LOG.error("Can't look for Wii Remotes", e);
+        if (!told) HeroVR.LOG.error("Can't look for controllers", e);
         told = true;
         status = "error";
     }
 
     private static void look() throws Exception {
-        for (String at : windows() ? Windows.list() : Linux.list()) {
-            if (ALL.size() >= 2 || ALL.stream().anyMatch(r -> r.id().equals(at))) continue;
-            Link l;
-            try { l = windows() ? new Windows.Hid(at) : new Linux.Hid(at); } catch (Exception e) {
-                if (!windows() && !Files.canUse(at)) status = "denied";
-                continue;
-            }
-            add(l);
+        for (Kinds.Found f : windows() ? Windows.list() : Linux.list()) {
+            String at = f.path();
+            if (ALL.stream().anyMatch(r -> r.id().equals(at)) || LATER.getOrDefault(at, 0L) > Util.getMillis() || !BUSY.add(at)) continue;
+            Thread x = new Thread(() -> {
+                try {
+                    Link l;
+                    try { l = windows() ? new Windows.Hid(at, f.usb()) : new Linux.Hid(at, f.usb()); } catch (Exception e) {
+                        if (!windows() && !Files.canUse(at)) status = "denied";
+                        return;
+                    }
+                    Held h = Kinds.of(f, l);
+                    if (h == null) { l.close(); return; }
+                    WHAT.put(at, f);
+                    if (add(h)) HeroVR.LOG.info("Controller: {} ({})", h.name(), at);
+                } catch (InterruptedException ignored) {} finally { LATER.put(at, Util.getMillis() + (pairing ? 1000 : 5000)); BUSY.remove(at); }
+            }, "HeroVR greeting a controller");
+            x.setDaemon(true);
+            x.start();
         }
     }
 
     private static final class Files { static boolean canUse(String p) { return java.nio.file.Files.isWritable(java.nio.file.Path.of(p)); } }
 
     /** Waits until it has answered: Windows keeps showing ones that are switched off. */
-    static boolean add(Link l) throws InterruptedException {
-        Remote r = new Remote(l).start();
-        for (int i = 0; i < 120 && r.open() && !r.ready(); i++) Thread.sleep(100);
+    static boolean add(Held r) throws InterruptedException {
+        r.start();
+        for (int i = 0; i < 80 && r.open() && !r.ready(); i++) Thread.sleep(100);
         if (!r.ready()) { r.close(); return false; }
         ALL.add(r);
         lights();
@@ -96,56 +123,80 @@ public final class Wii {
     }
 
     /** Which light is on says which hand it is. */
-    private static void lights() { for (Remote r : ALL) r.lights(side(r) == Side.RIGHT ? 1 : 2); }
+    private static void lights() {
+        LocalPlayer p = Minecraft.getInstance().player;
+        for (Held r : ALL) {
+            Side s = r.hand() ? side(r) : Side.RIGHT;
+            r.paired = r.hand() && remote(s.opposite()) != null;
+            r.lights(s == Side.RIGHT ? 1 : 2, p == null ? 0x2B8FB0 : dev.herovr.client.rgb.Lights.color(dev.herovr.gear.Loadout.of(p)));
+        }
+    }
 
     /** Looks for remotes in pairing mode for about half a minute. */
     static void pair() {
         if (pairing || !possible()) return;
         pairing = true;
         status = "searching";
+        if (windows()) Windows.TRIED.clear();
         Thread x = new Thread(() -> {
             try {
                 for (int i = 0, had = ALL.size(); i < 6 && ALL.size() <= had; i++) {
                     int n = windows() ? Windows.pair(s -> status = s) : Linux.pair(s -> status = s);
                     if (status.equals("no_bluetooth")) return;
+                    LATER.clear();
                     // it takes the system some seconds to set a new one up
-                    for (int k = 0; n > 0 && k < 40 && ALL.size() <= had; k++) { lookAt = 0; Thread.sleep(500); }
+                    for (int k = 0; n > 0 && k < 40 && ALL.size() <= had; k++) { lookAt = 0; LATER.clear(); Thread.sleep(500); }
                 }
-                if (!status.equals("connected")) status = "nothing";
+                if (status.equals("searching") || status.equals("found")) status = "nothing";
             } catch (Throwable e) { trouble(e); } finally { pairing = false; }
         }, "HeroVR pairing Wii Remotes");
         x.setDaemon(true);
         x.start();
     }
 
+    static boolean canSwap() { List<Held> l = hands(); return l.size() == 2 && l.stream().allMatch(h -> h.made() == null); }
     static void swap() { swapped = !swapped; lights(); }
-    static void drop(Remote r) { r.close(); }
+    /** Stops using any of them until the page is opened again. */
+    static void off() {
+        HeroConfig.WII.set(false);
+        ALL.forEach(Held::close);
+        status = "off";
+    }
 
     /** Only for the in-game check: made-up remotes that do what a file says. */
     private static void test() {
         String file = System.getProperty("herovr.wiitest");
         if (file == null || fake) return;
         fake = true;
-        new Thread(() -> { try { boolean one = file.contains("one"); add(new FakeRemote(file, "right", true, one)); if (!one) add(new FakeRemote(file, "left")); } catch (InterruptedException ignored) {} }).start();
+        new Thread(() -> { try { boolean one = file.contains("one"); if (file.contains("pad")) { add(new Remote(new FakeRemote(file, "right", false, false, FakeRemote.WIIU))); return; } add(new Remote(new FakeRemote(file, "right", true, one))); if (!one) add(new Remote(new FakeRemote(file, "left"))); } catch (InterruptedException ignored) {} }).start();
     }
 
     // ---------------------------------------------------------------- your hands
 
     private static Side main() { LocalPlayer p = Minecraft.getInstance().player; return p == null ? Side.RIGHT : Side.of(p.getMainArm()); }
 
-    public static Side side(Remote r) {
-        int i = ALL.indexOf(r);
-        return (i <= 0) != (swapped && ALL.size() > 1) ? main() : main().opposite();
+    private static List<Held> hands() { List<Held> l = new ArrayList<>(); for (Held h : ALL) if (h.hand()) l.add(h); return l; }
+
+    /** A Joy-Con is the hand it's made for, and then the other one is the other. */
+    public static Side side(Held r) {
+        if (r.made() != null) return r.made();
+        List<Held> hands = hands();
+        for (Held h : hands) if (h != r && h.made() != null) return h.made().opposite();
+        int i = hands.indexOf(r);
+        return (i <= 0) != (swapped && hands.size() > 1) ? main() : main().opposite();
     }
 
-    static Remote remote(Side side) { for (Remote r : ALL) if (side(r) == side) return r; return null; }
+    static Held remote(Side side) { for (Held r : ALL) if (r.hand() && side(r) == side) return r; return null; }
 
-    /** Are you playing with them right now? In VR your headset's own hands count. */
-    public static boolean playing() { return !ALL.isEmpty() && !VRClient.active(); }
+    /** Are you playing with hands that point, right now? In VR your headset's own count. */
+    public static boolean playing() { return !VRClient.active() && ALL.stream().anyMatch(Held::hand); }
     public static boolean has(Side side) { return playing() && remote(side) != null; }
 
+    /** Is there one for both hands, like a gamepad? */
+    public static boolean pads() { return !VRClient.active() && PadInput.any(); }
+
     /** How it is held, or null. */
-    public static Remote.State state(Side side) { Remote r = playing() ? remote(side) : null; return r == null ? null : r.now(); }
+    public static Remote.State state(Side side) { Held r = playing() ? remote(side) : null; return r == null ? null : r.now(); }
 
     /** Which way it points in the world: straight ahead is the middle of your screen. */
     public static Vec3 dir(LocalPlayer p, Side side, float partial) {
@@ -188,10 +239,12 @@ public final class Wii {
     }
 
     public static void rumble(Side side, float seconds, float strength) {
-        if (!playing() || !HeroConfig.HAPTICS.get()) return;
-        Remote r = remote(side);
-        if (r == null) r = ALL.get(0);
-        if (strength > 0.3f) r.rumble(Math.max(0.06f, seconds)); // it only knows on and off, so not for the faint ones
+        if (ALL.isEmpty() || VRClient.active() || !HeroConfig.HAPTICS.get() || strength <= 0.3f) return; // they only know on and off, so not for the faint ones
+        float s = Math.max(0.06f, seconds);
+        Held r = playing() ? remote(side) : null;
+        if (r == null) for (Held h : ALL) if (h.hand()) { r = h; break; }
+        if (r != null) r.rumble(s);
+        for (Held h : ALL) if (h.pad() != null) h.rumble(s);
     }
 
     /** For the arms on your screen: yaw, pitch and roll in degrees. */
@@ -222,12 +275,14 @@ public final class Wii {
         }
     }
 
-    static List<String> describe(Remote r) {
+    static List<String> describe(Held r) {
         Remote.State s = r.now();
         List<String> l = new ArrayList<>();
-        l.add(side(r).name().toLowerCase(Locale.ROOT));
-        l.add(s.gyro() ? "gyro" : "no_gyro");
-        if (s.nunchuk()) l.add("nunchuk");
+        l.add(r.board() != null ? "feet" : r.hand() ? side(r).name().toLowerCase(Locale.ROOT) : "both");
+        l.add("kind." + r.name());
+        if (!r.hand()) { if (s.gyro()) l.add("tilts"); return l; }
+        if (r instanceof Remote) l.add(s.gyro() ? "gyro" : "no_gyro");
+        if (r instanceof Remote && s.nunchuk()) l.add("nunchuk");
         if (s.sees()) l.add("bar");
         return l;
     }

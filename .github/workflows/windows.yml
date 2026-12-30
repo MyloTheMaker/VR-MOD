@@ -1,4 +1,4 @@
-# The Bluetooth and HID calls for Wii Remotes, on a real Windows: every function has to be there and take what we give it.
+# The Bluetooth and HID calls for controllers, on a real Windows: every function has to be there and take what we give it.
 # (There's no remote and no Bluetooth radio, so reading and writing goes through a pipe.)
 name: windows
 on:
@@ -22,5 +22,7 @@ jobs:
           curl -sfL -o t/jna.jar $R/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar
           curl -sfL -o t/slf4j.jar $R/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar
           echo 'package dev.herovr; public class HeroVR { public static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("herovr"); }' > t/dev/herovr/HeroVR.java
-          javac -encoding UTF-8 -cp "t/jna.jar;t/slf4j.jar" -d t/out t/dev/herovr/HeroVR.java src/main/java/dev/herovr/client/wii/{Link,Windows}.java
-          java -cp "t/out;t/jna.jar;t/slf4j.jar" dev.herovr.client.wii.Windows
+          mkdir -p t/net/minecraft/world/entity; echo 'package net.minecraft.world.entity; public enum HumanoidArm { LEFT, RIGHT }' > t/net/minecraft/world/entity/HumanoidArm.java
+          curl -sfL -o t/joml.jar $R/org/joml/joml/1.10.5/joml-1.10.5.jar
+          javac -encoding UTF-8 -cp "t/jna.jar;t/slf4j.jar;t/joml.jar" -d t/out t/dev/herovr/HeroVR.java t/net/minecraft/world/entity/HumanoidArm.java src/main/java/dev/herovr/client/wii/{Link,Windows,Held,Pose,Reader,Remote,SwitchPad,SonyPad,OtherPads,Kinds}.java src/main/java/dev/herovr/gear/Side.java
+          java -cp "t/out;t/jna.jar;t/slf4j.jar;t/joml.jar" dev.herovr.client.wii.Windows

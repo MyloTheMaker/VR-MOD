@@ -77,14 +77,17 @@ public final class HeroConfig {
         .define("hammerArmor", true);
 
     public static final ModConfigSpec.BooleanValue WII = B
-        .comment("Wii Remotes that were connected once connect by themselves again.")
+        .comment("Controllers (Wii Remotes, Joy-Cons, gamepads...) are used without a headset, and connect by themselves again. Switched on by the controllers page.")
         .define("wiiRemotes", false);
     public static final ModConfigSpec.BooleanValue WII_MOTIONS = B
-        .comment("With Wii Remotes: powers that aren't aimed want a real move with the button held, like a punch, a slam or a pull. Off = the button is enough.")
+        .comment("With Wii Remotes and Joy-Cons: powers that aren't aimed want a real move with the button held, like a punch, a slam or a pull. Off = the button is enough.")
         .define("wiiMotions", true);
     public static final ModConfigSpec.DoubleValue WII_TURN = B
-        .comment("With Wii Remotes: how fast your view turns when you point towards the edge of the screen.")
+        .comment("With controllers: how fast your view turns.")
         .defineInRange("wiiTurn", 1.0, 0.3, 2.5);
+    public static final ModConfigSpec.BooleanValue PAD_TILT = B
+        .comment("Two-handed controllers with motion (PlayStation 4 and 5, Switch Pro): tilting it moves your view as well, for aiming.")
+        .define("padTilt", false);
     public static final ModConfigSpec.BooleanValue RGB = B
         .comment("Your RGB keyboard glows with your gear. Needs OpenRGB with its SDK Server started, or Razer Synapse.")
         .define("rgbKeyboard", false);

@@ -9,7 +9,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -19,14 +18,18 @@ import java.util.function.Consumer;
 final class Linux {
     private Linux() {}
 
-    static List<String> list() throws IOException {
-        List<String> out = new ArrayList<>();
+    private static final java.util.regex.Pattern ID = java.util.regex.Pattern.compile("HID_ID=(\\w+):0*(\\w+):0*(\\w+)");
+
+    static List<Kinds.Found> list() throws IOException {
+        List<Kinds.Found> out = new ArrayList<>();
         File[] all = new File("/sys/class/hidraw").listFiles();
         if (all != null) for (File f : all) {
             Path about = f.toPath().resolve("device/uevent");
             if (!Files.isReadable(about)) continue;
-            String s = Files.readString(about).toUpperCase(Locale.ROOT);
-            if (s.contains("0000057E:00000306") || s.contains("0000057E:00000330")) out.add("/dev/" + f.getName());
+            var m = ID.matcher(Files.readString(about));
+            if (!m.find()) continue;
+            Kinds.Found x = new Kinds.Found("/dev/" + f.getName(), Integer.parseInt("0" + m.group(2), 16), Integer.parseInt("0" + m.group(3), 16), m.group(1).endsWith("3"));
+            if (Kinds.ours(x.vendor(), x.product(), false)) out.add(x);
         }
         return out;
     }
@@ -37,12 +40,15 @@ final class Linux {
         private final BlockingQueue<byte[]> came = new ArrayBlockingQueue<>(64);
         private volatile boolean gone;
 
-        Hid(String path) throws IOException {
+        private final boolean usb;
+
+        Hid(String path, boolean usb) throws IOException {
             this.path = path;
+            this.usb = usb;
             file = new RandomAccessFile(path, "rw");
             Thread t = new Thread(() -> {
                 try {
-                    byte[] b = new byte[64];
+                    byte[] b = new byte[1024];
                     for (int n; (n = file.read(b)) > 0; ) if (!came.offer(java.util.Arrays.copyOf(b, n))) came.clear();
                 } catch (IOException ignored) {}
                 gone = true;
@@ -52,14 +58,16 @@ final class Linux {
         }
 
         @Override public String id() { return path; }
+        @Override public boolean usb() { return usb; }
 
         @Override
         public int read(byte[] into, int ms) throws IOException {
             byte[] b;
             try { b = came.poll(ms, TimeUnit.MILLISECONDS); } catch (InterruptedException e) { throw new IOException(e); }
             if (b == null) { if (gone) throw new IOException("it's gone"); return 0; }
-            System.arraycopy(b, 0, into, 0, b.length);
-            return b.length;
+            int n = Math.min(b.length, into.length);
+            System.arraycopy(b, 0, into, 0, n);
+            return n;
         }
 
         @Override public void write(byte[] report) throws IOException { file.write(report); }
@@ -79,7 +87,7 @@ final class Linux {
         try { run("bluetoothctl", "--timeout", "5", "scan", "on"); } catch (IOException e) { say.accept("no_bluetooth"); return 0; }
         for (String line : run("bluetoothctl", "devices").split("\n")) {
             String[] w = line.strip().split(" ", 3);
-            if (w.length < 3 || !w[2].startsWith("Nintendo RVL-CNT-01") || run("bluetoothctl", "info", w[1]).contains("Connected: yes")) continue;
+            if (w.length < 3 || !w[2].startsWith("Nintendo RVL-") || run("bluetoothctl", "info", w[1]).contains("Connected: yes")) continue;
             say.accept("found");
             run("bluetoothctl", "--timeout", "10", "pair", w[1]);
             run("bluetoothctl", "trust", w[1]);

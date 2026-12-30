@@ -29,7 +29,7 @@ server and the players' games.
 - **Special suits:** Symbiote, Titan, Phantom, Magma, Storm, Crystal, Weaver and Ronin work the same way, and each has two powers nobody else has. The Titan makes you more than twice as big, so call it where there's room.
 - **Star cores:** call one down with a Star Caller at night and set it into an Orrery Bracer, Astral Staff, Star Diadem, Orbit Mantle or the Skysplitter. All seven together give you Convergence.
 - **Skysplitter:** an axe you swing, throw, call back and fly with.
-- **Wii Remotes:** motion controls without a headset, one for each hand, connected right in the game (settings page, O).
+- **Controllers:** Wii Remotes and Joy-Cons as your two hands, or any gamepad, without a headset. See [below](#controllers).
 - **RGB keyboard:** glows with your gear, health and powers, through OpenRGB or Razer Synapse.
 - **Bone Armor:** bones climb onto you out of the ground; drag enemies into the earth, raise skeletons, throw pieces of yourself.
 - **Prism Halo:** hang lights, take them along, blind people, bend light around you, see everyone.
@@ -54,6 +54,30 @@ server and the players' games.
 - **Gravity Glove:** hold to grab, reach out or pull in to change the distance, flick and let go to throw.
 - Doors, chests and creatures you reach into still work in VR with powers on.
 - Swinging turns you with the curve. If that's uncomfortable in VR, set "Turn with swings (VR)" to 0 in Mods > HeroVR > Config.
+
+## Controllers
+
+Open *Connect controllers* in the settings (**O**). It shows live how each one is read. This is for playing without a headset.
+
+| | How it connects | What it is |
+|---|---|---|
+| Wii Remote, Wii Remote Plus (the Wii U's), with or without Nunchuk | *Pair a Wii one*, then its red SYNC button | one hand each, pointing and real moves |
+| Joy-Cons | your computer's Bluetooth settings | one hand each, pointing and real moves |
+| Wii U Pro Controller; Classic Controller on a Wii Remote | *Pair a Wii one*, then SYNC | both hands |
+| Balance Board | *Pair a Wii one*, then SYNC | lean to walk, jump to jump; together with any other |
+| Switch Pro, SNES and N64 for Switch; PlayStation 4 and 5 | cable or Bluetooth settings | both hands; the PlayStation light has your gear's color |
+| GameCube adapter (switch at *Wii U*), PlayStation 3 | cable; on Windows both need a driver that shows them as HID | both hands |
+| Xbox and anything else your system sees as a gamepad | cable or Bluetooth settings | both hands, no rumble |
+
+The Wii U GamePad, the one with the screen, can't work: it speaks its own kind of Wi-Fi that computers don't.
+
+For both hands: **R2 / R1** are your right hand's two powers (or hit and use), **L2 / L1** your left hand's. Lowest button jump, right sneak, left inventory, top wheel. D-pad: left and right hotbar, up gear, down suit. Select powers on/off, Start menu, left stick in sprint, right stick in Hero Surge.
+
+On Linux your user needs access to them. Put this in `/etc/udev/rules.d/70-herovr.rules` and plug them in again:
+```
+KERNEL=="hidraw*", KERNELS=="*:057E:*", TAG+="uaccess"
+KERNEL=="hidraw*", KERNELS=="*:054C:*", TAG+="uaccess"
+```
 
 ## The Hero's Bench
 

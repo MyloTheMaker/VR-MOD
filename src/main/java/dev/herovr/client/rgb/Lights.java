@@ -109,7 +109,7 @@ public final class Lights {
     private static int hue(double h) { return java.awt.Color.HSBtoRGB((float) h, 1, 1) & 0xFFFFFF; }
 
     /** The color you're wearing: suit first, then whatever else glows. */
-    private static int color(Loadout l) {
+    public static int color(Loadout l) {
         for (GearSlot s : new GearSlot[]{GearSlot.SUIT, GearSlot.wrist(Side.RIGHT), GearSlot.wrist(Side.LEFT), GearSlot.HEAD, GearSlot.BACK, GearSlot.BELT})
             if (l.gear(s).getItem() instanceof GearItem) return GearItem.colors(l.gear(s)).glow() & 0xFFFFFF;
         return 0x2B8FB0;
