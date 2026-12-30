@@ -55,7 +55,8 @@ public class PrizeBox extends Block {
         if (!p.onGround()) {
             var b = p.getBoundingBox();
             for (double x : new double[]{p.getX(), b.minX + 0.05, b.maxX - 0.05}) for (double z : new double[]{p.getZ(), b.minZ + 0.05, b.maxZ - 0.05}) {
-                BlockPos at = BlockPos.containing(x, b.maxY + 0.12, z);
+                // you touch it for a moment only, and the server may just see the one before or after
+                BlockPos at = BlockPos.containing(x, b.maxY + 0.4, z);
                 if (at.getY() > b.maxY - 0.12 && hit(p, at)) return;
             }
         }
@@ -74,7 +75,7 @@ public class PrizeBox extends Block {
     }
 
     private static void open(BlockState s, ServerLevel l, BlockPos at, ServerPlayer p) {
-        if (!PowerServer.ready(p, dev.herovr.HeroVR.id("box"), 9)) return;
+        if (!PowerServer.ready(p, dev.herovr.HeroVR.id("box"), 11)) return;
         int left = s.getValue(LEFT) - 1;
         if (left > 0) l.setBlock(at, s.setValue(LEFT, left), 2); else l.removeBlock(at, false);
         Vec3 c = at.getCenter();
