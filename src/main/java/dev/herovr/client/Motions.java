@@ -22,7 +22,7 @@ final class Motions {
     /** Where it last pointed before it started moving. */
     private static final Aim[] STEADY = new Aim[2];
 
-    static boolean wants(Ability a) { return VRClient.standing() && HeroConfig.VR_MOTIONS.get() && Motion.of(a) != null; }
+    static boolean wants(Ability a) { return Hands.moves() && Motion.of(a) != null; }
 
     static void arm(LocalPlayer p, Side side, Ability a, int slot) {
         int i = side.ordinal();
@@ -31,7 +31,7 @@ final class Motions {
         SLOT[i] = slot;
         AGE[i] = 0;
         CALM[i] = true;
-        STEADY[i] = VRClient.hand(side);
+        STEADY[i] = Hands.hand(side);
         VRClient.rumble(side, 0.05f, 0.35f);
     }
 
@@ -44,13 +44,13 @@ final class Motions {
         int i = side.ordinal();
         Ability a = ARMED[i];
         if (a == null) return;
-        Aim hand = VRClient.hand(side), head = VRClient.head();
+        Aim hand = Hands.hand(side), head = Hands.head();
         if (!down[SLOT[i]] || hand == null || head == null || !wants(a) || !dev.herovr.gear.Loadout.of(p).provides(a, side)) { ARMED[i] = null; return; }
         if (a == dev.herovr.ability.Abilities.HAMMER_THROW && dev.herovr.gear.Loadout.of(p).isOn(a)) { CALM[i] = false; return; } // it's out there: hold your hand out
         Motion m = Motion.of(a);
-        Vec3 v = VRClient.handVelocity(side).scale(1 / VRClient.worldScale());
-        boolean lips = m == Motion.MOUTH && Motion.atMouth(head.pos(), head.dir(), hand.pos(), VRClient.worldScale());
-        if (m == Motion.MOUTH ? !lips : v.length() < Motion.SPEED * 0.55) { CALM[i] = true; STEADY[i] = hand; }
+        Vec3 v = Hands.velocity(side).scale(1 / VRClient.worldScale());
+        boolean lips = m == Motion.MOUTH && (VRClient.active() ? Motion.atMouth(head.pos(), head.dir(), hand.pos(), VRClient.worldScale()) : hand.dir().y > 0.75); // a remote can't tell where it is, only that it's held up
+        if (m == Motion.MOUTH ? !lips : v.length() < Motion.SPEED * 0.55) { CALM[i] = true; if (VRClient.active() || !m.before) STEADY[i] = hand; } // a remote points elsewhere as soon as you lift it, so there it's where you pressed
         if (++AGE[i] % 3 == 0) VRClient.rumble(side, 0.03f, 0.12f);
         if (AGE[i] == 9 || AGE[i] % 40 == 39) p.displayClientMessage(Component.translatable("motion.herovr.do", m.label(), a.displayName()), true);
         if (m != Motion.MOUTH) mark(p, m.before ? STEADY[i] : hand, dev.herovr.gear.GearItem.glow(dev.herovr.gear.Loadout.of(p), dev.herovr.gear.GearSlot.wrist(side), 0x9FE8FF));

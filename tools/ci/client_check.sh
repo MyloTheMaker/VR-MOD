@@ -30,6 +30,7 @@ KEYS=; [[ "$MODE" == chaos* ]] && for k in machine_boost ability1 ability2 abili
 printf 'version:3955\nonboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\nrenderDistance:8\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\nmaxFps:60\n' > $RUN/options.txt; printf "$KEYS" >> $RUN/options.txt
 EXTRA=
 [[ "$MODE" == chaos* ]] && EXTRA=-Ptrace; [ "$MODE" = chaos-off ] && EXTRA="-Ptrace -PnoChaosCompat"
+[ "$MODE" = wii ] && EXTRA="-PwiiTest=/tmp/wii.txt"; [ "$MODE" = wii-one ] && EXTRA="-PwiiTest=/tmp/wii-one.txt"
 if [ "$MODE" = vr ] || [ "$MODE" = vr-old ]; then
   V=$(grep "^vivecraft_version" gradle.properties | cut -d= -f2); [ "$MODE" = vr-old ] && V=$(grep "^vivecraft_legacy" gradle.properties | cut -d= -f2)
   [ "$LOADER" = fabric ] && V=${V/neoforge/fabric}
@@ -71,6 +72,50 @@ if [[ "$MODE" == chaos* ]]; then
   for n in 1 2; do rcon "tp Tester 0 -40 113 0 -20"; sleep 0.3; mark web$n; xdotool mousedown 3; sleep 1; xdotool mouseup 3; mark web$n-released; sleep 4; mark end; done
   rcon "tp Tester 0 -60 0 180 0"; sleep 1; mark run; hold Control_L; hold w; sleep 3; up w; up Control_L; mark end
   grep -E "trace|MARK" client.log | sed 's/.*trace/trace/; s/.*MARK/MARK/' > trace.log; cp trace.log shots/
+elif [ "$MODE" = wii-one ]; then # one remote with a Nunchuk: that's the other hand
+  r() { echo "right $1" > /tmp/wii.new; mv /tmp/wii.new /tmp/wii-one.txt; }
+  give() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep 1.2; xdotool click 3; sleep 1.2; rcon "clear Tester"; }
+  r "yaw 0 pitch 0"; sleep 3; r "stick 33008"; sleep 1; r "stick 32896"; echo "== walked"; rcon "data get entity Tester Pos"
+  rcon "tp Tester 0 -60 0 0 0"; r "press 8"; sleep 0.15; r "press 0"; sleep 0.1; echo "== jumped"; rcon "data get entity Tester Pos"; sleep 1
+  r "press 2"; sleep 0.15; r "press 0"; sleep 0.3; echo "== next slot"; rcon "data get entity Tester SelectedItemSlot"; r "press 1"; sleep 0.15; r "press 0"; sleep 0.3
+  r "yaw 25 pitch 0"; sleep 0.7; r "yaw 0"; sleep 0.4; echo "== turned a bit"; rcon "data get entity Tester Rotation"; rcon "tp Tester 0 -60 0 0 0"
+  r "pitch 30"; sleep 1.5; echo "== looks up"; rcon "data get entity Tester Rotation"; r "pitch 0"; sleep 1.5; echo "== level again"; rcon "data get entity Tester Rotation"
+  give repulsor_gauntlet; give repulsor_gauntlet; rcon "summon husk 0 -60 7 {NoAI:1b,Tags:[a]}"; sleep 0.5; shot 01-both; r "press 1024"; sleep 0.25; shot 02-right; r "press 0"; sleep 1; r "press 131072"; sleep 0.25; shot 03-left-by-z; r "press 0"; sleep 0.5
+  echo "== hit"; rcon "data get entity @e[tag=a,limit=1] Health"
+  give spell_tome; r "press 16"; sleep 0.15; r "press 0"; sleep 0.8; shot 04-wheel; r "press 16"; sleep 0.15; r "press 0"; sleep 0.8; shot 05-closed
+  r "press 32768"; sleep 0.15; r "press 0"; sleep 0.8; shot 06-menu; r "press 32768"; sleep 0.15; r "press 0"; sleep 0.8; shot 07-back
+elif [ "$MODE" = wii ]; then # two made-up Wii Remotes that do what a file says (client/wii/FakeRemote)
+  R="yaw 0 pitch 0 roll 0 press 0 push 0 speed 200"; L="$R"
+  say() { printf 'right %s\nleft %s\n' "$R" "$L" > /tmp/wii.new; mv /tmp/wii.new /tmp/wii.txt; }
+  r() { R="$1"; say; }; l() { L="$1"; say; }
+  tapr() { r "$R press $1"; sleep 0.15; r "${R% press *} press 0"; }
+  where() { rcon "data get entity Tester Pos" "data get entity Tester Rotation"; }
+  say; sleep 3
+  # menus: settings, the remotes' page (its line is the second after scrolling), pointing with the remote
+  give() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep 1.2; xdotool click 3; sleep 1.2; rcon "clear Tester"; }
+  xdotool key o; sleep 1; xdotool mousemove 640 250; for i in 1 2 3 4 5; do xdotool click 5; sleep 0.1; done; sleep 0.5; shot 01-settings
+  r "yaw 0.3 pitch 4.8 press 0"; sleep 0.8; shot 02-pointer; tapr 2048; sleep 0.8; r "yaw 12 pitch 8 roll 25 press 0"; l "yaw -10 pitch -5 press 65536 stick 57472"; sleep 0.8; shot 03-remotes
+  l "yaw 0 pitch 0 press 0 stick 32896"; r "yaw 0 pitch 0 roll 0 press 0"; tapr 32768; sleep 0.6; tapr 32768; sleep 0.6
+  xdotool key e; sleep 0.8; r "yaw -5 pitch -3 press 0"; sleep 0.8; shot 03-inventory; tapr 32768; sleep 0.6; shot 04-closed-by-home
+  # in the world: dots, arms, turning
+  r "yaw 8 pitch 6 roll 0 press 0"; l "yaw -9 pitch -4 press 0"; sleep 0.8; shot 05-dots; where
+  r "yaw 30 pitch 0 press 0"; sleep 1.2; r "yaw 0 pitch 0 press 0"; sleep 0.4; echo "== should have turned right"; where; shot 06-turned
+  rcon "tp Tester 0 -60 0 0 0"; l "stick 33008"; sleep 1; l "stick 32896"; echo "== should have walked (stick)"; where
+  rcon "tp Tester 0 -60 0 0 0"; tapr 512; sleep 0.1; where; sleep 1
+  # mining where it points, with a block in hand first: use = A places
+  rcon "setblock 1 -59 3 dirt" "tp Tester 0.5 -60 0.5 0 0" "gamemode survival Tester" "item replace entity Tester weapon.mainhand with diamond_shovel"; sleep 0.5
+  r "yaw -18 pitch 3 press 0"; sleep 0.25; shot 07-pointing; r "yaw -12 pitch 2 press 1024"; sleep 1.5; shot 08-mined; r "yaw 0 pitch 0 press 0"; rcon "execute if block 1 -59 3 air"
+  rcon "clear Tester" "tp Tester 0 -60 0 0 0" "kill @e[type=!player]"
+  # a power that wants its move: picked with the remote, hold B and swing down
+  give bone_suit; xdotool key u; sleep 7; rcon "kill @e[type=!player]" "summon husk 0 -60 6 {NoAI:1b,Tags:[a]}"
+  tapr 16; sleep 0.8; r "yaw 4.4 pitch -1.6 press 0"; sleep 0.8; shot 09-wheel; tapr 1024; sleep 0.6; r "yaw 0 pitch 5 press 0"; sleep 0.5; shot 10-picked
+  r "pitch 5 press 1024 speed 200"; sleep 1; shot 11-armed; r "pitch 45 press 1024 speed 150"; sleep 0.6; r "pitch -40 press 1024 speed 700"; sleep 0.8; shot 12-grip; r "pitch 0 press 0 speed 200"; rcon "data get entity @e[tag=a,limit=1] Health"
+  xdotool key u; sleep 4; rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0"
+  # web shooters: swinging from where the right one points
+  give web_shooter; give web_shooter; r "yaw 11 pitch 22 press 0"; l "yaw -10 pitch 20 press 0"; sleep 0.4; r "yaw 11 pitch 22 press 1024"; sleep 0.5; shot 13-web; l "yaw -11 pitch 25 press 1024"; sleep 0.5; shot 14-webs; where; r "yaw 0 pitch 0 press 0"; l "yaw 0 pitch 0 press 0"; sleep 2
+  # strength bracers: a punch, and a slam
+  rcon "tp Tester 0 -60 0 0 0"; give strength_bracer; rcon "summon husk 0 -60 2 {NoAI:1b,Tags:[a]}"; sleep 0.6
+  r "yaw 0 pitch 2 push 2.5"; sleep 0.14; r "yaw 0 pitch 2 push 0"; sleep 0.25; shot 15-punch; rcon "data get entity @e[tag=a,limit=1] Health"
 elif [ "$MODE" = flat ]; then
   click() { xdotool mousemove $1 $2; sleep 0.25; xdotool click ${3:-1}; sleep 0.7; }
   rcon "setblock 0 -59 2 herovr:heros_bench"; sleep 1; xdotool click 3; sleep 1.2; shot 01-bench; click 512 364; xdotool mousemove 418 200; sleep 0.4; shot 02-bench-sets; xdotool key Escape; rcon "setblock 0 -59 2 air"; sleep 0.5

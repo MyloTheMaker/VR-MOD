@@ -52,6 +52,9 @@ public final class PowerInput {
     @Nullable
     public static Ability active(Side side) { return ACTIVE[side.ordinal()]; }
 
+    /** Is a power on this side waiting for its move? */
+    public static boolean waiting(Side side) { return Motions.waiting(side); }
+
     /** Does the mouse button for this side fire a power instead of hitting/using? Sneaking gives you the normal click. */
     public static boolean mouseDrives(Side side) {
         LocalPlayer p = Minecraft.getInstance().player;
@@ -63,7 +66,7 @@ public final class PowerInput {
     }
 
     /** Doors, chests, benches and the like still open with a normal click. */
-    private static boolean atUsableBlock(LocalPlayer p) {
+    public static boolean atUsableBlock(LocalPlayer p) {
         if (Minecraft.getInstance().hitResult instanceof net.minecraft.world.phys.EntityHitResult e && e.getEntity() instanceof dev.herovr.entity.MjolnirEntity) return true; // to try and lift it
         if (!(Minecraft.getInstance().hitResult instanceof BlockHitResult h) || h.getType() != HitResult.Type.BLOCK) return false;
         var s = p.level().getBlockState(h.getBlockPos());
@@ -135,7 +138,7 @@ public final class PowerInput {
         if (a == Abilities.HAMMER_THROW) { // your arm throws it, and only your hand calls it back
             if (Loadout.of(p).isOn(a) || !Cooling.press(p, side, a)) return;
             Gestures.threw(side);
-            PacketDistributor.sendToServer(new Net.Gesture(7, side, from.pos(), from.dir(), (float) Math.clamp((VRClient.handVelocity(side).length() / VRClient.worldScale() - 0.08) / 0.2, 0.1, 1)));
+            PacketDistributor.sendToServer(new Net.Gesture(7, side, from.pos(), from.dir(), (float) Math.clamp((Hands.velocity(side).length() / VRClient.worldScale() - 0.08) / 0.2, 0.1, 1)));
             return;
         }
         if (!Cooling.press(p, side, a)) return;
@@ -164,6 +167,8 @@ public final class PowerInput {
     public static Aim aim(LocalPlayer p, Side side) {
         Aim a = VRClient.hand(side);
         if (a != null) return a;
+        a = dev.herovr.client.wii.Wii.has(side) ? dev.herovr.client.wii.Wii.aim(p, side) : null;
+        if (a != null) return a;
         a = VR.aim(p, side);
         if (dev.herovr.client.swing.Tumble.active()) return new Aim(a.pos(), dev.herovr.client.swing.Tumble.look(p)); // upside down, maybe
         // from beside your eyes to what the crosshair is on
@@ -178,7 +183,7 @@ public final class PowerInput {
         Vec3 dir = aim.dir();
         if (!press && (a == Abilities.SHIELD_THROW || a == Abilities.AXE_THROW)) {
             // a real throw goes where your arm was going
-            Vec3 v = VRClient.handVelocity(side);
+            Vec3 v = Hands.velocity(side);
             if (v.length() > 0.06) dir = v.normalize().scale(0.7).add(dir.scale(0.3)).normalize();
         }
         PacketDistributor.sendToServer(new Net.Use(a.id, side, press, aim.pos(), dir));

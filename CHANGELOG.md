@@ -2,6 +2,16 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge and Fabric). The newest is at the top.
 
+## [0.20.0]
+### Added
+- **Wii Remotes**, for motion controls without a headset. Connect them in the game (O, then *Connect Wii Remotes*): press the red SYNC button in the battery compartment, and the mod gives the remote its PIN, which Windows' own settings can't. Next time any button on it is enough.
+  - One remote is your main hand; a second one is the other hand, and each points, punches and fires by itself. A Nunchuk's stick walks, and with only one remote its Z and C are your other hand's powers.
+  - Motion Plus (built into newer remotes, or the add-on) is read with its own calibration and learns its zero whenever the remote lies still. A sensor bar is used if there is one. Without either, up, down and tilt work, but not left and right.
+  - Powers want their real move: hold the button and punch, throw, slam, raise or pull. Strength bracers, the axe and the hammer feel your swings, and magic is drawn in the air.
+  - Menus and the ability wheel are pointed at. The remotes rumble, and their page shows live how they're read.
+  - Windows and Linux.
+- **RGB keyboard link** (O, *Link my keyboard*): the keyboard glows in your gear's color, F1 to F12 are your health, the number row is the hero meter, power keys go dark while they recharge, and powers and hits send waves over it. Works through OpenRGB's SDK Server (most brands) or Razer Synapse.
+
 ## [0.19.0]
 ### Added
 - **Bone Armor** (Suit slot): bones dig themselves out of the ground around you, drag themselves over and climb up your legs, hand over hand. The dead take you for one of them as long as you leave them alone. Its powers:

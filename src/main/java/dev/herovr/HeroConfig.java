@@ -76,6 +76,19 @@ public final class HeroConfig {
         .comment("Mjolnir's armor comes by itself when the hammer comes to you. Off = you keep what you wear, and call the armor from the ability wheel when you want it.")
         .define("hammerArmor", true);
 
+    public static final ModConfigSpec.BooleanValue WII = B
+        .comment("Wii Remotes that were connected once connect by themselves again.")
+        .define("wiiRemotes", false);
+    public static final ModConfigSpec.BooleanValue WII_MOTIONS = B
+        .comment("With Wii Remotes: powers that aren't aimed want a real move with the button held, like a punch, a slam or a pull. Off = the button is enough.")
+        .define("wiiMotions", true);
+    public static final ModConfigSpec.DoubleValue WII_TURN = B
+        .comment("With Wii Remotes: how fast your view turns when you point towards the edge of the screen.")
+        .defineInRange("wiiTurn", 1.0, 0.3, 2.5);
+    public static final ModConfigSpec.BooleanValue RGB = B
+        .comment("Your RGB keyboard glows with your gear. Needs OpenRGB with its SDK Server started, or Razer Synapse.")
+        .define("rgbKeyboard", false);
+
     public static final ModConfigSpec SPEC = B.build();
 
     // ---- the server's say (world/serverconfig/herovr-server.toml)

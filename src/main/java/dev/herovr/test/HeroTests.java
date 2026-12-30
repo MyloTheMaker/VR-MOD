@@ -1571,6 +1571,64 @@ public final class HeroTests {
 
     private static void ground(GameTestHelper h) { for (int x = 1; x < 8; x++) for (int z = 1; z < 9; z++) h.setBlock(new BlockPos(x, 1, z), Blocks.STONE); }
 
+    /** The remote's own thread and clock, so this takes as long as it takes. */
+    private static void waitFor(java.util.function.BooleanSupplier done, java.util.function.Supplier<String> what) {
+        for (int i = 0; i < 800 && !done.getAsBoolean(); i++) try { Thread.sleep(10); } catch (InterruptedException e) { throw new RuntimeException(e); }
+        if (!done.getAsBoolean()) throw new net.minecraft.gametest.framework.GameTestAssertException("still not: " + what.get());
+    }
+
+    @GameTest(batch = "wii", template = "empty")
+    public static void wiiRemoteIsReadRight(GameTestHelper h) {
+        for (int kind = 0; kind < 3; kind++) { // Motion Plus; with a Nunchuk as well; a plain old one with a Nunchuk
+            var f = new dev.herovr.client.wii.FakeRemote(null, "test", kind < 2, kind > 0);
+            var r = new dev.herovr.client.wii.Remote(f).start();
+            String k = "kind " + kind + ": ", kk = k;
+            waitFor(r::ready, () -> kk + "ready");
+            boolean plus = kind < 2;
+            h.assertTrue(r.now().gyro() == plus || r.now().battery() < 0, k + "gyro");
+            try { Thread.sleep(1500); } catch (InterruptedException ignored) {} // lies still, and learns what its gyro gets wrong
+            h.assertTrue(Math.abs(r.now().yaw()) < 1.5 && Math.abs(r.now().pitch()) < 1.5, k + "at rest " + r);
+            f.yaw = plus ? 30 : 0; f.pitch = 20;
+            waitFor(() -> Math.abs(r.now().yaw() - f.yaw) < 2.5 && Math.abs(r.now().pitch() - 20) < 2.5, () -> kk + "right and up " + r);
+            f.yaw = plus ? -25 : 0; f.pitch = -30; f.roll = 40;
+            waitFor(() -> Math.abs(r.now().yaw() - f.yaw) < 5 && Math.abs(r.now().pitch() + 30) < 3 && Math.abs(r.now().roll() - 40) < 12, () -> kk + "left, down and tilted " + r);
+            try { Thread.sleep(400); } catch (InterruptedException ignored) {}
+            HeroVR.LOG.info("wii {}-25 -30 40 reads as {}", k, r.now());
+            f.yaw = f.pitch = f.roll = 0;
+            f.buttons = dev.herovr.client.wii.Remote.A | dev.herovr.client.wii.Remote.PLUS | (kind > 0 ? dev.herovr.client.wii.Remote.Z : 0);
+            waitFor(() -> r.now().buttons() == f.buttons, () -> kk + "buttons " + r);
+            h.assertTrue((r.pressed() & f.buttons) == f.buttons && r.pressed() == 0, k + "each press once");
+            if (kind > 0) {
+                f.sticks = 0x80E0; // forwards
+                waitFor(() -> r.now().nunchuk() && r.now().stickY() > 0.9 && Math.abs(r.now().stickX()) < 0.1, () -> kk + "stick " + r);
+            }
+            waitFor(() -> Math.abs(r.now().pitch()) < 2, () -> kk + "level again " + r);
+            f.push = 2.5;
+            waitFor(() -> r.now().ahead() > 1.8 && Math.abs(r.now().up()) < 0.8, () -> kk + "a punch " + r);
+            f.push = 0;
+            waitFor(() -> Math.abs(r.now().ahead()) < 0.3, () -> kk + "and it's over " + r);
+            if (plus) {
+                double[] down = {0};
+                f.pitch = 60;
+                waitFor(() -> r.now().pitch() > 55, () -> kk + "arm up");
+                f.speed = 600; f.pitch = -40;
+                waitFor(() -> { down[0] = Math.min(down[0], r.now().up()); return r.now().pitch() < -36; }, () -> kk + "arm down");
+                h.assertTrue(down[0] < -1.9, k + "a slam: " + down[0]);
+            }
+            r.rumble(0.2f);
+            waitFor(() -> f.rumbles > 0, () -> kk + "rumble");
+            r.close();
+            waitFor(() -> f.lights == 0, () -> kk + "lights out");
+        }
+        h.succeed();
+    }
+
+    @GameTest(batch = "wii", template = "empty")
+    public static void keyboardsLightUp(GameTestHelper h) throws Exception {
+        dev.herovr.client.rgb.LightsCheck.run();
+        h.succeed();
+    }
+
     @GameTest(batch = "bones", template = "empty", timeoutTicks = 420)
     public static void bonesHoldRaiseAndFly(GameTestHelper h) {
         ServerPlayer p = player(h);
