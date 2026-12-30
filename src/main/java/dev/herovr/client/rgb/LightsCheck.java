@@ -58,7 +58,7 @@ public final class LightsCheck {
             t.start();
             OpenRgb o = new OpenRgb(server.getLocalPort());
             is(o.name().equals("Test Board"), "its name: " + o.name());
-            o.show(Lights.only('W', 0x112233));
+            o.show(Picture.only('W', 0x112233));
             byte[] d = lit.get(5, TimeUnit.SECONDS);
             is(d.length == 18 && d[0] == 18 && d[4] == 3 && d[6] == 0 && d[10] == 0x11 && d[11] == 0x22 && d[12] == 0x33, "W: " + java.util.Arrays.toString(d));
             o.close();
@@ -80,7 +80,7 @@ public final class LightsCheck {
         razer.start();
         try {
             Chroma c = new Chroma(at + "/razer/chromasdk");
-            c.show(Lights.only('W', 0x112233));
+            c.show(Picture.only('W', 0x112233));
             var rows = com.google.gson.JsonParser.parseString(shown.get(5, TimeUnit.SECONDS)).getAsJsonObject().getAsJsonArray("param");
             is(rows.size() == 6 && rows.get(0).getAsJsonArray().size() == 22 && rows.get(2).getAsJsonArray().get(3).getAsInt() == 0x332211, "W: " + rows);
             c.close();

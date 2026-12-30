@@ -10,7 +10,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 
 /** Razer keyboards (and what else Razer Synapse drives), through its own local web address. */
-final class Chroma implements Lights.Device {
+final class Chroma implements Device {
     private final String at;
     private long beat;
 
@@ -49,7 +49,7 @@ final class Chroma implements Lights.Device {
     @Override public String name() { return "Razer Chroma"; }
 
     @Override
-    public void show(Lights.Picture p) throws IOException {
+    public void show(Picture p) throws IOException {
         StringBuilder s = new StringBuilder("{\"effect\":\"CHROMA_CUSTOM\",\"param\":[");
         for (int y = 0; y < Board.ROWS; y++) {
             s.append(y == 0 ? "[" : ",[");

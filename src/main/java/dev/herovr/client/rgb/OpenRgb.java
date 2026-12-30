@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Keyboards of nearly every make, through OpenRGB's "SDK Server" (OpenRGBSDK.md, version 0 of its language, which every version still speaks). */
-final class OpenRgb implements Lights.Device {
+final class OpenRgb implements Device {
     private static final int COUNT = 0, DATA = 1, NAME = 50, UPDATE = 1050, CUSTOM = 1100, KEYBOARD = 5;
 
     /** keys: for each light the game's number for that key, or -1. */
@@ -109,7 +109,7 @@ final class OpenRgb implements Lights.Device {
     private void light(Keyboard k, byte[] colors) throws IOException { send(k.index, UPDATE, bytes(6 + colors.length).putInt(6 + colors.length).putShort((short) (colors.length / 4)).put(colors).array()); }
 
     @Override
-    public void show(Lights.Picture p) throws IOException {
+    public void show(Picture p) throws IOException {
         for (Keyboard k : boards) {
             byte[] c = new byte[4 * k.keys.length];
             for (int i = 0; i < k.keys.length; i++) {

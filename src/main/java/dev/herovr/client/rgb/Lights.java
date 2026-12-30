@@ -30,18 +30,6 @@ import java.util.Map;
 public final class Lights {
     private Lights() {}
 
-    interface Device {
-        String name();
-        void show(Picture p) throws IOException;
-        void close();
-    }
-
-    /** One picture: a color for every place, and for the keys that have a name. */
-    record Picture(int[] spots, Map<Integer, Integer> keys) {
-        int spot(int row, int column) { return spots[row * Board.COLUMNS + column]; }
-        int key(int code) { return keys.getOrDefault(code, 0); }
-    }
-
     private static volatile Picture next;
     private static volatile String found;
     private static volatile Thread thread;
@@ -197,13 +185,5 @@ public final class Lights {
         }
         c = mix(c, 0xFF0000, hurt);
         return flash > 0 ? mix(c, flashColor, Math.min(1, flash / 4.0)) : c;
-    }
-
-    /** For tests/Tools: a picture with one color on one key. */
-    static Picture only(int code, int color) {
-        int[] s = new int[Board.ROWS * Board.COLUMNS];
-        Board.Key k = Board.KEYS.get(code);
-        s[k.row() * Board.COLUMNS + k.column()] = color;
-        return new Picture(s, Map.of(code, color));
     }
 }
