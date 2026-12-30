@@ -1814,6 +1814,103 @@ public final class HeroTests {
         });
     }
 
+    private static java.util.List<dev.herovr.entity.Bouncer> bouncers(ServerPlayer p) { return p.serverLevel().getEntitiesOfClass(dev.herovr.entity.Bouncer.class, p.getBoundingBox().inflate(30), b -> b.getOwner() == p); }
+
+    @GameTest(batch = "leaper", template = "empty", timeoutTicks = 300)
+    public static void leapersThrowAndHop(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        ground(h);
+        wear(p, GearSlot.RIGHT_WRIST, ModContent.BOUNCE_GLOVE.toStack());
+        wear(p, GearSlot.HEAD, ModContent.PINWHEEL_CAP.toStack());
+        wear(p, GearSlot.BELT, ModContent.JUMPER_BELT.toStack());
+        h.onEachTick(() -> { dev.herovr.ability.SetPowers.tick(p); PowerServer.tick(p); });
+        LivingEntity z = target(h, p, 5);
+        z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+        z.setHealth(200);
+        press(p, Side.RIGHT, Abilities.BOUNCE_FIRE, true);
+        double[] low = {99}, high = {0};
+        for (int t = 1; t < 9; t++) h.runAfterDelay(t, () -> bouncers(p).forEach(b -> { low[0] = Math.min(low[0], b.getY() - p.getY()); if (low[0] < 0.15) high[0] = Math.max(high[0], b.getY() - p.getY()); }));
+        h.runAfterDelay(25, () -> {
+            h.assertTrue(lost(z) >= 5 && z.isOnFire(), "burnt: " + lost(z));
+            h.assertTrue(bouncers(p).isEmpty(), "it's gone");
+            z.clearFire(); z.setHealth(200);
+            for (int x = 3; x < 6; x++) h.setBlock(new BlockPos(x, 2, 8), Blocks.STONE);
+            press(p, Side.RIGHT, Abilities.SPIN_DISC, true);
+        });
+        h.runAfterDelay(34, () -> h.assertTrue(lost(z) >= 7 && bouncers(p).size() == 1, "the disc hit and goes on: " + lost(z)));
+        h.runAfterDelay(36, () -> h.assertTrue(bouncers(p).get(0).getDeltaMovement().z < -0.5, "back from the wall: " + bouncers(p).get(0).getDeltaMovement()));
+        h.runAfterDelay(44, () -> { bouncers(p).forEach(net.minecraft.world.entity.Entity::discard); z.setHealth(200); PowerServer.use(p, Abilities.CAP_TOSS.id, Side.RIGHT, true, p.getEyePosition(), new Vec3(0, 0.6, 0.8)); });
+        h.runAfterDelay(66, () -> h.assertTrue(Loadout.of(p).isOn(Abilities.CAP_TOSS) && bouncers(p).size() == 1 && bouncers(p).get(0).getDeltaMovement().length() < 0.01, "the cap hangs there"));
+        h.runAfterDelay(150, () -> h.assertTrue(!Loadout.of(p).isOn(Abilities.CAP_TOSS) && bouncers(p).isEmpty(), "and is back"));
+        // onto its head
+        h.runAfterDelay(155, () -> { PowerServer.toggle(p, Abilities.JUMP_CHAIN); p.setOnGround(false); z.setHealth(200); z.moveTo(p.getX(), h.absoluteVec(new Vec3(0, 2, 0)).y, p.getZ()); p.moveTo(p.getX(), z.getY() + 3.4, p.getZ()); });
+        for (int t = 0; t < 3; t++) h.runAfterDelay(156 + t, () -> { p.setOnGround(false); p.moveTo(p.getX(), p.getY() - 0.5, p.getZ()); });
+        h.runAfterDelay(161, () -> { h.assertTrue(lost(z) >= 5 && p.getDeltaMovement().y > 0.5, "stomped: " + lost(z) + " " + p.getDeltaMovement()); PowerServer.toggle(p, Abilities.JUMP_CHAIN); });
+        // big, then untouchable
+        h.runAfterDelay(165, () -> { z.moveTo(z.getX(), z.getY(), z.getZ() + 6); z.setHealth(200); p.moveTo(p.getX(), h.absoluteVec(new Vec3(0, 2, 0)).y, p.getZ()); p.setOnGround(true); PowerServer.toggle(p, Abilities.RAINBOW_RUSH); });
+        h.runAfterDelay(167, () -> {
+            float was = p.getHealth();
+            p.hurt(p.damageSources().mobAttack(z), 8);
+            h.assertTrue(p.getHealth() == was, "nothing hurts");
+            z.moveTo(p.getX() + 0.6, p.getY(), p.getZ());
+        });
+        h.runAfterDelay(171, () -> {
+            h.assertTrue(lost(z) >= 9, "touching is enough: " + lost(z));
+            PowerServer.toggle(p, Abilities.RAINBOW_RUSH);
+            float was = p.getHealth();
+            p.invulnerableTime = 0;
+            p.hurt(p.damageSources().mobAttack(z), 2);
+            h.assertTrue(p.getHealth() < was || p.isInvulnerableTo(p.damageSources().mobAttack(z)), "over");
+            PowerServer.toggle(p, Abilities.GIANT_RUSH);
+        });
+        h.runAfterDelay(195, () -> { h.assertTrue(p.getScale() > 3 || !Loadout.of(p).isOn(Abilities.GIANT_RUSH), "big: " + p.getScale()); if (Loadout.of(p).isOn(Abilities.GIANT_RUSH)) PowerServer.toggle(p, Abilities.GIANT_RUSH); });
+        h.runAfterDelay(215, () -> {
+            h.assertTrue(p.getScale() == 1, "and small again: " + p.getScale());
+            dev.herovr.ability.LeaperAbilities.beaten(z, p);
+            var coins = p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, z.getBoundingBox().inflate(4), i -> i.getItem().is(ModContent.HERO_COIN.get()));
+            h.assertTrue(coins.size() >= 3, "coins: " + coins.size());
+            coins.forEach(net.minecraft.world.entity.Entity::discard);
+            ItemStack c = ModContent.HERO_COIN.toStack(4);
+            p.setHealth(5);
+            float meter = dev.herovr.ability.HeroMeter.value(p);
+            c.inventoryTick(p.level(), p, 0, false);
+            h.assertTrue(c.isEmpty() && p.getHealth() == 9 && dev.herovr.ability.HeroMeter.value(p) > meter, "spent: " + p.getHealth());
+            h.assertTrue(high[0] > 0.3, "the fire hopped: " + low[0] + " to " + high[0]);
+            h.succeed();
+        });
+    }
+
+    @GameTest(batch = "clouds", template = "empty", timeoutTicks = 300)
+    public static void cloudsAndPrizes(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        ground(h);
+        wear(p, GearSlot.BACK, ModContent.CLOUD_PACK.toStack());
+        h.onEachTick(() -> { dev.herovr.ability.SetPowers.tick(p); PowerServer.tick(p); });
+        double floor = p.getY();
+        p.moveTo(p.getX(), floor + 2.3, p.getZ());
+        p.setOnGround(false);
+        press(p, Side.RIGHT, Abilities.CLOUD_STEP, true);
+        BlockPos under = BlockPos.containing(p.getX(), p.getY() - 1, p.getZ());
+        h.assertTrue(p.level().getBlockState(under).is(ModContent.CLOUD.get()) && p.level().getBlockState(under.east().north()).is(ModContent.CLOUD.get()), "a cloud under you");
+        h.runAfterDelay(170, () -> h.assertTrue(p.level().getBlockState(under).isAir(), "gone again"));
+        h.runAfterDelay(172, () -> {
+            p.moveTo(p.getX(), floor, p.getZ());
+            press(p, Side.RIGHT, Abilities.PRIZE_BOX, true);
+        });
+        h.runAfterDelay(174, () -> {
+            BlockPos box = BlockPos.containing(p.getX(), floor + 3.05, p.getZ() + 1.3);
+            h.assertTrue(p.level().getBlockState(box).is(ModContent.PRIZE_BOX.get()), "a box");
+            p.moveTo(box.getX() + 0.5, box.getY() - 1.8, box.getZ() + 0.5); // head against it
+            p.setOnGround(false);
+        });
+        h.runAfterDelay(176, () -> h.assertTrue(p.level().getBlockState(BlockPos.containing(p.getX(), floor + 3.05, p.getZ())).getValue(dev.herovr.ability.PrizeBox.LEFT) == 2, "one out"));
+        h.runAfterDelay(200, () -> {
+            h.assertTrue(p.level().getBlockState(BlockPos.containing(p.getX(), floor + 3.05, p.getZ())).isAir(), "three and it's empty");
+            p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, p.getBoundingBox().inflate(8), e -> e instanceof net.minecraft.world.entity.item.ItemEntity || e instanceof net.minecraft.world.entity.animal.Chicken).forEach(net.minecraft.world.entity.Entity::discard);
+            h.succeed();
+        });
+    }
+
     @GameTest(batch = "light", template = "empty", timeoutTicks = 200)
     public static void lightDoesAsItsTold(GameTestHelper h) {
         ServerPlayer p = player(h);

@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "herovr:item/pinwheel_cap",
+    "layer1": "herovr:item/pinwheel_cap_1",
+    "layer2": "herovr:item/pinwheel_cap_2",
+    "layer3": "herovr:item/pinwheel_cap_3"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "herovr:mk": 0.5
+      },
+      "model": "herovr:item/pinwheel_cap_mk2"
+    },
+    {
+      "predicate": {
+        "herovr:mk": 1
+      },
+      "model": "herovr:item/pinwheel_cap_mk3"
+    }
+  ]
+}

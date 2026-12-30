@@ -90,6 +90,59 @@ public final class Moves {
         VRClient.rumble(Side.RIGHT, 0.3f, 0.9f);
     }
 
+    /** The Pinwheel Cap. */
+    static void whirl(LocalPlayer p) {
+        Vec3 v = p.getDeltaMovement();
+        p.setDeltaMovement(v.x, 1.25, v.z);
+    }
+
+    // ---- Jump Chain
+    private static int chain, landed = 99, wall = 99;
+    private static boolean ground = true;
+    private static Vec3 off = Vec3.ZERO;
+
+    /** The second jump right after landing goes higher, the third much higher. Against a wall you slide, and jump kicks you off it. */
+    private static void jumps(LocalPlayer p, Loadout l, boolean flap) {
+        boolean was = ground, busy = p.isInWater() || p.isInLava() || p.isPassenger() || p.getAbilities().flying || p.isFallFlying() || p.onClimbable() || Swing.swinging();
+        ground = p.onGround();
+        landed = ground ? was ? landed + 1 : 0 : landed;
+        wall++;
+        if (busy) { chain = 0; return; }
+        Vec3 v = p.getDeltaMovement();
+        if (was && !ground && v.y > 0.2 && p.input.jumping) {
+            chain = landed < 8 && chain < 3 && v.horizontalDistance() > 0.08 ? chain + 1 : 1;
+            double more = dev.herovr.gear.Upgrades.speed(p, Abilities.JUMP_CHAIN);
+            if (chain == 2) p.setDeltaMovement(v.x, 0.52 * more, v.z);
+            if (chain == 3) p.setDeltaMovement(v.x * 1.15, 0.86 * more, v.z * 1.15);
+            if (chain > 1) puff(p, chain == 3 ? 12 : 5, chain == 3 ? 1.5f : 1.2f);
+            return;
+        }
+        if (ground || l.provides(Abilities.WEB_SWING, Side.LEFT) || l.provides(Abilities.WEB_SWING, Side.RIGHT)) return; // webs have their own way with walls
+        if (p.horizontalCollision) {
+            Vec3 n = Vec3.ZERO;
+            for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL) if (!p.level().noCollision(p, p.getBoundingBox().move(d.getStepX() * 0.08, 0, d.getStepZ() * 0.08))) n = n.subtract(d.getStepX(), 0, d.getStepZ());
+            if (n.lengthSqr() > 0.1) { off = n.normalize(); wall = 0; }
+            if (n.lengthSqr() > 0.1 && v.y < -0.13 && !p.isShiftKeyDown()) {
+                p.setDeltaMovement(v.x, -0.13, v.z);
+                p.fallDistance = 0;
+                if (p.tickCount % 3 == 0) p.level().addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, p.getX() - off.x * 0.3, p.getY() + 0.2, p.getZ() - off.z * 0.3, 0, 0.02, 0);
+            }
+        }
+        if (flap && wall < 5) {
+            wall = 99;
+            chain = 1;
+            p.setDeltaMovement(off.x * 0.42 + v.x * 0.3, 0.62, off.z * 0.42 + v.z * 0.3);
+            puff(p, 6, 1.4f);
+        }
+    }
+
+    private static void puff(LocalPlayer p, int n, float pitch) {
+        for (int i = 0; i < n; i++) { double a = i * Math.PI * 2 / n; p.level().addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD, p.getX(), p.getY() + 0.1, p.getZ(), Math.cos(a) * 0.12, 0.02, Math.sin(a) * 0.12); }
+        p.playSound(SoundEvents.SLIME_BLOCK_FALL, 0.6f, pitch);
+        VRClient.rumble(Side.LEFT, 0.08f, 0.5f);
+        VRClient.rumble(Side.RIGHT, 0.08f, 0.5f);
+    }
+
     static void updraft(LocalPlayer p) {
         Vec3 v = p.getDeltaMovement();
         p.setDeltaMovement(v.x, Math.max(v.y, 0) * 0.5 + 1.55, v.z);
@@ -189,6 +242,7 @@ public final class Moves {
         Loadout l = Loadout.of(p);
         boolean flap = p.input.jumping && !wasJumping;
         wasJumping = p.input.jumping;
+        if (l.isOn(Abilities.JUMP_CHAIN)) jumps(p, l, flap); else { chain = 0; ground = p.onGround(); }
         air = free ? air + 1 : 0;
         if (flapWait > 0) flapWait--;
         if (l.isOn(Abilities.TORRENT) && p.isInWater() && !p.getAbilities().flying && !p.isPassenger()) swim(p);

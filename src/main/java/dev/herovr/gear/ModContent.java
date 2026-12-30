@@ -301,6 +301,23 @@ public final class ModContent {
     public static final DeferredBlock<dev.herovr.ability.Lumen> LUMEN = BLOCKS.registerBlock("lumen", dev.herovr.ability.Lumen::new,
         BlockBehaviour.Properties.of().instabreak().sound(SoundType.AMETHYST).noOcclusion().noCollission().replaceable().noLootTable().lightLevel(s -> 15).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
 
+    // ---- jump and run: ability/LeaperAbilities ----
+    public static final DeferredItem<GearItem> PINWHEEL_CAP = ITEMS.registerItem("pinwheel_cap", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.HEAD, new GearColors(0x2FA8A0, 0xF7E9C8, 0xFF9A2E), Abilities.CAP_TOSS, Abilities.WHIRL_UP).in(GearSet.LEAPER));
+    public static final DeferredItem<GearItem> JUMPER_BELT = ITEMS.registerItem("jumper_belt", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BELT, new GearColors(0x2FA8A0, 0xC9D2DC, 0xFF9A2E), Abilities.JUMP_CHAIN, Abilities.GIANT_RUSH, Abilities.RAINBOW_RUSH).in(GearSet.LEAPER));
+    public static final DeferredItem<GearItem> BOUNCE_GLOVE = ITEMS.registerItem("bounce_glove", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.WRIST, new GearColors(0x2FA8A0, 0xF7E9C8, 0xFF9A2E), Abilities.BOUNCE_FIRE, Abilities.SPIN_DISC).in(GearSet.LEAPER));
+    public static final DeferredItem<GearItem> CLOUD_PACK = ITEMS.registerItem("cloud_pack", p ->
+        new GearItem(p.rarity(Rarity.RARE), GearSlot.Type.BACK, new GearColors(0xF4F8FF, 0x5B7FB8, 0xBFE4FF), Abilities.CLOUD_STEP, Abilities.PRIZE_BOX));
+    /** Only thrown. */
+    public static final DeferredItem<Item> HOP_FLAME = ITEMS.registerSimpleItem("hop_flame");
+    public static final DeferredItem<CoinItem> HERO_COIN = ITEMS.registerItem("hero_coin", CoinItem::new);
+    public static final DeferredBlock<dev.herovr.ability.CloudBlock> CLOUD = BLOCKS.registerBlock("cloud", dev.herovr.ability.CloudBlock::new,
+        BlockBehaviour.Properties.of().strength(0.2f).sound(SoundType.WOOL).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).isValidSpawn((s, l, at, t) -> false).isSuffocating((s, l, at) -> false).isViewBlocking((s, l, at) -> false));
+    public static final DeferredBlock<dev.herovr.ability.PrizeBox> PRIZE_BOX = BLOCKS.registerBlock("prize_box", dev.herovr.ability.PrizeBox::new,
+        BlockBehaviour.Properties.of().strength(-1, 3600000).sound(SoundType.WOOD).noLootTable().lightLevel(s -> 8).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).isValidSpawn((s, l, at, t) -> false));
+
     private static DeferredItem<dev.herovr.suit.MechItem> mech(String name, dev.herovr.suit.MechMode mode, int main, int trim, int glow, dev.herovr.ability.Ability... special) {
         return ITEMS.registerItem(name, p -> new dev.herovr.suit.MechItem(p.rarity(Rarity.EPIC).fireResistant(), mode, new GearColors(main, trim, glow), special));
     }
@@ -367,6 +384,10 @@ public final class ModContent {
         EntityType.Builder.<PowerShot>of(PowerShot::new, MobCategory.MISC).sized(0.35f, 0.35f)
             .clientTrackingRange(6).updateInterval(2).noSave().build("power_shot"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.herovr.entity.Bouncer>> BOUNCER = ENTITIES.register("bouncer", () ->
+        EntityType.Builder.<dev.herovr.entity.Bouncer>of(dev.herovr.entity.Bouncer::new, MobCategory.MISC).sized(0.7f, 0.3f)
+            .clientTrackingRange(8).updateInterval(1).noSave().build("bouncer"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<dev.herovr.entity.Rift>> RIFT = ENTITIES.register("rift", () ->
         EntityType.Builder.<dev.herovr.entity.Rift>of(dev.herovr.entity.Rift::new, MobCategory.MISC).sized(2, 2).fireImmune()
             .clientTrackingRange(10).updateInterval(20).noSave().build("rift"));
@@ -379,7 +400,7 @@ public final class ModContent {
         TABS.register("gear", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.herovr"))
             .icon(() -> WEB_SHOOTER.get().getDefaultInstance())
-            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get(), GOLD_RING.get(), BONE_SHARD.get(), THUNDER_ARMOR.get()).contains(e.get())) out.accept((Item) e.get()); }))
+            .displayItems((params, out) -> ITEMS.getEntries().forEach(e -> { if (!java.util.Set.of(MOON_DISC.get(), MISSILE.get(), SPIRIT_ORB.get(), THROWING_STAR.get(), STICKY_BOMB.get(), GOLD_RING.get(), BONE_SHARD.get(), HOP_FLAME.get(), HERO_COIN.get(), THUNDER_ARMOR.get()).contains(e.get())) out.accept((Item) e.get()); }))
             .build());
     }
 

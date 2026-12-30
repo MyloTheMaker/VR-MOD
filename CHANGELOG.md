@@ -2,6 +2,16 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge and Fabric). The newest is at the top.
 
+## [0.22.0]
+### Added
+- **The Leaper set**, for jump-and-run heroes:
+  - **Jumper's Belt:** *Jump Chain* (three jumps in a row go higher and higher, slide down walls and kick off them, land on enemies to hurt them and bounce), *Giant Rush* (three times your size for 12 seconds, and you walk through everyone) and *Rainbow Rush* (10 seconds in which nothing hurts you and touching is enough).
+  - **Pinwheel Cap:** *Cap Toss* (it flies out and hangs there; land on it and it throws you up) and *Whirl Up* (high up, then sail down).
+  - **Bounce Glove:** *Bouncing Fire* hops along the ground, and *Spin Disc* slides, knocks people over and turns back at walls.
+  - Full set: enemies you beat drop **Hero Coins**, which heal you and fill your hero meter.
+- **Cloud Pack** (back): *Cloud Step* puts a cloud under your feet in the air, or where you point from the ground. *Prize Box* hangs a box over your way: bump it from below three times for coins, strength, or something else.
+- In VR you throw the fire, disc and cap for real, swing your hand up for Whirl Up and the Prize Box, and punch the box with your fist.
+
 ## [0.21.0]
 ### Added
 - **Many more controllers** for playing without a headset. The page is now called *Connect controllers* (O), and shows every one's sticks and buttons live.

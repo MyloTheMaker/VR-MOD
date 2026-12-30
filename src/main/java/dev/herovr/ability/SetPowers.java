@@ -47,6 +47,7 @@ public final class SetPowers {
     public static void tick(ServerPlayer p) {
         Hammer.tick(p);
         NorseAbilities.tick(p);
+        PrizeBox.bump(p);
         Went last = MOVED.get(p.getUUID());
         Vec3 v = last == null ? Vec3.ZERO : p.position().subtract(last.at);
         MOVED.put(p.getUUID(), new Went(p.position(), v.length() > 8 ? Vec3.ZERO : v));
@@ -80,6 +81,7 @@ public final class SetPowers {
         if (e.getEntity() instanceof ServerPlayer p) {
             Loadout l = Loadout.of(p);
             if (e.getSource().is(DamageTypeTags.IS_FIRE) && l.gear(GearSlot.HEAD).is(ModContent.EMBER_MASK.get()) || BulwarkAbilities.stops(p, e.getSource())
+                || l.isOn(Abilities.RAINBOW_RUSH) && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
                 || SecondAbilities.dodging(p) && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 e.setCanceled(true);
                 return;

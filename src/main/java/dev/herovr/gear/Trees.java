@@ -35,6 +35,7 @@ final class Trees {
         acid_spit PQ corrode PWQ hammer_arms PW goo_shield Q infect Q call_spawn Q
         cleanse WQ purge PRQ
         bifrost QR horn_call WLQ rainbow_road S raven_scout WLQ raven_harry PRQ nine_rings PQ ring_bind RLQ
+        bounce_fire PQ spin_disc PQ cap_toss RPQ whirl_up SQP jump_chain P giant_rush PQ rainbow_rush PQ cloud_step Q
         grave_grip RWPL raise_dead LQ bone_throw P bend_light W dazzle LRQ reveal WLQ hang_light R
         """;
 
@@ -137,6 +138,10 @@ final class Trees {
         hive_symbiote honeycomb REGEN HASTE JUMP
         bone_suit bone LEECH WEAKEN KNOCK
         prism_halo glowstone_dust MARK REGEN HASTE
+        pinwheel_cap feather FEATHER HASTE JUMP
+        jumper_belt slime_ball JUMP KNOCK REGEN
+        bounce_glove blaze_powder BURN KNOCK BLAST
+        cloud_pack feather FEATHER JUMP REGEN
         remedy_symbiote ghast_tear REGEN LEECH GILLS
         """;
 }

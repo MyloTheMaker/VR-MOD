@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "tag": "minecraft:wool",
+      "count": 6
+    },
+    {
+      "item": "minecraft:leather",
+      "count": 4
+    },
+    {
+      "item": "minecraft:feather",
+      "count": 6
+    },
+    {
+      "item": "minecraft:copper_ingot",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "herovr:pinwheel_cap",
+    "count": 1
+  }
+}

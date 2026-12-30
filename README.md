@@ -30,6 +30,7 @@ server and the players' games.
 - **Star cores:** call one down with a Star Caller at night and set it into an Orrery Bracer, Astral Staff, Star Diadem, Orbit Mantle or the Skysplitter. All seven together give you Convergence.
 - **Skysplitter:** an axe you swing, throw, call back and fly with.
 - **Controllers:** Wii Remotes and Joy-Cons as your two hands, or any gamepad, without a headset. See [below](#controllers).
+- **Leaper set and Cloud Pack:** bouncing fire, sliding discs, a cap you throw and jump on, triple jumps, wall kicks, stomps, a giant and a rainbow rush, clouds to stand on, and boxes to bump for coins.
 - **RGB keyboard:** glows with your gear, health and powers, through OpenRGB or Razer Synapse.
 - **Bone Armor:** bones climb onto you out of the ground; drag enemies into the earth, raise skeletons, throw pieces of yourself.
 - **Prism Halo:** hang lights, take them along, blind people, bend light around you, see everyone.

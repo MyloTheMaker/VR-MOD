@@ -131,6 +131,27 @@ elif [ "$MODE" = wii ]; then # two made-up Wii Remotes that do what a file says 
   # strength bracers: a punch, and a slam
   rcon "tp Tester 0 -60 0 0 0"; give strength_bracer; rcon "summon husk 0 -60 2 {NoAI:1b,Tags:[a]}"; sleep 0.6
   r "yaw 0 pitch 2 push 2.5"; sleep 0.14; r "yaw 0 pitch 2 push 0"; sleep 0.25; shot 15-punch; rcon "data get entity @e[tag=a,limit=1] Health"
+elif [ "$MODE" = leaper ]; then
+  give() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep 1.2; xdotool click 3; sleep 1.2; rcon "clear Tester"; }
+  tap() { hold b; sleep 0.1; up b; }
+  quiet() { rcon "clear Tester" "kill @e[type=!player]" "tp Tester 0 -60 0 0 ${1:-4}"; sleep 0.4; }
+  pick() { xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*$1/$2;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; [ -n "$4" ] && shot wheel-$4; xdotool click ${3:-3}; sleep 0.8; }
+  pos() { echo "== $1"; rcon "data get entity Tester Pos" "data get entity Tester Motion"; }
+  give bounce_glove; quiet; shot 01-glove; rcon "summon husk 0 -60 9 {NoAI:1b,Tags:[a]}"; sleep 0.3; tap; for n in 1 2 3 4; do shot 02-fire$n; done; sleep 1; echo "== fire"; rcon "data get entity @e[tag=a,limit=1] Health"
+  quiet; rcon "summon husk 0 -60 9 {NoAI:1b,Tags:[a]}" "fill -3 -60 14 3 -59 14 stone"; hold Alt_L; sleep 0.1; tap; up Alt_L; for n in 1 2 3; do shot 03-disc$n; sleep 0.1; done; sleep 1; rcon "fill -3 -60 14 3 -59 14 air"; quiet
+  give pinwheel_cap; give jumper_belt; quiet; xdotool key F5; sleep 0.6; shot 04-back; xdotool key F5; sleep 0.6; shot 04-front; xdotool key F5; sleep 0.4
+  xdotool key r; sleep 0.8; shot 05-wheel; xdotool key r; sleep 0.8
+  # what's on it: fire, disc, cap, whirl, chain, giant, rainbow, powers, gear
+  pick 2 9 3 cap; quiet -10; tap; sleep 0.7; shot 06-cap-hangs; sleep 1; pos "hangs"; sleep 3; shot 06-cap-back
+  pick 3 9 3 whirl; quiet; tap; sleep 0.3; shot 07-whirl; sleep 0.5; pos "whirled up"; sleep 6; pos "down"
+  pick 4 9 1 chain; quiet; hold w; hold space; for n in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do rcon "data get entity Tester Pos[1]"; sleep 0.1; done; up space; up w
+  rcon "fill 5 -60 -3 5 -40 40 stone" "fill 2 -60 -3 2 -40 40 stone" "tp Tester 3.5 -60 0 -90 0"; sleep 0.4; hold w; for n in 1 2 3 4 5 6 7; do xdotool key --delay 60 space; sleep 0.42; pos "wall $n"; [ $n = 3 ] && shot 08-wall; done; up w; rcon "fill 5 -60 -3 5 -40 40 air" "fill 2 -60 -3 2 -40 40 air"; sleep 1
+  quiet 30; rcon "summon husk 0 -60 0.3 {NoAI:1b,Tags:[a]}" "tp Tester 0 -54 0 0 40"; sleep 0.75; pos "stomp"; rcon "data get entity @e[tag=a,limit=1] Health"; shot 09-stomp; sleep 1
+  quiet; rcon "summon husk 0 -60 7 {NoAI:1b,Tags:[a]}"; pick 5 9 1 giant; sleep 0.8; shot 10-giant; hold w; sleep 0.8; up w; echo "== trampled"; rcon "data get entity @e[tag=a,limit=1] Health"; xdotool key F5; sleep 0.5; shot 10-giant-back; xdotool key F5; xdotool key F5; sleep 13
+  quiet; pick 6 9 1 rainbow; xdotool key F5; sleep 0.5; hold w; sleep 0.5; shot 11-rainbow; up w; xdotool key F5; xdotool key F5; sleep 0.3; xdotool key r; sleep 0.5; xdotool key r; sleep 0.5
+  give cloud_pack; quiet; xdotool key F5; sleep 0.5; shot 12-pack; xdotool key F5; xdotool key F5; sleep 0.4
+  pick 7 11 3 cloud; quiet 20; tap; sleep 0.4; shot 13-step; rcon "tp Tester 0 -45 0 0 50"; sleep 0.5; tap; sleep 0.5; shot 13-cloud; pos "on a cloud"; sleep 8
+  pick 8 11 3 prize; quiet -20; tap; sleep 0.5; shot 14-box; rcon "tp Tester 0 -60 1.3 0 -50"; sleep 0.3; for n in 1 2 3; do xdotool key --delay 60 space; sleep 0.35; shot 15-prize$n; sleep 0.5; done; sleep 0.6; shot 15-after; rcon "data get entity Tester $DATA"
 elif [ "$MODE" = flat ]; then
   click() { xdotool mousemove $1 $2; sleep 0.25; xdotool click ${3:-1}; sleep 0.7; }
   rcon "setblock 0 -59 2 herovr:heros_bench"; sleep 1; xdotool click 3; sleep 1.2; shot 01-bench; click 512 364; xdotool mousemove 418 200; sleep 0.4; shot 02-bench-sets; xdotool key Escape; rcon "setblock 0 -59 2 air"; sleep 0.5
