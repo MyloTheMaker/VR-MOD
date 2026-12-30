@@ -279,7 +279,7 @@ public final class Wii {
         Remote.State s = r.now();
         List<String> l = new ArrayList<>();
         l.add(r.board() != null ? "feet" : r.hand() ? side(r).name().toLowerCase(Locale.ROOT) : "both");
-        l.add("kind." + r.name());
+        if (!r.name().equals("wii")) l.add("kind." + r.name()); // a Wii Remote is known by what it has
         if (!r.hand()) { if (s.gyro()) l.add("tilts"); return l; }
         if (r instanceof Remote) l.add(s.gyro() ? "gyro" : "no_gyro");
         if (r instanceof Remote && s.nunchuk()) l.add("nunchuk");

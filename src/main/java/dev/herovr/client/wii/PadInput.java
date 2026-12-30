@@ -107,7 +107,7 @@ final class PadInput {
         w.jump |= (a.down & Held.SOUTH) != 0;
         w.sneak |= (a.down & Held.EAST) != 0;
         if ((a.hit & Held.L3) != 0) sprint = !sprint;
-        if (Math.hypot(a.lx, a.ly) < 0.3) sprint = false;
+        if (Math.hypot(a.lx, a.ly) < 0.3 && (a.down & Held.L3) == 0) sprint = false;
         w.sprint |= sprint;
         w.slot += ((a.hit & Held.RIGHT) != 0 ? 1 : 0) - ((a.hit & Held.LEFT) != 0 ? 1 : 0);
         if ((a.hit & Held.WEST) != 0) WiiInput.click(mc.options.keyInventory);
@@ -170,7 +170,7 @@ final class PadInput {
         LocalPlayer p = mc.player;
         if (p == null || mc.isPaused()) return;
         float turn = HeroConfig.WII_TURN.get().floatValue();
-        double yaw = curve(lookX) * 11 * k * turn, pitch = -curve(lookY) * 7 * k * turn;
+        double yaw = curve(lookX) * 8.5 * k * turn, pitch = -curve(lookY) * 5.5 * k * turn;
         if (HeroConfig.PAD_TILT.get()) { yaw += tx; pitch -= ty; }
         if (Math.abs(yaw) + Math.abs(pitch) < 0.0005) return;
         p.turn(yaw / 0.15, pitch / 0.15);
