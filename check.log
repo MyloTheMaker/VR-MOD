@@ -1,0 +1,199 @@
+> forceload add -16 0 16 112 => Marked 24 chunks in minecraft:overworld from [-1, 0] to [1, 7] to be force loaded
+> gamerule doDaylightCycle false => Gamerule doDaylightCycle is now set to: false
+> gamerule doMobSpawning false => Gamerule doMobSpawning is now set to: false
+> gamerule doWeatherCycle false => Gamerule doWeatherCycle is now set to: false
+> time set 2000 => Set the time to 2000
+> setworldspawn 0 -60 0 => Set the world spawn point to 0, -60, 0 [0.0]
+> gamerule spawnRadius 0 => Gamerule spawnRadius is now set to: 0
+> fill -9 -60 12 -7 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill 7 -60 12 9 -30 90 stone_bricks => Successfully filled 7347 block(s)
+> fill -9 -30 12 9 -30 14 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 40 9 -30 42 smooth_stone => Successfully filled 57 block(s)
+> fill -9 -30 70 9 -30 72 smooth_stone => Successfully filled 57 block(s)
+shot 00-joined
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:bounce_glove => Replaced a slot on Tester with [Bounce Glove]
+> clear Tester => No items were found on player Tester
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 01-glove
+> summon husk 0 -60 9 {NoAI:1b,Tags:[a]} => Summoned new Husk
+shot 02-fire1
+shot 02-fire2
+shot 02-fire3
+shot 02-fire4
+== fire
+> data get entity @e[tag=a,limit=1] Health => Husk has the following entity data: 15.08f
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => Killed Husk
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> summon husk 0 -60 9 {NoAI:1b,Tags:[a]} => Summoned new Husk
+> fill -3 -60 14 3 -59 14 stone => Successfully filled 14 block(s)
+shot 03-disc1
+shot 03-disc2
+shot 03-disc3
+> fill -3 -60 14 3 -59 14 air => Successfully filled 14 block(s)
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => Killed 6 entities
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> item replace entity Tester weapon.mainhand with herovr:pinwheel_cap => Replaced a slot on Tester with [Pinwheel Cap]
+> clear Tester => No items were found on player Tester
+> item replace entity Tester weapon.mainhand with herovr:jumper_belt => Replaced a slot on Tester with [Jumper's Belt]
+> clear Tester => No items were found on player Tester
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => Killed 4 entities
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 04-back
+shot 04-front
+shot 05-wheel
+shot wheel-cap
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 -10 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 06-cap-hangs
+== hangs
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 0.5d]
+> data get entity Tester Motion => Tester has the following entity data: [0.0d, -0.0784000015258789d, 0.0d]
+shot 06-cap-back
+shot wheel-whirl
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 07-whirl
+== whirled up
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -51.47469046423438d, 0.5d]
+> data get entity Tester Motion => Tester has the following entity data: [0.0d, -0.17757329278261103d, 0.0d]
+== down
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 0.5d]
+> data get entity Tester Motion => Tester has the following entity data: [0.0d, -0.0784000015258789d, 0.0d]
+shot wheel-chain
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> data get entity Tester Pos[1] => Tester has the following entity data: -59.58000001311302d
+> data get entity Tester Pos[1] => Tester has the following entity data: -58.99866402088785d
+> data get entity Tester Pos[1] => Tester has the following entity data: -58.74779665974627d
+> data get entity Tester Pos[1] => Tester has the following entity data: -58.975575911786315d
+> data get entity Tester Pos[1] => Tester has the following entity data: -59.878703159460805d
+> data get entity Tester Pos[1] => Tester has the following entity data: -59.06000001311302d
+> data get entity Tester Pos[1] => Tester has the following entity data: -58.025731490134206d
+> data get entity Tester Pos[1] => Tester has the following entity data: -57.743868280355876d
+> data get entity Tester Pos[1] => Tester has the following entity data: -58.17016297346743d
+> data get entity Tester Pos[1] => Tester has the following entity data: -58.827112504305674d
+> data get entity Tester Pos[1] => Tester has the following entity data: -59.58000001311302d
+> data get entity Tester Pos[1] => Tester has the following entity data: -57.955599998235705d
+> data get entity Tester Pos[1] => Tester has the following entity data: -56.21707032035741d
+> data get entity Tester Pos[1] => Tester has the following entity data: -55.2723621069746d
+> fill 5 -60 -3 5 -40 40 stone => Successfully filled 924 block(s)
+> fill 2 -60 -3 2 -40 40 stone => Successfully filled 924 block(s)
+> tp Tester 3.5 -60 0 -90 0 => Teleported Tester to 3.500000, -60.000000, 0.500000
+== wall 1
+> data get entity Tester Pos => Tester has the following entity data: [4.210041636077417d, -58.82324072493576d, 0.5d]
+> data get entity Tester Motion => Tester has the following entity data: [0.0d, -0.15233518685055708d, 0.0d]
+== wall 2
+> data get entity Tester Pos => Tester has the following entity data: [4.699999988079071d, -60.0d, 0.5d]
+> data get entity Tester Motion => Tester has the following entity data: [0.0d, -0.0784000015258789d, 0.0d]
+== wall 3
+> data get entity Tester Pos => Tester has the following entity data: [4.699999988079071d, -58.95324072493576d, 0.5d]
+> data get entity Tester Motion => Tester has the following entity data: [0.0d, -0.15233518685055708d, 0.0d]
+shot 08-wall
+== wall 4
+> data get entity Tester Pos => Tester has the following entity data: [3.3570360122701826d, -56.717736620949346d, 0.5d]
+> data get entity Tester Motion => Tester has the following entity data: [0.0d, -0.7787179775404599d, 0.0d]
+== wall 5
+> data get entity Tester Pos => Tester has the following entity data: [4.699999988079071d, -54.200942562125846d, 0.5d]
+> data get entity Tester Motion => Tester has the following entity data: [0.0d, -1.2475135649730786d, 0.0d]
+== wall 6
+> data get entity Tester Pos => Tester has the following entity data: [3.3196000118643045d, -51.785872946590835d, 0.5d]
+> data get entity Tester Motion => Tester has the following entity data: [0.0d, -1.6463475780094772d, 0.0d]
+== wall 7
+> data get entity Tester Pos => Tester has the following entity data: [4.699999988079071d, -49.167354444478846d, 0.5d]
+> data get entity Tester Motion => Tester has the following entity data: [0.0d, -2.02434768345422d, 0.0d]
+> fill 5 -60 -3 5 -40 40 air => Successfully filled 924 block(s)
+> fill 2 -60 -3 2 -40 40 air => Successfully filled 924 block(s)
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 30 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> summon husk 0 -60 0.3 {NoAI:1b,Tags:[a]} => Summoned new Husk
+> tp Tester 0 -54 0 0 40 => Teleported Tester to 0.500000, -54.000000, 0.500000
+== stomp
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -55.3729698091421d, 0.5d]
+> data get entity Tester Motion => Tester has the following entity data: [0.0d, 0.2741925387913428d, 0.013953785184541982d]
+> data get entity @e[tag=a,limit=1] Health => Husk has the following entity data: 11.551992f
+shot 09-stomp
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => Killed Husk
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+> summon husk 0 -60 7 {NoAI:1b,Tags:[a]} => Summoned new Husk
+shot wheel-giant
+shot 10-giant
+== trampled
+> data get entity @e[tag=a,limit=1] Health => Husk has the following entity data: 12.128f
+shot 10-giant-back
+> clear Tester => Removed 1 item(s) from player Tester
+> kill @e[type=!player] => Killed Husk
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot wheel-rainbow
+shot 11-rainbow
+> item replace entity Tester weapon.mainhand with herovr:cloud_pack => Replaced a slot on Tester with [Cloud Pack]
+> clear Tester => No items were found on player Tester
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 4 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 12-pack
+shot wheel-cloud
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 20 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 13-step
+> tp Tester 0 -45 0 0 50 => Teleported Tester to 0.500000, -45.000000, 0.500000
+shot 13-cloud
+== on a cloud
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -50.0d, 0.5d]
+> data get entity Tester Motion => Tester has the following entity data: [0.0d, -0.0784000015258789d, 0.0d]
+shot wheel-prize
+> clear Tester => No items were found on player Tester
+> kill @e[type=!player] => No entity was found
+> tp Tester 0 -60 0 0 -20 => Teleported Tester to 0.500000, -60.000000, 0.500000
+shot 14-box
+> tp Tester 0 -60 1.3 0 -50 => Teleported Tester to 0.500000, -60.000000, 1.300000
+> data get entity Tester Pos[1] => Tester has the following entity data: -59.58000001311302d
+> data get entity Tester Pos[1] => Tester has the following entity data: -59.58000001311302d
+> data get entity Tester Pos[1] => Tester has the following entity data: -59.2468000194788d
+== jump 1
+shot 15-prize1
+== left 2
+> data get entity Tester Pos[1] => Tester has the following entity data: -59.58000001311302d
+> data get entity Tester Pos[1] => Tester has the following entity data: -59.58000001311302d
+> data get entity Tester Pos[1] => Tester has the following entity data: -59.2468000194788d
+== jump 2
+shot 15-prize2
+== left 1
+> data get entity Tester Pos[1] => Tester has the following entity data: -59.58000001311302d
+> data get entity Tester Pos[1] => Tester has the following entity data: -59.2468000194788d
+> data get entity Tester Pos[1] => Tester has the following entity data: -58.99866402088785d
+== jump 3
+shot 15-prize3
+shot 15-after
+== meter, health
+> data get entity Tester Health => Tester has the following entity data: 20.0f
+> data get entity @e[type=item,limit=1] Item => Hero Coin has the following entity data: {count: 3, id: "herovr:hero_coin"}
+> data get entity Tester active_effects => Tester has the following entity data: [{duration: 365, show_icon: 1b, amplifier: 2b, id: "minecraft:jump_boost"}, {duration: 365, show_icon: 1b, amplifier: 1b, id: "minecraft:speed"}]
+shot 15-back
+> data get entity Tester fabric:attachments => Tester has the following entity data: {"herovr:loadout": {right2: "herovr:spin_disc", right: "herovr:prize_box", gear: [{count: 1, id: "herovr:pinwheel_cap"}, {count: 1, id: "herovr:cloud_pack"}, {count: 1, id: "herovr:jumper_belt"}, {}, {count: 1, id: "herovr:bounce_glove"}, {}, {}], on: ["herovr:jump_chain"]}, "herovr:auto_armor": 1b}
+> list => There are 1 of a max of 20 players online: Tester
+---- problems in the client log
+75:	   \-- mixinextras 0.4.1
+76:	- herovr 0.22.0
+79:[23:32:25] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.5+mixin.0.8.7/22f9eb729e216a091673a574a5906dc1b9027fb3/sponge-mixin-0.15.5+mixin.0.8.7.jar Service
+82:[23:32:27] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.4.1).
+86:[23:32:34] [Render thread/ERROR]: No data fixer registered for web_shot
+87:[23:32:34] [Render thread/ERROR]: No data fixer registered for mjolnir
+152:[23:32:36] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, f
+173:[23:32:40] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+---- problems in the server log
+72:[23:31:44] [main/ERROR] (Minecraft) No data fixer registered for web_shot
+73:[23:31:44] [main/ERROR] (Minecraft) No data fixer registered for mjolnir
+76:[23:31:45] [main/ERROR] (Minecraft) No key layers in MapLike[{}]
+269:[23:34:28] [Server thread/WARN] (Minecraft) Tester moved too quickly! 0.0,15.0,0.0
