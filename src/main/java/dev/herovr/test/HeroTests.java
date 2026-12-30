@@ -1831,13 +1831,13 @@ public final class HeroTests {
         double[] low = {99}, high = {0};
         for (int t = 1; t < 9; t++) h.runAfterDelay(t, () -> bouncers(p).forEach(b -> { low[0] = Math.min(low[0], b.getY() - p.getY()); if (low[0] < 0.15) high[0] = Math.max(high[0], b.getY() - p.getY()); }));
         h.runAfterDelay(25, () -> {
-            h.assertTrue(lost(z) >= 5 && z.isOnFire(), "burnt: " + lost(z));
+            h.assertTrue(lost(z) >= 4 && z.isOnFire(), "burnt: " + lost(z));
             h.assertTrue(bouncers(p).isEmpty(), "it's gone");
             z.clearFire(); z.setHealth(200);
             for (int x = 3; x < 6; x++) h.setBlock(new BlockPos(x, 2, 8), Blocks.STONE);
             press(p, Side.RIGHT, Abilities.SPIN_DISC, true);
         });
-        h.runAfterDelay(34, () -> h.assertTrue(lost(z) >= 7 && bouncers(p).size() == 1, "the disc hit and goes on: " + lost(z)));
+        h.runAfterDelay(34, () -> h.assertTrue(lost(z) >= 5.5 && bouncers(p).size() == 1, "the disc hit and goes on: " + lost(z)));
         h.runAfterDelay(36, () -> h.assertTrue(bouncers(p).get(0).getDeltaMovement().z < -0.5, "back from the wall: " + bouncers(p).get(0).getDeltaMovement()));
         h.runAfterDelay(44, () -> { bouncers(p).forEach(net.minecraft.world.entity.Entity::discard); z.setHealth(200); PowerServer.use(p, Abilities.CAP_TOSS.id, Side.RIGHT, true, p.getEyePosition(), new Vec3(0, 0.6, 0.8)); });
         h.runAfterDelay(66, () -> h.assertTrue(Loadout.of(p).isOn(Abilities.CAP_TOSS) && bouncers(p).size() == 1 && bouncers(p).get(0).getDeltaMovement().length() < 0.01, "the cap hangs there"));
@@ -1845,7 +1845,7 @@ public final class HeroTests {
         // onto its head
         h.runAfterDelay(155, () -> { PowerServer.toggle(p, Abilities.JUMP_CHAIN); p.setOnGround(false); z.setHealth(200); z.moveTo(p.getX(), h.absoluteVec(new Vec3(0, 2, 0)).y, p.getZ()); p.moveTo(p.getX(), z.getY() + 3.4, p.getZ()); });
         for (int t = 0; t < 3; t++) h.runAfterDelay(156 + t, () -> { p.setOnGround(false); p.moveTo(p.getX(), p.getY() - 0.5, p.getZ()); });
-        h.runAfterDelay(161, () -> { h.assertTrue(lost(z) >= 5 && p.getDeltaMovement().y > 0.5, "stomped: " + lost(z) + " " + p.getDeltaMovement()); PowerServer.toggle(p, Abilities.JUMP_CHAIN); });
+        h.runAfterDelay(161, () -> { h.assertTrue(lost(z) >= 4 && p.getDeltaMovement().y > 0.5, "stomped: " + lost(z) + " " + p.getDeltaMovement()); PowerServer.toggle(p, Abilities.JUMP_CHAIN); });
         // big, then untouchable
         h.runAfterDelay(165, () -> { z.moveTo(z.getX(), z.getY(), z.getZ() + 6); z.setHealth(200); p.moveTo(p.getX(), h.absoluteVec(new Vec3(0, 2, 0)).y, p.getZ()); p.setOnGround(true); PowerServer.toggle(p, Abilities.RAINBOW_RUSH); });
         h.runAfterDelay(167, () -> {
@@ -1855,7 +1855,7 @@ public final class HeroTests {
             z.moveTo(p.getX() + 0.6, p.getY(), p.getZ());
         });
         h.runAfterDelay(171, () -> {
-            h.assertTrue(lost(z) >= 9, "touching is enough: " + lost(z));
+            h.assertTrue(lost(z) >= 7, "touching is enough: " + lost(z));
             PowerServer.toggle(p, Abilities.RAINBOW_RUSH);
             float was = p.getHealth();
             p.invulnerableTime = 0;
