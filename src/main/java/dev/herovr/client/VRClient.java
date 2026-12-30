@@ -159,7 +159,8 @@ public final class VRClient {
     }
 
     public static void rumble(Side side, float seconds, float strength) {
-        if (!active() || !HeroConfig.HAPTICS.get()) return;
+        if (!active()) { dev.herovr.client.wii.Wii.rumble(side, seconds, strength); return; }
+        if (!HeroConfig.HAPTICS.get()) return;
         try { bridge.rumble(side, seconds, strength); } catch (Throwable t) { fail(t); }
     }
 

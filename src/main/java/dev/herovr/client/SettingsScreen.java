@@ -21,6 +21,9 @@ public class SettingsScreen extends Screen {
         static Row head(String key) { return new Row(key, null, 0, 0, 0, 0, ""); }
         static Row on(String key, ModConfigSpec.BooleanValue v) { return new Row(key, v, 0, 0, 0, 0, ""); }
         static Row of(String key, ModConfigSpec.DoubleValue v, double min, double max, double step, double times, String unit) { return new Row(key, v, min, max, step, times, unit); }
+        /** A line that opens something. */
+        static Row go(String key) { return new Row(key, null, 0, 0, 0, 0, "go"); }
+        boolean opens() { return unit.equals("go"); }
         Component label() { return Component.translatable("setting.herovr." + key); }
     }
 
@@ -35,6 +38,12 @@ public class SettingsScreen extends Screen {
         Row.of("vr_pull_distance", HeroConfig.VR_PULL_DISTANCE, 0.05, 0.6, 0.01, 100, " cm"),
         Row.of("vr_turn", HeroConfig.VR_SWING_TURN, 0, 0.9, 0.05, 100, "%"),
         Row.on("haptics", HeroConfig.HAPTICS),
+        Row.head("wii"),
+        Row.go("wii_open"),
+        Row.on("wii_motions", HeroConfig.WII_MOTIONS),
+        Row.of("wii_turn", HeroConfig.WII_TURN, 0.3, 2.5, 0.1, 100, "%"),
+        Row.head("keyboard"),
+        Row.on("rgb", HeroConfig.RGB),
         Row.head("swinging"),
         Row.of("momentum", HeroConfig.SWING_MOMENTUM, 0, 2, 0.1, 100, "%"),
         Row.of("max_speed", HeroConfig.SWING_MAX_SPEED, 1, 5, 0.1, 20, " b/s"),
@@ -84,6 +93,12 @@ public class SettingsScreen extends Screen {
         for (int n = 0; n < shown() && n + scroll < ROWS.size(); n++) {
             Row r = ROWS.get(n + scroll);
             int ry = y + TOP + n * ROW;
+            if (r.opens()) {
+                boolean at = n + scroll == over;
+                g.fill(x + 12, ry + 1, x + W - 16, ry + ROW - 1, at ? EDGE : LINE);
+                g.drawCenteredString(font, r.label(), x + W / 2 - 2, ry + 3, 0xFFE6F2F7);
+                continue;
+            }
             if (r.value == null) {
                 g.drawString(font, r.label(), x + 9, ry + 4, 0xFF7FE9FF, false);
                 g.fill(x + 13 + font.width(r.label()), ry + 8, x + W - 16, ry + 9, LINE);
@@ -113,7 +128,7 @@ public class SettingsScreen extends Screen {
             g.fill(x + W - 9, y + TOP + at, x + W - 6, y + TOP + at + bar, EDGE);
         }
         g.fill(x, y + H - 42, x + W, y + H - 41, LINE);
-        Component help = over >= 0 && ROWS.get(over).value != null ? Component.translatable("setting.herovr." + ROWS.get(over).key + ".desc") : Component.translatable("setting.herovr.help");
+        Component help = over >= 0 && ROWS.get(over).key.equals("rgb") ? dev.herovr.client.rgb.Lights.status() : over >= 0 && (ROWS.get(over).value != null || ROWS.get(over).opens()) ? Component.translatable("setting.herovr." + ROWS.get(over).key + ".desc") : Component.translatable("setting.herovr.help");
         int ty = y + H - 36;
         for (var l : font.split(help, W - 18)) { g.drawString(font, l, x + 9, ty, 0xFF9FB0BA, false); ty += 10; }
     }
@@ -141,6 +156,7 @@ public class SettingsScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         if (in(mx, my, W - 52, 5, 44, 14)) { click(1); onClose(); return true; }
         int i = rowAt(mx, my);
+        if (i >= 0 && ROWS.get(i).opens()) { click(1); minecraft.setScreen(new dev.herovr.client.wii.WiiScreen(this)); return true; }
         if (i < 0 || ROWS.get(i).value == null) return super.mouseClicked(mx, my, button);
         Row r = ROWS.get(i);
         if (button == 1) set(r, r.value.getDefault());

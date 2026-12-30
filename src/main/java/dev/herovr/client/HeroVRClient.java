@@ -55,7 +55,7 @@ public final class HeroVRClient {
             switch (p) {
                 case Net.Line l -> Swing.receive(l);
                 case Net.Beam b -> Beams.add(b.from(), b.to(), b.color(), b.width(), b.life());
-                case Net.Buzz b -> { if (b.strength() >= 0.9f) Shake.add(b.seconds()); for (Side s : Side.values()) if (b.hands() == 2 || b.hands() == s.ordinal()) VRClient.rumble(s, b.seconds(), b.strength()); }
+                case Net.Buzz b -> { if (b.strength() >= 0.9f) { Shake.add(b.seconds()); if (b.hands() == 2) dev.herovr.client.rgb.Lights.flash(0xFFFFFF, 5); } for (Side s : Side.values()) if (b.hands() == 2 || b.hands() == s.ordinal()) VRClient.rumble(s, b.seconds(), b.strength()); }
                 case Net.Holding h -> { if (someone(h.entityId()) instanceof Player o) Anims.hold(o, h.side(), h.ability().map(Abilities::get).orElse(null)); }
                 case Net.Acted a -> { if (someone(a.entityId()) instanceof Player o && Abilities.get(a.ability()) != null) Anims.act(o, a.side(), Abilities.get(a.ability())); }
                 case Net.Show x -> Shows.receive(x);
@@ -100,6 +100,7 @@ public final class HeroVRClient {
         game.addListener(InputEvent.InteractionKeyMappingTriggered.class, HeroVRClient::clicks);
         game.addListener(RenderFrameEvent.Pre.class, e -> {
             Minecraft mc = Minecraft.getInstance();
+            dev.herovr.client.wii.WiiInput.frame(mc, e.getPartialTick().getRealtimeDeltaTicks());
             if (mc.player != null) Drawing.frame(mc.player);
             BodyMotion.frame(mc, e.getPartialTick().getRealtimeDeltaTicks());
         });
@@ -146,6 +147,9 @@ public final class HeroVRClient {
 
     private static void tick(ClientTickEvent.Pre e) {
         Minecraft mc = Minecraft.getInstance();
+        dev.herovr.client.wii.Wii.tick();
+        dev.herovr.client.wii.WiiInput.tick(mc);
+        dev.herovr.client.rgb.Lights.tick(mc);
         if (mc.player == null || mc.level == null) { PowerInput.tick(mc); VRClient.joinForTest(mc); return; }
         if (mc.isPaused()) return;
         dev.herovr.client.swing.Tumble.tickStart();
@@ -255,6 +259,7 @@ public final class HeroVRClient {
             dev.herovr.client.holo.Holograms.render(e.getPoseStack(), buffers, e.getCamera(), mc.player, partial);
             Drawing.render(e.getPoseStack(), buffers, e.getCamera(), mc.player, partial);
             GearRender.vrHands(mc.player, e.getPoseStack(), buffers);
+            dev.herovr.client.wii.Wii.render(e.getPoseStack(), buffers, e.getCamera(), mc.player, partial);
             buffers.endBatch();
         } else if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
             VrWheel.render(buffers, e.getCamera(), partial);

@@ -37,6 +37,8 @@ public final class Drawing {
         boolean on;
         Vec3 right;
         double turned, tilted;
+        /** Where a Wii Remote pointed when it began. */
+        dev.herovr.client.wii.Remote.State from;
         boolean hand;
         /** On the sheet: x right, y up. In blocks with real hands, in tens of degrees without. */
         final List<double[]> pts = new ArrayList<>();
@@ -58,6 +60,7 @@ public final class Drawing {
         Vec3 r = new Vec3(-look.z, 0, look.x);
         s.right = r.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : r.normalize();
         s.turned = s.tilted = 0;
+        s.from = dev.herovr.client.wii.Wii.state(side);
         if (!s.hand && !steady()) { yaw = p.getYRot(); pitch = p.getXRot(); }
         s.on = true;
         p.playSound(SoundEvents.ILLUSIONER_PREPARE_MIRROR, 0.25f, 1.8f);
@@ -144,6 +147,15 @@ public final class Drawing {
         for (Side side : Side.values()) {
             Stroke s = STROKES[side.ordinal()];
             if (!s.on || s.hand) continue;
+            var wii = s.from == null ? null : dev.herovr.client.wii.Wii.state(side);
+            if (wii != null) { // the remote draws, not your view
+                double t = Mth.wrapDegrees(wii.yaw() - s.from.yaw()), d = s.from.pitch() - wii.pitch();
+                boolean moved = Math.abs(t - s.turned) + Math.abs(d - s.tilted) > 0.05;
+                s.turned = t;
+                s.tilted = d;
+                if (moved) add(p, side, s);
+                continue;
+            }
             s.turned += dx;
             s.tilted += dy;
             if (dx != 0 || dy != 0) add(p, side, s);

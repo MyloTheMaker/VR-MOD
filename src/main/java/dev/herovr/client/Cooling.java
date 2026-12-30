@@ -33,7 +33,7 @@ public final class Cooling {
     }
 
     /** 1 = just used, 0 = ready. */
-    static float left(LocalPlayer p, Side side, Ability a, float partial) {
+    public static float left(LocalPlayer p, Side side, Ability a, float partial) {
         Wait[] w = ALL.get(a);
         Wait now = w == null ? null : w[side.ordinal()];
         if (now == null || p.tickCount < now.from || p.tickCount >= now.until) return 0;

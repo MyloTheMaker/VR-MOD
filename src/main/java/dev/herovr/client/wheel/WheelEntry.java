@@ -51,7 +51,7 @@ public record WheelEntry(@Nullable Ability ability) {
 
     /** In VR it also says how to do it. */
     private static Component motion(Ability a) {
-        var m = dev.herovr.client.VRClient.standing() && dev.herovr.HeroConfig.VR_MOTIONS.get() ? dev.herovr.vr.Motion.of(a) : null;
+        var m = dev.herovr.client.Hands.moving() ? dev.herovr.vr.Motion.of(a) : null;
         return m == null ? a.description() : Component.translatable("motion.herovr.wheel", a.description(), m.label());
     }
 

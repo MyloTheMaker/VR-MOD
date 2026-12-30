@@ -52,6 +52,12 @@ public final class FirstPersonArms {
         float hidden = mainHand && empty ? 0 : 1 - show;
         PoseStack pose = e.getPoseStack();
         pose.pushPose();
+        float[] held = dev.herovr.client.magic.Drawing.steady() ? null : dev.herovr.client.wii.Wii.arm(side);
+        if (held != null) { // the arm goes where the remote does
+            pose.mulPose(Axis.YP.rotationDegrees(-held[0] * 0.75f));
+            pose.mulPose(Axis.XP.rotationDegrees(held[1] * 0.75f));
+            pose.mulPose(Axis.ZP.rotationDegrees(-held[2] * 0.12f));
+        }
         pose.translate(a[0], a[1] + Mth.sin((p.tickCount + t) * 0.07f + side.ordinal() * 2) * 0.008f - hidden * 0.6f - (mainHand ? 0 : 0.04f), a[2]);
         pose.mulPose(Axis.XP.rotationDegrees(a[3]));
         pose.mulPose(Axis.YP.rotationDegrees(a[4]));
