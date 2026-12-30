@@ -1,0 +1,140 @@
+> forceload add -16 0 16 112 => Marked 24 chunks in Overworld from [-1, 0] to [1, 7] to be force loaded
+
+> gamerule doDaylightCycle false => Gamerule doDaylightCycle is now set to: false
+
+> gamerule doMobSpawning false => Gamerule doMobSpawning is now set to: false
+
+> gamerule doWeatherCycle false => Gamerule doWeatherCycle is now set to: false
+
+> time set 2000 => Set the time to 2000
+
+> setworldspawn 0 -60 0 => Set the world spawn point to 0, -60, 0 [0.0]
+
+> gamerule spawnRadius 0 => Gamerule spawnRadius is now set to: 0
+
+> fill -9 -60 12 -7 -30 90 stone_bricks => Successfully filled 7347 block(s)
+
+> fill 7 -60 12 9 -30 90 stone_bricks => Successfully filled 7347 block(s)
+
+> fill -9 -30 12 9 -30 14 smooth_stone => Successfully filled 57 block(s)
+
+> fill -9 -30 40 9 -30 42 smooth_stone => Successfully filled 57 block(s)
+
+> fill -9 -30 70 9 -30 72 smooth_stone => Successfully filled 57 block(s)
+
+shot 00-joined
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+shot 01-settings
+shot 02-pointer
+shot 03-remotes
+shot 03-inventory
+shot 04-closed-by-home
+shot 05-dots
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 0.5d]
+
+> data get entity Tester Rotation => Tester has the following entity data: [0.0f, 0.0f]
+
+== should have turned right
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 0.5d]
+
+> data get entity Tester Rotation => Tester has the following entity data: [163.64682f, 0.0f]
+
+shot 06-turned
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+== should have walked (stick)
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -60.0d, 5.626563246966319d]
+
+> data get entity Tester Rotation => Tester has the following entity data: [0.0f, 0.0f]
+
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+> data get entity Tester Pos => Tester has the following entity data: [0.5d, -58.833890739061786d, 0.5d]
+
+> data get entity Tester Rotation => Tester has the following entity data: [0.0f, 0.0f]
+
+> setblock 1 -59 3 dirt => Changed the block at 1, -59, 3
+
+> tp Tester 0.5 -60 0.5 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+> gamemode survival Tester => 
+> item replace entity Tester weapon.mainhand with diamond_shovel => Replaced a slot on Tester with [Diamond Shovel]
+
+shot 07-pointing
+shot 08-mined
+> execute if block 1 -59 3 air => Test passed
+
+> clear Tester => Removed 1 item(s) from player Tester
+
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+> kill @e[type=!player] => Killed Dirt
+
+> item replace entity Tester weapon.mainhand with herovr:bone_suit => Replaced a slot on Tester with [Bone Armor]
+
+> clear Tester => No items were found on player Tester
+
+> kill @e[type=!player] => No entity was found
+
+> summon husk 0 -60 6 {NoAI:1b,Tags:[a]} => Summoned new Husk
+
+shot 09-wheel
+shot 10-picked
+shot 11-armed
+shot 12-grip
+> data get entity @e[tag=a,limit=1] Health => Husk has the following entity data: 15.08f
+
+> kill @e[type=!player] => Killed 2 entities
+
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+> item replace entity Tester weapon.mainhand with herovr:web_shooter => Replaced a slot on Tester with [Web Shooter]
+
+> clear Tester => No items were found on player Tester
+
+> item replace entity Tester weapon.mainhand with herovr:web_shooter => Replaced a slot on Tester with [Web Shooter]
+
+> clear Tester => No items were found on player Tester
+
+shot 13-web
+shot 14-webs
+> data get entity Tester Pos => Tester has the following entity data: [-4.1277422244131d, -47.390202629348806d, 48.97727772569361d]
+
+> data get entity Tester Rotation => Tester has the following entity data: [-3.4030027f, -17.818687f]
+
+> tp Tester 0 -60 0 0 0 => Teleported Tester to 0.500000, -60.000000, 0.500000
+
+> item replace entity Tester weapon.mainhand with herovr:strength_bracer => Replaced a slot on Tester with [Strength Bracer]
+
+> clear Tester => Removed 1 item(s) from player Tester
+
+> summon husk 0 -60 2 {NoAI:1b,Tags:[a]} => Summoned new Husk
+
+shot 15-punch
+> data get entity @e[tag=a,limit=1] Health => Husk has the following entity data: 11.683769f
+
+> list => There are 1 of a max of 20 players online: Tester
+
+---- problems in the client log
+32:[20:56:28] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.j
+39:		HeroVR 0.21.0 (herovr)
+42:[20:56:28] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+44:[20:56:29] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+57:[20:56:34] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [herovr]
+64:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+102:		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+131:		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+160:		at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.<init>(Minecraft.java:609) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+180:[20:56:35] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/herovr, mod/neoforge
+201:[20:56:37] [Render thread/ERROR] [minecraft/SoundEngine]: Error starting SoundSystem. Turning off sounds & music
+213:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:148) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstra
+214:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,re:computing_frames,re:classloading}
+215:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:122) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesstran
+216:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:111) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,re:computing_frames,pl:accesstransformer:B,re:classloading,pl:accesst
+217:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.runTick(Minecraft.java:1155) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+218:	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.run(Minecraft.java:807) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:runtimedistcleaner:A,re:classloading,pl:mixin:A,pl:runtimedistcleaner:A}
+254:[20:56:38] [HeroVR controller/INFO] [de.he.HeroVR/]: wii fake right: Motion Plus true, Nunchuk false, battery 75%
+255:[20:56:39] [HeroVR controller/INFO] [de.he.HeroVR/]: wii fake left: Motion Plus true, Nunchuk true, battery 75%
+---- problems in the server log
+84:[20:56:10] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
