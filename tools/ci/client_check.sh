@@ -79,10 +79,12 @@ elif [ "$MODE" = wii ]; then # two made-up Wii Remotes that do what a file says 
   tapr() { r "$R press $1"; sleep 0.15; r "${R% press *} press 0"; }
   where() { rcon "data get entity Tester Pos" "data get entity Tester Rotation"; }
   say; sleep 3
-  # menus: settings, the remotes' page
-  xdotool key o; sleep 1; shot 01-settings; r "yaw 4 pitch 9 press 0"; sleep 0.8; shot 02-menu-pointer
-  r "yaw 0 pitch 2 press 0"; sleep 0.6; python3 -c "" ; xdotool key Escape; sleep 0.5
-  xdotool key e; sleep 0.8; r "yaw -6 pitch -3 press 0"; sleep 0.6; shot 03-inventory; tapr 32768; sleep 0.6; shot 04-closed-by-home
+  # menus: settings, the remotes' page (its line is the second after scrolling), pointing with the remote
+  give() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep 1.2; xdotool click 3; sleep 1.2; rcon "clear Tester"; }
+  xdotool key o; sleep 1; xdotool mousemove 640 250; for i in 1 2 3 4 5; do xdotool click 5; sleep 0.1; done; sleep 0.5; shot 01-settings
+  r "yaw 0.3 pitch 4.8 press 0"; sleep 0.8; shot 02-pointer; tapr 2048; sleep 0.8; r "yaw 12 pitch 8 roll 25 press 0"; l "yaw -10 pitch -5 press 65536 stick 57472"; sleep 0.8; shot 03-remotes
+  l "yaw 0 pitch 0 press 0 stick 32896"; r "yaw 0 pitch 0 roll 0 press 0"; tapr 32768; sleep 0.6; tapr 32768; sleep 0.6
+  xdotool key e; sleep 0.8; r "yaw -5 pitch -3 press 0"; sleep 0.8; shot 03-inventory; tapr 32768; sleep 0.6; shot 04-closed-by-home
   # in the world: dots, arms, turning
   r "yaw 8 pitch 6 roll 0 press 0"; l "yaw -9 pitch -4 press 0"; sleep 0.8; shot 05-dots; where
   r "yaw 30 pitch 0 press 0"; sleep 1.2; r "yaw 0 pitch 0 press 0"; sleep 0.4; echo "== should have turned right"; where; shot 06-turned
@@ -92,21 +94,16 @@ elif [ "$MODE" = wii ]; then # two made-up Wii Remotes that do what a file says 
   rcon "setblock 1 -59 3 dirt" "tp Tester 0.5 -60 0.5 0 0" "gamemode survival Tester" "item replace entity Tester weapon.mainhand with diamond_shovel"; sleep 0.5
   r "yaw -18 pitch 3 press 0"; sleep 0.25; shot 07-pointing; r "yaw -12 pitch 2 press 1024"; sleep 1.5; shot 08-mined; r "yaw 0 pitch 0 press 0"; rcon "execute if block 1 -59 3 air"
   rcon "clear Tester" "tp Tester 0 -60 0 0 0" "kill @e[type=!player]"
-  # powers: web shooters on both hands, a different place for each
-  wear web_shooter; wear web_shooter; rcon "clear Tester" "summon husk 0 -60 9 {NoAI:1b}" "summon husk 3 -60 9 {NoAI:1b}"; sleep 0.5; shot 09-webs-on
-  tapr 16; sleep 1; r "yaw 12 pitch 12 press 0"; sleep 0.6; shot 10-wheel; tapr 1024; sleep 0.6; shot 11-picked
-  r "yaw 10 pitch 20 press 1024"; l "yaw -10 pitch 20 press 0"; sleep 0.7; shot 12-swing; r "yaw 0 pitch 0 press 0"; sleep 1.5
+  # a power that wants its move: picked with the remote, hold B and swing down
+  give bone_suit; xdotool key u; sleep 7; rcon "kill @e[type=!player]" "summon husk 0 -60 6 {NoAI:1b,Tags:[a]}"
+  tapr 16; sleep 0.8; r "yaw 4.4 pitch -1.6 press 0"; sleep 0.8; shot 09-wheel; tapr 1024; sleep 0.6; r "yaw 0 pitch 5 press 0"; sleep 0.5; shot 10-picked
+  r "pitch 5 press 1024 speed 200"; sleep 1; shot 11-armed; r "pitch 45 press 1024 speed 150"; sleep 0.6; r "pitch -40 press 1024 speed 700"; sleep 0.8; shot 12-grip; r "pitch 0 press 0 speed 200"; rcon "data get entity @e[tag=a,limit=1] Health"
+  xdotool key u; sleep 4; rcon "kill @e[type=!player]" "tp Tester 0 -60 0 0 0"
+  # web shooters: swinging from where the right one points
+  give web_shooter; give web_shooter; r "yaw 11 pitch 22 press 0"; l "yaw -10 pitch 20 press 0"; sleep 0.4; r "yaw 11 pitch 22 press 1024"; sleep 0.5; shot 13-web; l "yaw -11 pitch 25 press 1024"; sleep 0.5; shot 14-webs; where; r "yaw 0 pitch 0 press 0"; l "yaw 0 pitch 0 press 0"; sleep 2
   # strength bracers: a punch, and a slam
-  rcon "clear Tester" "tp Tester 0 -60 0 0 0" "kill @e[type=!player]"; sleep 0.4; wear strength_bracer; wear strength_bracer; rcon "clear Tester" "summon husk 0 -60 2 {NoAI:1b,Tags:[a]}"; sleep 0.6
-  r "yaw 0 pitch 2 push 2.5"; sleep 0.16; r "yaw 0 pitch 2 push 0"; sleep 0.25; shot 13-punch; rcon "data get entity @e[tag=a,limit=1] Health"
-  sleep 1; r "pitch 70 push 0"; sleep 0.6; r "pitch -40 speed 700"; sleep 0.25; shot 14-slam; sleep 1; r "pitch 0 speed 200"
-  # a power that wants its move: hold and swing down
-  rcon "clear Tester" "tp Tester 0 -60 0 0 0" "kill @e[type=!player]"; sleep 0.4; give() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep 1.2; xdotool click 3; sleep 1.2; rcon "clear Tester"; }
-  give bone_suit; xdotool key u; sleep 7; shot 15-suit; rcon "summon husk 0 -60 6 {NoAI:1b,Tags:[a]}"
-  xdotool key r; sleep 0.7; read X Y < <(python3 -c "import math;a=2*math.pi*3/10;print(round(640+148*math.sin(a)), round(360-148*math.cos(a)))"); xdotool mousemove $X $Y; sleep 0.3; xdotool click 3; sleep 0.6
-  r "pitch 5 press 1024 speed 200"; sleep 0.8; shot 16-armed; r "pitch 60 press 1024 speed 200"; sleep 0.5; r "pitch 5 press 1024 speed 200"; sleep 0.6; r "pitch -40 press 1024 speed 700"; sleep 0.7; shot 17-grip; r "pitch 0 press 0 speed 200"; rcon "data get entity @e[tag=a,limit=1] Health"
-  # magic: drawn with the remote
-  sleep 1; rcon "clear Tester" "kill @e[type=!player]"
+  rcon "tp Tester 0 -60 0 0 0"; give strength_bracer; rcon "summon husk 0 -60 2 {NoAI:1b,Tags:[a]}"; sleep 0.6
+  r "yaw 0 pitch 2 push 2.5"; sleep 0.14; r "yaw 0 pitch 2 push 0"; sleep 0.25; shot 15-punch; rcon "data get entity @e[tag=a,limit=1] Health"
 elif [ "$MODE" = flat ]; then
   click() { xdotool mousemove $1 $2; sleep 0.25; xdotool click ${3:-1}; sleep 0.7; }
   rcon "setblock 0 -59 2 herovr:heros_bench"; sleep 1; xdotool click 3; sleep 1.2; shot 01-bench; click 512 364; xdotool mousemove 418 200; sleep 0.4; shot 02-bench-sets; xdotool key Escape; rcon "setblock 0 -59 2 air"; sleep 0.5

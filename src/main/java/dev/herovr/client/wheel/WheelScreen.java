@@ -90,7 +90,7 @@ public class WheelScreen extends Screen {
             for (int i = 0; i < lines.size(); i++) g.drawCenteredString(font, lines.get(i), cx, y + i * 10, 0xFFB8C4CC);
         }
         g.drawCenteredString(font, Component.translatable(dev.herovr.client.wii.Wii.playing() ? "wheel.herovr.wii" : "wheel.herovr.help"), cx, cy + (int) OUTER + 14, 0xFF8A97A0);
-        g.drawCenteredString(font, Component.translatable("wheel.herovr.help2", Keys.SECOND.getTranslatedKeyMessage()), cx, cy + (int) OUTER + 25, second() ? 0xFFFFC46B : 0xFF8A97A0);
+        if (!dev.herovr.client.wii.Wii.playing()) g.drawCenteredString(font, Component.translatable("wheel.herovr.help2", Keys.SECOND.getTranslatedKeyMessage()), cx, cy + (int) OUTER + 25, second() ? 0xFFFFC46B : 0xFF8A97A0);
     }
 
     private static void wedge(GuiGraphics g, int cx, int cy, int i, int n, float outer, int color) {
@@ -115,9 +115,10 @@ public class WheelScreen extends Screen {
 
     /** With a Wii Remote: that hand's button picks for that hand. */
     public void choose(Side side, boolean second) {
-        if (hover < 0 || hover >= entries.size()) return;
-        entries.get(hover).choose(minecraft.player, second, side);
-        minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.25f, 1.3f);
+        if (hover >= 0 && hover < entries.size()) {
+            entries.get(hover).choose(minecraft.player, second, side);
+            minecraft.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.25f, 1.3f);
+        }
         onClose();
     }
 

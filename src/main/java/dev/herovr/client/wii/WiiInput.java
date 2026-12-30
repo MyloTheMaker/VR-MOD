@@ -195,13 +195,15 @@ public final class WiiInput {
             lastX = x;
             lastY = y;
             GLFW.glfwSetCursorPos(win.getWindow(), x, y);
+            ((dev.herovr.mixin.MouseSpot) mc.mouseHandler).herovr$x(x);
+            ((dev.herovr.mixin.MouseSpot) mc.mouseHandler).herovr$y(y);
             if (dragging >= 0) { double k = (double) win.getGuiScaledWidth() / w; mc.screen.mouseDragged(x * k, y * k, dragging, (x - ox) * k, (y - oy) * k); }
             return;
         }
         lastX = -1;
         if (p == null || mc.isPaused() || Drawing.steady() || s.spin() > 220 || Math.abs(s.pitch()) > 50) return; // that's a move, not a look
         float k = HeroConfig.WII_TURN.get().floatValue() * Math.min(ticks, 2);
-        float dy = edge(s.yaw(), 13, 24) * 11 * k, dx = -edge(s.pitch(), 10, 18) * 6 * k;
+        float dy = edge(s.yaw(), 13, 28) * 7 * k, dx = -edge(s.pitch(), 11, 20) * 4 * k;
         if (dy == 0 && dx == 0) return;
         p.turn(dy / 0.15, dx / 0.15);
     }
@@ -251,12 +253,12 @@ public final class WiiInput {
                 if (out) Wii.rumble(side, 0.2f, 1);
             }
             double speed = v[i].length();
-            if (WAIT[i] > 0 || speed < 0.13 || PowerInput.active(side) != null || PowerInput.waiting(side) || !p.getItemInHand(VR.handOf(p, side)).isEmpty()) continue;
+            if (WAIT[i] > 0 || speed < 0.1 || PowerInput.active(side) != null || PowerInput.waiting(side) || !p.getItemInHand(VR.handOf(p, side)).isEmpty()) continue;
             Vec3 way = v[i].scale(1 / speed);
-            if ((hammer || axe) && l.powers() && !out) { WAIT[i] = 9; send(4, side, h.pos(), way.scale(0.4).add(h.dir()).normalize(), (speed - 0.13) / 0.25 + 0.3); }
+            if ((hammer || axe) && l.powers() && !out && speed > 0.13) { WAIT[i] = 9; send(4, side, h.pos(), way.scale(0.4).add(h.dir()).normalize(), (speed - 0.13) / 0.25 + 0.3); }
             else if (l.powers() && l.provides(Abilities.POWER_PUNCH, side)) {
                 if (way.y < -0.75) { WAIT[i] = 16; send(1, side, h.pos(), way, (speed - 0.13) / 0.2); }
-                else if (way.dot(h.dir()) > 0.5) { WAIT[i] = 8; send(0, side, h.pos(), h.dir(), (speed - 0.13) / 0.2); }
+                else if (way.dot(h.dir()) > 0.5) { WAIT[i] = 8; send(0, side, h.pos(), h.dir(), (speed - 0.06) / 0.12); }
             }
         }
         if (allUp && UP[Wii.has(Side.RIGHT) ? 1 : 0] == 24) HeroVRClient.surge(p);
