@@ -2,6 +2,19 @@
 
 Every release of HeroVR (Minecraft 1.21.1, NeoForge and Fabric). The newest is at the top.
 
+## [0.21.0]
+### Added
+- **Many more controllers** for playing without a headset. The page is now called *Connect controllers* (O), and shows every one's sticks and buttons live.
+  - Wii U: the Wii Remote Plus, and the **Wii U Pro Controller**, paired in the game like a Wii Remote. The GamePad with the screen can't work with a computer.
+  - **Joy-Cons**, each one a hand that points and makes real moves, like a Wii Remote.
+  - **Switch Pro**, SNES and N64 for Switch, **PlayStation 3, 4 and 5**, the **GameCube** adapter, the Wii's **Classic Controller**, and **Xbox** and every other gamepad your system knows. Both triggers and shoulder buttons are your hands' powers.
+  - **Balance Board:** lean to walk, jump to jump, together with whatever is in your hands.
+  - They rumble, PlayStation 4 and 5 glow in your gear's color, and with *Aim by tilting* (off by default) tilting one moves your view.
+- *Stop using* on that page leaves all controllers alone until you open it again.
+### Changed
+- Pairing on Windows clears half-finished and outdated pairings by itself and tries again.
+- With a Nunchuk or Joy-Con in both hands, one stick walks and the other looks around.
+
 ## [0.20.0]
 ### Added
 - **Wii Remotes**, for motion controls without a headset. Connect them in the game (O, then *Connect Wii Remotes*): press the red SYNC button in the battery compartment, and the mod gives the remote its PIN, which Windows' own settings can't. Next time any button on it is enough.

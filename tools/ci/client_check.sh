@@ -30,7 +30,7 @@ KEYS=; [[ "$MODE" == chaos* ]] && for k in machine_boost ability1 ability2 abili
 printf 'version:3955\nonboardAccessibility:false\nnarrator:0\npauseOnLostFocus:false\nrenderDistance:8\ntutorialStep:none\nskipMultiplayerWarning:true\njoinedFirstServer:true\nguiScale:2\nsoundCategory_master:0.0\nmaxFps:60\n' > $RUN/options.txt; printf "$KEYS" >> $RUN/options.txt
 EXTRA=
 [[ "$MODE" == chaos* ]] && EXTRA=-Ptrace; [ "$MODE" = chaos-off ] && EXTRA="-Ptrace -PnoChaosCompat"
-[ "$MODE" = wii ] && EXTRA="-PwiiTest=/tmp/wii.txt"; [ "$MODE" = wii-one ] && EXTRA="-PwiiTest=/tmp/wii-one.txt"
+[ "$MODE" = wii ] && EXTRA="-PwiiTest=/tmp/wii.txt"; [ "$MODE" = wii-one ] && EXTRA="-PwiiTest=/tmp/wii-one.txt"; [ "$MODE" = wii-pad ] && EXTRA="-PwiiTest=/tmp/wii-pad.txt"
 if [ "$MODE" = vr ] || [ "$MODE" = vr-old ]; then
   V=$(grep "^vivecraft_version" gradle.properties | cut -d= -f2); [ "$MODE" = vr-old ] && V=$(grep "^vivecraft_legacy" gradle.properties | cut -d= -f2)
   [ "$LOADER" = fabric ] && V=${V/neoforge/fabric}
@@ -84,6 +84,21 @@ elif [ "$MODE" = wii-one ]; then # one remote with a Nunchuk: that's the other h
   echo "== hit"; rcon "data get entity @e[tag=a,limit=1] Health"
   give spell_tome; r "press 16"; sleep 0.15; r "press 0"; sleep 0.8; shot 04-wheel; r "press 16"; sleep 0.15; r "press 0"; sleep 0.8; shot 05-closed
   r "press 32768"; sleep 0.15; r "press 0"; sleep 0.8; shot 06-menu; r "press 32768"; sleep 0.15; r "press 0"; sleep 0.8; shot 07-back
+elif [ "$MODE" = wii-pad ]; then # a Wii U Pro Controller; its buttons are Held's bits
+  r() { echo "right press ${1:-0} lx ${2:-0} ly ${3:-0} rx ${4:-0} ry ${5:-0}" > /tmp/wii.new; mv /tmp/wii.new /tmp/wii-pad.txt; }
+  t() { r $1; sleep 0.15; r; sleep ${2:-0.7}; }
+  give() { rcon "item replace entity Tester weapon.mainhand with herovr:$1"; sleep 1.2; xdotool click 3; sleep 1.2; rcon "clear Tester"; }
+  where() { echo "== $1"; rcon "data get entity Tester Pos" "data get entity Tester Rotation"; }
+  r; sleep 3; r 0 0 1; sleep 1; r; where "walked forwards"; rcon "tp Tester 0 -60 0 0 0"; r 0 1 0; sleep 1; r; where "walked to its right, so x is less"
+  rcon "tp Tester 0 -60 0 0 0"; r 1; sleep 0.25; where "in the air"; r; sleep 1; r 0 0 0 1 0; sleep 0.5; r; where "looks right"; r 0 0 0 0 1; sleep 0.4; r; where "and up"; rcon "tp Tester 0 -60 0 0 0"
+  r 1024 0 1; sleep 0.15; r 0 0 1; sleep 1; where "sprinted"; rcon "data get entity Tester foodExhaustionLevel"; r; rcon "tp Tester 0 -60 0 0 0"
+  t 32768 0.3; echo "== next slot"; rcon "data get entity Tester SelectedItemSlot"; t 16384 0.3
+  rcon "setblock 0 -59 2 dirt" "gamemode survival Tester" "item replace entity Tester weapon.mainhand with diamond_shovel"; sleep 0.5; r 128; sleep 1.5; r; echo "== mined"; rcon "execute if block 0 -59 2 air" "clear Tester"
+  t 4; r 0 1 1; sleep 0.5; r; sleep 0.3; shot 01-inventory; t 1; shot 02-closed-by-b
+  give repulsor_gauntlet; give repulsor_gauntlet; rcon "summon husk 0 -60 7 {NoAI:1b,Tags:[a]}"; sleep 0.5; r 128; sleep 0.25; shot 03-right; r; sleep 1; r 64; sleep 0.25; shot 04-left; r; sleep 0.5; echo "== hit"; rcon "data get entity @e[tag=a,limit=1] Health"
+  t 8; r 0 0.8 0.6; sleep 0.5; shot 05-wheel; r; t 1; shot 06-wheel-closed
+  t 512; shot 07-pause; t 1; xdotool key o; sleep 1; xdotool mousemove 640 250; for i in 1 2 3 4 5; do xdotool click 5; sleep 0.1; done; sleep 0.4; shot 08-settings
+  xdotool mousemove 640 226; sleep 0.3; t 2; r 4136 1 0.5 -0.5 -1; sleep 0.5; shot 09-page; r; sleep 0.5; shot 10-page
 elif [ "$MODE" = wii ]; then # two made-up Wii Remotes that do what a file says (client/wii/FakeRemote)
   R="yaw 0 pitch 0 roll 0 press 0 push 0 speed 200"; L="$R"
   say() { printf 'right %s\nleft %s\n' "$R" "$L" > /tmp/wii.new; mv /tmp/wii.new /tmp/wii.txt; }

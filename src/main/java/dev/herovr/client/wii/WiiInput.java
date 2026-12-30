@@ -52,7 +52,7 @@ public final class WiiInput {
     }
 
     /** As if it was pressed once. */
-    private static void click(KeyMapping k) { KeyMapping.click(InputConstants.getKey(k.saveString())); }
+    static void click(KeyMapping k) { KeyMapping.click(InputConstants.getKey(k.saveString())); }
 
     static void release() {
         for (KeyMapping k : Set.copyOf(HELD)) key(k, false);
@@ -72,73 +72,112 @@ public final class WiiInput {
         return l.powers() && l.selected(side, slot == 1) != null && p.getItemInHand(VR.handOf(p, side)).isEmpty() && !p.isShiftKeyDown() && !p.isSpectator();
     }
 
-    /** A hand's two buttons: its powers, or else hitting and using. */
-    private static void hand(Minecraft mc, LocalPlayer p, Side side, boolean first, boolean second, boolean[] vanilla) {
+    /** What all controllers together want this tick. */
+    static final class Wants {
+        float x, y;
+        int slot;
+        boolean jump, sneak, sprint, leftUses;
+        /** For each hand its two buttons: its powers, or else hitting and using. */
+        final boolean[][] power = new boolean[2][2];
+    }
+
+    private static void hand(LocalPlayer p, Side side, Wants w, boolean[] vanilla) {
         for (int slot = 0; slot < 2; slot++) {
-            boolean down = slot == 0 ? first : second, on = POWER[side.ordinal()][slot];
-            if (down && !on && !vanillaHeld(slot) && ready(p, side, slot) && !(slot == 1 && PowerInput.atUsableBlock(p))) { power(side, slot, true); continue; }
+            boolean down = w.power[side.ordinal()][slot], on = POWER[side.ordinal()][slot];
+            int does = slot == 0 && !(w.leftUses && side == Side.LEFT) ? 0 : 1;
+            if (down && !on && !vanillaHeld(does) && ready(p, side, slot) && !(slot == 1 && PowerInput.atUsableBlock(p))) { power(side, slot, true); continue; }
             if (!down) power(side, slot, false);
-            else if (!on) vanilla[slot] = true;
+            else if (!on) vanilla[does] = true;
         }
     }
 
     private static boolean vanillaHeld(int slot) { Minecraft mc = Minecraft.getInstance(); return HELD.contains(slot == 0 ? mc.options.keyAttack : mc.options.keyUse); }
 
+    private static Held.Board board() { for (Held h : Wii.all()) if (h.board() != null) return h.board(); return null; }
+
     /** Every tick, before the powers are worked out. */
     public static void tick(Minecraft mc) {
-        if (!Wii.playing()) { if (!HELD.isEmpty()) release(); return; }
+        boolean hands = Wii.playing(), pads = !dev.herovr.client.VRClient.active() && PadInput.any();
+        Held.Board board = dev.herovr.client.VRClient.active() ? null : board();
+        if (!hands && !pads && board == null) { if (used) release(); used = false; return; }
+        used = true;
         Side main = null;
         for (Side s : Side.values()) if (Wii.has(s) && (main == null || mc.player != null && s == Side.of(mc.player.getMainArm()))) main = s;
-        if (mc.screen != null || mc.player == null) { release(); screen(mc, main); return; }
+        if (mc.screen != null || mc.player == null) {
+            release();
+            if (hands) screen(mc, main);
+            if (pads && mc.screen != null) PadInput.screen(mc);
+            return;
+        }
         dragging = -1;
         LocalPlayer p = mc.player;
-        boolean two = Wii.has(main.opposite()), stick = false, wii = false;
-        for (Side s : Side.values()) if (Wii.state(s) != null) stick |= Wii.state(s).nunchuk();
-        float x = 0, y = 0;
-        boolean jump = false, sneak = false;
+        Wants w = new Wants();
+        lookX = lookY = 0;
+        if (hands) hands(mc, main, w);
+        if (pads && mc.screen == null) PadInput.world(mc, p, w);
+        if (mc.screen != null) return;
+        if (board != null && board.on()) { w.x += board.x(); w.y += board.y(); w.jump |= board.jump(); w.sprint |= board.y() > 0.95; }
         boolean[] vanilla = new boolean[2];
+        for (Side side : Side.values()) hand(p, side, w, vanilla);
+        if (w.slot != 0) p.getInventory().selected = Math.floorMod(p.getInventory().selected + w.slot, 9);
+        key(mc.options.keyUp, w.y > 0.35);
+        key(mc.options.keyDown, w.y < -0.35);
+        key(mc.options.keyLeft, w.x < -0.35);
+        key(mc.options.keyRight, w.x > 0.35);
+        key(mc.options.keySprint, w.sprint);
+        key(mc.options.keyJump, w.jump);
+        key(mc.options.keyShift, w.sneak);
+        key(mc.options.keyAttack, vanilla[0]);
+        key(mc.options.keyUse, vanilla[1]);
+        if (hands) gestures(p);
+    }
+
+    private static boolean used;
+    /** The main hand's stick, if the other hand has one to walk with. */
+    private static float lookX, lookY;
+
+    private static void hands(Minecraft mc, Side main, Wants w) {
+        boolean two = Wii.has(main.opposite()), stick = false;
+        for (Side s : Side.values()) if (Wii.state(s) != null) stick |= Wii.state(s).nunchuk();
+        boolean walks = two && Wii.state(main.opposite()) != null && Wii.state(main.opposite()).nunchuk();
+        float x = 0, y = 0;
         for (Side side : Side.values()) {
-            Remote r = Wii.remote(side);
+            Held r = Wii.remote(side);
             if (r == null) continue;
             Remote.State s = r.now();
             int hit = r.pressed(), down = s.buttons() | hit;
-            hand(mc, p, side, (down & Remote.B) != 0, (down & Remote.A) != 0, vanilla);
+            w.power[side.ordinal()][0] |= (down & Remote.B) != 0;
+            w.power[side.ordinal()][1] |= (down & Remote.A) != 0;
             if (s.nunchuk()) {
-                x += s.stickX();
-                y += s.stickY();
-                if (two) { jump |= (down & Remote.Z) != 0; sneak |= (down & Remote.C) != 0; }
-                else hand(mc, p, side.opposite(), (down & Remote.Z) != 0, (down & Remote.C) != 0, vanilla);
+                if (side == main && walks) { lookX = s.stickX(); lookY = s.stickY(); } else { x += s.stickX(); y += s.stickY(); }
+                if (two) { w.jump |= (down & Remote.Z) != 0; w.sneak |= (down & Remote.C) != 0; }
+                else {
+                    w.power[side.opposite().ordinal()][0] |= (down & Remote.Z) != 0;
+                    w.power[side.opposite().ordinal()][1] |= (down & Remote.C) != 0;
+                }
             }
-            jump |= (down & Remote.ONE) != 0;
+            w.jump |= (down & Remote.ONE) != 0;
             if (side != main || !two && !stick) { // it's what walks
                 x += ((down & Remote.RIGHT) != 0 ? 1 : 0) - ((down & Remote.LEFT) != 0 ? 1 : 0);
                 y += ((down & Remote.UP) != 0 ? 1 : 0) - ((down & Remote.DOWN) != 0 ? 1 : 0);
             } else {
-                jump |= (down & Remote.UP) != 0;
-                sneak |= (down & Remote.DOWN) != 0;
-                int turn = ((hit & Remote.RIGHT) != 0 ? 1 : 0) - ((hit & Remote.LEFT) != 0 ? 1 : 0);
-                if (turn != 0) p.getInventory().selected = Math.floorMod(p.getInventory().selected + turn, 9);
+                w.jump |= (down & Remote.UP) != 0;
+                w.sneak |= (down & Remote.DOWN) != 0;
+                w.slot += ((hit & Remote.RIGHT) != 0 ? 1 : 0) - ((hit & Remote.LEFT) != 0 ? 1 : 0);
             }
-            if (home(r, side, s)) { if ((mc.screen == null)) mc.setScreen(new PauseScreen(true)); return; }
+            if (home(r, side, s)) { mc.setScreen(new PauseScreen(true)); return; }
             if ((hit & Remote.PLUS) != 0) click(side == main ? Keys.WHEEL : Keys.GEAR);
             if ((hit & Remote.MINUS) != 0) click(side == main ? mc.options.keyInventory : Keys.SUIT);
             if ((hit & Remote.TWO) != 0) { if (side == main) click(Keys.POWERS); else sprint = !sprint; }
         }
         if (Math.abs(y) < 0.3) sprint = false;
-        key(mc.options.keyUp, y > 0.35);
-        key(mc.options.keyDown, y < -0.35);
-        key(mc.options.keyLeft, x < -0.35);
-        key(mc.options.keyRight, x > 0.35);
-        key(mc.options.keySprint, sprint || stick && Math.hypot(x, y) > 0.92 && y > 0.5);
-        key(mc.options.keyJump, jump);
-        key(mc.options.keyShift, sneak);
-        key(mc.options.keyAttack, vanilla[0]);
-        key(mc.options.keyUse, vanilla[1]);
-        gestures(p);
+        w.x += x;
+        w.y += y;
+        w.sprint |= sprint || stick && Math.hypot(x, y) > 0.92 && y > 0.5;
     }
 
     /** Home: true once when it was only tapped. Held, the remote's middle is set anew. */
-    private static boolean home(Remote r, Side side, Remote.State s) {
+    private static boolean home(Held r, Side side, Remote.State s) {
         int i = side.ordinal();
         if ((s.buttons() & Remote.HOME) != 0) {
             if (++HOME[i] == 12) { r.centre(); r.rumble(0.12f); }
@@ -158,27 +197,49 @@ public final class WiiInput {
         Screen screen = mc.screen;
         if (screen == null) return;
         for (Side side : Side.values()) {
-            Remote r = Wii.remote(side);
+            Held r = Wii.remote(side);
             if (r == null) continue;
             Remote.State s = r.now();
             int hit = r.pressed();
             if (home(r, side, s) || screen instanceof WheelScreen && (hit & Remote.PLUS) != 0) { if (screen.shouldCloseOnEsc()) screen.onClose(); return; }
             if (screen instanceof WheelScreen w && (hit & (Remote.A | Remote.B)) != 0) { w.choose(side, (hit & Remote.B) == 0); return; }
             if (side != main) continue;
-            var win = mc.getWindow();
-            double mx = mc.mouseHandler.xpos() * win.getGuiScaledWidth() / win.getScreenWidth(), my = mc.mouseHandler.ypos() * win.getGuiScaledHeight() / win.getScreenHeight();
             for (int button = 0; button < 2; button++) {
                 int bit = button == 0 ? Remote.A : Remote.B;
-                if ((hit & bit) != 0 && dragging < 0) { dragging = button; screen.mouseClicked(mx, my, button); if (mc.screen != screen) return; }
-                if (dragging == button && (s.buttons() & bit) == 0) { dragging = -1; screen.mouseReleased(mx, my, button); if (mc.screen != screen) return; }
+                if (button(mc, screen, button, (hit & bit) != 0, (s.buttons() & bit) != 0)) return;
             }
             int roll = ((hit & Remote.UP) != 0 ? 1 : 0) - ((hit & Remote.DOWN) != 0 ? 1 : 0);
-            if (roll != 0) screen.mouseScrolled(mx, my, 0, roll);
+            if (roll != 0) screen.mouseScrolled(guiX(mc), guiY(mc), 0, roll);
         }
+    }
+
+    static double guiX(Minecraft mc) { return mc.mouseHandler.xpos() * mc.getWindow().getGuiScaledWidth() / mc.getWindow().getScreenWidth(); }
+    static double guiY(Minecraft mc) { return mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight() / mc.getWindow().getScreenHeight(); }
+
+    /** A mouse button for this screen. True when that led somewhere else. */
+    static boolean button(Minecraft mc, Screen screen, int button, boolean hit, boolean down) {
+        if (hit && dragging < 0) { dragging = button; screen.mouseClicked(guiX(mc), guiY(mc), button); if (mc.screen != screen) return true; }
+        if (dragging == button && !down) { dragging = -1; screen.mouseReleased(guiX(mc), guiY(mc), button); return mc.screen != screen; }
+        return false;
+    }
+
+    /** Puts the mouse there. */
+    static void mouse(Minecraft mc, double x, double y) {
+        var win = mc.getWindow();
+        x = Mth.clamp(x, 1, win.getScreenWidth() - 2);
+        y = Mth.clamp(y, 1, win.getScreenHeight() - 2);
+        double ox = mc.mouseHandler.xpos(), oy = mc.mouseHandler.ypos();
+        GLFW.glfwSetCursorPos(win.getWindow(), x, y);
+        ((dev.herovr.mixin.MouseSpot) mc.mouseHandler).herovr$x(x);
+        ((dev.herovr.mixin.MouseSpot) mc.mouseHandler).herovr$y(y);
+        if (dragging < 0 || mc.screen == null) return;
+        double k = (double) win.getGuiScaledWidth() / win.getScreenWidth();
+        mc.screen.mouseDragged(x * k, y * k, dragging, (x - ox) * k, (y - oy) * k);
     }
 
     /** Every picture: moves the mouse in menus, and turns your view when you point towards the edge. */
     public static void frame(Minecraft mc, float ticks) {
+        if (!dev.herovr.client.VRClient.active()) PadInput.frame(mc, ticks);
         if (!Wii.playing()) return;
         LocalPlayer p = mc.player;
         Side main = p == null ? Side.RIGHT : Side.of(p.getMainArm());
@@ -191,17 +252,18 @@ public final class WiiInput {
             double x = Mth.clamp(w / 2 + s.yaw() / 40 * w, 1, w - 2), y = Mth.clamp(h / 2 - s.pitch() / 26 * h, 1, h - 2);
             if (Math.hypot(x - lastX, y - lastY) < 1.2) return; // so a real mouse can still be used
             if (lastX >= 0) { x = Mth.lerp(0.6, mc.mouseHandler.xpos(), x); y = Mth.lerp(0.6, mc.mouseHandler.ypos(), y); }
-            double ox = mc.mouseHandler.xpos(), oy = mc.mouseHandler.ypos();
             lastX = x;
             lastY = y;
-            GLFW.glfwSetCursorPos(win.getWindow(), x, y);
-            ((dev.herovr.mixin.MouseSpot) mc.mouseHandler).herovr$x(x);
-            ((dev.herovr.mixin.MouseSpot) mc.mouseHandler).herovr$y(y);
-            if (dragging >= 0) { double k = (double) win.getGuiScaledWidth() / w; mc.screen.mouseDragged(x * k, y * k, dragging, (x - ox) * k, (y - oy) * k); }
+            mouse(mc, x, y);
             return;
         }
         lastX = -1;
         if (p == null || mc.isPaused()) return;
+        if (lookX != 0 || lookY != 0) { // two sticks: this one looks around
+            float turn = HeroConfig.WII_TURN.get().floatValue() * Math.min(ticks, 2);
+            p.turn(lookX * Math.abs(lookX) * 11 * turn / 0.15, -lookY * Math.abs(lookY) * 7 * turn / 0.15);
+            return;
+        }
         long t = net.minecraft.Util.getMillis();
         if (Math.abs(s.yaw() - stillYaw) + Math.abs(s.pitch() - stillPitch) > 0.4 || s.buttons() != 0) { stillYaw = s.yaw(); stillPitch = s.pitch(); movedAt = t; }
         if (t - movedAt > 6000) return; // it lies on the table: the mouse has your view

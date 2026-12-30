@@ -1,19 +1,15 @@
 package dev.herovr.client.wii;
 
 import dev.herovr.HeroVR;
-import org.joml.Quaterniond;
-import org.joml.Vector3d;
 
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Talks to one Wii Remote: buttons, how it is held (gyro, accelerometer and, with a sensor bar, the camera), how your hand
  * moves, and a Nunchuk if there is one. Runs in a thread of its own; everybody else reads {@link #now()}.
  * Bytes: wiibrew.org. The remote's own axes: X to its left, Y to its back end, Z out of its buttons.
  */
-public final class Remote {
+public final class Remote extends Held {
     public static final int LEFT = 1, RIGHT = 1 << 1, DOWN = 1 << 2, UP = 1 << 3, PLUS = 1 << 4, TWO = 1 << 8, ONE = 1 << 9, B = 1 << 10, A = 1 << 11, MINUS = 1 << 12, HOME = 1 << 15,
         /** The Nunchuk's. */ C = 1 << 16, Z = 1 << 17;
     private static final int BUTTONS = 0x9F1F;
@@ -25,34 +21,9 @@ public final class Remote {
      */
     public record State(float yaw, float pitch, float roll, double right, double up, double ahead, double spin, int buttons, boolean nunchuk, float stickX, float stickY, boolean gyro, boolean sees, int battery) {}
 
-    private static final State NOTHING = new State(0, 0, 0, 0, 0, 0, 0, 0, false, 0, 0, false, false, -1);
-    private volatile State now = NOTHING;
-    private volatile boolean open = true, ready, recentre;
-    private volatile long rumbleUntil;
-    private volatile int leds = 1;
-    private final AtomicInteger hit = new AtomicInteger();
-    private final Link link;
-    final Thread thread;
+    public Remote(Link link) { super(link); }
 
-    public Remote(Link link) {
-        this.link = link;
-        thread = new Thread(this::run, "HeroVR Wii Remote");
-        thread.setDaemon(true);
-    }
-
-    public Remote start() { thread.start(); return this; }
-    public State now() { return now; }
-    /** Everything pressed since the last time you asked, however short. */
-    public int pressed() { return hit.getAndSet(0); }
-    public boolean open() { return open; }
-    public boolean ready() { return ready && open; }
-    public String id() { return link.id(); }
-    public void close() { open = false; }
-    /** Where it points now is straight ahead. */
-    public void centre() { recentre = true; }
-    public void rumble(float seconds) { rumbleUntil = Math.max(rumbleUntil, System.nanoTime() + (long) (Math.min(1, seconds) * 1e9)); }
-    /** One bit for each light. */
-    public void lights(int bits) { leds = bits; }
+    @Override public String name() { return board != null ? "board" : form == PRO ? "wiiu_pro" : classic ? "classic" : "wii"; }
 
     // ---------------------------------------------------------------- bytes
 
@@ -105,7 +76,7 @@ public final class Remote {
             if (n <= 0) continue;
             last = System.nanoTime();
             if ((in[0] & 255) == what) return true;
-            if (n >= 22 && in[0] == MODE) data(in);
+            if (n >= 22 && in[0] == form) data(in);
             else if (n >= 7 && in[0] == 0x20) status(in);
         }
         return false;
@@ -116,35 +87,31 @@ public final class Remote {
     // ---------------------------------------------------------------- setting it up
 
     /** Buttons, accelerometer, 10 bytes camera, 6 bytes extension, all the time. */
-    private static final byte MODE = 0x37;
-    private boolean motionPlus, nunchuk, plugged, expects;
+    private static final int MODE = 0x37,
+        /** Buttons and 19 bytes extension: for what has no camera or accelerometer. */ PRO = 0x34;
+    private boolean motionPlus, nunchuk, classic, plugged, expects;
+    private volatile int form = MODE;
     private int battery = -1;
     private long last, checked, asked;
 
-    private void run() {
-        try {
-            last = System.nanoTime();
-            send(0x15, 0);
-            if (!await(0x20, 1500)) { send(0x15, 0); if (!await(0x20, 1500)) throw new IOException("it doesn't answer"); }
-            status(in);
-            lit = leds;
-            send(0x11, lit << 4);
-            accelerometer();
-            extension();
-            camera();
-            mode();
-            ready = true;
-            HeroVR.LOG.info("Wii Remote {}: Motion Plus {}, Nunchuk {}, battery {}%", id(), motionPlus, nunchuk, battery);
-            while (open) loop();
-        } catch (Throwable t) {
-            if (open) HeroVR.LOG.info("Wii Remote {} is gone: {}", id(), t.toString());
-        } finally {
-            open = false;
-            now = NOTHING;
-            try { rumbling = false; link.write(new byte[]{0x11, 0}); } catch (Throwable ignored) {} // stop buzzing, lights off
-            link.close();
-        }
+    @Override
+    protected void run() throws IOException {
+        last = System.nanoTime();
+        send(0x15, 0);
+        if (!await(0x20, 1500)) { send(0x15, 0); if (!await(0x20, 1500)) throw new IOException("it doesn't answer"); }
+        status(in);
+        lit = leds;
+        send(0x11, lit << 4);
+        extension();
+        if (form == MODE) { accelerometer(); camera(); }
+        mode();
+        ready = true;
+        HeroVR.LOG.info("{} {}: Motion Plus {}, Nunchuk {}, battery {}%", name(), id(), motionPlus, nunchuk, battery);
+        while (open) loop();
     }
+
+    /** Stop buzzing, lights off. */
+    @Override protected void bye() throws IOException { rumbling = false; link.write(new byte[]{0x11, 0}); }
 
     private void loop() throws IOException {
         long t = System.nanoTime();
@@ -154,7 +121,7 @@ public final class Remote {
         if (n > 0) {
             last = t;
             int what = in[0] & 255;
-            if (what == MODE && n >= 22) data(in);
+            if (what == form && n >= 22) data(in);
             else if (what == 0x20 && n >= 7) {
                 boolean was = plugged;
                 status(in);
@@ -163,12 +130,17 @@ public final class Remote {
             } else if (what >= 0x30 && t - asked > 500_000_000L) mode(); // the system's own driver wanted something else
         } else if (t - last > 1_500_000_000L && t - asked > 1_500_000_000L) { asked = t; send(0x15, 0); }
         if (t - last > 6_000_000_000L) throw new IOException("nothing more came");
-        if (again || !motionPlus && t - checked > 6_000_000_000L) { again = false; extension(); mode(); } // something was plugged in
+        if (again) { again = false; extension(); mode(); } // something was plugged in
+        else if (!motionPlus && form == MODE && !classic && t - checked > 6_000_000_000L) { // or put on its end
+            checked = t;
+            byte[] id = get(REGISTERS, 0xA600FA, 6);
+            if (id != null && (id[2] & 255) == 0xA6 && id[5] == 5) { extension(); mode(); }
+        }
     }
 
     private boolean again;
 
-    private void mode() throws IOException { asked = System.nanoTime(); send(0x12, 4, MODE); }
+    private void mode() throws IOException { asked = System.nanoTime(); send(0x12, 4, form); }
 
     private void status(byte[] b) {
         plugged = (b[3] & 2) != 0;
@@ -206,7 +178,8 @@ public final class Remote {
         checked = System.nanoTime();
         byte[] id = get(REGISTERS, 0xA400FA, 6);
         if (id != null && (id[2] & 255) == 0xA4 && id[5] == 5) { put(0xA400F0, 0x55); rest(200); } // still on from before: off, or the Nunchuk hides
-        nunchuk = false;
+        nunchuk = classic = false;
+        form = MODE;
         send(0x15, 0);
         if (await(0x20, 500)) status(in);
         if (plugged) {
@@ -216,7 +189,15 @@ public final class Remote {
             id = get(REGISTERS, 0xA400FA, 6);
             nunchuk = id != null && (id[2] & 255) == 0xA4 && id[3] == 0x20 && id[4] == 0 && id[5] == 0;
             if (nunchuk) stick(get(REGISTERS, 0xA40020, 16));
+            if (id != null && (id[2] & 255) == 0xA4 && id[3] == 0x20) {
+                if (id[4] == 1 && id[5] == 0x20) form = PRO;
+                else if (id[4] == 4 && id[5] == 2) { form = PRO; scales(); }
+                else if (id[5] == 1) { classic = true; put(0xA400FE, 1); } // a newer one could speak another way
+            }
         }
+        if (form != PRO) board = null;
+        if (form == MODE && !classic) pad = null;
+        if (form == PRO || classic) { if (kilos == null || classic) pad = Pad.NOTHING; else board = new Board(0, 0, false, false, 0); motionPlus = false; return; }
         id = get(REGISTERS, 0xA600FA, 6);
         motionPlus = id != null && (id[2] & 255) == 0xA6 && id[5] == 5;
         if (motionPlus) {
@@ -232,7 +213,7 @@ public final class Remote {
             expects = plugged; // from here on Motion Plus itself counts as plugged in
             put(0xA600FE, nunchuk ? 5 : 4);
             rest(120);
-            settled = false;
+            pose.fresh();
         }
     }
 
@@ -263,12 +244,7 @@ public final class Remote {
 
     // ---------------------------------------------------------------- what it means
 
-    /** From the remote's axes to a room with the same ones: X left, Y towards you, Z up. */
-    private final Quaterniond held = new Quaterniond();
-    private final Vector3d turn = new Vector3d(), pull = new Vector3d(0, 0, 1), thrust = new Vector3d();
-    private final double[] bias = new double[3];
-    private boolean settled, centred, stickKnown;
-    private double centre;
+    private boolean stickKnown;
     private long then;
     private float stickX, stickY;
     private int extra;
@@ -277,28 +253,20 @@ public final class Remote {
         long t = System.nanoTime();
         double dt = then == 0 ? 0.01 : Math.clamp((t - then) / 1e9, 0.001, 0.05);
         then = t;
+        if (form == PRO) { if (kilos != null) stand(b, dt); else pro(b); return; }
         double x = ((b[3] & 255) << 2 | b[1] >> 5 & 3), y = ((b[4] & 255) << 2 | b[2] >> 4 & 2), z = ((b[5] & 255) << 2 | b[2] >> 5 & 2);
-        pull.set((x - zero[0]) / one[0], (y - zero[1]) / one[1], (z - zero[2]) / one[2]);
+        pose.pulled((x - zero[0]) / one[0], (y - zero[1]) / one[1], (z - zero[2]) / one[2]);
         if (motionPlus && (b[21] & 2) != 0) {
             turning(b);
             if (((b[20] & 1) != 0) != expects && t - checked > 1_500_000_000L) again = true; // plugged in or pulled out
         } else if (nunchuk) nunchuk(b);
-        else if (motionPlus && !nunchuk) turn.mul(0.9);
-        step(dt, b);
-        int buttons = ((b[1] & 255) | (b[2] & 255) << 8) & BUTTONS | (nunchuk ? extra : 0);
-        hit.getAndUpdate(h -> h | buttons & ~now.buttons);
-        Vector3d f = held.transform(new Vector3d(0, -1, 0)), side = held.transform(new Vector3d(1, 0, 0)), w = held.transform(new Vector3d(turn));
-        // your forearm is about that long: a turn of the wrist or arm moves your hand sideways
-        Vector3d swing = w.cross(new Vector3d(f).mul(0.4), new Vector3d());
-        Vector3d v = swing.length() > 0.9 ? swing : thrust;
-        double yaw = Math.toDegrees(Math.atan2(-f.x, -f.y));
-        if (recentre) { recentre = false; centred = true; centre = yaw; }
-        double flat = Math.hypot(f.x, f.y);
-        now = new State(motionPlus || seen ? wrap(yaw - centre) : 0, (float) Math.toDegrees(Math.asin(Math.clamp(f.z, -1, 1))), flat < 0.2 ? 0 : (float) Math.toDegrees(Math.asin(Math.clamp(side.z, -1, 1))),
-            -v.x, v.z, -v.y, Math.toDegrees(turn.length()), buttons, nunchuk, nunchuk ? stickX : 0, nunchuk ? stickY : 0, motionPlus, seen, battery);
+        else if (motionPlus) pose.calm();
+        pose.step(dt, motionPlus);
+        look(b, dt);
+        int own = ((b[1] & 255) | (b[2] & 255) << 8) & BUTTONS;
+        if (classic) { classic(b, own); return; }
+        say(pose.state(own | (nunchuk ? extra : 0), nunchuk, stickX, stickY, motionPlus, battery));
     }
-
-    private static float wrap(double d) { d %= 360; return (float) (d > 180 ? d - 360 : d < -180 ? d + 360 : d); }
 
     private void turning(byte[] b) {
         double[] deg = new double[3]; // yaw, roll, pitch
@@ -307,25 +275,7 @@ public final class Remote {
             int raw = b[16 + i] & 255 | (b[19 + i] & 0xFC) << 6, s = slow[i] ? 1 : 0;
             deg[i] = (raw - rest[s][i]) * step[s][i];
         }
-        still(deg);
-        turn.set(Math.toRadians(deg[2] - bias[2]), Math.toRadians(deg[1] - bias[1]), Math.toRadians(deg[0] - bias[0]));
-        if (turn.length() < 0.004) turn.zero();
-    }
-
-    private final double[] sum = new double[3], low = new double[3], high = new double[3];
-    private int quiet;
-
-    /** Every gyro says something even when nothing turns. Whenever it lies still for half a second, that is learnt again. */
-    private void still(double[] deg) {
-        if (quiet == 0) for (int i = 0; i < 3; i++) { sum[i] = 0; low[i] = high[i] = deg[i]; }
-        for (int i = 0; i < 3; i++) { sum[i] += deg[i]; low[i] = Math.min(low[i], deg[i]); high[i] = Math.max(high[i], deg[i]); }
-        quiet++;
-        for (int i = 0; i < 3; i++) if (high[i] - low[i] > (settled ? 1.6 : 4) || Math.abs(deg[i] - (settled ? bias[i] : 0)) > (settled ? 3 : 25)) { quiet = 0; return; }
-        if (quiet < 50) return;
-        for (int i = 0; i < 3; i++) bias[i] = settled ? bias[i] + 0.4 * (sum[i] / quiet - bias[i]) : sum[i] / quiet;
-        settled = true;
-        quiet = 0;
-        if (!centred && !seen) recentre = true; // the first time it's quiet it probably points at the screen
+        pose.turning(deg[2], deg[1], deg[0]);
     }
 
     private void nunchuk(byte[] b) {
@@ -338,39 +288,74 @@ public final class Remote {
         extra = (c ? C : 0) | (z ? Z : 0);
     }
 
-    private static float push(int d, int far) { float k = Math.clamp(d / (float) far, -1, 1); return Math.abs(k) < 0.12f ? 0 : k; }
+    private static float push(double d, double far) { float k = unit(d / far); return Math.abs(k) < 0.12f ? 0 : k; }
 
-    private boolean seen;
-    private double seenFor;
+    /** The Classic Controller's and the Pro Controller's buttons are in the same places. Pressed is 0. */
+    private static int keys(byte[] b, int at) {
+        int e = ~b[at] & 255, f = ~b[at + 1] & 255;
+        return bit(e, 128, Held.RIGHT) | bit(e, 64, Held.DOWN) | bit(e, 32, L1) | bit(e, 16, SELECT) | bit(e, 8, Held.HOME) | bit(e, 4, START) | bit(e, 2, R1)
+            | bit(f, 128, L2) | bit(f, 64, SOUTH) | bit(f, 32, WEST) | bit(f, 16, EAST) | bit(f, 8, NORTH) | bit(f, 4, R2) | bit(f, 2, Held.LEFT) | bit(f, 1, Held.UP);
+    }
 
-    private void step(double dt, byte[] b) {
-        double w = turn.length();
-        if (motionPlus && w > 0) held.mul(about(new Vector3d(turn).div(w), w * dt)).normalize();
-        // up is where gravity says it is, unless you're swinging it
-        double g = pull.length(), sure = Math.max(0, 1 - Math.abs(g - 1) * 5);
-        if (g > 0.2 && sure > 0) towards(held.transform(new Vector3d(pull)).normalize(), new Vector3d(0, 0, 1), Math.min(1, dt * sure * (motionPlus ? settled ? 1.2 : 6 : 9)));
-        look(b, dt);
-        if (!motionPlus && !seen) { // nothing knows about left and right: straight ahead
-            Vector3d f = held.transform(new Vector3d(0, -1, 0));
-            if (Math.hypot(f.x, f.y) > 0.3) held.premul(new Quaterniond().rotationZ(Math.atan2(f.x, -f.y) * -Math.min(1, dt * 6)));
+    private void classic(byte[] b, int own) {
+        int e = 16, x = b[e] & 255, y = b[e + 1] & 255, z = b[e + 2] & 255;
+        if (x == 255 && y == 255 && z == 255) return;
+        now = pose.state(0, false, 0, 0, false, battery);
+        say(new Pad(push((x & 63) - 32, 24), push((y & 63) - 32, 24), push((x >> 3 & 0x18 | y >> 5 & 6 | z >> 7) - 16, 12), push((z & 31) - 16, 12), keys(b, e + 4) | bit(own, HOME, Held.HOME)));
+    }
+
+    /** The Wii U Pro Controller calls itself a Wii Remote with something plugged in. */
+    private void pro(byte[] b) {
+        float[] v = new float[4];
+        for (int i = 0; i < 4; i++) v[i] = push(((b[3 + i * 2] & 255 | (b[4 + i * 2] & 255) << 8) & 0xFFF) - 2048, 1100);
+        int f = ~b[13] & 255;
+        now = new State(0, 0, 0, 0, 0, 0, 0, 0, false, 0, 0, false, false, battery);
+        say(new Pad(v[0], v[2], v[1], v[3], keys(b, 11) | bit(f, 2, L3) | bit(f, 1, R3)));
+    }
+
+    // ---------------------------------------------------------------- the Balance Board
+
+    /** For each corner (front right, back right, front left, back left) what it says at 0, 17 and 34 kilos. */
+    private int[][] kilos;
+    private double weight, leanX, leanY, lightFor;
+
+    private void scales() throws IOException {
+        byte[] c = get(REGISTERS, 0xA40024, 24);
+        int[][] k = new int[4][3];
+        for (int i = 0; i < 12; i++) k[i % 4][i / 4] = c == null ? i / 4 * 1700 : word(c, i * 2);
+        kilos = k;
+    }
+
+    /** Lean to walk, jump to jump. */
+    private void stand(byte[] b, double dt) {
+        double[] kg = new double[4];
+        double all = 0;
+        for (int i = 0; i < 4; i++) {
+            int v = word(b, 3 + i * 2), a = kilos[i][0], m = kilos[i][1], z = kilos[i][2];
+            kg[i] = v <= a ? 0 : v < m ? 17.0 * (v - a) / Math.max(1, m - a) : 17 + 17.0 * (v - m) / Math.max(1, z - m);
+            all += kg[i];
         }
-        // a punch: what's left without gravity, added up, and forgotten again soon
-        Vector3d push = held.transform(new Vector3d(pull)).sub(0, 0, 1);
-        if (push.length() < 0.25 || motionPlus && w > 4.5) push.zero();
-        thrust.fma(9.81 * dt, push).mul(Math.exp(-dt / (motionPlus && w > 4.5 ? 0.05 : 0.2)));
+        boolean on = all > 12;
+        if (on) {
+            if (weight < 12) weight = all;
+            if (all > weight * 0.8 && all < weight * 1.25) weight += (all - weight) * Math.min(1, dt);
+            leanX += ((kg[0] + kg[1] - kg[2] - kg[3]) / all - leanX) * Math.min(1, dt * 12);
+            leanY += ((kg[0] + kg[2] - kg[1] - kg[3]) / all - leanY) * Math.min(1, dt * 12);
+            lightFor = 0;
+        } else {
+            lightFor += dt;
+            if (lightFor > 1.2) { weight = 0; leanX = leanY = 0; } // you got off
+        }
+        // in the air for a moment, or your knees gave a real push
+        boolean jump = weight > 12 && lightFor < 0.6 && (!on || all < weight * 0.35);
+        now = new State(0, 0, 0, 0, 0, 0, 0, 0, false, 0, 0, false, false, battery);
+        board = new Board(lean(leanX, 0.28), lean(leanY, 0.3), weight > 12, jump, all);
     }
 
-    private static Quaterniond about(Vector3d axis, double angle) { return new Quaterniond().rotationAxis(angle, axis.x, axis.y, axis.z); }
+    /** Nobody stands quite in the middle. */
+    private static float lean(double v, double from) { return Math.abs(v) < from ? 0 : unit(Math.signum(v) * (Math.abs(v) - from) / 0.25 + Math.signum(v) * 0.35); }
 
-    /** Turns the whole room a bit so that a gets closer to b. */
-    private void towards(Vector3d a, Vector3d b, double k) {
-        Vector3d axis = a.cross(b, new Vector3d());
-        double s = axis.length();
-        if (s < 1e-5) { if (a.dot(b) > 0) return; axis.set(1, 0, 0); } else axis.div(s);
-        held.premul(about(axis, Math.atan2(s, a.dot(b)) * k)).normalize();
-    }
-
-    /** The sensor bar: two lights side by side. It lies straight ahead, so yaw can't creep away. */
+    /** The sensor bar: two lights side by side. */
     private void look(byte[] b, double dt) {
         int[] xs = new int[4], ys = new int[4];
         int n = 0;
@@ -382,14 +367,8 @@ public final class Remote {
         }
         double wide = n < 2 ? 0 : Math.abs(xs[0] - xs[1]);
         boolean bar = n >= 2 && n <= 3 && wide > 50 && wide < 600 && Math.abs(ys[0] - ys[1]) < wide * 0.45;
-        seenFor = bar ? seenFor + dt : 0;
-        if (!bar) { if (!motionPlus) seen = false; return; }
-        if (seenFor < 0.2) return;
-        seen = true;
-        Vector3d f = held.transform(new Vector3d(0, -1, 0));
-        double want = Math.toRadians((512 - (xs[0] + xs[1]) / 2.0) / 1024 * 42), is = Math.atan2(-f.x, -f.y), off = Math.IEEEremainder(is - want, Math.PI * 2);
-        held.premul(new Quaterniond().rotationZ(off * Math.min(1, dt * (motionPlus ? 0.8 : 12)))).normalize();
+        pose.bar(bar ? (512 - (xs[0] + xs[1]) / 2.0) / 1024 * 42 : Double.NaN, dt, motionPlus);
     }
 
-    @Override public String toString() { return id() + " " + now + " " + Arrays.toString(bias); }
+    @Override public String toString() { return id() + " " + now + " " + pad + " " + board; }
 }

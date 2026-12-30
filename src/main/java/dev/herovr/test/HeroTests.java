@@ -25,6 +25,8 @@ import dev.herovr.gear.GearSet;
 import dev.herovr.gear.GearSlot;
 import dev.herovr.gear.Loadout;
 import dev.herovr.gear.ModContent;
+import dev.herovr.client.wii.FakePad;
+import dev.herovr.client.wii.Held;
 import dev.herovr.gear.Side;
 import dev.herovr.magic.Sigil;
 import dev.herovr.magic.Sigils;
@@ -1620,6 +1622,149 @@ public final class HeroTests {
             r.close();
             waitFor(() -> f.lights == 0, () -> kk + "lights out");
         }
+        h.succeed();
+    }
+
+    private static void near(GameTestHelper h, dev.herovr.client.wii.Held r, String what, double lx, double ly, double rx, double ry, int buttons) {
+        waitFor(() -> r.pad() != null && Math.abs(r.pad().lx() - lx) < 0.09 && Math.abs(r.pad().ly() - ly) < 0.09 && Math.abs(r.pad().rx() - rx) < 0.09 && Math.abs(r.pad().ry() - ry) < 0.09 && r.pad().buttons() == buttons, () -> what + " " + r.name() + " " + r.pad());
+        h.assertTrue(!r.hand() && (r.pressed() & buttons) == buttons && r.pressed() == 0, what + ": each press once");
+    }
+
+    /** Wii U Pro and Classic Controller, Balance Board: things that call themselves a Wii Remote. */
+    @GameTest(batch = "wii", template = "empty")
+    public static void otherWiiThingsAreReadRight(GameTestHelper h) {
+        for (int form = 1; form < 3; form++) {
+            var f = new dev.herovr.client.wii.FakeRemote(null, "test", false, false, form);
+            var r = new dev.herovr.client.wii.Remote(f).start();
+            String k = form == 1 ? "Wii U Pro" : "Classic";
+            waitFor(r::ready, () -> k + " ready");
+            f.lx = 1; f.ly = 0.5; f.rx = -0.5; f.ry = -1; f.buttons = Held.SOUTH | Held.L1 | Held.UP | Held.R2 | Held.START;
+            near(h, r, k, 1, 0.5, -0.5, -1, f.buttons);
+            f.lx = f.ly = f.rx = f.ry = 0; f.buttons = Held.EAST | Held.WEST | Held.NORTH | Held.R1 | Held.L2 | Held.SELECT | Held.DOWN | Held.LEFT | Held.RIGHT | (form == 1 ? Held.L3 | Held.R3 : 0);
+            near(h, r, k, 0, 0, 0, 0, f.buttons);
+            h.assertTrue(r.name().equals(form == 1 ? "wiiu_pro" : "classic"), "name " + r.name());
+            r.close();
+        }
+        var f = new dev.herovr.client.wii.FakeRemote(null, "test", false, false, dev.herovr.client.wii.FakeRemote.BOARD);
+        var r = new dev.herovr.client.wii.Remote(f).start();
+        waitFor(r::ready, () -> "board ready");
+        waitFor(() -> r.board() != null && !r.board().on(), () -> "nobody on it " + r);
+        f.kilos = new double[]{17, 17, 17, 17};
+        waitFor(() -> r.board().on() && Math.abs(r.board().kg() - 68) < 1 && r.board().x() == 0 && r.board().y() == 0, () -> "standing " + r);
+        f.kilos = new double[]{29, 6, 28, 5};
+        waitFor(() -> r.board().y() > 0.6 && r.board().x() == 0 && !r.board().jump(), () -> "leaning forwards " + r);
+        f.kilos = new double[]{6, 6, 28, 28};
+        waitFor(() -> r.board().x() < -0.6 && r.board().y() == 0, () -> "leaning left " + r);
+        f.kilos = new double[4];
+        waitFor(() -> r.board().jump() && r.board().on(), () -> "in the air " + r);
+        waitFor(() -> !r.board().jump() && !r.board().on(), () -> "got off " + r);
+        r.close();
+        h.succeed();
+    }
+
+    /** Joy-Cons, Switch Pro, PlayStation 3, 4 and 5, GameCube: their real reports, and what they're told. */
+    @GameTest(batch = "wii", template = "empty")
+    public static void otherControllersAreReadRight(GameTestHelper h) {
+        for (int product : new int[]{0x2006, 0x2007, 0x2009}) {
+            var f = new FakePad();
+            f.usb = product == 0x2009;
+            boolean left = product == 0x2006, right = product == 0x2007;
+            byte[] b = new byte[64], simple = new byte[12];
+            simple[0] = 0x3F;
+            f.report = simple;
+            f.answer = q -> {
+                if (q[0] == 1 && q[10] == 3 && q[11] == 0x30) f.report = b;
+                if (q[0] != 1 || q[10] != 0x10) return null;
+                byte[] a = new byte[64]; // its sticks: middle 2000, 1000 to each side
+                a[0] = 0x21; a[13] = (byte) 0x90; a[14] = 0x10; a[15] = 0x3D; a[16] = 0x60; a[19] = 18;
+                int[] v = {1000, 1000, 2000, 2000, 1000, 1000, 2000, 2000, 1000, 1000, 1000, 1000};
+                for (int i = 0; i < 6; i++) { a[20 + i * 3] = (byte) v[i * 2]; a[21 + i * 3] = (byte) (v[i * 2] >> 8 | v[i * 2 + 1] << 4); a[22 + i * 3] = (byte) (v[i * 2 + 1] >> 4); }
+                return a;
+            };
+            b[0] = 0x30; b[2] = (byte) 0x80;
+            int[] st = {3000, 1500, 2000, 1000}; // left: right and half down; right: down
+            for (int i = 0; i < 2; i++) { b[6 + i * 3] = (byte) st[i * 2]; b[7 + i * 3] = (byte) (st[i * 2] >> 8 | st[i * 2 + 1] << 4); b[8 + i * 3] = (byte) (st[i * 2 + 1] >> 4); }
+            int up = right ? -4096 : 4096;
+            for (int i = 0; i < 3; i++) FakePad.put(b, 13 + i * 12, 0, 0, up, 0, 0, 0);
+            var r = f.as(0x057E, product).start();
+            String k = "Switch " + Integer.toHexString(product);
+            waitFor(r::ready, () -> k + " ready");
+            h.assertTrue(f.told.stream().anyMatch(q -> q[0] == (byte) 0x80) == f.usb, k + ": greeting on a cable only");
+            if (product == 0x2009) {
+                b[3] = (byte) (4 | 0x80); b[4] = 2; b[5] = 2 | 0x40;
+                near(h, r, k, 1, -0.5, 0, -1, Held.SOUTH | Held.R2 | Held.START | Held.UP | Held.L1);
+            } else {
+                h.assertTrue(r.hand() && r.made() == (left ? Side.LEFT : Side.RIGHT), k + ": its hand");
+                if (left) b[5] = (byte) 0x80; else b[3] = (byte) 0x80;
+                waitFor(() -> r.now().buttons() == dev.herovr.client.wii.Remote.B, () -> k + " trigger " + r.now());
+                h.assertTrue(left ? r.now().stickX() > 0.95 && Math.abs(r.now().stickY() + 0.5) < 0.05 : r.now().stickX() == 0 && r.now().stickY() < -0.95, k + " stick " + r.now());
+                try { Thread.sleep(700); } catch (InterruptedException ignored) {}
+                double from = r.now().yaw(), high = r.now().pitch();
+                h.assertTrue(Math.abs(high) < 2 && Math.abs(r.now().roll()) < 2, k + " level " + r.now());
+                for (int i = 0; i < 3; i++) FakePad.put(b, 19 + i * 12, 0, 0, (right ? -1 : 1) * -1000); // 70 degrees a second to the right
+                waitFor(() -> r.now().yaw() - from > 20, () -> k + " turns right " + r.now());
+                for (int i = 0; i < 3; i++) FakePad.put(b, 13 + i * 12, 2900, 0, right ? -2900 : 2900, 0, 0, 0); // nose up: gravity comes from the front
+                waitFor(() -> Math.abs(r.now().pitch() - 45) < 4, () -> k + " points up " + r.now());
+            }
+            r.rumble(0.2f);
+            waitFor(() -> f.told.stream().anyMatch(q -> q[0] == 0x10 && q[3] == 0x48), () -> k + " rumble");
+            r.close();
+        }
+        for (int kind = 0; kind < 4; kind++) {
+            boolean five = kind > 1, air = kind % 2 == 1;
+            var f = new FakePad();
+            f.usb = !air;
+            byte[] b = new byte[air ? 78 : 64];
+            int o = air ? five ? 2 : 3 : 1, keys = o + (five ? 7 : 4), m = o + (five ? 15 : 12);
+            b[0] = (byte) (air ? five ? 0x31 : 0x11 : 1);
+            b[o] = (byte) 255; b[o + 1] = 64; b[o + 2] = 0; b[o + 3] = (byte) 128;
+            b[keys] = (byte) (0x20 | 0x80 | 1); b[keys + 1] = 1 | 8 | 0x20;
+            FakePad.put(b, m, 0, 0, 0, 0, 8192, 0);
+            f.report = b;
+            var r = f.as(0x054C, five ? 0x0CE6 : 0x09CC).start();
+            String k = (five ? "PS5" : "PS4") + (air ? " Bluetooth" : " cable");
+            waitFor(r::ready, () -> k + " ready");
+            near(h, r, k, 1, 0.52, -1, 0, Held.SOUTH | Held.NORTH | Held.UP | Held.RIGHT | Held.L1 | Held.R2 | Held.START);
+            try { Thread.sleep(700); } catch (InterruptedException ignored) {}
+            r.turned();
+            FakePad.put(b, m, 500, 0, 0); // lifting its front
+            waitFor(() -> r.now().pitch() > 5, () -> k + " tilts up " + r.now());
+            double[] t = r.turned();
+            h.assertTrue(t[1] > 4 && Math.abs(t[0]) < 1, k + " aims up " + t[0] + " " + t[1]);
+            FakePad.put(b, m, 0, -500, 0);
+            r.turned();
+            double from = r.now().yaw();
+            waitFor(() -> r.now().yaw() - from > 8, () -> k + " turns right " + r.now());
+            t = r.turned();
+            h.assertTrue(t[0] > 5, k + " aims right " + t[0]);
+            r.lights(1, 0x102030);
+            r.rumble(0.2f);
+            int light = air ? five ? 47 : 8 : five ? 45 : 6, motor = air ? five ? 5 : 6 : five ? 3 : 4;
+            waitFor(() -> f.told.stream().anyMatch(q -> q[light] == 0x10 && q[light + 1] == 0x20 && q[light + 2] == 0x30), () -> k + " light");
+            waitFor(() -> f.told.stream().anyMatch(q -> q[motor] == (byte) 150), () -> k + " rumble");
+            r.close();
+        }
+        var g = new FakePad();
+        byte[] c = new byte[37];
+        c[0] = 0x21; c[10] = 0x10; // the second socket
+        for (int i = 0; i < 4; i++) c[13 + i] = (byte) 128;
+        c[17] = c[18] = 30;
+        g.report = c;
+        var cube = g.as(0x057E, 0x0337).start();
+        waitFor(cube::ready, () -> "GameCube ready");
+        try { Thread.sleep(60); } catch (InterruptedException ignored) {}
+        c[11] = (byte) (1 | 0x80); c[12] = 1; c[13] = (byte) 213; c[16] = 43; c[18] = (byte) 200;
+        near(h, cube, "GameCube", 1, 0, 0, -1, Held.SOUTH | Held.UP | Held.START | Held.R2);
+        h.assertTrue(g.told.getFirst()[0] == 0x13, "GameCube greeting");
+        cube.close();
+        var t = new FakePad();
+        byte[] d = new byte[49];
+        d[0] = 1; d[2] = 8 | 16; d[3] = 2 | 64; d[6] = (byte) 128; d[7] = 0; d[8] = (byte) 255; d[9] = (byte) 128;
+        t.report = d;
+        var three = t.as(0x054C, 0x0268).start();
+        near(h, three, "PS3", 0, 1, 1, 0, Held.START | Held.UP | Held.R2 | Held.SOUTH);
+        h.assertTrue((t.told.getFirst()[0] & 255) == 0xF4, "PS3 greeting");
+        three.close();
         h.succeed();
     }
 
