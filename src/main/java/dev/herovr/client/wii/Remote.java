@@ -345,7 +345,7 @@ public final class Remote {
 
     private void step(double dt, byte[] b) {
         double w = turn.length();
-        if (motionPlus && w > 0) held.mul(new Quaterniond().rotationAxis(w * dt, new Vector3d(turn).normalize())).normalize();
+        if (motionPlus && w > 0) held.mul(about(new Vector3d(turn).div(w), w * dt)).normalize();
         // up is where gravity says it is, unless you're swinging it
         double g = pull.length(), sure = Math.max(0, 1 - Math.abs(g - 1) * 5);
         if (g > 0.2 && sure > 0) towards(held.transform(new Vector3d(pull)).normalize(), new Vector3d(0, 0, 1), Math.min(1, dt * sure * (motionPlus ? settled ? 1.2 : 6 : 9)));
@@ -360,12 +360,14 @@ public final class Remote {
         thrust.fma(9.81 * dt, push).mul(Math.exp(-dt / (motionPlus && w > 4.5 ? 0.05 : 0.2)));
     }
 
+    private static Quaterniond about(Vector3d axis, double angle) { return new Quaterniond().rotationAxis(angle, axis.x, axis.y, axis.z); }
+
     /** Turns the whole room a bit so that a gets closer to b. */
     private void towards(Vector3d a, Vector3d b, double k) {
         Vector3d axis = a.cross(b, new Vector3d());
         double s = axis.length();
         if (s < 1e-5) { if (a.dot(b) > 0) return; axis.set(1, 0, 0); } else axis.div(s);
-        held.premul(new Quaterniond().rotationAxis(Math.atan2(s, a.dot(b)) * k, axis)).normalize();
+        held.premul(about(axis, Math.atan2(s, a.dot(b)) * k)).normalize();
     }
 
     /** The sensor bar: two lights side by side. It lies straight ahead, so yaw can't creep away. */
