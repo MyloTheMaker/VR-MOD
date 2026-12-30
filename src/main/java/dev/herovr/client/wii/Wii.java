@@ -167,7 +167,8 @@ public final class Wii {
     public static Vec3 target(LocalPlayer p, Side side, float partial) {
         Vec3 eye = p.getEyePosition(partial), to = eye.add(dir(p, side, partial).scale(64));
         var block = p.level().clip(new net.minecraft.world.level.ClipContext(eye, to, net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
-        return block.getLocation();
+        var who = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(p, eye, block.getLocation(), p.getBoundingBox().expandTowards(to.subtract(eye)).inflate(1), e -> !e.isSpectator() && e.isPickable(), eye.distanceToSqr(block.getLocation()));
+        return who != null ? who.getLocation() : block.getLocation();
     }
 
     /** From the hand to what it points at. */
