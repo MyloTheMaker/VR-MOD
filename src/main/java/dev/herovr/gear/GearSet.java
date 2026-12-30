@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
  * here, its gear in ModContent with .in(GearSet.X), and its name and bonus in the language file.
  */
 public enum GearSet {
-    VOLTAGE, EMBER, RIPTIDE, DUSK, BULWARK, STARDUST;
+    VOLTAGE, EMBER, RIPTIDE, DUSK, BULWARK, STARDUST, LEAPER;
 
     private String key() { return "set.herovr." + name().toLowerCase(java.util.Locale.ROOT); }
     public Component label() { return Component.translatable(key()); }

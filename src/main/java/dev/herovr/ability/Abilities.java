@@ -248,6 +248,15 @@ public final class Abilities {
     public static final Ability FOLLOW_LIGHTS = register(new LightAbilities.FollowLights());
     public static final Ability HANG_LIGHT = register(new LightAbilities.HangLight());
     public static final Ability REVEAL = register(new LightAbilities.Reveal());
+    public static final Ability BOUNCE_FIRE = register(new LeaperAbilities.BounceFire());
+    public static final Ability SPIN_DISC = register(new LeaperAbilities.SpinDisc());
+    public static final Ability CAP_TOSS = register(new LeaperAbilities.CapToss());
+    public static final Ability WHIRL_UP = register(new LeaperAbilities.WhirlUp());
+    public static final Ability JUMP_CHAIN = register(new LeaperAbilities.JumpChain());
+    public static final Ability GIANT_RUSH = register(new LeaperAbilities.GiantRush());
+    public static final Ability RAINBOW_RUSH = register(new LeaperAbilities.RainbowRush());
+    public static final Ability CLOUD_STEP = register(new LeaperAbilities.CloudStep());
+    public static final Ability PRIZE_BOX = register(new LeaperAbilities.PrizeBoxes());
     public static final Ability MECH_SENTRY = register(new MechAbilities.Call("sentry"));
     public static final Ability MECH_CASE = register(new MechAbilities.Call("case"));
     public static final Ability MECH_PARTS = register(new MechAbilities.Call("parts"));

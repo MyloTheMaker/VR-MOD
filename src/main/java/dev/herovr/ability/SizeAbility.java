@@ -32,7 +32,11 @@ final class SizeAbility extends Ability {
 
     @Override
     public boolean canToggle(ServerPlayer p, boolean on) {
-        float to = on ? size(p) : 1f;
+        return room(p, on ? size(p) : 1f);
+    }
+
+    /** Is there room for you at that size? Says so if not. */
+    static boolean room(ServerPlayer p, float to) {
         if (to <= current(p) || p.noPhysics) return true;
         double w = 0.3 * to, h = 1.8 * to;
         AABB box = new AABB(p.getX() - w, p.getY() + 0.05, p.getZ() - w, p.getX() + w, p.getY() + h, p.getZ() + w).deflate(0.05);
@@ -62,7 +66,7 @@ final class SizeAbility extends Ability {
     /** Every tick for everyone: ease towards the size they should be. */
     static void tick(ServerPlayer p) {
         Loadout l = Loadout.of(p);
-        float target = l.isOn(Abilities.SHRINK) ? ((SizeAbility) Abilities.SHRINK).size(p) : l.isOn(Abilities.GROW) ? ((SizeAbility) Abilities.GROW).size(p) : 1f;
+        float target = l.isOn(Abilities.GIANT_RUSH) ? LeaperAbilities.GiantRush.SIZE : l.isOn(Abilities.SHRINK) ? ((SizeAbility) Abilities.SHRINK).size(p) : l.isOn(Abilities.GROW) ? ((SizeAbility) Abilities.GROW).size(p) : 1f;
         float now = current(p);
         if (now == target) return;
         float next = now + (target - now) * 0.3f;

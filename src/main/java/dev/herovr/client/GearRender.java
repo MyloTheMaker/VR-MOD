@@ -55,6 +55,7 @@ public final class GearRender {
     static void models(ModelEvent.RegisterAdditional e) {
         e.register(FLYING);
         e.register(FLYING2);
+        e.register(BouncerRenderer.DISC);
         MARKS.values().forEach(e::register);
         for (var u : dev.herovr.gear.Upgrades.ITEMS) e.register(mk2(u.get()));
         for (var m : CORE.values()) e.register(m);

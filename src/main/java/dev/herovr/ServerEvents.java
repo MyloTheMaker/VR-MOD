@@ -59,7 +59,7 @@ public final class ServerEvents {
     @SubscribeEvent
     public static void death(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) {
         if (e.getEntity() instanceof ServerPlayer p && !e.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && dev.herovr.ability.SpellEffects.rise(p)) e.setCanceled(true);
-        else dev.herovr.ability.Symbiotes.died(e.getEntity());
+        else { dev.herovr.ability.Symbiotes.died(e.getEntity()); dev.herovr.ability.LeaperAbilities.beaten(e.getEntity(), e.getSource().getEntity()); }
     }
 
     @SubscribeEvent

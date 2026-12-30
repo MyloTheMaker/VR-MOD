@@ -1,0 +1,25 @@
+{
+  "type": "herovr:hero_bench",
+  "cost": [
+    {
+      "tag": "minecraft:wool",
+      "count": 12
+    },
+    {
+      "item": "minecraft:feather",
+      "count": 8
+    },
+    {
+      "item": "minecraft:phantom_membrane",
+      "count": 2
+    },
+    {
+      "item": "minecraft:chest",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "herovr:cloud_pack",
+    "count": 1
+  }
+}
