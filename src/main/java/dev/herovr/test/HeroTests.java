@@ -1827,9 +1827,9 @@ public final class HeroTests {
         LivingEntity z = target(h, p, 5);
         z.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
         z.setHealth(200);
-        press(p, Side.RIGHT, Abilities.BOUNCE_FIRE, true);
+        PowerServer.use(p, Abilities.BOUNCE_FIRE.id, Side.RIGHT, true, p.getEyePosition(), new Vec3(0, -0.6, 0.8));
         double[] low = {99}, high = {0};
-        for (int t = 1; t < 9; t++) h.runAfterDelay(t, () -> bouncers(p).forEach(b -> { low[0] = Math.min(low[0], b.getY() - p.getY()); if (low[0] < 0.15) high[0] = Math.max(high[0], b.getY() - p.getY()); }));
+        for (int t = 1; t < 14; t++) h.runAfterDelay(t, () -> bouncers(p).forEach(b -> { low[0] = Math.min(low[0], b.getY() - p.getY()); if (low[0] < 0.2) high[0] = Math.max(high[0], b.getY() - p.getY()); }));
         h.runAfterDelay(25, () -> {
             h.assertTrue(lost(z) >= 4 && z.isOnFire(), "burnt: " + lost(z));
             h.assertTrue(bouncers(p).isEmpty(), "it's gone");

@@ -151,7 +151,7 @@ elif [ "$MODE" = leaper ]; then
   quiet; pick 4 9 1 rainbow; xdotool key F5; sleep 0.5; hold w; sleep 0.5; shot 11-rainbow; up w; xdotool key F5; xdotool key F5; sleep 0.3; xdotool key r; sleep 0.5; xdotool key r; sleep 0.5
   give cloud_pack; quiet; xdotool key F5; sleep 0.5; shot 12-pack; xdotool key F5; xdotool key F5; sleep 0.4
   pick 2 11 3 cloud; quiet 20; tap; sleep 0.4; shot 13-step; rcon "tp Tester 0 -45 0 0 50"; sleep 0.5; tap; sleep 0.5; shot 13-cloud; pos "on a cloud"; sleep 8
-  pick 3 11 3 prize; quiet -20; tap; sleep 0.5; shot 14-box; rcon "tp Tester 0 -60 1.3 0 -50"; sleep 0.3; for n in 1 2 3; do xdotool key --delay 60 space; sleep 0.35; shot 15-prize$n; sleep 0.5; done; sleep 0.6; shot 15-after; rcon "data get entity Tester $DATA"
+  pick 3 11 3 prize; quiet -20; tap; sleep 0.5; shot 14-box; rcon "tp Tester 0 -60 1.3 0 -50"; sleep 0.3; for n in 1 2 3; do xdotool key --delay 60 space; sleep 0.35; shot 15-prize$n; for q in 3 2 1; do rcon "execute if block 0 -57 1 herovr:prize_box[left=$q]" | grep -q passed && echo "== left $q"; done; sleep 0.5; done; sleep 0.6; shot 15-after; echo "== meter, health"; rcon "data get entity Tester Health" "data get entity @e[type=item,limit=1] Item" "data get entity Tester active_effects"; xdotool key F5; sleep 0.5; shot 15-back; rcon "data get entity Tester $DATA"
 elif [ "$MODE" = flat ]; then
   click() { xdotool mousemove $1 $2; sleep 0.25; xdotool click ${3:-1}; sleep 0.7; }
   rcon "setblock 0 -59 2 herovr:heros_bench"; sleep 1; xdotool click 3; sleep 1.2; shot 01-bench; click 512 364; xdotool mousemove 418 200; sleep 0.4; shot 02-bench-sets; xdotool key Escape; rcon "setblock 0 -59 2 air"; sleep 0.5

@@ -241,8 +241,10 @@ public final class LeaperAbilities {
     }
 
     static void coins(ServerPlayer p, Vec3 at, int n) {
-        for (int i = 0; i < n; i++) {
-            ItemEntity c = new ItemEntity(p.level(), at.x, at.y, at.z, ModContent.HERO_COIN.toStack(), p.getRandom().nextGaussian() * 0.09, 0.32 + p.getRandom().nextDouble() * 0.12, p.getRandom().nextGaussian() * 0.09);
+        double turn = p.getRandom().nextDouble() * 6;
+        for (int i = 0; i < n; i++) { // in a ring, so none stays lying on the box
+            double a = turn + i * Math.PI * 2 / n;
+            ItemEntity c = new ItemEntity(p.level(), at.x, at.y, at.z, ModContent.HERO_COIN.toStack(), Math.cos(a) * 0.13, 0.32 + p.getRandom().nextDouble() * 0.12, Math.sin(a) * 0.13);
             c.setPickUpDelay(12);
             p.level().addFreshEntity(c);
         }
